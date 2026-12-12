@@ -1,0 +1,3 @@
+# Kafka image apache/kafka:4.1.0, run 2026-12-12T11:15Z
+json (value 1872275 bytes, lz4): log end offset size2-json:0:1, partition size on disk "size":493538
+rand (value 1872275 bytes, lz4): log end offset size2-rand:0:1, partition size on disk "size":1872488

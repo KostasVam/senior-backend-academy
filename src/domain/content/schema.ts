@@ -835,6 +835,115 @@ export const IncidentLabSchema = z.strictObject({
 })
 export type IncidentLab = z.infer<typeof IncidentLabSchema>
 
+/** Incident roles, shared by every incident; each incident describes what they mean there. */
+export const INCIDENT_ROLES = [
+  'incident-commander',
+  'operations-lead',
+  'communications-lead',
+  'scribe',
+  'subject-matter-expert',
+  'business-owner',
+] as const
+export type IncidentRole = (typeof INCIDENT_ROLES)[number]
+
+/** Audiences of incident updates. `customers` only where the incident has external impact. */
+export const STAKEHOLDER_AUDIENCES = [
+  'engineering',
+  'support',
+  'customer-success',
+  'product',
+  'executives',
+  'customers',
+] as const
+export type StakeholderAudience = (typeof STAKEHOLDER_AUDIENCES)[number]
+
+/** Length limits for leadership content, so that it stays readable beside the technical exercise. */
+const LeadShort = ShortText.max(240)
+const LeadText = Md.max(1600)
+
+/**
+ * Optional leadership rehearsal of an incident: roles, audiences, impact and priorities the learner
+ * works with, and references revealed only after the learner submits their own leadership work.
+ * Self-assessed and never scored: nothing here reaches the incident score, attempts or mastery.
+ */
+export const IncidentLeadershipSchema = z.strictObject({
+  /** What each role does in this incident, and what limits it. */
+  roles: z
+    .array(
+      z.strictObject({
+        role: z.enum(INCIDENT_ROLES),
+        responsibilities: z.array(LeadShort).min(1).max(6),
+        constraints: z.array(LeadShort).min(1).max(6),
+      }),
+    )
+    .min(1),
+  /** Who needs updates, what they need from them, and how often. */
+  stakeholders: z
+    .array(z.strictObject({ audience: z.enum(STAKEHOLDER_AUDIENCES), needs: LeadText, cadence: LeadShort }))
+    .min(1),
+  /** Facts the learner can use to size the impact, each with a unit and the exhibit it comes from. */
+  impactData: z
+    .array(
+      z.strictObject({
+        id: LocalIdSchema,
+        label: LeadShort,
+        value: z.number().finite(),
+        unit: LeadShort,
+        exhibit: LocalIdSchema.optional(),
+        note: LeadShort.optional(),
+      }),
+    )
+    .min(1),
+  /** The recovery decision the leads face, its options and the constraints that rank them. */
+  priorities: z.strictObject({
+    decision: LeadText,
+    options: z.array(z.strictObject({ id: LocalIdSchema, text: LeadShort, tradeoff: LeadText })).min(2),
+    constraints: z.array(LeadShort).min(1),
+  }),
+  /** When to escalate, to whom and why. Revealed after submission. */
+  escalation: z.array(z.strictObject({ when: LeadShort, to: LeadShort, why: LeadText })).min(1),
+  /** Annotated example updates, one per audience. Revealed after submission. */
+  referenceUpdates: z
+    .array(
+      z.strictObject({
+        id: LocalIdSchema,
+        audience: z.enum(STAKEHOLDER_AUDIENCES),
+        /** Simulated time the update is posted. */
+        at: LeadShort,
+        whatHappened: LeadText,
+        impact: LeadText,
+        currentState: LeadText,
+        actions: LeadText,
+        nextUpdate: LeadShort,
+        unknowns: LeadText,
+        /** Why this update is written the way it is. */
+        annotation: LeadText,
+        /** Plausible other wordings or choices, and why each is worse. */
+        alternatives: z.array(z.strictObject({ text: LeadText, whyWorse: LeadText })).min(1),
+      }),
+    )
+    .min(1),
+  /** A reference impact estimate: ranges with the arithmetic behind them, and the assumptions. */
+  referenceImpact: z.strictObject({
+    estimates: z
+      .array(
+        z.strictObject({
+          id: LocalIdSchema,
+          label: LeadShort,
+          low: z.number().finite(),
+          high: z.number().finite(),
+          unit: LeadShort,
+          arithmetic: LeadText,
+        }),
+      )
+      .min(1),
+    assumptions: z.array(LeadShort).min(1),
+  }),
+  /** Descriptive self-assessment criteria. No weights: the learner ticks them and nothing is scored. */
+  rubric: z.array(z.strictObject({ id: LocalIdSchema, criterion: LeadShort, looksLike: LeadText })).min(1),
+})
+export type IncidentLeadership = z.infer<typeof IncidentLeadershipSchema>
+
 export const IncidentScenarioSchema = z.strictObject({
   id: ItemIdSchema,
   rev: z.number().int().positive().default(1),
@@ -920,6 +1029,8 @@ export const IncidentScenarioSchema = z.strictObject({
   }),
   references: z.array(ReferenceSchema).min(1),
   lab: IncidentLabSchema.optional(),
+  /** Optional leadership rehearsal (Part 7B). Self-assessed, never scored. */
+  leadership: IncidentLeadershipSchema.optional(),
   review: ReviewSchema,
 })
 export type IncidentScenario = z.infer<typeof IncidentScenarioSchema>

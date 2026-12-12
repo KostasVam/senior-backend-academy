@@ -1,0 +1,194 @@
+# Kafka image apache/kafka:4.1.0 (broker and kafka-clients 4.1.0, classic group protocol), run 2026-12-12T11:06Z
+##### (a) one member, 5 records x 3 s = 15 s per batch, max.poll.interval.ms = 10000
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: need to re-join with the given member-id: ca-890e5c4a-866b-4222-99e2-ba20d81586e2
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Successfully joined group with generation Generation{generationId=1, memberId='ca-890e5c4a-866b-4222-99e2-ba20d81586e2', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=ca, groupId=g-a] Adding newly assigned partitions: [slow-a-0, slow-a-1]
+APP t=   4.1s ca ASSIGNED [slow-a-0, slow-a-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Found no committed offset for partition slow-a-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Found no committed offset for partition slow-a-1
+APP t=   4.1s ca POLLED 5 records, first slow-a-0@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.int
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Member ca-890e5c4a-866b-4222-99e2-ba20d81586e2 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: consumer pro-actively leaving the group
+APP t=  19.1s ca COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=ca, groupId=g-a] Lost previously assigned partitions [slow-a-0, slow-a-1]
+APP t=  19.1s ca LOST [slow-a-0, slow-a-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: need to re-join with the given member-id: ca-b1a51a1a-59a0-4358-8b67-ccc72972b21c
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Successfully joined group with generation Generation{generationId=3, memberId='ca-b1a51a1a-59a0-4358-8b67-ccc72972b21c', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=ca, groupId=g-a] Adding newly assigned partitions: [slow-a-0, slow-a-1]
+APP t=  22.2s ca ASSIGNED [slow-a-0, slow-a-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Found no committed offset for partition slow-a-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Found no committed offset for partition slow-a-1
+APP t=  22.2s ca POLLED 5 records, first slow-a-0@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.int
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Member ca-b1a51a1a-59a0-4358-8b67-ccc72972b21c sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: consumer pro-actively leaving the group
+APP t=  37.2s ca COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=ca, groupId=g-a] Lost previously assigned partitions [slow-a-0, slow-a-1]
+APP t=  37.2s ca LOST [slow-a-0, slow-a-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: need to re-join with the given member-id: ca-e1b5bb62-88d2-4022-ad51-9329582d3b51
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Member ca-e1b5bb62-88d2-4022-ad51-9329582d3b51 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to the consumer is being closed
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupId=g-a] Request joining group due to: consumer pro-actively leaving the group
+##### (b) two members, both slow
+--- cb1
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: need to re-join with the given member-id: cb1-1745cd51-1b43-460f-b49a-61ec9ab08423
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Successfully joined group with generation Generation{generationId=1, memberId='cb1-1745cd51-1b43-460f-b49a-61ec9ab08423', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Adding newly assigned partitions: [slow-b-0, slow-b-1]
+APP t=   3.9s cb1 ASSIGNED [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-1
+APP t=   4.0s cb1 POLLED 5 records, first slow-b-0@0
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.in
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Member cb1-1745cd51-1b43-460f-b49a-61ec9ab08423 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+APP t=  19.0s cb1 COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Lost previously assigned partitions [slow-b-0, slow-b-1]
+APP t=  19.0s cb1 LOST [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: need to re-join with the given member-id: cb1-70db5e68-632c-4186-892b-7fb9404e7ce5
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Successfully joined group with generation Generation{generationId=3, memberId='cb1-70db5e68-632c-4186-892b-7fb9404e7ce5', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Adding newly assigned partitions: [slow-b-0, slow-b-1]
+APP t=  24.1s cb1 ASSIGNED [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-1
+APP t=  24.1s cb1 POLLED 5 records, first slow-b-0@0
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.in
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Member cb1-70db5e68-632c-4186-892b-7fb9404e7ce5 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+APP t=  39.1s cb1 COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Lost previously assigned partitions [slow-b-0, slow-b-1]
+APP t=  39.1s cb1 LOST [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: need to re-join with the given member-id: cb1-8872a9ff-5525-453b-bbc2-7495807591d9
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Successfully joined group with generation Generation{generationId=5, memberId='cb1-8872a9ff-5525-453b-bbc2-7495807591d9', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Adding newly assigned partitions: [slow-b-0, slow-b-1]
+APP t=  44.2s cb1 ASSIGNED [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Found no committed offset for partition slow-b-1
+APP t=  44.2s cb1 POLLED 5 records, first slow-b-0@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.in
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Member cb1-8872a9ff-5525-453b-bbc2-7495807591d9 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+APP t=  59.2s cb1 COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb1, groupId=g-b] Lost previously assigned partitions [slow-b-0, slow-b-1]
+APP t=  59.2s cb1 LOST [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb1, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+--- cb2
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: need to re-join with the given member-id: cb2-9919c347-7632-40b4-bf3f-8fc6dce20422
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Successfully joined group with generation Generation{generationId=2, memberId='cb2-9919c347-7632-40b4-bf3f-8fc6dce20422', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb2, groupId=g-b] Adding newly assigned partitions: [slow-b-0, slow-b-1]
+APP t=  10.0s cb2 ASSIGNED [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Found no committed offset for partition slow-b-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Found no committed offset for partition slow-b-1
+APP t=  10.0s cb2 POLLED 5 records, first slow-b-0@0
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.in
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Member cb2-9919c347-7632-40b4-bf3f-8fc6dce20422 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+APP t=  25.0s cb2 COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb2, groupId=g-b] Lost previously assigned partitions [slow-b-0, slow-b-1]
+APP t=  25.0s cb2 LOST [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: need to re-join with the given member-id: cb2-0e516cf3-73dd-4d23-b2d1-f35f8b6ffad7
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Successfully joined group with generation Generation{generationId=4, memberId='cb2-0e516cf3-73dd-4d23-b2d1-f35f8b6ffad7', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb2, groupId=g-b] Adding newly assigned partitions: [slow-b-0, slow-b-1]
+APP t=  30.1s cb2 ASSIGNED [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Found no committed offset for partition slow-b-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Found no committed offset for partition slow-b-1
+APP t=  30.1s cb2 POLLED 5 records, first slow-b-0@0
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: group is already rebalancing
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by increasing max.poll.in
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Member cb2-0e516cf3-73dd-4d23-b2d1-f35f8b6ffad7 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to consumer poll timeout has expired.
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-b] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+APP t=  45.1s cb2 COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cb2, groupId=g-b] Lost previously assigned partitions [slow-b-0, slow-b-1]
+APP t=  45.1s cb2 LOST [slow-b-0, slow-b-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cb2, groupId=g-b] Request joining group due to: consumer pro-actively leaving the group
+##### (c) static member (group.instance.id=planner-0), same slow batch
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Successfully joined group with generation Generation{generationId=1, memberId='planner-0-d4897f4c-a73c-4806-8880-f91d6f6187ae', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Adding newly assigned partitions: [slow-c-0, slow-c-1]
+APP t=   4.2s cc ASSIGNED [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-1
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-0
+APP t=   4.3s cc POLLED 5 records, first slow-c-1@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by i
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Request joining group due to: consumer pro-actively leaving the group
+APP t=  19.3s cc COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Lost previously assigned partitions [slow-c-0, slow-c-1]
+APP t=  19.3s cc LOST [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Successfully joined group with generation Generation{generationId=1, memberId='planner-0-9969a1a2-5825-43c9-975f-d1447708f23d', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Adding newly assigned partitions: [slow-c-0, slow-c-1]
+APP t=  19.3s cc ASSIGNED [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-1
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-0
+APP t=  19.3s cc POLLED 5 records, first slow-c-1@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by i
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Request joining group due to: consumer pro-actively leaving the group
+APP t=  34.3s cc COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Giving away all assigned partitions as lost since generation/memberID has been reset,indicating that consumer is in old state or no longer part of the group
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Lost previously assigned partitions [slow-c-0, slow-c-1]
+APP t=  34.3s cc LOST [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Successfully joined group with generation Generation{generationId=1, memberId='planner-0-c0f4edb4-4fba-4844-9777-29b6cba9cb06', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Adding newly assigned partitions: [slow-c-0, slow-c-1]
+APP t=  34.3s cc ASSIGNED [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-1
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Found no committed offset for partition slow-c-0
+APP t=  34.3s cc POLLED 5 records, first slow-c-1@0
+KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] consumer poll timeout has expired. This means the time between subsequent calls to poll() was longer than the configured max.poll.interval.ms, which typically implies that the poll loop is spending too much time processing messages. You can address this either by i
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Request joining group due to: consumer pro-actively leaving the group
+APP t=  49.3s cc COMMIT FAILED after 5 records: Offset commit cannot be completed since the consumer is not part of an active group for auto partition assignment; it is likely that the consumer was kicked out of the group.
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Lost previously assigned partitions [slow-c-0, slow-c-1]
+APP t=  49.3s cc LOST [slow-c-0, slow-c-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-0, clientId=cc, groupId=g-c] Request joining group due to: consumer pro-actively leaving the group
+GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+g-c slow-c 1 - 80 -
+g-c slow-c 0 - 80 -
+##### (d) max.poll.records = 2: 2 x 3 s = 6 s per batch, max.poll.interval.ms = 10000
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Request joining group due to: need to re-join with the given member-id: cd-ebdaff40-ebe2-4f39-be01-373a92d458de
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Successfully joined group with generation Generation{generationId=1, memberId='cd-ebdaff40-ebe2-4f39-be01-373a92d458de', protocol='range'}
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cd, groupId=g-d] Adding newly assigned partitions: [slow-d-0, slow-d-1]
+APP t=   4.2s cd ASSIGNED [slow-d-0, slow-d-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Found no committed offset for partition slow-d-0
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Found no committed offset for partition slow-d-1
+APP t=   4.3s cd POLLED 2 records, first slow-d-0@0
+APP t=  10.3s cd COMMITTED after 2 records
+APP t=  10.3s cd POLLED 2 records, first slow-d-0@2
+APP t=  16.3s cd COMMITTED after 2 records
+APP t=  16.3s cd POLLED 2 records, first slow-d-0@4
+APP t=  22.3s cd COMMITTED after 2 records
+APP t=  22.3s cd POLLED 2 records, first slow-d-0@6
+APP t=  28.4s cd COMMITTED after 2 records
+APP t=  28.4s cd POLLED 2 records, first slow-d-0@8
+APP t=  34.4s cd COMMITTED after 2 records
+KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer clientId=cd, groupId=g-d] Revoke previously assigned partitions [slow-d-0, slow-d-1]
+APP t=  34.4s cd REVOKED [slow-d-0, slow-d-1]
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Member cd-ebdaff40-ebe2-4f39-be01-373a92d458de sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null isFenced: false) due to the consumer is being closed
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Resetting generation and member id due to: consumer pro-actively leaving the group
+KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=cd, groupId=g-d] Request joining group due to: consumer pro-actively leaving the group
+GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+g-d slow-d 0 10 120 110
+g-d slow-d 1 0 40 40

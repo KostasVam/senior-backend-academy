@@ -1,0 +1,60 @@
+model: 1.156 ms per lazy select (trace), 0.132 ms per order on 3.26.4
+statements per request and database calls
+  ok  statements per request today (1 + N): 137
+  ok  parent calls per hour = 40/s x 3600: 144000
+  ok  parent rows = calls x 136: 19584000
+  ok  lazy selects per second from the list (debrief: about 5,400): 5440
+  order_items statements per second incl. detail page: 5446.2
+traced request (412 orders) and its log
+  ok  spans in the trace = root + tx + conn + parent + 412 + json: 417
+  ok  collapsed + shown item spans: 412
+  ok  ms per item select in the trace, rounded: 1.16
+  ok  item lines shown in the log + elided: 412
+latency by response size (p50 on 3.27.0 = p50 on 3.26.4 + 1.156 ms x median orders)
+  ok  1 to 50: 18 ms -> 46 ms (median 24 orders)
+  ok  51 to 200: 31 ms -> 160 ms (median 111.5 orders)
+  ok  201 to 800: 68 ms -> 520 ms (median 391 orders)
+  ok  801 to 2,000: 190 ms -> 1720 ms (median 1323.5 orders)
+  ok  share-weighted bucket medians 131 <= mean orders 136 (right-skewed)
+daily latency and CPU, per day after the deploy
+  ok  day -6 p50: 52
+  ok  day -6 p99: 1020
+  ok  day -6 PostgreSQL CPU %: 46
+  ok  day -6 pod CPU %: 45
+  ok  day -5 p50: 54
+  ok  day -5 p99: 1050
+  ok  day -5 PostgreSQL CPU %: 46
+  ok  day -5 pod CPU %: 45
+  ok  day -4 p50: 51
+  ok  day -4 p99: 1010
+  ok  day -4 PostgreSQL CPU %: 46
+  ok  day -4 pod CPU %: 44
+  ok  day -3 p50: 55
+  ok  day -3 p99: 1080
+  ok  day -3 PostgreSQL CPU %: 46
+  ok  day -3 pod CPU %: 45
+  ok  day -2 p50: 63
+  ok  day -2 p99: 1310
+  ok  day -2 PostgreSQL CPU %: 54
+  ok  day -2 pod CPU %: 51
+  ok  day -1 p50: 68
+  ok  day -1 p99: 1440
+  ok  day -1 PostgreSQL CPU %: 59
+  ok  day -1 pod CPU %: 55
+  ok  day +0 p50: 74
+  ok  day +0 p99: 1930
+  ok  day +0 PostgreSQL CPU %: 64
+  ok  day +0 pod CPU %: 58
+  ok  days -10 to -7 (3.26.4) vary within 10 ms, 1 ms and 1 point of the baselines
+  ok  p99 crosses 1,500 ms only on day 0, as the timeline says
+  ok  debrief: added latency at 71 orders, ms (about 80): 82
+connection pool, Little's law per pod
+  ok  hold time today, ms: 180
+  ok  Poisson(mean 2.20): 1.68 samples/hour at >= 9, 0.071 at >= 11, 7.7e-09 with all 20 busy (so pending 0 and acquire p99 0.4 ms)
+after the mitigations (14:40 to 15:10, same traffic)
+  ok  rollback: p50 23 ms, p99 330 ms, CPU 28%, hold 22.6 ms
+  ok  batch fetch: 3.02 statements, 87/s, p50 26, p99 370, CPU 31%
+  ok  resize: CPU 32% of 4 vCPU, p99 1920 ms (execution time saves 0.01 ms per select)
+numbers quoted in the hypotheses, steps, mitigations and lab
+labels: all 13 exhibits are labelled synthetic but consistent or illustrative
+all 108 checks passed

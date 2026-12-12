@@ -1,0 +1,19 @@
+# Kafka image apache/kafka:4.1.0 (broker and kafka-clients 4.1.0), run 2026-12-12T11:14Z
+  max.message.bytes=1048588 sensitive=false synonyms={DEFAULT_CONFIG:message.max.bytes=1048588}
+--- (a) json, lz4, default max.request.size: value 1872275 bytes, key 12 bytes, --compression-codec lz4
+ERROR Error when sending message to topic ord
+ErrorLoggingCallback)
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.
+log end offset: order-events-x:0:0
+--- (b) json, none, default max.request.size: value 1872275 bytes, key 12 bytes, --compression-codec none
+ERROR Error when sending message to topic ord
+ErrorLoggingCallback)
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.
+log end offset: order-events-x:0:0
+--- (c1) json, lz4, max.request.size=4194304: value 1872275 bytes, key 12 bytes, --compression-codec lz4 --producer-property max.request.size=4194304
+log end offset: order-events-x:0:1
+--- (c2) random, lz4, max.request.size=4194304: value 1872275 bytes, key 12 bytes, --compression-codec lz4 --producer-property max.request.size=4194304
+ERROR Error when sending message to topic ord
+ErrorLoggingCallback)
+org.apache.kafka.common.errors.RecordTooLargeException: The request included a message larger than the max message size the server will accept.
+log end offset: order-events-x:0:1

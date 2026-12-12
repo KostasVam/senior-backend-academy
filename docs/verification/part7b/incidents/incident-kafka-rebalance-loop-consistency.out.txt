@@ -1,0 +1,159 @@
+== Model
+capacity fast 26.67/s, slow 4.44/s, arriving 14.0/s
+full batch fast 75 s, slow 450 s, poll interval 300 s
+
+== Arithmetic quoted in the text
+[ok] defaults: heartbeat <= session/3
+[ok] 500 x 0.9 s = 450 s > 300 s
+[ok] 500 x 0.15 s = 75 s < 300 s
+[ok] capacity 'about 27' records/s at 150 ms: 26.67
+[ok] capacity 'about 4.4' records/s at 900 ms: 4.44
+[ok] 100 records x 0.9 s = 90 s (lower-max-poll-records)
+[ok] 50 records x 2 s timeout = 100 s (bound-batch fix)
+[ok] 30 min interval moves the cliff to 3.6 s per record
+[ok] backlog 'about 36,000' drains in 'about 47 minutes': 35907 records, 47.2 min
+[ok] last-poll alert > 120 s fires at 09:44
+[ok] static member still removed (300 s + 45 s = 345 s < 450 s batch): 345 s
+
+== Exhibit lag-series (derived from the model)
+[ok] lag t=0 pre-incident noise below 20: 12
+[ok] lag t=5 pre-incident noise below 20: 9
+[ok] lag t=8 pre-incident noise below 20: 14
+[ok] lag t=10: exhibit 1161, model 1161
+[ok] lag t=12: exhibit 2307, model 2307
+[ok] lag t=15: exhibit 4827, model 4827
+[ok] lag t=20: exhibit 9027, model 9027
+[ok] lag t=25: exhibit 13227, model 13227
+[ok] lag t=30: exhibit 17427, model 17427
+[ok] lag t=35: exhibit 21627, model 21627
+[ok] lag t=40: exhibit 25827, model 25827
+[ok] lag t=45: exhibit 30027, model 30027
+[ok] commits t=0 equal production (840/min) within 1%: 840
+[ok] commits t=5 equal production (840/min) within 1%: 845
+[ok] commits t=8 equal production (840/min) within 1%: 838
+[ok] commits t=10 equal slow capacity (267/min) within 3%: 270
+[ok] commits t=12 equal slow capacity (267/min) within 3%: 262
+[ok] commits t=13 zero
+[ok] commits t=15 zero
+[ok] commits t=20 zero
+[ok] commits t=25 zero
+[ok] commits t=30 zero
+[ok] commits t=35 zero
+[ok] commits t=40 zero
+[ok] commits t=45 zero
+[ok] first per-minute lag sample above 10,000 is 09:52 (timeline): t=22
+[ok] alert at 10:02 says 'currently 19,000': 19107
+
+== Exhibit consumer-log: timer arithmetic
+[ok] poll 09:42:20.611 -> poll-timeout warning after 300 s
+[ok] poll 09:42:20.611 -> CommitFailedException after ~450 s
+[ok] log lines present (09:42:20.611)
+[ok] poll 09:54:38.915 -> poll-timeout warning after 300 s
+[ok] poll 09:54:38.915 -> CommitFailedException after ~450 s
+[ok] log lines present (09:54:38.915)
+[ok] re-fetch from the same committed offset 1841207
+[ok] route-optimizer trace 921 ms consistent with 0.9 s per record
+
+== Post-mitigation exhibit recovery-after-rollback (derived)
+backlog at first commit 35907, drain 760/min, drained at t=99.2
+[ok] rollback lag t=45: exhibit 30027, model 30027
+[ok] rollback lag t=50: exhibit 34227, model 34227
+[ok] rollback lag t=52: exhibit 35907, model 35907
+[ok] rollback lag t=55: exhibit 33627, model 33627
+[ok] rollback lag t=60: exhibit 29827, model 29827
+[ok] rollback lag t=70: exhibit 22227, model 22227
+[ok] rollback lag t=80: exhibit 14627, model 14627
+[ok] rollback lag t=90: exhibit 7027, model 7027
+[ok] rollback lag t=95: exhibit 3227, model 3227
+[ok] rollback lag t=99: exhibit 187, model 187
+[ok] rollback lag t=100 back to single digits: 11
+[ok] rollback lag t=105 back to single digits: 9
+[ok] rollback commits t=45: exhibit 0, model 0
+[ok] rollback commits t=50: exhibit 0, model 0
+[ok] rollback commits t=52: exhibit 0, model 0
+[ok] rollback commits t=55: exhibit 1600, model 1600
+[ok] rollback commits t=60: exhibit 1600, model 1600
+[ok] rollback commits t=70: exhibit 1600, model 1600
+[ok] rollback commits t=80: exhibit 1600, model 1600
+[ok] rollback commits t=90: exhibit 1600, model 1600
+[ok] rollback commits t=95: exhibit 1600, model 1600
+[ok] rollback commits t=99: exhibit 1600, model 1600
+[ok] rollback commits t=100: exhibit 840, model 840
+[ok] rollback commits t=105: exhibit 840, model 840
+[ok] drain of the ~35,000 backlog ends within 40 to 50 min of the first commit: 47.2 min
+
+== Post-mitigation exhibit lag-after-smaller-batches (derived)
+[ok] smaller-batch lag t=45: exhibit 30027, model 30027
+[ok] smaller-batch lag t=50: exhibit 34227, model 34227
+[ok] smaller-batch lag t=52: exhibit 35907, model 35907
+[ok] smaller-batch lag t=55: exhibit 37627, model 37627
+[ok] smaller-batch lag t=60: exhibit 40494, model 40494
+[ok] smaller-batch lag t=70: exhibit 46227, model 46227
+[ok] smaller-batch lag t=80: exhibit 51960, model 51960
+[ok] smaller-batch commits t=45: exhibit 0, model 0
+[ok] smaller-batch commits t=50: exhibit 0, model 0
+[ok] smaller-batch commits t=52: exhibit 0, model 0
+[ok] smaller-batch commits t=55: exhibit 267, model 267
+[ok] smaller-batch commits t=60: exhibit 267, model 267
+[ok] smaller-batch commits t=70: exhibit 267, model 267
+[ok] smaller-batch commits t=80: exhibit 267, model 267
+
+== Post-mitigation exhibit after-offset-reset (derived by simulation)
+batches per pod after the reset: [4, 13, 41, 129] then 406 at t=169s
+first eviction 469 s after the reset; committed per pod 187
+[ok] after reset 10:20: lag: exhibit 0, model 0
+[ok] after reset 10:20: committed since 10:20: exhibit 0, model 0
+[ok] after reset 10:21: lag: exhibit 608, model 608
+[ok] after reset 10:21: committed since 10:20: exhibit 232, model 232
+[ok] after reset 10:23: lag: exhibit 1772, model 1772
+[ok] after reset 10:23: committed since 10:20: exhibit 748, model 748
+[ok] after reset 10:25: lag: exhibit 3452, model 3452
+[ok] after reset 10:25: committed since 10:20: exhibit 748, model 748
+[ok] after reset 10:27:49: lag: exhibit 5818, model 5818
+[ok] after reset 10:27:49: committed since 10:20: exhibit 748, model 748
+[ok] after reset 10:35: lag: exhibit 11852, model 11852
+[ok] after reset 10:35: committed since 10:20: exhibit 748, model 748
+[ok] first poll timeout after the reset at 10:27:49
+[ok] records skipped by the reset = lag at 10:20 = 34,227
+[ok] shipments never planned about 32,000 (assumption above)
+
+== Observed local reproduction (Kafka 4.1.0) quoted in exhibit local-repro
+[ok] quoted line is in the captured output: APP t=   4.1s ca POLLED 5 records, first slow-a-0@0…
+[ok] quoted line is in the captured output: KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordin…
+[ok] quoted line is in the captured output: KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-a] ConsumerCoordin…
+[ok] quoted line is in the captured output: APP t=  19.1s ca COMMIT FAILED after 5 records: Offset commit cannot b…
+[ok] quoted line is in the captured output: KAFKA INFO  [main] ConsumerRebalanceListenerInvoker : [Consumer client…
+[ok] quoted line is in the captured output: KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupI…
+[ok] quoted line is in the captured output: KAFKA INFO  [main] ConsumerCoordinator : [Consumer clientId=ca, groupI…
+[ok] quoted line is in the captured output: APP t=  22.2s ca POLLED 5 records, first slow-a-0@0…
+[ok] quoted line is in the captured output: KAFKA WARN  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordin…
+[ok] quoted line is in the captured output: KAFKA INFO  [kafka-coordinator-heartbeat-thread | g-c] ConsumerCoordin…
+[ok] quoted line is in the captured output: APP t=  19.3s cc COMMIT FAILED after 5 records: Offset commit cannot b…
+[ok] quoted line is in the captured output: KAFKA INFO  [main] ConsumerCoordinator : [Consumer instanceId=planner-…
+[ok] quoted line is in the captured output: APP t=  19.3s cc POLLED 5 records, first slow-c-1@0…
+[ok] quoted line is in the captured output: APP t=   4.3s cd POLLED 2 records, first slow-d-0@0…
+[ok] quoted line is in the captured output: APP t=  10.3s cd COMMITTED after 2 records…
+[ok] quoted line is in the captured output: APP t=  10.3s cd POLLED 2 records, first slow-d-0@2…
+[ok] quoted line is in the captured output: APP t=  16.3s cd COMMITTED after 2 records…
+[ok] observed: 5 x 3 s = 15 s > 10 s, poll timeout, COMMIT FAILED
+[ok] observed: static member sends no LeaveGroup on poll timeout
+[ok] observed: 2 x 3 s = 6 s < 10 s commits
+
+== Exhibit labels
+[ok] lag-series: synthetic but consistent (derived from the model above (rate in, capacity, last commit))
+[ok] pod-resources: illustrative (CPU and heap levels are not derived; only the drop at the slowdown is meaningful)
+[ok] consumer-log: synthetic but consistent (message texts match Kafka 4.1.0 observed lines (exp-poll-timeout) and the 3.7 source; timestamps from the model)
+[ok] coordinator-log: synthetic but consistent (3.7 GroupCoordinator wording, not executed; departures fit the 300 s timer)
+[ok] consumer-config: synthetic but consistent (values are the Kafka 3.7 defaults (fetched consumer configs page; exp5-defaults.out for 4.1.0))
+[ok] consumer-code: illustrative (code shape, not executed)
+[ok] optimizer-latency: synthetic but consistent (p50 ~0.9 s is the model's per-record time)
+[ok] trace-record: synthetic but consistent (921 ms per record matches T_SLOW)
+[ok] deploy-history: illustrative
+[ok] broker-health: synthetic but consistent (fetch p99 ~500 ms equals fetch.max.wait.ms; messages in 14/s = RATE_IN)
+[ok] local-repro: observed (apache/kafka:4.1.0, exp-poll-timeout.out.txt, scaled-down limits)
+[ok] recovery-after-rollback: derived (model above)
+[ok] lag-after-smaller-batches: derived (model above)
+[ok] after-offset-reset: derived (simulation above)
+[ok] every exhibit has a label: unlabelled set()
+
+0 failure(s)

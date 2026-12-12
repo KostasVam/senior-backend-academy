@@ -5,6 +5,7 @@
  * acting as interviewer, and never added to the score.
  */
 import type { IncidentScenario, RubricCriterion } from '@/domain/content/schema'
+import { capText, leadershipMarkdown, type LeadershipState } from './leadership'
 
 export const REVIEW_DIMENSIONS = [
   { id: 'efficiency', label: 'Diagnostic efficiency', kind: 'scored' },
@@ -85,14 +86,37 @@ export function judgmentTally(scenario: IncidentScenario, ticks: Readonly<Record
   })
 }
 
+/**
+ * Postmortem sections. The ids of the first fourteen are stable, so postmortems saved before
+ * Part 7B still render. Sections marked `optional` were added for causal analysis
+ * (GAP-REL-RCA-POSTMORTEM-WRITING): they are not counted as missing and are exported only when written.
+ */
 export const POSTMORTEM_FIELDS = [
   { id: 'summary', label: 'Incident summary', hint: 'Two or three sentences a reader outside the team understands.' },
+  {
+    id: 'context',
+    label: 'Context',
+    hint: 'What the system and the team looked like beforehand: load, recent changes, planned work, who was on call.',
+    optional: true,
+  },
   {
     id: 'timeline',
     label: 'Timeline',
     hint: 'Key moments with times: start, detection, escalation, mitigation, recovery.',
   },
   { id: 'impact', label: 'User impact', hint: 'Who was affected, how, for how long, and how you know.' },
+  {
+    id: 'trigger',
+    label: 'Trigger',
+    hint: 'The event that set it off. A trigger is often harmless on its own; say why it was not this time.',
+    optional: true,
+  },
+  {
+    id: 'mechanism',
+    label: 'Mechanism',
+    hint: 'How the trigger became user impact, step by step, and what kept it going.',
+    optional: true,
+  },
   { id: 'rootCause', label: 'Technical root cause', hint: 'The mechanism, in system terms.' },
   {
     id: 'contributing',
@@ -100,12 +124,36 @@ export const POSTMORTEM_FIELDS = [
     hint: 'System conditions and process weaknesses that made it possible or worse: defaults, missing tests, missing limits, review gaps.',
   },
   {
+    id: 'missingSafeguards',
+    label: 'Missing safeguards',
+    hint: 'Limits, alerts, tests or reviews that would have stopped or shortened it, and why they were not in place.',
+    optional: true,
+  },
+  {
     id: 'detection',
     label: 'Detection',
     hint: 'How it was noticed, how long that took, and what would have caught it sooner.',
   },
+  {
+    id: 'detectionDelay',
+    label: 'Detection delay',
+    hint: 'Time from the start of impact to the first page or report, and what made it that long.',
+    optional: true,
+  },
   { id: 'mitigation', label: 'Mitigation', hint: 'What restored service and its side effects.' },
+  {
+    id: 'mitigationDelay',
+    label: 'Mitigation delay',
+    hint: 'Time from detection to mitigation, and what slowed it: diagnosis, access, approvals, rollout time.',
+    optional: true,
+  },
   { id: 'recovery', label: 'Recovery', hint: 'How recovery was verified, and any data or work that needed repair.' },
+  {
+    id: 'uncertainty',
+    label: 'Uncertainty',
+    hint: 'What is still unknown or assumed, and what evidence would confirm or change the analysis.',
+    optional: true,
+  },
   { id: 'wentWell', label: 'What went well', hint: '' },
   { id: 'wentPoorly', label: 'What went poorly', hint: '' },
   {
@@ -122,6 +170,20 @@ export const POSTMORTEM_FIELDS = [
   { id: 'followUp', label: 'Follow-up verification', hint: 'How and when you will check that the actions worked.' },
 ] as const
 export type PostmortemField = (typeof POSTMORTEM_FIELDS)[number]['id']
+
+/** True for the causal-analysis sections added in Part 7B. */
+export const isOptionalPostmortemField = (f: (typeof POSTMORTEM_FIELDS)[number]): boolean =>
+  'optional' in f && f.optional
+/** Length cap of each optional causal-analysis section (the fourteen older sections keep no cap). */
+export const OPTIONAL_POSTMORTEM_CAP = 2000
+
+/** The stored value of a postmortem section: optional sections are sanitised and capped. */
+export function postmortemValue(f: (typeof POSTMORTEM_FIELDS)[number], value: string): string {
+  return isOptionalPostmortemField(f) ? (capText(value, OPTIONAL_POSTMORTEM_CAP) ?? '') : value
+}
+
+/** The fourteen sections every postmortem has; the progress count and the export always include them. */
+export const CORE_POSTMORTEM_FIELDS = POSTMORTEM_FIELDS.filter((f) => !isOptionalPostmortemField(f))
 
 /** What a sound postmortem does, ticked by the learner or an interviewer. */
 export const POSTMORTEM_RUBRIC: readonly RubricCriterion[] = [
@@ -145,12 +207,53 @@ export const POSTMORTEM_RUBRIC: readonly RubricCriterion[] = [
     level: 'senior',
   },
   { id: 'detection', text: 'Says how detection and diagnosis could have been faster', weight: 1, level: 'senior' },
+  {
+    id: 'evidence',
+    text: 'Evidence: each claim rests on a metric, log, trace or timeline entry, cited specifically',
+    weight: 2,
+    level: 'must',
+  },
+  {
+    id: 'causal',
+    text: 'Causal reasoning: separates trigger, mechanism and contributing conditions instead of naming one root cause or human error',
+    weight: 3,
+    level: 'senior',
+  },
+  {
+    id: 'mitigation',
+    text: 'Mitigation quality: says why the mitigation worked, what it cost, and what a faster one would have needed',
+    weight: 2,
+    level: 'senior',
+  },
+  {
+    id: 'recovery',
+    text: 'Recovery verification: names the signals and baselines that showed recovery, apart from the cause being gone',
+    weight: 2,
+    level: 'senior',
+  },
+  {
+    id: 'communication',
+    text: 'Communication: says who was told what and when, and what to change in how updates were given',
+    weight: 1,
+    level: 'senior',
+  },
+  {
+    id: 'uncertainty',
+    text: 'Uncertainty: states what is still unknown or assumed, and how it will be resolved',
+    weight: 1,
+    level: 'senior',
+  },
 ]
 
+/**
+ * The postmortem as Markdown: every core section (empty ones marked), the optional causal-analysis
+ * sections that were written, and the leadership rehearsal when there is any.
+ */
 export function buildPostmortemMarkdown(
   scenario: IncidentScenario,
   postmortem: Readonly<Partial<Record<PostmortemField, string>>>,
   exportedAt: Date,
+  leadership?: LeadershipState,
 ): string {
   const lines = [
     `# Postmortem: ${scenario.title}`,
@@ -159,7 +262,10 @@ export function buildPostmortemMarkdown(
     '',
   ]
   for (const f of POSTMORTEM_FIELDS) {
-    lines.push(`## ${f.label}`, '', postmortem[f.id]?.trim() || '_Not written._', '')
+    const text = postmortemValue(f, postmortem[f.id] ?? '').trim()
+    if (!text && isOptionalPostmortemField(f)) continue
+    lines.push(`## ${f.label}`, '', text || '_Not written._', '')
   }
+  lines.push(...leadershipMarkdown(scenario, leadership))
   return lines.join('\n')
 }

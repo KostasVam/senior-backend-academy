@@ -273,7 +273,7 @@ test('Incident Lab: notebook, investigation, mitigation with recovery verificati
     .textContent()
   await expect(page.getByRole('heading', { name: 'Feedback by dimension' })).toBeVisible()
   await page.getByRole('radio', { name: 'An interviewer' }).click()
-  await page.getByRole('checkbox', { name: /names a mechanism, not just a symptom/ }).check()
+  await page.getByRole('checkbox', { name: /database load rises while incoming traffic is flat/ }).check()
   await expect(page.getByText(/^\d+(\.\d)?\/100$/).first()).toHaveText(total!)
 
   // The postmortem is written, then exported.
@@ -292,7 +292,7 @@ test('Incident Lab: an enriched incident offers starting hypotheses, filterable 
   page,
 }) => {
   await open(page, '/incidents')
-  await expect(page.getByText('Enriched evidence', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('Enriched evidence', { exact: true })).toHaveCount(10)
 
   await open(page, '/incidents/incident-retry-storm-cascade')
   await expect(page.getByRole('heading', { name: 'Concepts this incident exercises' })).toBeVisible()

@@ -1,0 +1,106 @@
+ok   NMT non-heap totals [338, 464, 423] = 338, 464, 423
+ok   NMT total committed 3584+338 = 3,922
+ok   NMT total committed 3584+464 = 4,048
+ok   NMT total committed 3584+423 = 4,007
+ok   incident contains "['Total committed', '3,922', '4,048', '4,007']"
+ok   incident contains "['Total without Java Heap', 338, 464, 423]"
+ok   RSS = heap + NMT + untracked = [3941, 4083, 4046]
+ok   incident contains "['Process resident set size (from /proc/1/status)', '3,941', '4,083', '4,046']"
+ok   working set = RSS + 8 = [3949, 4091, 4054]
+ok   incident contains "['Container working set', '3,949', '4,091', '4,054']"
+ok   5.1.4 settled 42 MiB below the limit
+ok   5.1.4 at 99% of the limit (an alert at 90% would have fired)
+ok   headroom above the pre-touched heap is 512 MiB
+ok   non-heap + untracked at 13:33 = 499 MB ("about 500 MB")
+ok   5.2.0 NMT non-heap plateau 476 MB
+ok   5.2.0 adds 53 MB of tracked native memory over 5.1.4 ("about 50 MB")
+ok   5.2.0 working-set plateau 4107 MiB, 11 above the limit
+ok   slow time constant 127.4 min from code cache 84 of 96 at 215 min
+ok   curve rises 78 + 80 MiB from 3,949 to the plateau
+ok   model WS(215 min) = 4,091 (NMT snapshot at 13:33)
+ok   fast group has reached its plateau by 215 min (NMT column 2)
+ok   memory-series working set points = model {10: 3949, 30: 3999, 60: 4038, 90: 4059, 120: 4071, 150: 4080, 180: 4086, 215: 4091}
+ok   kill at 223.7 min needs a 4.0 MiB burst (about one 4 MiB Netty chunk)
+ok   incident contains 'Tue, 17 Nov 2026 09:58:07'
+ok   incident contains 'Tue, 17 Nov 2026 13:41:50'
+ok   pod m2xkp killed after 223 min needs a 4.1 MiB burst
+ok   pod 9tq4c killed after 219 min needs a 4.6 MiB burst
+ok   pod hv7zd killed after 242 min needs a 2.0 MiB burst
+ok   pod w5n2r killed after 231 min needs a 3.2 MiB burst
+ok   pod c8kfl killed after 227 min needs a 3.6 MiB burst
+ok   restarts across pods sum to 23 (alert text)
+ok   heap peak 2302 = 64% of 3584
+ok   heap peak 2311 = 64% of 3584
+ok   heap peak 2296 = 64% of 3584
+ok   heap peak 2318 = 65% of 3584
+ok   heap peak 2289 = 64% of 3584
+ok   dmesg usage and limit 4194304 kB = 4,096 MiB
+ok   anon + file + page tables fit inside the limit
+ok   more than 99% of the killed process memory is anonymous
+ok   cgroup memory.max = 4294967296 bytes
+ok   new container at 13:44:39 (age 2.78 min) has working set 3822 MiB
+ok   memory.current = 3843 MiB
+ok   memory.stat anon = 3797 MiB
+ok   memory.stat file = 37 MiB
+ok   incident contains 'inactive_file 22020096'
+ok   memory.events oom_kill = 5 = Restart Count of the pod
+ok   memory.events max equals the dmesg failcnt (same pod cgroup)
+ok   incident contains 'Restart Count:  5'
+ok   node memory requests 71%, limits 85%
+ok   node cpu requests 67%, limits 88%
+ok   kubectl top 57% memory, 39% cpu
+ok   node-b-07 requests rise to 75% after the 5Gi change: it still fits
+ok   APM alert: +142 MiB = 3.6% over 3 h 25 min
+ok   incident contains '+142 MiB (+3.6%)'
+ok   raise-limit: plateau 4,107 MiB, 1,013 MiB below 5,120
+ok   after-raise-limit points [(0.5, 3999), (1, 4038), (2, 4071), (4, 4094), (6, 4102), (8, 4105), (12, 4107)]
+ok   after-rollback points [(0.5, 3991), (1, 4021), (2, 4041), (4, 4050), (6, 4052), (8, 4053), (12, 4054)]
+ok   lower-heap: GC structures 86 MB, plateau 3048 MiB
+ok   lower-heap leaves 1,048 MiB headroom
+ok   allocation rate 80.9 MiB/s from the GC log
+ok   young GC every 16.7 s now, 14.6 s with 2,560 MiB
+ok   after-lower-heap working set at 1 h = 2979
+ok   after-lower-heap working set at 4 h = 3035
+ok   after-lower-heap working set at 12 h = 3048
+ok   raise-xmx: killed 3.84 min after each start
+ok   3,840 + 338 MiB > 4,096 (hypothesis text)
+statement-export-5f8c6b7d94-4kq2m   0/1     CrashLoopBackOff   6 (108s ago)    30m
+statement-export-5f8c6b7d94-b7xwd   0/1     CrashLoopBackOff   6 (36s ago)     29m
+statement-export-5f8c6b7d94-n9c5t   1/1     Running            5 (5m54s ago)   28m
+statement-export-5f8c6b7d94-r2hvl   1/1     Running            5 (4m42s ago)   26m
+statement-export-5f8c6b7d94-z6pfj   0/1     Running            5 (3m30s ago)   25m
+ok   raise-xmx: 6 or 5 restarts per pod 30 min into the rollout
+ok   after-raise-xmx row: statement-export-5f8c6b7d94-4kq2m   0/1     CrashLoopBackOff   6 (108s ago)    30m
+ok   after-raise-xmx row: statement-export-5f8c6b7d94-b7xwd   0/1     CrashLoopBackOff   6 (36s ago)     29m
+ok   after-raise-xmx row: statement-export-5f8c6b7d94-n9c5t   1/1     Running            5 (5m54s ago)   28m
+ok   after-raise-xmx row: statement-export-5f8c6b7d94-r2hvl   1/1     Running            5 (4m42s ago)   26m
+ok   after-raise-xmx row: statement-export-5f8c6b7d94-z6pfj   0/1     Running            5 (3m30s ago)   25m
+ok   4kq2m last run 230 s = modelled 230 s
+ok   incident contains 'Started:      Tue, 17 Nov 2026 14:32:43 +0000'
+ok   incident contains 'Finished:     Tue, 17 Nov 2026 14:36:33 +0000'
+ok   MaxRAMPercentage=95 leaves about 205 MiB
+ok   current heap is 87.5% of the limit; a 60-75% start point gives 2,458-3,072 MiB
+ok   incident contains 'the restart alert needs 23 restarts in 24 hours'
+ok   restart alert threshold (23 in 24 h) is the count at which it fired
+ok   docker-repro output line is in the recorded transcript: maxHeap=61 MiB
+ok   docker-repro output line is in the recorded transcript: direct allocated 64 MiB
+ok   docker-repro output line is in the recorded transcript: direct allocated 128 MiB
+ok   docker-repro output line is in the recorded transcript: direct allocated 192 MiB
+ok   docker-repro output line is in the recorded transcript: exit status of docker run: 137
+ok   docker-repro output line is in the recorded transcript: ExitCode=137 OOMKilled=true
+ok   docker-repro output line is in the recorded transcript: maxHeap=61 MiB
+ok   docker-repro output line is in the recorded transcript: Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+ok   docker-repro output line is in the recorded transcript: ExitCode=1 OOMKilled=false
+ok   docker-repro output line is in the recorded transcript: Runtime.maxMemory=371 MiB
+ok   docker-repro output line is in the recorded transcript: VM.maxDirectMemory=371 MiB
+ok   docker-repro output line is in the recorded transcript: Runtime.maxMemory=384 MiB
+ok   docker-repro output line is in the recorded transcript: VM.maxDirectMemory=384 MiB
+ok   docker-repro output line is in the recorded transcript: Runtime.maxMemory=341 MiB
+ok   docker-repro output line is in the recorded transcript: VM.maxDirectMemory=341 MiB
+ok   observed default direct-memory cap with UseSerialGC: 371 MiB
+ok   observed default direct-memory cap with UseG1GC: 384 MiB
+ok   observed default direct-memory cap with UseParallelGC: 341 MiB
+ok   with G1 the default direct-memory cap equals -Xmx (384 MiB); the incident runs G1 with -Xmx3584m
+ok   incident contains 'with G1, as here, that equals -Xmx, 3,584 MiB'
+
+all 99 checks passed

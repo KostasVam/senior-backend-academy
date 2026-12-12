@@ -35,7 +35,7 @@ export default defineIncident({
 
   timeline: [
     { at: 'Mon 14:30', text: 'statement-export 5.2.0 deployed (rolling). No alerts.' },
-    { at: 'Mon 18:22', text: 'First container restart (pod m2xkp). Four more pods follow during the evening. Nobody is paged; the restart alert needs 20 restarts in 24 hours.' },
+    { at: 'Mon 18:22', text: 'First container restart (pod m2xkp). Four more pods follow during the evening. Nobody is paged; the restart alert needs 23 restarts in 24 hours.' },
     { at: 'Tue 09:10', text: 'Support reports statements arriving late. A developer checks the heap dashboard, sees 25 to 65% usage, and concludes that memory is fine.' },
     { at: 'Tue 13:41', text: 'Pod m2xkp restarts for the fifth time.' },
     { at: 'Tue 13:44', text: 'Restart alert fires at 23 restarts. On-call engineer paged.' },
@@ -44,7 +44,7 @@ export default defineIncident({
   evidence: [
     {
       category: 'resources',
-      caption: 'Output of `kubectl describe pod` for one of the five pods at 13:44:39 (excerpt; environment and volumes omitted).',
+      caption: 'Output of `kubectl describe pod` for one of the five pods at 13:44:39 (excerpt; environment and volumes omitted). Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'describe-pod',
         kind: 'code',
@@ -94,7 +94,7 @@ export default defineIncident({
     },
     {
       category: 'logs',
-      caption: 'End of the log of the previous container of the same pod, a search of that log, and the heap dump directory.',
+      caption: 'End of the log of the previous container of the same pod, a search of that log, and the heap dump directory. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'previous-log',
         kind: 'code',
@@ -119,7 +119,7 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'Memory of the previous container of pod m2xkp over its whole life, 09:58 to 13:41: cgroup working set, the limit, and JVM heap metrics.',
+      caption: 'Memory of the previous container of pod m2xkp over its whole life, 09:58 to 13:41: cgroup working set, the limit, and JVM heap metrics. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'memory-series',
         kind: 'series',
@@ -129,7 +129,7 @@ export default defineIncident({
         series: [
           {
             name: 'container_memory_working_set_bytes',
-            points: [[1, 3790], [10, 3949], [30, 3985], [60, 4012], [90, 4031], [120, 4047], [150, 4062], [180, 4076], [215, 4091], [223, 4096]],
+            points: [[1, 3790], [10, 3949], [30, 3999], [60, 4038], [90, 4059], [120, 4071], [150, 4080], [180, 4086], [215, 4091], [223, 4096]],
           },
           { name: 'Memory limit', points: [[0, 4096], [223, 4096]] },
           {
@@ -146,7 +146,7 @@ export default defineIncident({
     },
     {
       category: 'logs',
-      caption: 'Kernel log of node-b-07 around 13:41:50.',
+      caption: 'Kernel log of node-b-07 around 13:41:50. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'node-dmesg',
         kind: 'code',
@@ -162,7 +162,7 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'Committed memory by Native Memory Tracking category (`jcmd 1 VM.native_memory summary scale=MB`) on pod m2xkp at two moments, and a saved summary from the previous release.',
+      caption: 'Committed memory by Native Memory Tracking category (`jcmd 1 VM.native_memory summary scale=MB`) on pod m2xkp at two moments, and a saved summary from the previous release. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'nmt-summary',
         kind: 'table',
@@ -193,7 +193,7 @@ export default defineIncident({
     },
     {
       category: 'config',
-      caption: 'The Deployment manifest. The resources and JVM options were last changed in March.',
+      caption: 'The Deployment manifest. The resources and JVM options were last changed in March. Exhibit label: illustrative.',
       exhibit: {
         id: 'deployment-yaml',
         kind: 'code',
@@ -237,7 +237,7 @@ export default defineIncident({
     },
     {
       category: 'logs',
-      caption: 'GC log of the previous container of pod m2xkp (first column: seconds since JVM start at 09:58:07).',
+      caption: 'GC log of the previous container of pod m2xkp (first column: seconds since JVM start at 09:58:07). Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'gc-log',
         kind: 'code',
@@ -262,7 +262,7 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'Restarts of all statement-export pods since the deployment on Monday 14:30.',
+      caption: 'Restarts of all statement-export pods since the deployment on Monday 14:30. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'restart-table',
         kind: 'table',
@@ -280,7 +280,7 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'State of node-b-07 at 13:43, and a cluster-wide search for evictions.',
+      caption: 'State of node-b-07 at 13:43, and a cluster-wide search for evictions. Exhibit label: synthetic but consistent.',
       exhibit: {
         id: 'node-status',
         kind: 'code',
@@ -318,7 +318,7 @@ export default defineIncident({
     },
     {
       category: 'deploys',
-      caption: 'Deployments and platform changes in the last four weeks.',
+      caption: 'Deployments and platform changes in the last four weeks. Exhibit label: illustrative.',
       exhibit: {
         id: 'deploy-history',
         kind: 'deploys',
@@ -331,6 +331,174 @@ export default defineIncident({
         ],
       },
     },
+    {
+      category: 'resources',
+      caption: 'cgroup v2 files of the pod-level cgroup of pod m2xkp, read on node-b-07 at 13:44:39 through a node debug pod. Exhibit label: synthetic but consistent.',
+      exhibit: {
+        id: 'cgroup-files',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Pod cgroup of statement-export-7b6d9c5f48-m2xkp on node-b-07',
+        code: code`
+          $ kubectl debug node/node-b-07 -it --image=busybox -- chroot /host sh
+          # cd /sys/fs/cgroup/kubepods.slice/kubepods-pod41c7e2b0_9a3d_4f6e_b1c2_7d50e8a9f311.slice
+          # cat memory.max
+          4294967296
+          # cat memory.current
+          4029677568
+          # cat memory.events
+          low 0
+          high 0
+          max 2391
+          oom 5
+          oom_kill 5
+          oom_group_kill 0
+          # grep -E '^(anon|file|inactive_file|active_file) ' memory.stat
+          anon 3981443072
+          file 38797312
+          inactive_file 22020096
+          active_file 16777216
+        `,
+      },
+    },
+    {
+      category: 'logs',
+      caption: 'Anomaly notification from the APM tool, posted to #billing-alerts at 13:33 and not paged. Exhibit label: synthetic but consistent.',
+      exhibit: {
+        id: 'apm-leak-alert',
+        kind: 'logs',
+        source: 'application',
+        title: 'APM anomaly detection: statement-export',
+        entries: [
+          {
+            at: '13:33:00',
+            service: 'apm-anomaly-detection',
+            level: 'WARN',
+            message: 'Possible memory leak in JVM service statement-export (pod statement-export-7b6d9c5f48-m2xkp)',
+            attrs: { rule: 'memory-growth-monotonic', window: '3h25m' },
+            detail: [
+              'Memory usage rose for 205 minutes without returning to its baseline: 3,949 MiB at 10:08, 4,091 MiB at 13:33, +142 MiB (+3.6%).',
+              'Metric: container_memory_working_set_bytes{container="app"}',
+              'Suggested action: capture a heap dump and inspect the largest retained objects.',
+            ].join('\n'),
+          },
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'A reproduction on a laptop: Temurin 21 in Docker with a 256 MiB memory limit, once growing direct buffers past the limit and once filling the heap, then the default direct-memory cap per collector. Run on 2026-12-12 with Docker 29.8.2 (cgroup v1 host). Exhibit label: observed; commands lightly edited (host directory shortened to <dir>, --add-exports option omitted), output verbatim.',
+      exhibit: {
+        id: 'docker-repro',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'docker run with --memory=256m and --memory=1g, eclipse-temurin:21-jdk (21.0.13.1+2)',
+        code: code`
+          $ docker run --name p7b-oom-direct2 --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m -XX:MaxDirectMemorySize=1g /w/NativeHog.java direct
+          maxHeap=61 MiB
+          direct allocated 64 MiB
+          direct allocated 128 MiB
+          direct allocated 192 MiB
+          exit status of docker run: 137
+          $ docker inspect p7b-oom-direct2 --format "ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}"
+          ExitCode=137 OOMKilled=true
+
+          $ docker run --name p7b-oom-heap3 --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m /w/NativeHog.java heap 2>&1 | head -2
+          maxHeap=61 MiB
+          Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+          $ docker inspect p7b-oom-heap3 --format "ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}"
+          ExitCode=1 OOMKilled=false
+
+          $ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseSerialGC -Xmx384m /w/DirectDefault.java
+          Runtime.maxMemory=371 MiB
+          VM.maxDirectMemory=371 MiB
+          $ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseG1GC -Xmx384m /w/DirectDefault.java
+          Runtime.maxMemory=384 MiB
+          VM.maxDirectMemory=384 MiB
+          $ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseParallelGC -Xmx384m /w/DirectDefault.java
+          Runtime.maxMemory=341 MiB
+          VM.maxDirectMemory=341 MiB
+        `,
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Container working set of the replacement for pod m2xkp after the rollout of 5Gi requests and limits, with the new limit. Exhibit label: derived from the incident model.',
+      exhibit: {
+        id: 'after-raise-limit',
+        kind: 'series',
+        title: 'Container memory after the limit change (pod m2xkp)',
+        xLabel: 'hours after container start',
+        unit: 'MiB',
+        measure: 'gauge',
+        description:
+          'container_memory_working_set_bytes of the app container and its memory limit, in MiB. kube_pod_container_status_restarts_total did not increase for any of the five pods in the 12 hours shown.',
+        series: [
+          { name: 'container_memory_working_set_bytes', points: [[0.5, 3999], [1, 4038], [2, 4071], [4, 4094], [6, 4102], [8, 4105], [12, 4107]] },
+          { name: 'Memory limit', points: [[0, 5120], [12, 5120]] },
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Container working set and GC statistics of pod m2xkp after the rollout of -Xms2560m -Xmx2560m with the 4Gi limit unchanged. Exhibit label: derived from the incident model.',
+      exhibit: {
+        id: 'after-lower-heap',
+        kind: 'table',
+        title: 'statement-export with a 2,560 MiB heap (pod m2xkp)',
+        columns: ['Time after start', 'Working set (MiB)', 'Memory limit (MiB)', 'Heap after young GC', 'Interval between young GCs', 'Young GC pause', 'Restarts (all pods)'],
+        rows: [
+          ['1 h', '2,979', '4,096', 'about 930 MiB', '14.6 s', '12 ms', 0],
+          ['4 h', '3,035', '4,096', 'about 930 MiB', '14.6 s', '12 ms', 0],
+          ['12 h', '3,048', '4,096', 'about 930 MiB', '14.6 s', '12 ms', 0],
+        ],
+        caption: 'Before the change young collections ran every 16.7 s at the same pause time.',
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Container working set of pod m2xkp after the rollback to 5.1.4, with the limit. Exhibit label: derived from the incident model.',
+      exhibit: {
+        id: 'after-rollback',
+        kind: 'series',
+        title: 'Container memory after the rollback (pod m2xkp)',
+        xLabel: 'hours after container start',
+        unit: 'MiB',
+        measure: 'gauge',
+        description:
+          'container_memory_working_set_bytes of the app container and its memory limit, in MiB. No container restarts in the 12 hours shown.',
+        series: [
+          { name: 'container_memory_working_set_bytes', points: [[0.5, 3991], [1, 4021], [2, 4041], [4, 4050], [6, 4052], [8, 4053], [12, 4054]] },
+          { name: 'Memory limit', points: [[0, 4096], [12, 4096]] },
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Pods of statement-export 30 minutes after the rollout of -Xmx3840m began, and the last state of one of them. Exhibit label: derived from the incident model.',
+      exhibit: {
+        id: 'after-raise-xmx',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'kubectl get pods, kubectl describe pod (excerpt)',
+        code: code`
+          $ kubectl get pods -n billing -l app=statement-export
+          NAME                                READY   STATUS             RESTARTS        AGE
+          statement-export-5f8c6b7d94-4kq2m   0/1     CrashLoopBackOff   6 (108s ago)    30m
+          statement-export-5f8c6b7d94-b7xwd   0/1     CrashLoopBackOff   6 (36s ago)     29m
+          statement-export-5f8c6b7d94-n9c5t   1/1     Running            5 (5m54s ago)   28m
+          statement-export-5f8c6b7d94-r2hvl   1/1     Running            5 (4m42s ago)   26m
+          statement-export-5f8c6b7d94-z6pfj   0/1     Running            5 (3m30s ago)   25m
+
+          $ kubectl describe pod statement-export-5f8c6b7d94-4kq2m -n billing | grep -A4 'Last State'
+              Last State:     Terminated
+                Reason:       OOMKilled
+                Exit Code:    137
+                Started:      Tue, 17 Nov 2026 14:32:43 +0000
+                Finished:     Tue, 17 Nov 2026 14:36:33 +0000
+        `,
+      },
+    },
   ],
 
   initialEvidence: ['describe-pod', 'previous-log'],
@@ -341,6 +509,7 @@ export default defineIncident({
       id: 'memory-graph',
       label: 'Plot container memory against its limit, together with the JVM heap metrics',
       costMinutes: 3,
+      kind: 'metrics',
       reveals: ['memory-series'],
       value: 'key',
       rationale: 'Puts the two views of memory side by side. The heap oscillates between 0.9 and 2.3 GiB under a maximum of 3,584 MiB, while the container sits above 3,900 MiB from its tenth minute and creeps to exactly 4,096 MiB. The thing that fills up is not the thing the heap dashboard measures.',
@@ -349,6 +518,7 @@ export default defineIncident({
       id: 'node-dmesg',
       label: 'Read the kernel log on the node at the time of the last kill',
       costMinutes: 5,
+      kind: 'logs',
       reveals: ['node-dmesg'],
       value: 'key',
       rationale: 'Shows who killed the process and under which constraint: the kernel, for the pod\'s own memory cgroup (`CONSTRAINT_MEMCG`), at usage equal to the 4,194,304 kB limit. Nearly all of it is anonymous memory of the `java` process, with 15 MB of file-backed pages. That rules out node-level memory shortage and page cache in one step.',
@@ -357,6 +527,7 @@ export default defineIncident({
       id: 'deployment',
       label: 'Read the Deployment manifest: resources and JVM options',
       costMinutes: 3,
+      kind: 'config',
       reveals: ['deployment-yaml'],
       value: 'key',
       rationale: 'The arithmetic is in the manifest: a 4,096 MiB limit and a 3,584 MiB heap that is touched completely at startup (`AlwaysPreTouch`) leave 512 MiB for everything else the JVM needs, and none of the non-heap pools is capped.',
@@ -365,14 +536,16 @@ export default defineIncident({
       id: 'nmt',
       label: 'Take a Native Memory Tracking summary on a running pod and compare it with the saved baseline',
       costMinutes: 5,
+      kind: 'other',
       reveals: ['nmt-summary'],
       value: 'key',
-      rationale: 'Breaks the non-heap memory down by owner and shows where the growth is: code cache, direct buffers, metaspace and thread stacks, 464 MB together after three and a half hours and still rising. The baseline shows that the previous release settled at 423 MB, 42 MiB below the limit.',
+      rationale: 'Breaks the non-heap memory down by owner and shows where the growth is: all non-heap memory together is 464 MB after three and a half hours and still rising, and most of the growth since the tenth minute is in code cache, direct buffers, metaspace and thread stacks. The baseline shows that the previous release settled at 423 MB, 42 MiB below the limit.',
     },
     {
       id: 'deploys',
       label: 'Review recent deployments and platform changes',
       costMinutes: 2,
+      kind: 'deploys',
       reveals: ['deploy-history'],
       value: 'supporting',
       rationale: 'The restarts began four hours after 5.2.0, which changed how uploads use threads and buffers. Worth two minutes, with the caution that the release changed no memory setting.',
@@ -381,6 +554,7 @@ export default defineIncident({
       id: 'gc-log',
       label: 'Check the GC log of the killed container for heap pressure',
       costMinutes: 4,
+      kind: 'logs',
       reveals: ['gc-log'],
       value: 'supporting',
       rationale: 'A fast way to close the heap question: every young collection returns to about 930 MB, pauses are 12 ms, and there is no Full GC in the whole log. The heap was healthy until the last second.',
@@ -389,6 +563,7 @@ export default defineIncident({
       id: 'restarts',
       label: 'Compare restarts across all pods and nodes',
       costMinutes: 3,
+      kind: 'metrics',
       reveals: ['restart-table'],
       value: 'supporting',
       rationale: 'All five pods, on five different nodes, die after similar lifetimes with the heap at most 65% full. A problem that follows the workload across nodes belongs to the workload.',
@@ -397,6 +572,7 @@ export default defineIncident({
       id: 'node-status',
       label: 'Check the node for memory pressure and noisy neighbours',
       costMinutes: 5,
+      kind: 'metrics',
       reveals: ['node-status'],
       value: 'low',
       rationale: 'The node is at 57% memory, reports no pressure, and nothing was evicted. A Guaranteed pod killed inside its own cgroup is not a victim of its neighbours; the kernel log already says so.',
@@ -405,6 +581,7 @@ export default defineIncident({
       id: 'heap-dump',
       label: 'Take a heap dump of a running pod and analyse it for a leak',
       costMinutes: 12,
+      kind: 'other',
       reveals: [],
       value: 'misleading',
       rationale: 'The dump stops the JVM for many seconds and shows about 0.9 GiB of ordinary live objects. Nothing in the evidence points into the heap: no OutOfMemoryError, no automatic heap dump, and the kill came from outside the JVM. It is the most expensive way to learn nothing.',
@@ -413,9 +590,38 @@ export default defineIncident({
       id: 'raise-xmx',
       label: 'Raise -Xmx on one pod and see whether it survives longer',
       costMinutes: 8,
+      kind: 'config',
       reveals: [],
       value: 'misleading',
       rationale: '"Out of memory, so give Java more memory" is the reflex, and here it is backwards. The canary with a 3,840 MiB heap is killed within minutes of starting, because the heap now takes even more of the same 4,096 MiB.',
+    },
+    {
+      id: 'cgroup-files',
+      label: 'Read the memory files of the pod cgroup on the node (memory.max, memory.events, memory.stat)',
+      costMinutes: 4,
+      kind: 'limits',
+      reveals: ['cgroup-files'],
+      value: 'supporting',
+      substitutes: 'node-dmesg',
+      rationale: 'Another route to what the kernel log says. `memory.max` is the 4Gi limit in bytes, `memory.events` counts five `oom_kill` events in this pod cgroup, the same as the restart count, and `memory.stat` shows that the memory of the current replacement container is almost all anonymous rather than page cache. The pod-level cgroup outlives container restarts, so the `memory.events` counters cover all five kills; `memory.current` and `memory.stat` describe only the container running now.',
+    },
+    {
+      id: 'apm-alert',
+      label: 'Open the APM anomaly notification about a possible memory leak',
+      costMinutes: 2,
+      kind: 'metrics',
+      reveals: ['apm-leak-alert'],
+      value: 'low',
+      rationale: 'It looks like a lead and points the wrong way. The rule watches container working set, which includes the pre-touched heap and all native memory, and its suggested heap dump would examine the one part of the process that is not growing. The growth figure it quotes is already on the memory graph.',
+    },
+    {
+      id: 'local-repro',
+      label: 'Reproduce a container memory kill locally with Docker and a small Java program',
+      costMinutes: 10,
+      kind: 'other',
+      reveals: ['docker-repro'],
+      value: 'low',
+      rationale: 'Instructive and real: native growth past `--memory` ends in exit code 137 and `OOMKilled=true` with no Java error, while heap exhaustion ends in `OutOfMemoryError` and exit code 1. It proves the general mechanism, which the kernel log already proves for this pod, and costs a third of the budget during an outage.',
     },
   ],
 
@@ -465,36 +671,52 @@ export default defineIncident({
       text: 'Raise the memory request and limit to 5Gi, leaving the heap at 3,584 MiB',
       effect: 'resolves',
       why: 'Gives the non-heap memory 1,536 MiB instead of 512. The nodes have room (71% of allocatable memory requested on node-b-07), and with requests equal to limits the pods stay Guaranteed. One rolling update, no behavioural change in the JVM.',
+      consequence:
+        'The rolling update replaces the five pods with 5Gi requests and limits; they keep the Guaranteed QoS class and fit on their nodes (node-b-07 goes from 71% to 75% of allocatable memory requested). Working set follows the same curve as before, passes 4,096 MiB after about four hours and levels off at about 4,107 MiB, roughly 1,000 MiB below the new limit. No container restarts in the following 12 hours, and the export backlog starts to drain.',
+      evidence: ['after-raise-limit'],
     },
     {
       id: 'lower-heap',
       text: 'Lower the heap to -Xms2560m -Xmx2560m and keep the 4Gi limit',
       effect: 'resolves',
       why: 'The live set is about 0.9 GiB and the heap peaks at 2.3 GiB only because G1 lets the young generation grow. With 2,560 MiB the JVM collects somewhat more often and the container gains 1 GiB of headroom without asking the cluster for anything.',
+      consequence:
+        'The rolling update restarts the pods with a 2,560 MiB heap. Working set levels off at about 3,048 MiB, some 1,050 MiB below the unchanged 4Gi limit. Young collections run every 14.6 s instead of every 16.7 s, with the same 12 ms pauses and the same heap after collection. No container restarts in the following 12 hours.',
+      evidence: ['after-lower-heap'],
     },
     {
       id: 'rollback',
       text: 'Roll back to 5.1.4',
       effect: 'reduces',
       why: 'Stops the kills for now, because 5.1.4 settles at about 4,054 MiB. It puts the service back 42 MiB from the limit, where it had been all along without anyone knowing, and it gives up the upload change.',
+      consequence:
+        'The pods run 5.1.4 again with 8 parallel uploads. Working set levels off at about 4,054 MiB, 42 MiB below the limit, and no container restarts in the following 12 hours.',
+      evidence: ['after-rollback'],
     },
     {
       id: 'raise-xmx',
       text: 'Raise -Xmx to 3840m so that Java has more memory',
       effect: 'harmful',
       why: 'With `AlwaysPreTouch` the JVM touches 3,840 MiB at startup. Add the 338 MB of non-heap memory it needs within ten minutes and the total exceeds 4,096 MiB: the pods are killed during or shortly after startup and go into CrashLoopBackOff.',
+      consequence:
+        'The new pods start, pass their readiness checks, and are OOMKilled with exit code 137 about four minutes after each start. Thirty minutes into the rollout every pod has restarted five or six times, two are in CrashLoopBackOff, and the export backlog grows faster than before.',
+      evidence: ['after-raise-xmx'],
     },
     {
       id: 'remove-limit',
       text: 'Remove the memory limit so that the container cannot be OOM-killed',
       effect: 'harmful',
-      why: 'The pod drops out of the Guaranteed class and its memory becomes unbounded, including direct buffers, whose default cap equals the heap size. When the node itself runs short, the kubelet evicts pods and the kernel kills processes across tenants. A contained problem becomes a shared one.',
+      why: 'The pod drops out of the Guaranteed class and its memory becomes unbounded, including direct buffers, whose default cap is `Runtime.maxMemory()`: with G1, as here, that equals -Xmx, 3,584 MiB (checked on Temurin 21; Serial and Parallel report slightly less). When the node itself runs short, the kubelet evicts pods and the kernel kills processes across tenants. A contained problem becomes a shared one.',
+      consequence:
+        'After the rollout the pods run with a 4Gi request and no limit, in the Burstable QoS class. No kills follow in the next hours: working set passes 4,096 MiB and levels off at about 4,107 MiB. The scheduler still places the pods by their 4Gi request, and nothing bounds the process if direct memory or metaspace keeps growing.',
     },
     {
       id: 'move-nodes',
       text: 'Cordon the affected nodes and reschedule the pods elsewhere',
       effect: 'neutral',
       why: 'The limit and the JVM options travel with the pod. The five pods already fail identically on five nodes.',
+      consequence:
+        'The pods are rescheduled onto other nodes and start fresh. Their working set climbs along the same curve, and the first of them is OOMKilled about three and a half hours later.',
     },
   ],
 
@@ -527,7 +749,7 @@ export default defineIncident({
       id: 'double-limit',
       text: 'Set the limit to 8Gi and leave everything else as it is',
       quality: 'cosmetic',
-      why: 'The kills stop, at twice the reserved memory per pod and with no more understanding than before. Direct memory is still allowed to grow to the size of the heap, and nobody knows what the process actually needs.',
+      why: 'The kills stop, at twice the reserved memory per pod and with no more understanding than before. Direct memory is still allowed to grow to the size of the heap (with G1 the default cap equals -Xmx when `MaxDirectMemorySize` is unset), and nobody knows what the process actually needs.',
     },
     {
       id: 'max-ram-percentage',
@@ -563,5 +785,140 @@ export default defineIncident({
     { title: 'Java SE 21 HotSpot Virtual Machine Guide: Native Memory Tracking', url: 'https://docs.oracle.com/en/java/javase/21/vm/native-memory-tracking.html', kind: 'official' },
     { title: 'The java Command (MaxRAMPercentage, MaxDirectMemorySize, AlwaysPreTouch)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html', kind: 'official' },
   ],
-  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  lab: {
+    startingHypotheses: [
+      'There is a memory leak in the Java heap.',
+      'The node runs short of memory and Kubernetes kills or evicts the pod to protect it.',
+      'The heap is too small for the export batches the service now handles.',
+      'Release 5.2.0 changed how much memory the service uses outside the heap.',
+      'The JVM ignores the container limit and sizes itself from the 32 GB node.',
+    ],
+    misleading: [
+      {
+        exhibit: 'memory-series',
+        explanation:
+          'Working set climbs for hours and never comes down, which is the shape people associate with a leak. The heap on the same graph is a steady sawtooth that returns to about 930 MB after every collection. The rising line is native memory warming up (code cache, buffer pools, threads) towards a level that happens to be about 11 MiB above the limit.',
+      },
+      {
+        exhibit: 'apm-leak-alert',
+        explanation:
+          'The notification says "possible memory leak in JVM service" and recommends a heap dump. Its rule watches container working set, which includes the pre-touched 3,584 MiB heap and every native allocation, so it cannot tell heap growth from native growth. The heap metrics and the GC log show no heap growth at all.',
+      },
+      {
+        exhibit: 'node-status',
+        explanation:
+          'The node has 71% of its allocatable memory requested and 85% committed as limits, which reads like a crowded node. Requests are reservations used for scheduling, not usage: actual usage is 57%, there is no memory pressure, and the kernel killed the process inside its own pod cgroup.',
+      },
+    ],
+    recovery: {
+      signals:
+        'Watch `kube_pod_container_status_restarts_total` for all five pods for longer than the longest previous container lifetime (4 h 02 min), ideally a full day, because a restarted pod looks healthy for hours. Watch `container_memory_working_set_bytes` against the limit until it levels off, and state the margin (for example, below 90% of the limit). On the node, the pod cgroup `memory.events` `oom_kill` counter must stay where it is. The heap after collection should stay at about 930 MB, and the export backlog should fall to zero.',
+      rootCause:
+        'A larger limit or a smaller heap restores headroom, and done from a measured budget that is the correction of the sizing error. It is not complete while the non-heap pools stay uncapped: direct memory may still grow to the size of the heap and metaspace is unbounded, so the next library or concurrency change is again discovered by the kernel. The rollback only returns to the 42 MiB margin that 5.1.4 always had. The root cause is gone when the limit is derived from heap plus measured non-heap plus margin, the pools are capped, and working set is alerted on relative to the limit.',
+    },
+    rubric: {
+      evidence: [
+        {
+          id: 'lab-kill-source',
+          text: 'Establishes who killed the process from exit code 137, `Reason: OOMKilled` and the kernel log or `memory.events`, not from the application log',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-two-views',
+          text: 'Puts container working set against the limit and the heap metrics on one timeline',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-nmt-baseline',
+          text: 'Quantifies non-heap memory with Native Memory Tracking and compares it with the previous release',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-node-requests',
+          text: 'Checks node conditions and evictions, and separates requested memory (scheduling) from used memory',
+          weight: 1,
+          level: 'senior',
+        },
+      ],
+      reasoning: [
+        {
+          id: 'lab-two-ooms',
+          text: 'Distinguishes an `OutOfMemoryError` thrown by the JVM at its heap limit from a SIGKILL by the cgroup OOM killer at the container limit (exit 137, no Java error, no dump)',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-budget-arithmetic',
+          text: 'Does the budget arithmetic: 4,096 - 3,584 = 512 MiB against about 500 MiB of non-heap and untracked memory once warmed up',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-flat-heap',
+          text: 'Explains why a flat heap under a rising working set rules out a heap leak, and why the APM leak notification cannot tell the two apart',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-ram-percentage',
+          text: 'Explains that container support and `MaxRAMPercentage` size only the heap from the limit, leaving the rest of the limit for metaspace, code cache, thread stacks, direct buffers and the allocator',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-predict',
+          text: 'Predicts the effect of a change on working set before applying it, for example that a 3,840 MiB pre-touched heap is killed within minutes',
+          weight: 1,
+          level: 'staff',
+        },
+      ],
+      recovery: [
+        {
+          id: 'lab-restore-headroom',
+          text: 'Restores headroom with a larger limit or a smaller heap and states the resulting margin',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-verify-lifetime',
+          text: 'Verifies for longer than the longest previous container lifetime, using restarts, working set against the limit and `oom_kill`',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-keep-guaranteed',
+          text: 'Keeps requests equal to limits so the pods stay Guaranteed, and checks that the nodes can fit the larger request',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-reject-xmx-unlimited',
+          text: 'Rejects raising `-Xmx` and removing the limit, with the reason for each',
+          weight: 1,
+          level: 'senior',
+        },
+      ],
+    },
+    postmortem: {
+      contributing:
+        '- The memory limit was derived from the heap alone: 512 MiB above a pre-touched heap for a process that needs about 500 MiB outside it. Release 5.1.4 had run at 99% of the limit for months.\n- No non-heap pool was capped, so native growth was discovered by the kernel instead of failing visibly inside the JVM.\n- The only memory dashboard showed the heap; nothing showed working set against the limit.\n- Release 5.2.0 raised upload concurrency from 8 to 64 with a new Netty-based client and was not soak-tested under the production limit.\n- The restart alert needed 23 restarts in 24 hours, and the first responder read the heap dashboard and concluded that memory was fine.',
+      detection:
+        'The first kill was on Monday at 18:22; the page came on Tuesday at 13:44, 19 h 22 min later, when the restart count reached 23. An alert on working set at 90% of the limit would have fired on 5.1.4 long before the release, and an alert on any `OOMKilled` termination would have paged on Monday evening. The APM leak notification at 13:33 fired on the right metric but pointed at the heap.',
+      actions:
+        '- Size the container from a memory budget (heap, measured non-heap, margin) and cap direct memory, metaspace, code cache and thread counts.\n- Alert on working set relative to the limit and on any `OOMKilled` termination; chart working set next to the heap.\n- Keep Native Memory Tracking in summary mode and compare a baseline per release in a soak test under production limits.\n- Bound the upload client: direct memory, event-loop threads, concurrency.\n- Runbook: for exit code 137 with `OOMKilled`, check working set against the limit and the kernel log before looking at the heap.',
+    },
+  },
+  review: {
+    status: 'reviewed',
+    method: 'docs',
+    on: '2026-12-12',
+    by: 'second-model',
+    checks: ['claims', 'references'],
+    fingerprint: '1455938de4745df1',
+    limitations:
+      'Enrichment (P7B.3) reviewed by an independent model against JDK 21, Kubernetes and cgroup v2 docs; Docker reproduction (exit 137, OOMKilled; per-GC direct-memory caps) observed locally; cgroup v2 file contents synthetic (host is cgroup v1); findings applied and re-reviewed. No human review.',
+  },
 })

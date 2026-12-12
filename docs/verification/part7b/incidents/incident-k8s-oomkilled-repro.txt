@@ -1,0 +1,98 @@
+# Transcript notes (added afterwards): the line for section A was corrected to the command that actually ran
+# (both java invocations inside the container, through sh -c); the docker inspect command lines in sections D
+# were run as shown but were not echoed in the original capture. <dir> is the host directory holding the two
+# Java files in incident-k8s-oomkilled-repro/. Section B used the default collector, which is Serial in a
+# 1 GiB container; see B2 for G1 and Parallel.
+
+$ docker image inspect eclipse-temurin:21-jdk --format {{index .RepoDigests 0}}
+eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d
+$ docker info --format "{{.ServerVersion}} cgroup v{{.CgroupVersion}}"
+29.8.2 cgroup v1
+
+### A. container awareness: --memory=1g, no heap flags
+$ docker run --rm --memory=1g eclipse-temurin:21-jdk sh -c 'java -version 2>&1; java -XX:+PrintFlagsFinal -version 2>/dev/null | grep -E " (MaxHeapSize|MaxRAMPercentage|UseContainerSupport|MaxDirectMemorySize|ThreadStackSize|ReservedCodeCacheSize|MaxMetaspaceSize) "'
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+ uint64_t MaxDirectMemorySize                      = 0                                         {product} {default}
+   size_t MaxHeapSize                              = 268435456                                 {product} {ergonomic}
+   size_t MaxMetaspaceSize                         = 18446744073709551615                      {product} {default}
+   double MaxRAMPercentage                         = 25.000000                                 {product} {default}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     intx ThreadStackSize                          = 1024                                   {pd product} {default}
+     bool UseContainerSupport                      = true                                      {product} {default}
+$ docker run --rm --memory=1g eclipse-temurin:21-jdk java -XshowSettings:system -version (Operating System Metrics excerpt)
+    Provider: cgroupv1
+    Effective CPU Count: 6
+    Memory Limit: 1.00G
+
+### B. default direct-memory cap equals Runtime.maxMemory()
+$ docker run --rm --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -Xmx384m --add-exports java.base/jdk.internal.misc=ALL-UNNAMED /w/DirectDefault.java
+Runtime.maxMemory=371 MiB
+VM.maxDirectMemory=371 MiB
+
+### C. native (direct buffer) growth past the container limit: heap flat
+$ docker run --name p7b-oom-direct --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m -XX:MaxDirectMemorySize=1g /w/NativeHog.java direct
+maxHeap=61 MiB
+direct allocated 64 MiB
+direct allocated 128 MiB
+direct allocated 192 MiB
+exit status of docker run: 137
+$ docker inspect p7b-oom-direct --format "ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} Error={{.State.Error}}"
+ExitCode=137 OOMKilled=true Error=
+(container p7b-oom-direct removed)
+
+### D. Java heap exhaustion inside the same limit: OutOfMemoryError, not a kill
+$ docker run --name p7b-oom-heap --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m /w/NativeHog.java heap
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007f5464031000.invokeStatic(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007f5464149400.invoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.Invokers$Holder.invokeExact_MT(Invokers$Holder)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(DirectMethodHandleAccessor.java:154)
+exit status of docker run: 1
+$ docker inspect p7b-oom-heap --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}'
+ExitCode=1 OOMKilled=false
+(container p7b-oom-heap removed)
+### D (re-run, first lines and the error line)
+$ docker run --name p7b-oom-heap2 --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m /w/NativeHog.java heap | grep -E "maxHeap|allocated|Error"
+maxHeap=61 MiB
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+$ docker inspect p7b-oom-heap2 --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}'
+ExitCode=1 OOMKilled=false
+(container p7b-oom-heap2 removed)
+$ docker ps -a --filter name=p7b-oom --format {{.Names}}
+(none left)
+
+### B2. direct-memory cap per collector (-Xmx384m, --memory=1g; the default in a 1 GiB container is Serial)
+$ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseSerialGC -Xmx384m --add-exports java.base/jdk.internal.misc=ALL-UNNAMED /w/DirectDefault.java
+Runtime.maxMemory=371 MiB
+VM.maxDirectMemory=371 MiB
+(container p7b-oom-cap removed)
+$ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseG1GC -Xmx384m --add-exports java.base/jdk.internal.misc=ALL-UNNAMED /w/DirectDefault.java
+Runtime.maxMemory=384 MiB
+VM.maxDirectMemory=384 MiB
+(container p7b-oom-cap removed)
+$ docker run --name p7b-oom-cap --memory=1g -v <dir>:/w eclipse-temurin:21-jdk java -XX:+UseParallelGC -Xmx384m --add-exports java.base/jdk.internal.misc=ALL-UNNAMED /w/DirectDefault.java
+Runtime.maxMemory=341 MiB
+VM.maxDirectMemory=341 MiB
+(container p7b-oom-cap removed)
+
+### C2. re-run of C, verbatim: native growth past the limit, then docker inspect
+$ docker run --name p7b-oom-direct2 --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m -XX:MaxDirectMemorySize=1g /w/NativeHog.java direct
+maxHeap=61 MiB
+direct allocated 64 MiB
+direct allocated 128 MiB
+direct allocated 192 MiB
+exit status of docker run: 137
+$ docker inspect p7b-oom-direct2 --format "ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}"
+ExitCode=137 OOMKilled=true
+(container p7b-oom-direct2 removed)
+
+### D2. re-run of D, verbatim: heap exhaustion, then docker inspect
+$ docker run --name p7b-oom-heap3 --memory=256m --memory-swap=256m -v <dir>:/w eclipse-temurin:21-jdk java -Xms64m -Xmx64m /w/NativeHog.java heap 2>&1 | head -2
+maxHeap=61 MiB
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+$ docker inspect p7b-oom-heap3 --format "ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}"
+ExitCode=1 OOMKilled=false
+(container p7b-oom-heap3 removed)
+$ docker ps -a --filter name=p7b-oom --format {{.Names}}
+(none left)

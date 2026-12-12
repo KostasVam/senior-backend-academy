@@ -102,8 +102,7 @@
    "studio": 4
   },
   "incidents": {
-   "lab": 4,
-   "standard": 6
+   "lab": 10
   }
  },
  "entries": [
@@ -3924,9 +3923,9 @@
    "module": "spring-hibernate",
    "subtopic": "jpa-persistence",
    "difficulty": "intermediate",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 2,
    "concepts": []
   },
@@ -3937,9 +3936,9 @@
    "module": "spring-hibernate",
    "subtopic": "web-cloud",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "verified/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
     "cascading-failure",
@@ -3970,9 +3969,9 @@
    "module": "infrastructure",
    "subtopic": "kubernetes",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
     "jvm-memory-areas"
@@ -4000,9 +3999,9 @@
    "module": "kafka",
    "subtopic": "consumers",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
     "consumer-groups-offsets"
@@ -4015,9 +4014,9 @@
    "module": "distributed-systems",
    "subtopic": "transactions-messaging",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
     "transactional-outbox"
@@ -4045,9 +4044,9 @@
    "module": "redis-caching",
    "subtopic": "caching-patterns",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "lab",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": []
   },

@@ -15,6 +15,7 @@ import {
   TrackSchema,
   type ArchGraph,
   type Exhibit,
+  type IncidentLeadership,
   type ModuleId,
   type Question,
 } from '@/domain/content/schema'
@@ -160,6 +161,80 @@ function checkRubricIds(rubric: readonly { id: string }[], where: string, label:
   for (const id of duplicates(rubric.map((r) => r.id))) {
     add({ level: 'error', where, message: `${label}: duplicate rubric id "${id}"` })
   }
+}
+
+/** Minimum sizes of an incident's leadership block: enough for a meaningful rehearsal. */
+export const LEADERSHIP_MINIMUMS = {
+  roles: 4,
+  stakeholders: 3,
+  impactData: 3,
+  escalation: 1,
+  referenceUpdates: 2,
+  referenceAudiences: 2,
+  assumptions: 2,
+  rubric: 4,
+} as const
+/** Roles every leadership block must describe. */
+export const LEADERSHIP_REQUIRED_ROLES = ['incident-commander', 'operations-lead', 'communications-lead'] as const
+
+/**
+ * Rules for the optional leadership block of an incident, beside the `lab` rules. The schema
+ * already rejects empty strings and over-long text; this checks counts, ids and references.
+ */
+export function checkLeadership(
+  where: string,
+  lead: IncidentLeadership,
+  exhibitIds: ReadonlySet<string>,
+  add: (f: Finding) => void,
+) {
+  const error = (message: string) => add({ level: 'error', where, message: `leadership: ${message}` })
+  const min = LEADERSHIP_MINIMUMS
+  const atLeast = (count: number, need: number, what: string) => {
+    if (count < need) error(`needs at least ${need} ${what} (has ${count})`)
+  }
+  atLeast(lead.roles.length, min.roles, 'roles')
+  for (const r of duplicates(lead.roles.map((x) => x.role))) error(`role "${r}" is described twice`)
+  for (const r of LEADERSHIP_REQUIRED_ROLES)
+    if (!lead.roles.some((x) => x.role === r)) error(`the role "${r}" must be described`)
+  for (const x of lead.roles) {
+    for (const t of duplicates(x.responsibilities.map((v) => v.toLowerCase())))
+      error(`role "${x.role}" lists the responsibility "${t}" twice`)
+    for (const t of duplicates(x.constraints.map((v) => v.toLowerCase())))
+      error(`role "${x.role}" lists the constraint "${t}" twice`)
+  }
+
+  atLeast(lead.stakeholders.length, min.stakeholders, 'stakeholder audiences')
+  for (const a of duplicates(lead.stakeholders.map((x) => x.audience))) error(`audience "${a}" is listed twice`)
+
+  atLeast(lead.impactData.length, min.impactData, 'impact facts')
+  for (const id of duplicates(lead.impactData.map((x) => x.id))) error(`duplicate impact fact id "${id}"`)
+  for (const x of lead.impactData)
+    if (x.exhibit && !exhibitIds.has(x.exhibit)) error(`impact fact "${x.id}" cites unknown exhibit "${x.exhibit}"`)
+
+  for (const id of duplicates(lead.priorities.options.map((x) => x.id))) error(`duplicate priority option id "${id}"`)
+
+  atLeast(lead.escalation.length, min.escalation, 'escalation rules')
+
+  atLeast(lead.referenceUpdates.length, min.referenceUpdates, 'reference updates')
+  for (const id of duplicates(lead.referenceUpdates.map((x) => x.id))) error(`duplicate reference update id "${id}"`)
+  const audiences = new Set(lead.stakeholders.map((x) => x.audience))
+  for (const u of lead.referenceUpdates)
+    if (!audiences.has(u.audience))
+      error(`reference update "${u.id}" is for "${u.audience}", which is not a listed stakeholder`)
+  atLeast(
+    new Set(lead.referenceUpdates.map((x) => x.audience)).size,
+    min.referenceAudiences,
+    'audiences in the reference updates',
+  )
+
+  for (const id of duplicates(lead.referenceImpact.estimates.map((x) => x.id)))
+    error(`duplicate impact estimate id "${id}"`)
+  for (const e of lead.referenceImpact.estimates)
+    if (e.low > e.high) error(`impact estimate "${e.id}" has a low value above its high value`)
+  atLeast(lead.referenceImpact.assumptions.length, min.assumptions, 'impact assumptions')
+
+  atLeast(lead.rubric.length, min.rubric, 'self-assessment criteria')
+  for (const id of duplicates(lead.rubric.map((x) => x.id))) error(`duplicate rubric id "${id}"`)
 }
 
 const CODE_CHECKS = ['compiled', 'executed', 'output'] as const
@@ -540,6 +615,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
       for (const m of inc.mitigations)
         if (m.evidence?.length) error(`mitigation "${m.id}" reveals evidence, but the incident has no lab block`)
     }
+    if (inc.leadership) checkLeadership(inc.id, inc.leadership, exhibitIds, add)
     if (!inc.steps.some((s) => s.value === 'key')) error('needs at least one key diagnostic step')
     if (!inc.steps.some((s) => s.value === 'low' || s.value === 'misleading'))
       error('needs at least one low-value or misleading step')

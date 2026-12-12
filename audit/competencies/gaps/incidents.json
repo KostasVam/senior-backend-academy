@@ -54,14 +54,17 @@
     ],
     "proposal": "Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "acceptance": "At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.",
     "verification": "Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen.",
     "complexity": "medium",
     "limitations": "Leadership competence cannot be observed; the exercise rehearses written artefacts only.",
     "confidence": "inspected",
-    "statusNote": "Confirmed at the Part 7B baseline audit."
+    "statusNote": "P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Piloted on incident-retry-storm-cascade only; the owner requires substance on at least three incidents, which remains for the new incidents in P7B.4/P7B.5. Rehearsal is not evidence of professional leadership.",
+    "delivered": [
+      "incident:incident-retry-storm-cascade"
+    ]
   },
   {
     "id": "GAP-INCIDENT-BASIC-NOT-ENRICHED",
@@ -103,13 +106,21 @@
     ],
     "proposal": "Enrich the six basic incidents with lab blocks (starting hypotheses, misleading exhibits, recovery signals and rubric, postmortem reference) and post-mitigation evidence for at least the resolving and harmful mitigations.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "Each enriched incident has lab.recovery with incident-specific signals and observation duration, at least two misleading exhibits explained, and post-mitigation evidence for the resolving and at least one harmful mitigation.",
     "verification": "Post-mitigation figures need the same consistency checks as existing exhibits; claims about tools and metrics checked against documentation.",
     "complexity": "large",
     "confidence": "inspected",
-    "statusNote": "Confirmed at the Part 7B baseline audit."
+    "statusNote": "P7B.3: all six basic incidents now have a lab block (starting hypotheses, misleading signals, recovery signals, incident-specific rubric, reference postmortem), step kinds, mitigation consequences with post-mitigation evidence, and a consistency script in docs/verification/part7b/incidents/. Exhibits are labelled observed (local JDK 21, HikariCP 7.1.0, Kafka 4.1.0, kafka-clients 3.7.0/4.1.0, Docker OOM runs) or synthetic but consistent. rev unchanged: no verdict, effect or fix quality changed. Reviewed and re-reviewed by independent models; no human review.",
+    "delivered": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-redis-cache-stampede"
+    ]
   },
   {
     "id": "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",

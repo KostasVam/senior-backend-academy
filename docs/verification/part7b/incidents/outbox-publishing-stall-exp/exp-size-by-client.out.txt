@@ -1,0 +1,9 @@
+# SizeCheck.java against the apache/kafka:4.1.0 broker, clients kafka-clients-3.7.0.jar (Maven Central, sha1 b8f9f75bc3edc06f842dd16071465544198bc045) and the image's kafka-clients-4.1.0.jar, run 2026-12-12T11:16Z
+client 3.7.0, value 1872275 bytes, compression none
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.
+client 4.1.0, value 1872275 bytes, compression none
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.
+client 3.7.0, value 1872275 bytes, compression lz4
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.
+client 4.1.0, value 1872275 bytes, compression lz4
+org.apache.kafka.common.errors.RecordTooLargeException: The message is 1872375 bytes when serialized which is larger than 1048576, which is the value of the max.request.size configuration.

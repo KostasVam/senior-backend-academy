@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import type { IncidentScenario } from '@/domain/content/schema'
 import {
   buildPostmortemMarkdown,
+  CORE_POSTMORTEM_FIELDS,
   GENERAL_INCIDENT_RUBRIC,
   judgmentTally,
-  POSTMORTEM_FIELDS,
   rubricFor,
 } from '@/domain/incident/review'
 import { scoreIncident } from '@/domain/incident/score'
@@ -73,7 +73,8 @@ describe('judgment and postmortem', () => {
     expect(md).toContain('fictional incident')
     expect(md).toContain('Exported 2026-12-08')
     expect(md).toContain('## Contributing factors\n\nNo timeout on the partner call.')
-    expect(md.match(/^## /gm)).toHaveLength(POSTMORTEM_FIELDS.length)
+    // Optional causal-analysis sections (Part 7B) appear only when written.
+    expect(md.match(/^## /gm)).toHaveLength(CORE_POSTMORTEM_FIELDS.length)
     expect(md).toContain('## Detection\n\n_Not written._')
   })
 })

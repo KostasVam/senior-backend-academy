@@ -1,0 +1,137 @@
+== Model
+insert 12.0/s = 720/min; relay throughput when healthy 109.4/s; net drain 97.4/s
+
+== Exhibit event-flow (synthetic but consistent)
+[ok] inserted t=0 within 1% of 720/min: 715
+[ok] inserted t=5 within 1% of 720/min: 722
+[ok] inserted t=10 within 1% of 720/min: 718
+[ok] inserted t=11 within 1% of 720/min: 721
+[ok] inserted t=12 within 1% of 720/min: 724
+[ok] inserted t=13 within 1% of 720/min: 719
+[ok] inserted t=15 within 1% of 720/min: 716
+[ok] inserted t=20 within 1% of 720/min: 725
+[ok] inserted t=25 within 1% of 720/min: 720
+[ok] inserted t=30 within 1% of 720/min: 723
+[ok] inserted t=35 within 1% of 720/min: 717
+[ok] inserted t=36 within 1% of 720/min: 721
+[ok] published bucket t=0: exhibit 715, model 720
+[ok] published bucket t=5: exhibit 722, model 720
+[ok] published bucket t=10: exhibit 718, model 720
+[ok] published bucket t=11: exhibit 721, model 720
+[ok] published bucket t=12: exhibit 85, model 84
+[ok] published bucket t=13: exhibit 0, model 0
+[ok] published bucket t=15: exhibit 0, model 0
+[ok] published bucket t=20: exhibit 0, model 0
+[ok] published bucket t=25: exhibit 0, model 0
+[ok] published bucket t=30: exhibit 0, model 0
+[ok] published bucket t=35: exhibit 0, model 0
+[ok] published bucket t=36: exhibit 0, model 0
+
+== Exhibit outbox-backlog and outbox-head (derived)
+[ok] unpublished t=0 pre-stall below 10: 3
+[ok] unpublished t=5 pre-stall below 10: 2
+[ok] unpublished t=10 pre-stall below 10: 4
+[ok] unpublished t=12 pre-stall below 10: 5
+[ok] unpublished t=13: exhibit 636, model 636
+[ok] unpublished t=15: exhibit 2076, model 2076
+[ok] unpublished t=20: exhibit 5676, model 5676
+[ok] unpublished t=25: exhibit 9276, model 9276
+[ok] unpublished t=30: exhibit 12876, model 12876
+[ok] unpublished t=35: exhibit 16476, model 16476
+[ok] unpublished t=36: exhibit 17196, model 17196
+[ok] age t=0 pre-stall below 1 s
+[ok] age t=5 pre-stall below 1 s
+[ok] age t=10 pre-stall below 1 s
+[ok] age t=12 pre-stall below 1 s
+[ok] age t=13: exhibit 53, model 53.0
+[ok] age t=15: exhibit 173, model 173.0
+[ok] age t=20: exhibit 473, model 473.0
+[ok] age t=25: exhibit 773, model 773.0
+[ok] age t=30: exhibit 1073, model 1073.0
+[ok] age t=35: exhibit 1373, model 1373.0
+[ok] age t=36: exhibit 1433, model 1433.0
+[ok] psql 14:06:00 unpublished 17196
+[ok] psql oldest_age 00:23:53 = 1433 s
+[ok] broker: log end offsets advanced by 12/s x 727 s between 13:30 and 13:42:07: 8724
+[ok] relay published ~6 events per run before the stall (12/s x 0.516 s)
+
+== Exhibit relay-log: retry count
+[ok] retry period is fixedDelay 500 ms + a 16 ms run: 516.04 ms
+[ok] 2,731 failures of row 5512884 in the log 13:42 to 14:06: model 2731
+
+== Size check (observed with kafka-clients 3.7.0 and 4.1.0)
+[ok] exhibit quotes the observed serialized size 1872375
+[ok] kafka-clients 3.7.0 reports the same size
+[ok] size check uses the uncompressed size (lz4 and none report the same)
+[ok] broker-side rejection has a different message
+[ok] compressible JSON of the same size compresses below the 1,048,588-byte topic limit (lz4): 493538
+[ok] incompressible payload does not: 1872488
+[ok] text: whether the broker rejects depends on compression
+[ok] payload 1,872,275 bytes > 1,048,576
+[ok] trace: SELECT of 100 rows about 2.1 MB
+
+== Post-mitigation exhibit drain-after-quarantine (derived)
+backlog after quarantine 27274, drained in 280 s
+[ok] drain takes 'a few minutes': 4.7 min
+[ok] quarantine unpublished t=0: exhibit 23676, model 23676
+[ok] quarantine unpublished t=5: exhibit 27276, model 27276
+[ok] quarantine unpublished t=6: exhibit 21429, model 21429
+[ok] quarantine unpublished t=7: exhibit 15585, model 15585
+[ok] quarantine unpublished t=8: exhibit 9740, model 9740
+[ok] quarantine unpublished t=9: exhibit 3896, model 3896
+[ok] quarantine unpublished t=10: exhibit 4, model 0
+[ok] quarantine unpublished t=12: exhibit 3, model 0
+[ok] quarantine age t=0: exhibit 1973, model 1973
+[ok] quarantine age t=5: exhibit 2273, model 2273
+[ok] quarantine age t=6: exhibit 1786, model 1786
+[ok] quarantine age t=7: exhibit 1299, model 1299
+[ok] quarantine age t=8: exhibit 812, model 812
+[ok] quarantine age t=9: exhibit 325, model 325
+[ok] quarantine age t=10: exhibit 0.4, model 0
+[ok] quarantine age t=12: exhibit 0.3, model 0
+[ok] quarantine published bucket t=0: exhibit 0, model 0
+[ok] quarantine published bucket t=4: exhibit 0, model 0
+[ok] quarantine published bucket t=5: exhibit 6565, model 6565
+[ok] quarantine published bucket t=6: exhibit 6565, model 6565
+[ok] quarantine published bucket t=7: exhibit 6565, model 6565
+[ok] quarantine published bucket t=8: exhibit 6565, model 6565
+[ok] quarantine published bucket t=9: exhibit 4616, model 4616
+[ok] quarantine published bucket t=10: exhibit 720, model 720
+[ok] quarantine published bucket t=12: exhibit 720, model 720
+
+== Post-mitigation exhibit after-raise-limits (derived)
+backlog when the relay restarts 30293, drained at 14:29:22
+[ok] raise-limits: backlog drained before the 14:30 query
+[ok] raise-limits exhibit shows the relay restart at 14:24:11.402
+[ok] raise-limits: last id at the end of the drain matches 12 ids per second since row 5512884: exhibit 5546911, model 5546909
+[ok] raise-limits: calibration only (PER_ROW_S was fitted to this gap), not an independent check
+[ok] delete-row: backlog drains by 14:24:41
+[ok] skip-locked: oldest age at 14:40 is 00:57:53
+
+== Observed outbox experiment (PostgreSQL 17.2, experiments/outbox)
+[ok] two relays with SKIP LOCKED reordered one aggregate: v2, v3, v4, v1
+[ok] a single relay with ORDER BY seq kept v1..v4 in order
+[ok] relay crash after publish and before mark republishes (at least once)
+[ok] text cites the reordering observation
+
+== Quarantine keeps the aggregate out of the relay
+[ok] quarantine-row names the relay filter on quarantined aggregates
+
+== Exhibit labels
+[ok] event-flow: synthetic but consistent (720/min, stall at 13:42:07)
+[ok] relay-resources: illustrative
+[ok] relay-log: synthetic but consistent (exception text observed with kafka-clients 3.7.0; retry count derived)
+[ok] outbox-backlog: derived (12/s x time since 13:42:07)
+[ok] outbox-head: synthetic but consistent (counts derived; payload sizes invented)
+[ok] relay-code: illustrative (not executed)
+[ok] kafka-config: synthetic but consistent (defaults match the fetched 3.7 docs; topic default observed on 4.1.0)
+[ok] relay-trace: synthetic but consistent (16.4 ms run, 2.1 MB select)
+[ok] deploy-history: illustrative
+[ok] broker-health: synthetic but consistent (log end offset delta derived)
+[ok] drain-after-quarantine: derived (model above)
+[ok] after-raise-limits: synthetic but consistent (timing derived)
+[ok] after-delete-row: illustrative
+[ok] after-skip-locked: illustrative (mechanism observed in experiments/outbox section 4; 100 rows, 41 orders and the timing are not derived)
+[ok] every exhibit has a label: unlabelled set()
+
+0 failure(s)

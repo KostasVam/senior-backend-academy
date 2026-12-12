@@ -252,7 +252,7 @@
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-REL-RCA-POSTMORTEM-WRITING",
     "title": "Causal analysis and written postmortems are described but never produced",
@@ -294,7 +294,10 @@
     "complexity": "medium",
     "limitations": "Real postmortem facilitation with colleagues cannot be observed.",
     "confidence": "inspected",
-    "statusNote": "Confirmed at the Part 7B baseline audit."
+    "statusNote": "P7B.2: postmortem gained optional trigger, mechanism, missing safeguards, detection delay, mitigation delay and uncertainty sections, causal-analysis guidance (contributing factors, why human error is not a root cause) and self-review criteria; old postmortems still render. P7B.3 added reference postmortems to six incidents. Remains: critiquing a flawed postmortem, and any scoring (deliberately none).",
+    "delivered": [
+      "incident:incident-retry-storm-cascade"
+    ]
   },
   {
     "phase": "7D",

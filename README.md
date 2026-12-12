@@ -170,7 +170,7 @@ Review status (what each status means is in [docs/CONTENT_GUIDE.md](docs/CONTENT
 | Automatically graded questions | 706 | 1 | 696 | 9 |
 | Open questions | 153 | 0 | 152 | 1 |
 | System design scenarios | 16 | 0 | 15 | 1 |
-| Incident scenarios | 10 | 0 | 9 | 1 |
+| Incident scenarios | 10 | 0 | 10 | 0 |
 | Code Lab exercises | 42 | 0 | 42 | 0 |
 | Primers | 77 | 2 | 75 | 0 |
 <!-- stats:end -->

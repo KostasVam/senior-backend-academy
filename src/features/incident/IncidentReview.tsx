@@ -1,13 +1,18 @@
 import type { IncidentScenario } from '@/domain/content/schema'
 import {
   buildPostmortemMarkdown,
+  CORE_POSTMORTEM_FIELDS,
+  isOptionalPostmortemField,
   judgmentTally,
+  OPTIONAL_POSTMORTEM_CAP,
   POSTMORTEM_FIELDS,
   POSTMORTEM_RUBRIC,
+  postmortemValue,
   REVIEW_DIMENSIONS,
   rubricFor,
   type PostmortemField,
 } from '@/domain/incident/review'
+import type { LeadershipState } from '@/domain/incident/leadership'
 import type { IncidentScore } from '@/domain/incident/score'
 import { Button, Callout, Card, CardHeader, Collapsible, Segmented, Textarea } from '@/ui/primitives'
 import { RubricChecklist } from '@/ui/question/Feedback'
@@ -19,6 +24,8 @@ export interface ReviewState {
   postmortem?: Partial<Record<PostmortemField, string>> | undefined
   postmortemRubric?: Record<string, boolean> | undefined
   notesRubric: Record<string, boolean>
+  /** Included in the Markdown export; never scored. */
+  leadership?: LeadershipState | undefined
 }
 
 const ASSESSORS = [
@@ -141,9 +148,12 @@ export function Postmortem({
   set: (patch: Partial<ReviewState>) => void
 }) {
   const pm = st.postmortem ?? {}
-  const written = POSTMORTEM_FIELDS.filter((f) => pm[f.id]?.trim()).length
+  const written = CORE_POSTMORTEM_FIELDS.filter((f) => pm[f.id]?.trim()).length
+  const optionalWritten = POSTMORTEM_FIELDS.filter((f) => isOptionalPostmortemField(f) && pm[f.id]?.trim()).length
   const download = () => {
-    const blob = new Blob([buildPostmortemMarkdown(scenario, pm, new Date())], { type: 'text/markdown' })
+    const blob = new Blob([buildPostmortemMarkdown(scenario, pm, new Date(), st.leadership)], {
+      type: 'text/markdown',
+    })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -154,8 +164,8 @@ export function Postmortem({
   return (
     <Card>
       <CardHeader
-        title={`Postmortem (${written} of ${POSTMORTEM_FIELDS.length} sections)`}
-        description="Write it as you would for your team. It is saved with this run and not scored."
+        title={`Postmortem (${written} of ${CORE_POSTMORTEM_FIELDS.length} sections)`}
+        description={`Write it as you would for your team. It is saved with this run and not scored. Sections marked optional help with causal analysis${optionalWritten ? ` (${optionalWritten} written)` : ''}.`}
         actions={
           <Button size="sm" variant="ghost" icon="download" onClick={download}>
             Postmortem (Markdown)
@@ -168,15 +178,40 @@ export function Postmortem({
           never a sufficient root cause: ask what in the system, its defaults, its tests or its review process made the
           mistake possible and kept it from being caught.
         </Callout>
+        <Collapsible title="How to analyse causes">
+          <div className="space-y-2 text-[14px]">
+            <p>
+              Incidents in complex systems rarely have a single root cause. Separate the <strong>trigger</strong> (the
+              event that set it off, often harmless on its own), the <strong>mechanism</strong> (how the trigger became
+              user impact and what kept it going) and the <strong>contributing conditions</strong> (defaults, limits,
+              missing safeguards and earlier decisions that let the mechanism run). Removing any one of them may have
+              prevented the incident, which is why one “root cause” usually hides the others.
+            </p>
+            <p>
+              <strong>“Human error” is not a root cause.</strong> It describes where the analysis stopped. Ask what made
+              the action reasonable at the time, what the system allowed, and why nothing caught it: a missing check, a
+              misleading signal, a default nobody multiplied out, time pressure. Those are the conditions you can
+              change.
+            </p>
+            <p>
+              Say how sure you are. Mark what the evidence shows, what you infer, and what is still unknown, and name
+              the evidence that would change your conclusion.
+            </p>
+          </div>
+        </Collapsible>
         <div className="grid gap-4 md:grid-cols-2">
           {POSTMORTEM_FIELDS.map((f) => (
             <label key={f.id} className="block">
-              <span className="block text-[13px] font-medium">{f.label}</span>
+              <span className="block text-[13px] font-medium">
+                {f.label}
+                {isOptionalPostmortemField(f) && <span className="font-normal text-muted"> (optional)</span>}
+              </span>
               {f.hint && <span className="mb-1 block text-xs text-muted">{f.hint}</span>}
               <Textarea
                 rows={3}
                 value={pm[f.id] ?? ''}
-                onChange={(e) => set({ postmortem: { ...pm, [f.id]: e.target.value } })}
+                maxLength={isOptionalPostmortemField(f) ? OPTIONAL_POSTMORTEM_CAP : undefined}
+                onChange={(e) => set({ postmortem: { ...pm, [f.id]: postmortemValue(f, e.target.value) } })}
               />
             </label>
           ))}

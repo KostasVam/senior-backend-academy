@@ -1,0 +1,40 @@
+normal operation, Little's law per pod
+  ok  14:00 idle = pool - active: 16
+  ok  14:05 idle = pool - active: 15
+  ok  14:10 idle = pool - active: 16
+  ok  active 4 to 5 against the model 3.64
+  ok  normal: 21.8 of 120 lent out = 1.4 executing + 20.4 idle in transaction; 98.2 idle
+  ok  outbox events per second at 14:00 = 6 pods x 8 checkouts: 48
+ramp: partner latency implied by the active gauge
+  ok  14:12 idle = pool - active: 11
+      14:12: active 9 -> partner 1.42 s (saturation needs 4.17 s)
+  ok  14:14 idle = pool - active: 3
+      14:14: active 17 -> partner 3.42 s (saturation needs 4.17 s)
+saturated (14:16 onwards)
+  ok  14:16 active: 20
+  ok  14:20 active: 20
+  ok  14:24 active: 20
+  ok  14:30 active: 20
+  ok  pending at 14:24 = 200 threads - 20 holders - 2 busy: 178
+  ok  waiting threads refill in 2.6 s after a timeout frees them (68 requests/s per pod)
+  ok  dump threads add up: 200
+  ok  log time of the first timeout = saturation + 30 s: 962
+  hold 41.98 s; promo commits 2.86/s; 16 short borrows per promo borrow
+  ok  outbox events: 48 at 14:00, 28.3 in the 14:15 minute, 5.72 at 14:30
+  connection timeouts 678 per minute (fleet); POST /orders ok at the gateway 6.0%
+  ok  order-service sessions: active + idle in transaction + idle: 120
+  ok  executing during saturation 0.15 on average: a snapshot with 0 active is the norm
+connection budget and pool arithmetic quoted in the texts
+  ok  connections a pod would need (about 170): 170
+  ok  non-superuser slots: 397
+  ok  slots in use at 14:24: 145
+  ok  slots free after scale-out to 12 pods: 132
+  ok  leak report: returned 42 s after borrow, 37 s after the 5 s warning: 37
+after the mitigations
+  ok  flag off: active 3.32 per pod, 48 commits/s, 18.6 idle in transaction
+  ok  1 s timeout: active 7.32; saturates again at 16.2 promo checkouts/s per pod
+  ok  pool 100: 372 connections open of 600 configured, 17.7 commits/s, error 81.5%
+observed jstack excerpt against the recorded dump
+  ok  every frame, state and header line occurs in the recorded dump, in order, with ... markers exactly where frames are omitted; MXBean line matches stdout
+labels: all 14 exhibits are labelled (observed parts named in the thread-dump caption)
+all 107 checks passed

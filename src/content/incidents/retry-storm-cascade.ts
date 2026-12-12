@@ -1558,14 +1558,366 @@ export default defineIncident({
         "- Retry in one layer only, with a retry budget and exponential backoff with jitter; the other layers fail fast.\n- Propagate deadlines and derive each timeout from the caller's remaining time.\n- Add circuit breakers to calls to shared dependencies and bounded concurrency with early rejection to inventory-service, with health probes outside the queue.\n- Document load shedding at the gateway as a runbook step with ramp-up thresholds.\n- Add alerts on attempts per call and on cross-layer request-rate ratios, and review shared client defaults for worst-case multiplication.\n- Rehearse a 30-second outage of a shared dependency in a test environment before the next switchover.",
     },
   },
+  leadership: {
+    roles: [
+      {
+        role: 'incident-commander',
+        responsibilities: [
+          'Choose between shedding load at the gateway and rolling out retry changes in three services',
+          'Stop further restarts and scaling of inventory-service while the loop is broken',
+          'Set the update cadence and approve what customers are told',
+        ],
+        constraints: [
+          'Does not change production directly',
+          'Deliberately rejecting customer traffic needs the business owner to agree first',
+        ],
+      },
+      {
+        role: 'operations-lead',
+        responsibilities: [
+          'Configure gateway rejection and the stepped ramp-up, or coordinate the three retry rollouts',
+          'Watch the attempt rate per layer, the share answered within 2 s and pod readiness',
+        ],
+        constraints: [
+          'One production change at a time, so that each effect can be read',
+          'Gateway rejection is one edge change; switching retries off needs three rollouts',
+        ],
+      },
+      {
+        role: 'communications-lead',
+        responsibilities: [
+          'Post updates for support, product, executives and the status page on the agreed cadence',
+          'Keep the status page consistent with what support tells customers',
+        ],
+        constraints: [
+          'States a cause only once the operations lead has confirmed it',
+          'Gives no recovery time that depends on the ramp going well',
+        ],
+      },
+      {
+        role: 'scribe',
+        responsibilities: [
+          'Record every change with its time: pod restarts, rejection, each ramp step',
+          'Note the closing of the maintenance at 14:03 and what it was based on',
+        ],
+        constraints: ['Records observations and decisions, not who is at fault'],
+      },
+      {
+        role: 'subject-matter-expert',
+        responsibilities: [
+          'The platform-http-starter maintainer explains the retry defaults in each layer',
+          'The DBA confirms that the new primary is healthy',
+        ],
+        constraints: ['Answer the operations lead; make no production change on their own'],
+      },
+      {
+        role: 'business-owner',
+        responsibilities: [
+          'Decide whether a few minutes of clean errors on cart and checkout is acceptable to end a longer outage',
+        ],
+        constraints: ['Orders must not be accepted against stock or prices that could not be checked'],
+      },
+    ],
+    stakeholders: [
+      {
+        audience: 'engineering',
+        needs: 'The current hypothesis, who changes what, and which signals to watch during the ramp.',
+        cadence: '15 minutes in the incident channel',
+      },
+      {
+        audience: 'support',
+        needs: 'What customers see, what will change for them next, and words they can repeat.',
+        cadence: '30 minutes',
+      },
+      {
+        audience: 'product',
+        needs: 'Which journeys are broken, for how long, and whether any order needs follow-up.',
+        cadence: '30 minutes',
+      },
+      {
+        audience: 'executives',
+        needs:
+          'Size and trajectory of the impact, the decision taken and its trade-off, and when they will hear again.',
+        cadence: '30 minutes, or at once on a major change',
+      },
+      {
+        audience: 'customers',
+        needs: 'Plain-language status on the status page and when to check back.',
+        cadence: '30 minutes on the status page',
+      },
+    ],
+    impactData: [
+      {
+        id: 'gateway-error-rate',
+        label: 'Gateway error rate at 14:20',
+        value: 64,
+        unit: '%',
+        exhibit: 'status-overview',
+      },
+      {
+        id: 'cart-error-rate',
+        label: 'Errors seen by callers of storefront-bff at 14:20',
+        value: 78,
+        unit: '%',
+        exhibit: 'status-overview',
+      },
+      {
+        id: 'user-rate-normal',
+        label: 'User requests to storefront-bff before 14:02',
+        value: 400,
+        unit: 'requests/s',
+        exhibit: 'request-rates',
+      },
+      {
+        id: 'user-rate-incident',
+        label: 'User requests to storefront-bff at 14:20',
+        value: 520,
+        unit: 'requests/s',
+        exhibit: 'request-rates',
+        note: 'includes users reloading the page',
+      },
+      {
+        id: 'cart-failed-calls',
+        label: 'storefront-bff cart calls failed after all retries at 14:20',
+        value: 408,
+        unit: 'calls/s',
+        exhibit: 'retry-metrics',
+      },
+      {
+        id: 'switchover',
+        label: 'Database unavailable during the switchover',
+        value: 38,
+        unit: 's',
+        exhibit: 'db-status',
+      },
+      {
+        id: 'age-at-diagnosis',
+        label: 'Outage duration when the incident commander asks for a diagnosis',
+        value: 18,
+        unit: 'minutes',
+        note: 'timeline, 14:20',
+      },
+    ],
+    priorities: {
+      decision:
+        'At 14:20 the outage has lasted 18 minutes and is not recovering by itself. The leads must choose how to end it, and in what order to restore traffic.',
+      options: [
+        {
+          id: 'shed-at-gateway',
+          text: 'Reject most cart and search traffic at the gateway, then readmit it in steps',
+          tradeoff:
+            'One edge change and the fastest route back. Costs several minutes of deliberate, fast errors for about 95% of cart and search requests, which needs the business owner and support briefed first.',
+        },
+        {
+          id: 'retries-off',
+          text: 'Switch retries off in storefront-bff, cart-service and offer-service',
+          tradeoff:
+            'Removes the multiplier without rejecting anyone on purpose, but needs three rollouts, and the error rate barely moves until the last one is done.',
+        },
+        {
+          id: 'more-capacity',
+          text: 'Add inventory-service pods and keep diagnosing',
+          tradeoff:
+            'Feels safe and changes nothing: the load is a multiple of capacity, and new pools would exceed the database connection limit.',
+        },
+      ],
+      constraints: [
+        'Restore a stable system before restoring throughput: admit traffic in steps',
+        'Prefer fast, clean errors to 30-second hangs',
+        'No further database switchover during the incident',
+        'Change one thing at a time so that each effect can be attributed',
+      ],
+    },
+    escalation: [
+      {
+        when: 'Before rejecting most cart and search traffic on purpose',
+        to: 'The business owner for the shop, and the support lead',
+        why: 'Deliberate customer-visible errors are a business trade-off, and support must be ready for the contacts they cause.',
+      },
+      {
+        when: 'Now: checkout has been down for most customers for over 15 minutes',
+        to: 'The executive on call',
+        why: 'A shop-wide checkout outage of this length is a business event; executives should hear it from the incident, not from customers or social media.',
+      },
+      {
+        when: 'If the attempt rate rises faster than user traffic during the ramp',
+        to: 'The incident commander, who pauses the ramp and informs the executive on call',
+        why: 'It means the loop is forming again; the recovery plan and the time in the last update no longer hold.',
+      },
+    ],
+    referenceUpdates: [
+      {
+        id: 'support-1424',
+        audience: 'support',
+        at: '14:24',
+        whatHappened:
+          'Since 14:02 most cart and checkout requests, and many searches, on web and mobile fail or hang for up to 30 seconds. A planned 38-second database maintenance started it; the internal services then overloaded each other and have not recovered on their own.',
+        impact:
+          'About 64% of shop requests and 78% of cart requests fail. Most customers cannot add items to the cart or check out.',
+        currentState: 'Stable but not recovering: error rates have been flat since about 14:10.',
+        actions:
+          'In the next few minutes we will reject most cart and search traffic on purpose with a fast "please try again shortly" page, so that the services can recover, then let customers back in steps.',
+        nextUpdate: '14:40, or sooner if anything changes',
+        unknowns:
+          'When every customer can check out again. Whether any order was affected by the retries is being checked; do not promise anything about specific orders yet.',
+        annotation:
+          'Support needs the symptom customers see, what will change for them next and words they can repeat. It names no internal service and makes no promise of a time.',
+        alternatives: [
+          {
+            text: '"inventory-service is at 100% CPU because of retry amplification; we are shedding at the gateway."',
+            whyWorse:
+              'Accurate for engineers, useless for support: no customer-visible symptom, no time, nothing to repeat.',
+          },
+          {
+            text: '"Fixed within 10 minutes."',
+            whyWorse:
+              'A promise the team cannot keep, because recovery depends on the ramp. Missing it costs trust in every later update.',
+          },
+        ],
+      },
+      {
+        id: 'executives-1425',
+        audience: 'executives',
+        at: '14:25',
+        whatHappened:
+          'Cart, checkout and search have been largely down since 14:02, 23 minutes so far. A planned 38-second database maintenance set it off; a retry setting shared by three internal services kept the overload going after the maintenance ended.',
+        impact:
+          'Between 260,000 and 420,000 cart requests failed from 14:03 to 14:20 alone, and 64% of shop traffic is failing now. Revenue impact is not estimated yet.',
+        currentState: 'Not recovering by itself. The cause is identified with good confidence.',
+        actions:
+          "With the business owner's agreement we are rejecting most cart and search traffic for a short time so that the services recover, then readmitting customers in steps: a few minutes of clean errors to end a long period of hangs.",
+        nextUpdate: '14:45',
+        unknowns: 'The exact recovery time, the revenue impact, and whether any order needs repair.',
+        annotation:
+          'Executives need size, trajectory, the decision and its business trade-off, and when they will hear again. A range with its source is more honest than a precise-looking number.',
+        alternatives: [
+          {
+            text: 'A full timeline of every restart, graph and hypothesis so far.',
+            whyWorse:
+              'Buries the decision and the trajectory, and prompts follow-up questions that interrupt the responders.',
+          },
+          {
+            text: 'No update until the cause is certain.',
+            whyWorse:
+              'Silence during a shop-wide outage invites escalation through other channels and uncoordinated questions to the responders.',
+          },
+        ],
+      },
+      {
+        id: 'customers-1426',
+        audience: 'customers',
+        at: '14:26',
+        whatHappened: 'Since 14:02 UTC, adding items to the cart, checking out and searching are failing or very slow.',
+        impact: 'Most customers cannot complete a purchase right now.',
+        currentState: 'We have found the cause and are starting the recovery.',
+        actions:
+          'For a short time you may see a "please try again in a few minutes" page while we bring the shop back in stages.',
+        nextUpdate: '14:45 UTC',
+        unknowns: 'We cannot yet say exactly when every customer will be able to check out again.',
+        annotation:
+          "Plain language, the symptom from the customer's side, what they will see next and when to check back. No internal detail, no blame of the maintenance, no promised time.",
+        alternatives: [
+          {
+            text: '"We are experiencing degraded performance."',
+            whyWorse:
+              'Too vague for a near-total checkout outage. Customers who cannot buy anything read it as evasive and trust later updates less.',
+          },
+          {
+            text: '"A database upgrade caused an outage."',
+            whyWorse:
+              'Names the trigger as the cause, which is wrong, and invites questions the team cannot answer yet.',
+          },
+        ],
+      },
+    ],
+    referenceImpact: {
+      estimates: [
+        {
+          id: 'failed-cart-requests',
+          label: 'Failed cart requests, 14:03 to 14:20',
+          low: 260000,
+          high: 420000,
+          unit: 'requests',
+          arithmetic:
+            'Low, a heuristic floor rather than a measurement: the gateway error rate of 64% (service status) applied to the normal 400 user requests per second (request-rate graph): 0.64 × 400 = 256 per second, × 1,020 s (17 minutes) = 261,120. It is a floor because it uses the pre-incident rate, which ignores reloads, and the gateway rate, which includes search and is lower than the 78% on the cart path. High: storefront-bff `failed_with_retry` at 408 calls per second (retry counters at 14:20) for the same 1,020 s = 416,160. Rounded to 260,000 and 420,000. The rate rose from 400 to 520 per second as users reloaded, so the true value lies between the two.',
+        },
+        {
+          id: 'failing-share',
+          label: 'Share of requests failing at 14:20',
+          low: 64,
+          high: 78,
+          unit: '%',
+          arithmetic:
+            '64% of all requests at the gateway, search included (search alone fails 41%). 78% of cart requests at storefront-bff: 408 failed of 40 + 72 + 408 = 520 calls per second in the retry counters, which matches the 78% in the service status table.',
+        },
+        {
+          id: 'elapsed',
+          label: 'Duration so far, at the 14:25 updates',
+          low: 22,
+          high: 23,
+          unit: 'minutes',
+          arithmetic:
+            'Impact began at 14:02:11, when the switchover started and calls began to time out; at 14:25 that is 22 minutes 49 seconds, so "about 23 minutes" in the updates. The end time is not known at 14:25, which is why no update promises one. In hindsight, with load shedding all traffic was admitted again at 14:49 (about 47 minutes in all), and with retries switched off answers within 2 s reached 100% at 14:50 (about 48 minutes).',
+        },
+      ],
+      assumptions: [
+        'Each failed cart request is one customer action; reloads make the count overstate distinct customers',
+        'Only 14:03 to 14:20 is counted for failed requests; later minutes depend on the mitigation chosen',
+        'Revenue is not estimated: the exhibits contain no order values or conversion rates',
+      ],
+    },
+    rubric: [
+      {
+        id: 'command-separate-from-hands',
+        criterion: 'Separates command from hands-on mitigation',
+        looksLike:
+          'The incident commander decides and coordinates; one operations lead changes production; communications has a named owner.',
+      },
+      {
+        id: 'impact-range-with-arithmetic',
+        criterion: 'States the impact as a range with its arithmetic and assumptions',
+        looksLike:
+          'Uses the exhibit numbers, gives a low and a high end, and says what would move them, instead of one precise-looking figure.',
+      },
+      {
+        id: 'decision-with-alternatives',
+        criterion: 'Logs the recovery decision with the alternatives and the risk',
+        looksLike:
+          'For example shedding at the gateway against three retry rollouts, with the risk of the loop re-forming during the ramp and how it would be noticed.',
+      },
+      {
+        id: 'update-fits-audience',
+        criterion: "Each update answers the six questions in its audience's terms",
+        looksLike:
+          'Customer-side symptoms for support and customers, size and trade-off for executives, a next-update time in every update, unknowns stated, no promised recovery time.',
+      },
+      {
+        id: 'escalate-before-rejecting',
+        criterion: 'Escalates the deliberate customer-visible errors before applying them',
+        looksLike: 'The business owner agrees and support is briefed before the gateway starts rejecting traffic.',
+      },
+      {
+        id: 'owned-follow-ups',
+        criterion: 'Follow-up actions are owned and verifiable',
+        looksLike:
+          'Each action names an owner role and how its effect will be checked, for example a retry budget verified by a rehearsed dependency outage.',
+      },
+      {
+        id: 'blameless-language',
+        criterion: 'Updates and the log are blameless',
+        looksLike:
+          "The maintenance and the library default are described as conditions and decisions, not as somebody's mistake.",
+      },
+    ],
+  },
   review: {
     status: 'reviewed',
     method: 'docs',
-    on: '2026-12-08',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: 'ee1c4e4ea543946c',
+    fingerprint: 'ad5551744f0586e0',
     limitations:
-      "Second-model review against the Resilience4j Micrometer docs; backoff, retry-budget and load-shedding text rests on the incident's existing references and model knowledge. Recovery curves are illustrative modelling choices. The baseline CPU figure was corrected to agree with the stated per-pod capacity. Not reviewed by a human.",
+      'Leadership pilot (P7B.2) reviewed by an independent model: impact arithmetic recomputed against the incident exhibits, reveal only in debrief, no Staff claim; findings applied and re-reviewed. Earlier technical review kept. Leadership is self-assessed rehearsal, not evidence of professional leadership. No human review.',
   },
 })

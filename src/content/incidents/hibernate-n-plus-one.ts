@@ -14,7 +14,7 @@ export default defineIncident({
 
   context: {
     summary:
-      '`merchant-portal-api` is a Spring Boot 3 application (Hibernate 6, Spring Data JPA, HikariCP) running 6 pods. Merchants keep a dashboard open that reloads their list of open orders every 30 seconds, which produces about 40 requests per second on this endpoint. The endpoint returns every open order of the merchant in one response; it is not paginated. Data lives in a PostgreSQL 16 primary with 2 vCPUs and `max_connections = 200`. A seasonal sales campaign started on Monday.',
+      '`merchant-portal-api` is a Spring Boot 3 application (Hibernate 6, Spring Data JPA, HikariCP) running 6 pods. Merchants keep a dashboard open that reloads their list of open orders every 30 seconds, which produces about 40 requests per second on this endpoint. The endpoint is not paged today: it returns every open order of the merchant in one response. Paging with a capped page size is on the dashboard team\'s roadmap, so any fix must keep working once a page size is added. Data lives in a PostgreSQL 16 primary with 2 vCPUs and `max_connections = 200`. A seasonal sales campaign started on Monday.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Merchant dashboard (browser)', pos: [0, 140] },
@@ -43,13 +43,14 @@ export default defineIncident({
   evidence: [
     {
       category: 'traces',
-      caption: 'Daily latency percentiles of the order list endpoint for the last eleven days.',
+      caption: 'Daily latency percentiles of the order list endpoint for the last eleven days. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'latency-series',
         kind: 'series',
         title: 'GET /api/v1/merchants/{id}/orders?status=OPEN, daily latency',
         xLabel: 'days relative to today (0 = Wed 18 Nov, so far)',
         unit: 'ms',
+        measure: 'percentile',
         series: [
           { name: 'p99', points: [[-10, 236], [-9, 241], [-8, 229], [-7, 244], [-6, 1020], [-5, 1050], [-4, 1010], [-3, 1080], [-2, 1310], [-1, 1440], [0, 1930]] },
           { name: 'p50', points: [[-10, 21], [-9, 22], [-8, 20], [-7, 22], [-6, 52], [-5, 54], [-4, 51], [-3, 55], [-2, 63], [-1, 68], [0, 74]] },
@@ -58,22 +59,23 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'CPU of the PostgreSQL primary and of the application pods during the busiest hour of each day.',
+      caption: 'CPU of the PostgreSQL primary and of the application pods during the busiest hour of each day. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'cpu-series',
         kind: 'series',
         title: 'CPU utilisation, busiest hour of each day',
         xLabel: 'days relative to today (0 = Wed 18 Nov, so far)',
         unit: '% of capacity',
+        measure: 'percentage',
         series: [
-          { name: 'PostgreSQL primary (2 vCPU)', points: [[-10, 27], [-9, 28], [-8, 26], [-7, 28], [-6, 49], [-5, 50], [-4, 47], [-3, 51], [-2, 57], [-1, 61], [0, 64]] },
-          { name: 'merchant-portal-api pods (average)', points: [[-10, 31], [-9, 32], [-8, 30], [-7, 32], [-6, 44], [-5, 45], [-4, 43], [-3, 46], [-2, 51], [-1, 54], [0, 58]] },
+          { name: 'PostgreSQL primary (2 vCPU)', points: [[-10, 27], [-9, 28], [-8, 26], [-7, 28], [-6, 46], [-5, 46], [-4, 46], [-3, 46], [-2, 54], [-1, 59], [0, 64]] },
+          { name: 'merchant-portal-api pods (average)', points: [[-10, 31], [-9, 32], [-8, 30], [-7, 32], [-6, 45], [-5, 45], [-4, 44], [-3, 45], [-2, 51], [-1, 55], [0, 58]] },
         ],
       },
     },
     {
       category: 'traces',
-      caption: 'Trace of one request for a merchant with 412 open orders, captured at 14:02.',
+      caption: 'Trace of one request for a merchant with 412 open orders, captured at 14:02. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'trace-orders',
         kind: 'trace',
@@ -100,7 +102,7 @@ export default defineIncident({
     },
     {
       category: 'logs',
-      caption: 'Log of the same request on one pod, with `org.hibernate.SQL` at DEBUG and `hibernate.generate_statistics` switched on for a few minutes.',
+      caption: 'Log of the same request on one pod, with `org.hibernate.SQL` at DEBUG and `hibernate.generate_statistics` switched on for a few minutes. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'sql-log',
         kind: 'code',
@@ -132,25 +134,25 @@ export default defineIncident({
     },
     {
       category: 'db-metrics',
-      caption: 'pg_stat_statements: difference between two snapshots taken at 13:10 and 14:10 today, top five statements by number of calls.',
+      caption: 'pg_stat_statements: difference between two snapshots taken at 13:10 and 14:10 today, top five statements by number of calls. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'pg-stat-statements',
         kind: 'table',
         title: 'pg_stat_statements, 13:10 to 14:10 (one hour)',
         columns: ['Query (normalised)', 'Calls', 'Total exec time (ms)', 'Mean exec time (ms)', 'Rows'],
         rows: [
-          ['select i1_0.order_id,i1_0.id,… from order_items i1_0 where i1_0.order_id=$1', 19584000, 979200, 0.05, 60710400],
+          ['select i1_0.order_id,i1_0.id,… from order_items i1_0 where i1_0.order_id=$1', 19606400, 980320, 0.05, 60779840],
           ['select m1_0.id,… from merchants m1_0 where m1_0.id=$1', 151200, 6048, 0.04, 151200],
           ['select o1_0.id,… from orders o1_0 where o1_0.merchant_id=$1 and o1_0.status=$2 order by o1_0.created_at desc', 144000, 446400, 3.1, 19584000],
           ['insert into orders (created_at,merchant_id,status,total_amount,id) values ($1,$2,$3,$4,$5)', 86400, 25920, 0.3, 86400],
           ['update orders set status=$1 where id=$2', 79200, 19008, 0.24, 79200],
         ],
-        caption: 'The same report for the same hour on Monday 9 November lists the order_items statement with 21,300 calls.',
+        caption: 'The order detail page (`GET /orders/{id}`) also loads one order\'s items with the order_items statement: 22,400 of today\'s calls come from it. The same report for the same hour on Monday 9 November lists the order_items statement with 21,300 calls, all from that page.',
       },
     },
     {
       category: 'traces',
-      caption: 'Median latency of the endpoint grouped by the number of orders in the response, one hour on version 3.26.4 and the same hour today on 3.27.0.',
+      caption: 'Median latency of the endpoint grouped by the number of orders in the response, one hour on version 3.26.4 and the same hour today on 3.27.0. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'latency-by-rows',
         kind: 'table',
@@ -167,7 +169,7 @@ export default defineIncident({
     },
     {
       category: 'deploys',
-      caption: 'Deployments and infrastructure changes in the last two weeks.',
+      caption: 'Deployments and infrastructure changes in the last two weeks. Exhibit data: illustrative.',
       exhibit: {
         id: 'deploy-history',
         kind: 'deploys',
@@ -182,7 +184,7 @@ export default defineIncident({
     },
     {
       category: 'code',
-      caption: 'The entity mapping, the query service and the DTO mapper as of 3.27.0.',
+      caption: 'The entity mapping, the query service and the DTO mapper as of 3.27.0. Exhibit data: illustrative.',
       exhibit: {
         id: 'orders-code',
         kind: 'code',
@@ -233,7 +235,7 @@ export default defineIncident({
     },
     {
       category: 'db-metrics',
-      caption: 'Execution plans of the two statements behind the endpoint, run by hand on the primary at 14:06.',
+      caption: 'Execution plans of the two statements behind the endpoint, run by hand on the primary at 14:06. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'explain-plans',
         kind: 'code',
@@ -265,7 +267,7 @@ export default defineIncident({
     },
     {
       category: 'db-metrics',
-      caption: 'HikariCP and Hibernate metrics of merchant-portal-api, averaged over the pods, for the same hour on two days.',
+      caption: 'HikariCP and Hibernate metrics of merchant-portal-api, averaged over the pods, for the same hour on two days. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
       exhibit: {
         id: 'app-metrics',
         kind: 'table',
@@ -274,11 +276,68 @@ export default defineIncident({
         rows: [
           ['Requests per second on the order list endpoint (all pods)', 38, 40],
           ['hikaricp_connections_active, average per pod', 1.1, 2.2],
-          ['hikaricp_connections_active, maximum per pod (pool size 20)', 4, 17],
-          ['hikaricp_connections_pending, maximum per pod', 0, 3],
-          ['hikaricp_connections_acquire, p99', '0.3 ms', '6 ms'],
-          ['hikaricp_connections_usage, mean', '14 ms', '152 ms'],
+          ['hikaricp_connections_active, maximum per pod (pool size 20)', 4, 9],
+          ['hikaricp_connections_pending, maximum per pod', 0, 0],
+          ['hikaricp_connections_acquire, p99', '0.3 ms', '0.4 ms'],
+          ['Connection hold time of one order list request, mean (from traces)', '14 ms', '180 ms'],
           ['Hibernate statistics: prepared statements per request on this endpoint, mean', 1, 137],
+        ],
+      },
+    },
+    {
+      category: 'traces',
+      caption: 'Order list endpoint and database in the half hour after the rollback to 3.26.4 finished, beside the hour before. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
+      exhibit: {
+        id: 'after-rollback',
+        kind: 'table',
+        title: 'After the rollback to 3.26.4 (14:40 to 15:10)',
+        columns: ['Metric', '13:10 to 14:10 (3.27.0)', '14:40 to 15:10 (3.26.4)'],
+        rows: [
+          ['Statements per order list request, mean (Hibernate statistics)', 137, 1],
+          ['order_items statements per second, all pods', 5446, 6],
+          ['p50 latency of the order list endpoint', '74 ms', '23 ms'],
+          ['p99 latency of the order list endpoint', '1,930 ms', '330 ms'],
+          ['PostgreSQL CPU (2 vCPU)', '64%', '28%'],
+          ['Connection hold time of one order list request, mean', '180 ms', '23 ms'],
+          ['Order rows showing item count and first product name', 'all', 'none'],
+        ],
+      },
+    },
+    {
+      category: 'traces',
+      caption: 'Order list endpoint and database in the half hour after `default_batch_fetch_size=100` reached every pod, beside the hour before. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
+      exhibit: {
+        id: 'after-batch-fetch',
+        kind: 'table',
+        title: 'After setting hibernate.default_batch_fetch_size=100 (14:40 to 15:10)',
+        columns: ['Metric', '13:10 to 14:10', '14:40 to 15:10'],
+        rows: [
+          ['Statements per order list request, mean (Hibernate statistics)', 137, 3.0],
+          ['Statements for merchant 7731 (412 open orders)', 413, 6],
+          ['Statements against order_items per second, all pods', 5446, 87],
+          ['Shape of the items statement', 'where order_id=?', 'where order_id = any (?)'],
+          ['p50 latency of the order list endpoint', '74 ms', '26 ms'],
+          ['p99 latency of the order list endpoint', '1,930 ms', '370 ms'],
+          ['PostgreSQL CPU (2 vCPU)', '64%', '31%'],
+          ['Connection hold time of one order list request, mean', '180 ms', '28 ms'],
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Order list endpoint and database in the half hour after the resize to 4 vCPUs, beside the hour before. Exhibit data: synthetic but consistent (one model; see the consistency script of this incident).',
+      exhibit: {
+        id: 'after-scale-db',
+        kind: 'table',
+        title: 'After resizing PostgreSQL to 4 vCPUs (14:40 to 15:10)',
+        columns: ['Metric', '13:10 to 14:10 (2 vCPU)', '14:40 to 15:10 (4 vCPU)'],
+        rows: [
+          ['PostgreSQL CPU', '64% of 2 vCPU', '32% of 4 vCPU'],
+          ['Mean execution time of the order_items statement', '0.05 ms', '0.04 ms'],
+          ['Statements per order list request, mean', 137, 137],
+          ['p50 latency of the order list endpoint', '74 ms', '74 ms'],
+          ['p99 latency of the order list endpoint', '1,930 ms', '1,920 ms'],
+          ['Connection errors during the failover', 'none', '38 s'],
         ],
       },
     },
@@ -294,6 +353,7 @@ export default defineIncident({
       costMinutes: 3,
       reveals: ['trace-orders'],
       value: 'key',
+      kind: 'traces',
       rationale: 'The fastest way to see where the time goes. The shape is unmistakable: one query for the orders followed by hundreds of one-millisecond queries against `order_items`, executed one after another on the same connection. No single span is slow.',
     },
     {
@@ -302,7 +362,8 @@ export default defineIncident({
       costMinutes: 4,
       reveals: ['pg-stat-statements'],
       value: 'key',
-      rationale: 'Shows the problem from the database side: a statement with a mean of 0.05 ms that was called 19.6 million times in an hour, exactly once per row returned by the parent query (the parent returned 19,584,000 rows). Sorting by mean time, as most people do, would hide it.',
+      kind: 'metrics',
+      rationale: 'Shows the problem from the database side: a statement with a mean of 0.05 ms that was called 19.6 million times in an hour. Take away the 22,400 calls of the order detail page and what remains is exactly one call per row returned by the parent query (19,584,000 rows). Sorting by mean time, as most people do, would hide it.',
     },
     {
       id: 'sql-log',
@@ -310,6 +371,7 @@ export default defineIncident({
       costMinutes: 5,
       reveals: ['sql-log'],
       value: 'supporting',
+      kind: 'logs',
       rationale: 'Confirms the statement count per request from inside the application: 413 JDBC statements in one session for a response of 412 orders. Useful when no tracing is available, and it gives the number you will later assert on in a test.',
     },
     {
@@ -318,6 +380,7 @@ export default defineIncident({
       costMinutes: 6,
       reveals: ['orders-code'],
       value: 'supporting',
+      kind: 'other',
       rationale: 'Explains the mechanism: the repository method loads only `Order` rows, and the mapper then calls `getItems()` on each one, which initialises a lazy collection with its own select. You need this to choose the fix, but the trace already told you what to look for.',
     },
     {
@@ -326,6 +389,7 @@ export default defineIncident({
       costMinutes: 2,
       reveals: ['deploy-history'],
       value: 'supporting',
+      kind: 'deploys',
       rationale: 'Cheap, and it explains the step in the latency graph six days ago. It does not explain by itself why the alert fired only today; for that you need to see that the cost is proportional to the number of rows.',
     },
     {
@@ -334,6 +398,7 @@ export default defineIncident({
       costMinutes: 4,
       reveals: ['latency-by-rows'],
       value: 'supporting',
+      kind: 'metrics',
       rationale: 'Turns "it got slower" into "it now costs about 1.15 ms per order returned". That linear relationship is what separates a per-row query from a general slowdown, and it explains why the largest merchants complained first.',
     },
     {
@@ -342,6 +407,7 @@ export default defineIncident({
       costMinutes: 5,
       reveals: ['explain-plans'],
       value: 'low',
+      kind: 'query-plan',
       rationale: 'A reasonable reflex when a query endpoint is slow, but both plans are index scans that finish in 0.04 ms and 1.5 ms. The plans are fine; the number of executions is the problem, and an execution plan cannot show that.',
     },
     {
@@ -350,7 +416,8 @@ export default defineIncident({
       costMinutes: 3,
       reveals: ['app-metrics'],
       value: 'low',
-      rationale: 'The pool is busier because every request holds its connection ten times longer, but it is not exhausted: acquisition p99 is 6 ms. The one useful number in this table is the statements per request, and the trace gives you that sooner.',
+      kind: 'pools',
+      rationale: 'The pool is busier because every request holds its connection more than ten times longer, but it is not exhausted: at most 9 of 20 connections per pod were in use, no thread ever waited, and acquisition p99 is 0.4 ms. The one useful number in this table is the statements per request, and the trace gives you that sooner.',
     },
     {
       id: 'scale-db',
@@ -358,6 +425,7 @@ export default defineIncident({
       costMinutes: 10,
       reveals: [],
       value: 'misleading',
+      kind: 'other',
       rationale: 'Database CPU would fall and the latency would not move, because each request still waits for hundreds of sequential network round trips. It costs a failover, a third of the budget, and leaves you with a more expensive database and the same alert.',
     },
   ],
@@ -368,7 +436,7 @@ export default defineIncident({
       statement:
         'Since 3.27.0 the DTO mapper reads a lazy collection on every order, so each request runs one query for the orders plus one query per order returned.',
       verdict: 'root',
-      why: 'The trace shows one `SELECT orders` followed by 412 `SELECT order_items` for a response of 412 orders. Hibernate reports 413 statements in the session. In pg_stat_statements the `order_items` select ran 19,584,000 times in an hour, which is exactly the number of rows the parent query returned. The mapper lines added in 3.27.0 call `o.getItems()` on a `FetchType.LAZY` association.',
+      why: 'The trace shows one `SELECT orders` followed by 412 `SELECT order_items` for a response of 412 orders. Hibernate reports 413 statements in the session. In pg_stat_statements the `order_items` select ran 19,606,400 times in an hour; less the 22,400 calls of the order detail page, that is 19,584,000, exactly the number of rows the parent query returned. The mapper lines added in 3.27.0 call `o.getItems()` on a `FetchType.LAZY` association.',
     },
     {
       id: 'volume-growth',
@@ -392,13 +460,19 @@ export default defineIncident({
       id: 'pool-too-small',
       statement: 'The HikariCP pool of 20 connections is too small, so requests wait for a connection.',
       verdict: 'wrong',
-      why: 'The trace shows 0.2 ms to obtain a connection, and the p99 across the hour is 6 ms. Connections are held longer (152 ms mean instead of 14 ms) as a consequence of the extra queries; the pool is a victim, not the cause.',
+      why: 'The trace shows 0.2 ms to obtain a connection, the p99 across the hour is 0.4 ms, no thread waited for a connection, and at most 9 of a pod\'s 20 connections were in use. Connections are held longer (180 ms mean instead of 14 ms) as a consequence of the extra queries; the pool is a victim, not the cause.',
     },
     {
       id: 'parent-query-slow',
       statement: 'The query that loads the orders has degraded as the `orders` table grew.',
       verdict: 'wrong',
       why: 'It takes 9 ms of a 512 ms request in the trace, uses the composite index, and has a mean of 3.1 ms in pg_stat_statements.',
+    },
+    {
+      id: 'flush-dirty-checking',
+      statement: 'The persistence context fills with hundreds of managed entities, and dirty checking at flush is what makes the request slow.',
+      verdict: 'wrong',
+      why: 'The session metrics report 0 flushes, as expected in a `readOnly = true` transaction, and 479 ms of the request is spent executing 413 statements. The persistence context matters in another way: it holds each loaded `Order` with an uninitialised `items` collection, and the first access to each collection sends its own select. Batch fetching uses the same context to initialise up to N pending collections at once.',
     },
   ],
 
@@ -408,45 +482,60 @@ export default defineIncident({
       text: 'Roll back merchant-portal-api to 3.26.4 after confirming the dashboard tolerates the two missing fields',
       effect: 'resolves',
       why: 'Removes the per-row queries. Latency and database CPU return to the values of two weeks ago within one rolling deployment. The dashboard loses the item count and product name until the proper fix ships, which needs a quick check with the front-end team.',
+      consequence:
+        'The rolling deployment of 3.26.4 completes at about 14:35. Statements per request fall to 1, the `order_items` statement drops to the few calls per second of the order detail page, p99 falls to about 330 ms and database CPU to about 28%. Dashboard rows show no item count or first product name until a fixed release ships.',
+      evidence: ['after-rollback'],
     },
     {
       id: 'batch-fetch',
       text: 'Set `spring.jpa.properties.hibernate.default_batch_fetch_size=100` through configuration and restart',
       effect: 'reduces',
       why: 'Hibernate then initialises up to 100 pending lazy collections with one `where order_id = any(?)` query, so a response of 412 orders needs 1 + 5 statements instead of 413. It keeps the feature and needs no code change, but it changes fetching behaviour globally, so check a canary pod first.',
+      consequence:
+        'After the configuration change and a rolling restart, a response of 412 orders costs 6 statements and the mean falls to about 3 per request. The one-per-order selects are replaced by `… where order_id = any (?)` statements, each loading the items of up to 100 orders. p99 falls to about 370 ms and database CPU to about 31%, and the dashboard keeps its new fields. The number of statements still grows with the size of the response, one per 100 orders.',
+      evidence: ['after-batch-fetch'],
     },
     {
       id: 'scale-db',
       text: 'Resize the PostgreSQL instance from 2 to 4 vCPUs',
       effect: 'neutral',
       why: 'Lowers the CPU graph and leaves request latency where it is. The time is spent in sequential round trips of about 1.15 ms each, not in waiting for database CPU.',
+      consequence:
+        'The resize needs a failover, which shows as about 38 s of connection errors. Afterwards database CPU reads about 32% of the larger instance, the `order_items` statement executes in 0.04 ms instead of 0.05 ms, and the order list p99 stays around 1.9 s.',
+      evidence: ['after-scale-db'],
     },
     {
       id: 'bigger-pool',
       text: 'Raise HikariCP maximum-pool-size from 20 to 100 on every pod',
       effect: 'harmful',
       why: 'Six pods × 100 is three times the server\'s `max_connections = 200`, so pods start failing to open connections. Requests were not waiting for connections in the first place.',
+      consequence:
+        'Each pod that restarts with the new setting tries to open up to 100 connections, because `minimum-idle` defaults to the maximum pool size. Once the server reaches `max_connections = 200`, further connection attempts are refused with SQLSTATE 53300 (too_many_connections), the pods that started last fail their readiness checks, and latency on the pods that did get connections does not change.',
     },
     {
       id: 'add-index',
       text: 'Create an additional index on `order_items`',
       effect: 'neutral',
       why: 'The lookup already uses an index and takes 0.04 ms. Another index only adds write cost to every order insert during a campaign.',
+      consequence:
+        'Built with `CREATE INDEX CONCURRENTLY`, the index takes several minutes on the large `order_items` table and then adds work to every item insert. The planner keeps using `order_items_order_id_idx`; statements per request, latency and database CPU do not change.',
     },
     {
       id: 'restart',
       text: 'Restart the merchant-portal-api pods',
       effect: 'neutral',
       why: 'Nothing is leaking or stuck. The pods run the same mapper after the restart and issue the same queries.',
+      consequence:
+        'The pods restart one by one with a brief loss of capacity. Within a minute of each restart, traces of the order list again show one select for the orders followed by one select per order.',
     },
   ],
 
   fixes: [
     {
       id: 'fetch-in-query',
-      text: 'Load what the DTO needs in one query: a DTO projection with `count(i)` and the first product name, or an entity graph / `join fetch` on `items`',
+      text: 'Load what the DTO needs with a fixed number of queries that also page correctly: a DTO projection with `count(i)` and the first product name, or a page of order ids followed by a `join fetch` of the items for those ids (batch fetching also works)',
       quality: 'root',
-      why: 'The list then costs a constant number of statements regardless of how many orders are returned. A projection is the better fit here because the dashboard needs two scalar values per order, not the item entities. If `join fetch` on the collection is combined with pagination later, Hibernate paginates in memory, so prefer the projection or a two-step fetch.',
+      why: 'The list then costs a constant number of statements regardless of how many orders are returned, and a page size, when it comes, still limits the rows read. A projection is the better fit here because the dashboard needs two scalar values per order, not the item entities. Where entities are needed, page the order ids first and fetch the items of those ids with `join fetch`; never put the page limit on the collection fetch itself.',
     },
     {
       id: 'query-count-test',
@@ -471,6 +560,12 @@ export default defineIncident({
       text: 'Keep the code as it is, enable the second-level cache for order items and move to a larger database instance',
       quality: 'cosmetic',
       why: 'A collection cache trades the round trips for cache lookups and invalidation complexity on a write-heavy entity, and a larger instance only absorbs the CPU. The request still does work proportional to the number of rows for information one query can return.',
+    },
+    {
+      id: 'paginate-join-fetch',
+      text: 'Add `Pageable` to the existing repository method and put `join fetch o.items` (or an `@EntityGraph` on `items`) on that same paged query',
+      quality: 'cosmetic',
+      why: 'The round trips disappear, but it is worse than the root fix in one exact way. A fetch join on a collection returns one row per item, so Hibernate cannot put the page limit into the SQL. With a page size on a collection fetch, Hibernate logs HHH90003004 ("firstResult/maxResults specified with collection fetch; applying in memory"), loads every matching order with all its items, and cuts the page out in memory. The endpoint\'s paging then no longer bounds the rows read or the heap used: a page of 50 for a merchant with 2,000 open orders still reads about 6,200 rows. Page the order ids first and fetch the items for those ids, or use the projection.',
     },
     {
       id: 'eager',
@@ -504,5 +599,111 @@ export default defineIncident({
     { title: 'PostgreSQL documentation: pg_stat_statements', url: 'https://www.postgresql.org/docs/current/pgstatstatements.html', kind: 'official' },
     { title: 'Vlad Mihalcea, High-Performance Java Persistence', kind: 'book', locator: 'Part II, chapter "Fetching": the N+1 query problem, DTO projections, batch fetching' },
   ],
-  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  lab: {
+    startingHypotheses: [
+      'The database is undersized for campaign traffic and queries are queueing for CPU.',
+      'A query lost its index, or its plan changed as the orders table grew.',
+      'The connection pool is too small, so requests wait for a connection.',
+      'Release 3.27.0 changed how many queries one request runs.',
+      'The largest merchants simply have more data, and the endpoint has always scaled with response size.',
+    ],
+    misleading: [
+      {
+        exhibit: 'cpu-series',
+        explanation:
+          'Database CPU has more than doubled in a week and keeps climbing, and the platform team reads it as an undersized instance. The rise is explainable: the instance executes about 5,400 extra trivial statements per second. Execution times are unchanged (0.05 ms and 3.1 ms) and CPU is at 64%, not saturated. CPU follows the statement count and does not cause the latency, so a larger instance lowers the graph and leaves p99 where it is.',
+      },
+      {
+        exhibit: 'app-metrics',
+        explanation:
+          'Active connections have doubled and the connection hold time has grown more than tenfold, which invites "the pool is too small". The pool never ran out: at most 9 of 20 connections per pod were in use, no thread waited, and acquisition p99 is 0.4 ms. The longer hold time is the N+1 seen from the pool.',
+      },
+    ],
+    recovery: {
+      signals:
+        'Statements per request on the order list endpoint (Hibernate statistics, or spans per trace) should fall from about 137 to a small constant, and the `order_items` call rate in pg_stat_statements from about 5,400 per second to tens per second. Check p99 per response-size bucket, not only overall. After batch fetching, the largest bucket still issues about 14 batch selects, so it recovers least. Database CPU should return to the high 20s or low 30s. Keep watching through the evening peak and the rest of the campaign, because open orders keep growing. If the mitigation was batch fetching, confirm the dashboard still shows the item count and first product name.',
+      rootCause:
+        'Neither immediate mitigation removes the cause. Rolling back removes the feature together with the per-row queries. Batch fetching keeps the lazy access and turns 1 + N statements into 1 + ceil(N / 100): it still grows with the merchant\'s size, and every other query inherits the global setting. The cause is removed when the list query states its own fetch plan. A DTO projection that returns the item count and first product name per order fits best, because the dashboard needs two scalars; a fetch join or entity graph fits when entities are really needed. If the endpoint is paginated later, a collection fetch join must not carry the page limit (HHH90003004, pagination in memory): page the order ids first, or keep the projection. A statement-count test with realistic cardinality guards the result.',
+    },
+    rubric: {
+      evidence: [
+        {
+          id: 'ev-statement-count',
+          text: 'Measures statements per request (spans in a trace, Hibernate statistics or a datasource proxy) instead of inferring the cause from latency',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'ev-calls-vs-rows',
+          text: 'Relates the order_items call count in pg_stat_statements to the rows returned by the parent query, after taking out the order detail page',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'ev-size-bucket',
+          text: 'Uses latency by response size to show a cost proportional to the orders returned',
+          weight: 2,
+          level: 'senior',
+        },
+      ],
+      reasoning: [
+        {
+          id: 're-lazy-mechanism',
+          text: 'Explains that the mapper touches a lazy collection of each managed Order in the persistence context, and that each first access sends its own select',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 're-round-trips',
+          text: 'Explains why fast statements, healthy plans and an unsaturated pool still add up to a slow request: sequential round trips',
+          weight: 2,
+          level: 'must',
+        },
+        {
+          id: 're-fix-tradeoffs',
+          text: 'Compares DTO projection, fetch join or entity graph, and batch fetching, including in-memory pagination with a collection fetch join',
+          weight: 2,
+          level: 'senior',
+        },
+      ],
+      recovery: [
+        {
+          id: 'rc-verify-by-bucket',
+          text: 'Verifies recovery with statements per request and with latency of the largest responses, not only overall p99',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'rc-mitigation-limits',
+          text: 'States what the mitigation leaves in place: missing dashboard fields after a rollback, or a global setting and 1 + N/100 statements after batch fetching',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'rc-no-resize',
+          text: 'Declines the database resize and the larger pool with numbers, and does not spend a failover on them',
+          weight: 1,
+          level: 'senior',
+        },
+      ],
+    },
+    postmortem: {
+      contributing:
+        '- A mapper change made a read endpoint touch a lazy collection for every row, and review did not treat mapping code as query code.\n- The endpoint returns every open order of a merchant, so its cost grows with the customer\'s data instead of a page size.\n- Tests used one order per merchant, where 1 + N is 2 statements and invisible.\n- The seasonal campaign roughly doubled the orders per response, which turned a latent regression into an SLO breach six days after the release.\n- The visible symptom, rising database CPU, invited a resize instead of a look at statement counts.',
+      detection:
+        'The regression shipped on Thursday 12 November and paged on Wednesday 18 November. On the day of the release p99 jumped from about 240 ms to about 1 s, below the 1.5 s threshold, and nothing compared statements per request or pg_stat_statements call counts across releases. A per-endpoint statement histogram, or a release-over-release diff of call counts, would have shown the jump from 1 to about 70 statements per request on the first day.',
+      actions:
+        '- Replace the entity load with a DTO projection for the dashboard list and keep `items` lazy.\n- Add a statement-count integration test for list endpoints with realistic cardinality (for example 50 orders with several items each), with a fixed budget as in the rest-api project\'s QueryCountTest.\n- Set `hibernate.default_batch_fetch_size` as a safety net, and `hibernate.query.fail_on_pagination_over_collection_fetch=true` so that in-memory pagination fails in tests.\n- Paginate the endpoint with a capped page size.\n- Export statements per request and alert on release-over-release changes in call counts.',
+    },
+  },
+  review: {
+    status: 'reviewed',
+    method: 'docs',
+    on: '2026-12-12',
+    by: 'second-model',
+    checks: ['claims', 'references'],
+    fingerprint: 'eae39ce41e2f0c76',
+    limitations:
+      'Enrichment (P7B.3) reviewed by an independent model against Hibernate 6.6 docs and source, the HikariCP README and PostgreSQL docs; consistency script rerun and key figures recomputed; findings applied and re-reviewed. Exhibits are synthetic but consistent unless labelled observed. No human review.',
+  },
 })

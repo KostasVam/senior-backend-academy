@@ -5,16 +5,11 @@ import { deleteSession, recordAttempts, saveSession, useApp, useContent } from '
 import { moduleDef } from '@/content/curriculum'
 import { newId, now } from '@/domain/clock'
 import { EVIDENCE_CATEGORIES, type IncidentScenario } from '@/domain/content/schema'
-import { HYPOTHESIS_STATUS_LABEL, notebookSummary, type NotebookHypothesis } from '@/domain/incident/notebook'
-import {
-  minutesSpent,
-  mitigationEvidence,
-  revealedEvidence,
-  scoreIncident,
-  type IncidentRun,
-} from '@/domain/incident/score'
+import { buildIncidentAttempt, incidentRun } from '@/domain/incident/attempt'
+import { HYPOTHESIS_STATUS_LABEL, type NotebookHypothesis } from '@/domain/incident/notebook'
+import { minutesSpent, mitigationEvidence, revealedEvidence, scoreIncident } from '@/domain/incident/score'
 import { createRng } from '@/domain/rng'
-import type { Attempt, Confidence, SessionRecord } from '@/domain/types'
+import type { Confidence, SessionRecord } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { cn } from '@/ui/cn'
 import { Exhibit } from '@/ui/exhibits/Exhibit'
@@ -41,6 +36,7 @@ import { useStopwatch } from '@/ui/useStopwatch'
 import { startSession } from '../session/engine'
 import { Correlation } from './Correlation'
 import { AlternativePaths, DimensionFeedback, Postmortem, type ReviewState } from './IncidentReview'
+import { LeadershipPanel } from './LeadershipPanel'
 import { Notebook, type EvidenceOption } from './Notebook'
 
 interface IncidentState {
@@ -70,6 +66,11 @@ interface IncidentState {
   assessor?: ReviewState['assessor']
   postmortem?: ReviewState['postmortem']
   postmortemRubric?: ReviewState['postmortemRubric']
+  /**
+   * Optional leadership rehearsal (Part 7B). Sessions saved before it lack the key. Read through
+   * `sanitizeLeadership`; never part of the attempt or the score.
+   */
+  leadership?: ReviewState['leadership']
 }
 
 const ACTION_KIND_LABEL = {
@@ -243,10 +244,7 @@ function Intro({
   )
 }
 
-/** Registry concepts whose assessments include this incident. */
-function runOf(st: IncidentState): IncidentRun {
-  return { steps: st.steps, hypothesisId: st.hypothesisId, mitigationIds: st.mitigationIds, fixIds: st.fixIds }
-}
+const runOf = incidentRun
 
 function Run({
   scenario,
@@ -289,37 +287,9 @@ function Run({
 
   const submit = () => {
     const t = now()
-    const score = scoreIncident(scenario, runOf(st))
     const attemptId = st.attemptId ?? newId()
-    const attempt: Attempt = {
-      id: attemptId,
-      itemId: scenario.id,
-      itemKind: 'incident',
-      itemRev: scenario.rev,
-      module: scenario.module,
-      subtopic: scenario.subtopic,
-      difficulty: scenario.difficulty,
-      sessionId: session.id,
-      mode: 'incident',
-      startedAt: session.startedAt,
-      answeredAt: t,
-      feedbackAt: t,
-      activeMs: st.activeMs + take(),
-      response: {
-        ...runOf(st),
-        hypothesisText: st.hypothesisText,
-        notebook: notebookSummary(notebook),
-        recovered: st.recovered ?? null,
-        rootCauseGone: st.rootCauseGone ?? null,
-        startersShown: st.startersShownAt !== undefined,
-      },
-      grading: { kind: 'blended', raw: score.total / 100, correct: score.verdict === 'root' },
-      // Chosen before the debrief (data version 5). A session that reached this point before it
-      // was asked records `uncertain`, as before; nothing is inferred.
-      confidence: st.confidence ?? 'uncertain',
-      hintsUsed: 0,
-      revealed: false,
-    }
+    // The leadership rehearsal and the postmortem are not read here: the attempt has its usual shape.
+    const attempt = buildIncidentAttempt(scenario, session, st, { attemptId, time: t, activeMs: st.activeMs + take() })
     recordAttempts([attempt])
     saveSession({
       ...session,
@@ -1001,6 +971,12 @@ function Debrief({
           <RichText text={scenario.debrief.interviewAngle} />
         </Card>
       </div>
+      <LeadershipPanel
+        scenario={scenario}
+        phase={st.phase}
+        value={st.leadership}
+        onChange={(leadership) => set({ leadership })}
+      />
       <Postmortem scenario={scenario} st={st} set={set} />
       {evidencePanel}
       <LabConnections kind="incident" id={scenario.id} title="Concepts this incident exercised, and where to go next" />

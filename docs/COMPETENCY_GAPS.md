@@ -15,10 +15,10 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 64 |
+| confirmed | 61 |
 | in-progress | 0 |
-| partially-addressed | 22 |
-| addressed | 21 |
+| partially-addressed | 24 |
+| addressed | 22 |
 | withdrawn | 2 |
 | deferred | 6 |
 | awaiting-verification | 0 |
@@ -268,7 +268,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-jvm-memory-leak`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-duplicate-processing`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-postgres-deadlocks`, `incident:incident-redis-cache-stampede`, `incident:incident-retry-storm-cascade`, `question:leadership-delivery-001`, `flashcard:concept-leadership-mitigate-first`, `flashcard:concept-leadership-blameless-postmortem`, `interview-scenario:production-failures` (confidence: inspected)
 - **Why this priority:** Section 25 states that finding the root cause does not show the ability to coordinate an incident. The gap is Staff-relevant and affects every incident, but the Academy cannot observe leadership, so dimension J stays external and the priority does not reach critical.
 - **Intervention:** add-written-exercise, enrich-incident, add-staff-case-study. Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.
-- **Status:** confirmed. Confirmed at the Part 7B baseline audit.
+- **Status:** partially-addressed. P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Piloted on incident-retry-storm-cascade only; the owner requires substance on at least three incidents, which remains for the new incidents in P7B.4/P7B.5. Rehearsal is not evidence of professional leadership.
+- **Delivered:** `incident:incident-retry-storm-cascade`
 - **Phase:** proposed in 7B
 - **Done when:** At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.
 - **Verification:** Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen. Authoring complexity: medium.
@@ -1314,7 +1315,8 @@ Part 7B audit baseline (2026-12-12): Messaging and database parts only. Confirme
 - **Inspected:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-redis-cache-stampede` (confidence: inspected)
 - **Why this priority:** Diagnosis and mitigation content is already strong; the missing pieces are recovery verification, observed side effects and postmortem references. Enrichment is cheaper than a new incident and improves reviewed content.
 - **Intervention:** enrich-incident. Enrich the six basic incidents with lab blocks (starting hypotheses, misleading exhibits, recovery signals and rubric, postmortem reference) and post-mitigation evidence for at least the resolving and harmful mitigations.
-- **Status:** confirmed. Confirmed at the Part 7B baseline audit.
+- **Status:** addressed. P7B.3: all six basic incidents now have a lab block (starting hypotheses, misleading signals, recovery signals, incident-specific rubric, reference postmortem), step kinds, mitigation consequences with post-mitigation evidence, and a consistency script in docs/verification/part7b/incidents/. Exhibits are labelled observed (local JDK 21, HikariCP 7.1.0, Kafka 4.1.0, kafka-clients 3.7.0/4.1.0, Docker OOM runs) or synthetic but consistent. rev unchanged: no verdict, effect or fix quality changed. Reviewed and re-reviewed by independent models; no human review.
+- **Delivered:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-redis-cache-stampede`
 - **Phase:** proposed in 7B
 - **Done when:** Each enriched incident has lab.recovery with incident-specific signals and observation duration, at least two misleading exhibits explained, and post-mitigation evidence for the resolving and at least one harmful mitigation.
 - **Verification:** Post-mitigation figures need the same consistency checks as existing exhibits; claims about tools and metrics checked against documentation. Authoring complexity: large.
@@ -1431,7 +1433,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `primer:sre/incident-recovery`, `question:sre-incidents-004`, `question:leadership-delivery-001`, `question:sre-incidents-009`, `question:java-gc-012` (confidence: inspected)
 - **Why this priority:** Important senior competencies where the recognition layer exists but producing the artefact does not; a written exercise is the smallest effective fix and incident labs may share it.
 - **Intervention:** add-written-exercise, improve-primer. Add a written exercise: from a log and metric bundle reconstruct a timeline, separate trigger, cause and amplifier, and write five actions with owners; include a flawed sample postmortem to critique.
-- **Status:** confirmed. Confirmed at the Part 7B baseline audit.
+- **Status:** partially-addressed. P7B.2: postmortem gained optional trigger, mechanism, missing safeguards, detection delay, mitigation delay and uncertainty sections, causal-analysis guidance (contributing factors, why human error is not a root cause) and self-review criteria; old postmortems still render. P7B.3 added reference postmortems to six incidents. Remains: critiquing a flawed postmortem, and any scoring (deliberately none).
+- **Delivered:** `incident:incident-retry-storm-cascade`
 - **Phase:** proposed in 7B
 - **Done when:** Exercise rubric rewards evidence-linked causes and system-changing actions and penalises single-cause and blame wording; primer defines trigger, cause and amplifier.
 - **Verification:** Evidence bundle checked for consistency between timeline, metrics and logs; rubric reviewed against SRE Workbook postmortem guidance. Authoring complexity: medium.

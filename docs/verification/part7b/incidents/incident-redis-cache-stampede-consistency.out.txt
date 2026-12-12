@@ -1,0 +1,117 @@
+ok   request-rate series at x=0: 87% of the 1,430 peak
+ok   request-rate series at x=30: 90% of the 1,430 peak
+ok   request-rate series at x=31: 90% of the 1,430 peak
+ok   request-rate series at x=60: 94% of the 1,430 peak
+ok   request-rate series at x=90: 97% of the 1,430 peak
+ok   request-rate series at x=91: 97% of the 1,430 peak
+ok   request-rate series at x=92: 97% of the 1,430 peak
+ok   request-rate series at x=120: 99% of the 1,430 peak
+ok   request-rate series at x=152: 100% of the 1,430 peak
+ok   request-rate series at x=153: 100% of the 1,430 peak
+ok   request-rate series at x=180: 100% of the 1,430 peak
+ok   request-rate series at x=212: 99% of the 1,430 peak
+ok   request-rate series at x=213: 99% of the 1,430 peak
+ok   request-rate series at x=225: 99% of the 1,430 peak
+ok   incident contains '[0, 87], [30, 90], [31, 90], [60, 94], [91, 97], [92, 97], [120, 99], [152, 100], [153, 100], [180, 100],'
+ok   the 40 hottest keys carry 549 req/s = 61% of 900 listing req/s
+ok   incident contains "'549 in total (61% of listing requests)'"
+ok   hottest key: 92 req/s x 0.44 s = about 40 concurrent duplicates per expiry
+ok   listing hit ratio between spikes 99.24% (99.2%)
+ok   listing statement runs about 7 times per second between spikes
+ok   distinct parameter sets 12:07-13:02 = 22,909
+ok   listing loads use 19.1% of 16 vCPU; with other queries the primary sits at about 22%
+ok   contention factor K = 1.97 (13 s for 240 concurrent 0.44 s statements on 16 vCPU)
+ok   waiters give up after 30 s, so a spike runs 3 batches of 13 s
+ok   executions 240 + 240 + 231 = 711
+ok   batch 1 distinct parameter sets 38
+ok   batch 2 distinct parameter sets 38
+ok   batch 3 distinct parameter sets 38
+ok   parameter set $1 = '17': 711 x 92/549 = 119
+ok   parameter set $1 = '4': 711 x 61/549 = 79
+ok   parameter set $1 = '112': 711 x 44/549 = 57
+ok   parameter set $1 = '9': 711 x 38/549 = 49
+ok   HikariCP waiting is bounded by 200 Tomcat threads - 30 connections = 170 (log: 169, 167)
+ok   first slow statement started at 13:02:30.2 (batch 1)
+ok   traced request (arrived +0.64 s) got a connection after 12.56 s: batch 2
+ok   traced statement ended at +25.6 s: end of batch 2
+ok   hot keys are rewritten 39 s after the spike starts
+ok   spike 06:59:50: next spike 07:59:56 = start + 3,600 s + 6 s (latency above 1 s for 8 s)
+ok   spike 06:59:50: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 06:59:50: p99 6.4 s within the spike and the timeout
+ok   spike 07:59:56: next spike 09:00:09 = start + 3,600 s + 13 s (latency above 1 s for 15 s)
+ok   spike 07:59:56: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 07:59:56: p99 13.8 s within the spike and the timeout
+ok   spike 09:00:09: next spike 10:00:35 = start + 3,600 s + 26 s (latency above 1 s for 29 s)
+ok   spike 09:00:09: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 09:00:09: p99 27.1 s within the spike and the timeout
+ok   spike 10:00:35: next spike 11:01:10 = start + 3,600 s + 35 s (latency above 1 s for 38 s)
+ok   spike 10:00:35: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 10:00:35: p99 30.1 s within the spike and the timeout
+ok   spike 11:01:10: next spike 12:01:49 = start + 3,600 s + 39 s (latency above 1 s for 42 s)
+ok   spike 11:01:10: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 11:01:10: p99 30.1 s within the spike and the timeout
+ok   spike 12:01:49: next spike 13:02:30 = start + 3,600 s + 41 s (latency above 1 s for 44 s)
+ok   spike 12:01:49: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 12:01:49: p99 30.1 s within the spike and the timeout
+ok   spike 13:02:30: next spike 14:03:09 = start + 3,600 s + 39 s (latency above 1 s for 45 s)
+ok   spike 13:02:30: 5xx only when the spike outlasts the 30 s connection timeout
+ok   spike 13:02:30: p99 30.1 s within the spike and the timeout
+ok   13:02:30 + 3,600 + 39 s = 14:03:09
+ok   TTL table 17:p1: 13:20:00 + 2591 s = 14:03:11
+ok   TTL table 4:p1: 13:20:00 + 2589 s = 14:03:09
+ok   TTL table 112:p1: 13:20:00 + 2590 s = 14:03:10
+ok   TTL table 9:p1: 13:20:00 + 2590 s = 14:03:10
+ok   TTL table 17:p2: 13:20:00 + 2591 s = 14:03:11
+ok   TTL table 230:p1: 13:20:00 + 1204 s = 13:40:04
+ok   TTL table 455:p1: 13:20:00 + 512 s = 13:28:32
+ok   TTL table 871:p3: 13:20:00 + 3377 s = 14:16:17
+ok   incident contains "'2,589 to 2,591', '14:03:09 to 14:03:11'"
+ok   hot keys last written 13:03:09-13:03:11, inside the end of batch 3 (13:03:05.8-13:03:11.3)
+ok   hit ratio floor during a spike 38.7% (the hot keys miss)
+ok   hit-ratio series minimum at x=30.7 is 39%
+ok   hit-ratio series minimum at x=91.3 is 39%
+ok   hit-ratio series minimum at x=151.9 is 39%
+ok   hit-ratio series minimum at x=212.6 is 39%
+ok   incident contains 'falls from 99.2% to about 39%'
+ok   incident contains 'nil replies 0.8% -> 61% of calls'
+ok   uptime_in_seconds 25,522 = restart at 05:59:38
+ok   incident contains 'uptime_in_seconds:25522'
+ok   product lookups miss 10.4% (long-tail catalogue, 3 ms primary-key query)
+ok   used memory 3.13G from 24 KiB listings and 14 KiB products
+ok   INFO keyspace_hits:25708342
+ok   INFO keyspace_misses:1134872
+ok   INFO expired_keys:908104
+ok   INFO instantaneous_ops_per_sec:1479
+ok   INFO avg_ttl 1797598 ms
+ok   incident contains 'used_memory_human:3.12G'
+ok   memory at 39% of maxmemory
+ok   APM counts nil replies as error-like: 0.8% normally, 61% in a spike
+ok   refresher run: 40 x 0.44 s = 17.6 s on one vCPU, primary CPU 22% -> 28%
+ok   refresher run at 13:40:00
+ok   refresher run at 14:10:00
+ok   refresher run at 14:40:00
+ok   refresher run at 15:10:00
+ok   incident contains "'14:03:09', 'no expiry of hot keys'"
+ok   spread-ttl: listing:cat:17:p1:popular expires 14:06:03, 40 duplicate loads, CPU 33% in that 10 s window
+ok   spread-ttl: listing:cat:4:p1:popular expires 14:00:08, 27 duplicate loads, CPU 29% in that 10 s window
+ok   spread-ttl: listing:cat:112:p1:popular expires 14:08:28, 19 duplicate loads, CPU 27% in that 10 s window
+ok   spread-ttl: listing:cat:9:p1:popular expires 14:17:13, 17 duplicate loads, CPU 27% in that 10 s window
+ok   next synchronised expiry with a 6 h TTL: 20:03:48
+ok   incident contains "'20:03:48'"
+ok   listing views with at least one outdated price: 42% with 1 h, 86% with 6 h
+ok   incident contains "'42%'"
+ok   incident contains "'86%'"
+ok   16 pods: batches of 480 take 26.0 s; waiters give up before batch 3
+ok   executions 951, requests timed out waiting: 8 pods 889, 16 pods 2249
+ok   scale-pods table contains 951
+ok   scale-pods table contains 889
+ok   scale-pods table contains 2,249
+ok   scale-pods table contains 15:04:01
+ok   incident contains "'52 s'"
+ok   next spike with 16 pods at 15:04:01
+ok   HikariCP timeouts: 889 of 14,200 requests in the peak 10 s = 6.3%
+ok   gateway 504s make up the rest of 9.2%: 417 requests, within 8 pods x acceptCount 100
+ok   incident contains 'catalog-api errors (its handler maps a pool timeout to 503) plus 504 responses from the gateway (30 s upstream timeout)'
+ok   peak 5xx grows across the four paged spikes
+
+all 115 checks passed
