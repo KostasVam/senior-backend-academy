@@ -1,0 +1,138 @@
+[
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "exercise:exercise-py-order-aggregate",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Turn an anemic order into an aggregate: immutable OrderLine value object, Order root with add, change and remove commands that check the limit on the proposed state, lines as a tuple, derived total, read-only fields and no partial change after a refused command; negatives include a getter that returns the internal list.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases, with recorded wrong solutions rejected; a single in-memory aggregate, no persistence or concurrency; grading internals are readable."
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "question:sre-targets-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: chair a readiness review of a quoting service: blockers tied to failure modes (paging, alerts that cannot see user impact, a quota below peak), accepted risks with owner and date, a rollback trigger, evidence and a staged launch.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "question:sre-targets-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multiple choice: which readiness findings block a launch and which can be accepted.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-010",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Open review of a Terraform plan for the production database: read -/+ and forces replacement as destroy and recreate, see that nothing guards the delete, read the drift note, split the PR, plan encryption as a migration, explain create_before_destroy and environment parity.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. No Terraform is run; state locking appears only in a staff-level rubric clause."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "question:infra-delivery-011",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open transfer: from provider documentation of a managed queue name what the provider guaranteed and delivered, what it did not (429 above the quota, at-least-once, failover errors, credits only) and a mitigation for each failure.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. Fictional provider."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "lesson:architecture-aggregates-and-bounded-contexts",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Entities, value objects and aggregates, where each rule of an ordering system lives, bounded contexts and context maps; worked example that closes the write paths of an order.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. The hexagonal or ports-and-adapters structuring is not part of this lesson."
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "lesson:reliability-production-readiness",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "What a readiness review checks and why, a table of checks with the failure each prevents and the evidence to ask for; worked example classifies the findings of a small review into blockers, accepted risk and evidence.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "lesson:infrastructure-as-code-and-managed-services",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "State, locking, plans and drift, and what each plan action means for a stateful resource; the plan symbols and prevent_destroy.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. The worked example of the lesson is about managed-service semantics, not a plan."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "lesson:infrastructure-as-code-and-managed-services",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "What the provider runs and what stays with you; worked example turns the documented RDS Multi-AZ failover behaviour into client and operational requirements.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Primer paragraph on Infrastructure as Code: locked state, reading plan symbols and the pitfall of approving a plan without reading it.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary text only."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Primer paragraph on managed databases and queues: read documented failover time and limits, and the cost of managed versus self-hosted.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary text only."
+  }
+]

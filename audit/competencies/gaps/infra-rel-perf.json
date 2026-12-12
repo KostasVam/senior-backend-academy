@@ -297,7 +297,7 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-REL-OPERATIONAL-READINESS",
     "title": "Production readiness review is not taught",
@@ -338,11 +338,17 @@
     "verification": "Checklist items traced to SRE book or Workbook launch guidance by reviewer.",
     "complexity": "small",
     "limitations": "Actual reviews with a team require professional experience (dimension J).",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:reliability-production-readiness",
+      "question:sre-targets-009",
+      "question:sre-targets-010"
+    ],
+    "statusNote": "Part 7D (P7D.6): the production-readiness concept and lesson list checks with the failure each prevents and the evidence to ask for, and sre-targets-009 rewards blockers tied to failure modes over a generic checklist. Acceptance met. Self-assessed; the closed item recognises blockers only."
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-INFRA-IAC-THIN",
     "title": "Infrastructure as code rests on one question and one primer bullet",
@@ -384,7 +390,13 @@
     "acceptance": "Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.",
     "verification": "Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:infrastructure-as-code-and-managed-services",
+      "question:infra-delivery-010",
+      "primer:infrastructure/delivery-cloud"
+    ],
+    "statusNote": "Part 7D (P7D.6): the lesson explains state, locking, plans and drift, and infra-delivery-010 asks for a review of a plan that replaces the production database, with guards, a migration and environment parity. Identifying destroy-and-recreate and proposing parity are assessed; explaining state locking is taught but only appears in one staff-level rubric clause, and E (a plan-reading exercise) is not delivered."
   },
   {
     "phase": "backlog",
@@ -429,7 +441,7 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-INFRA-MANAGED-FAILURE-SEMANTICS",
     "title": "Limits, quotas and failure behaviour of managed services are not taught",
@@ -464,6 +476,12 @@
     "acceptance": "Transfer question requires learner to name what the provider guarantees, what it does not, and one mitigation.",
     "verification": "Provider-neutral wording; claims checked against current provider documentation.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:infrastructure-as-code-and-managed-services",
+      "question:infra-delivery-011",
+      "primer:infrastructure/delivery-cloud"
+    ],
+    "statusNote": "Part 7D (P7D.6): a lesson with a worked example on documented RDS failover behaviour and a transfer question whose rubric requires what the provider guaranteed, what it did not, and a mitigation. Acceptance met. Fictional provider documentation in the question; self-assessed."
   }
 ]

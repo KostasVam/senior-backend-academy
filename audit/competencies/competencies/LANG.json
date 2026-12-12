@@ -430,7 +430,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",

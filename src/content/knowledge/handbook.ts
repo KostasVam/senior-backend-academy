@@ -456,6 +456,10 @@ const handbook: HandbookEntry[] = [
   { concept: 'deterministic-tests', segments: ['testing-writing-tests-and-fault-injection/deterministic-faults', 'testing-writing-tests-and-fault-injection/fallback-example'] },
   { concept: 'shared-mutable-state', segments: ['concurrency-testing-and-cancellation/testing-explained', 'concurrency-testing-and-cancellation/evidence-table', 'concurrency-testing-and-cancellation/worked-scripted-race'] },
   { concept: 'request-forgery-and-replay', segments: ['security-request-attacks/borrowed-trust', 'security-request-attacks/trust-table', 'security-request-attacks/worked-ssrf'] },
+  { concept: 'aggregate', segments: ['architecture-aggregates-and-bounded-contexts/building-blocks', 'architecture-aggregates-and-bounded-contexts/worked-boundary'] },
+  { concept: 'bounded-context', segments: ['architecture-aggregates-and-bounded-contexts/building-blocks', 'architecture-aggregates-and-bounded-contexts/rule-placement'] },
+  { concept: 'infrastructure-as-code', segments: ['infrastructure-as-code-and-managed-services/iac', 'infrastructure-as-code-and-managed-services/plan-symbols'] },
+  { concept: 'managed-service-semantics', segments: ['infrastructure-as-code-and-managed-services/managed', 'infrastructure-as-code-and-managed-services/responsibility-table', 'infrastructure-as-code-and-managed-services/worked-semantics'] },
   { concept: 'tls-handshake', segments: ['the-life-of-a-request/the-path', 'the-life-of-a-request/hop-table'] },
   { concept: 'timeouts', segments: ['the-life-of-a-request/hop-table', 'the-life-of-a-request/latency-budget'] },
   {

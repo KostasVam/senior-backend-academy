@@ -899,4 +899,107 @@ export default defineQuestions('spring-hibernate', 'transactions', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'spring-transactions-010',
+    tags: ['propagation', 'partial-failure', 'rollback-only', 'outbox', 'connection-pool'],
+    difficulty: 'expert',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Designing the transaction boundaries of a checkout',
+    prompt:
+      'A Spring Boot 4 service with Spring Data JPA (`JpaTransactionManager`) on PostgreSQL places orders. One call to `CheckoutService.placeOrder` must:\n\n1. insert the order and reserve stock, both or neither;\n2. record every attempt in an audit table, including attempts that fail;\n3. credit loyalty points, whose failure must not fail the order;\n4. send a confirmation email;\n5. publish an `OrderPlaced` event to Kafka.\n\nToday everything runs in one `@Transactional` method. The loyalty credit is a `@Transactional` method of another bean that writes a points row and calls the loyalty provider\'s HTTP API, called inside a `try/catch`; the audit write is a `REQUIRES_NEW` method of the same class; the email and the event are sent at the end of the method. In production you see `UnexpectedRollbackException` when the loyalty service fails, emails for orders that do not exist, and connection timeouts under load.\n\nDesign the boundaries: the propagation and rollback rules for each step, where the email and the event go, what happens when each step fails, and what this costs in connections.',
+    rubric: [
+      { id: 'core-boundary', text: 'Keeps the order and the stock reservation in one transaction that starts at the public service method, called through the proxy', weight: 2, level: 'must' },
+      { id: 'rollback-only', text: 'Explains the UnexpectedRollbackException: the loyalty method joins the transaction (REQUIRED), its exception marks the whole transaction rollback-only, and catching it does not undo the mark', weight: 3, level: 'must' },
+      { id: 'loyalty-fix', text: 'Isolates the loyalty credit correctly: a separate transaction after the order commits, or an asynchronous step driven by the event (NESTED is not available with JpaTransactionManager by default)', weight: 3, level: 'must' },
+      { id: 'timeouts', text: 'Attributes today\'s connection timeouts to the SMTP, Kafka and loyalty HTTP calls made while the order transaction holds its connection; the self-invoked REQUIRES_NEW audit takes no second connection', weight: 3, level: 'must' },
+      { id: 'side-effects', text: 'Moves the email and the event out of the transaction body: an after-commit listener at least, an outbox written in the order transaction where loss is unacceptable', weight: 3, level: 'must' },
+      { id: 'audit-new', text: 'Writes the audit record in a REQUIRES_NEW transaction on another bean (or outside the order transaction), knowing it commits even when the order rolls back', weight: 2, level: 'senior' },
+      { id: 'self-invocation', text: 'Spots that the audit method in the same class is self-invoked, so its REQUIRES_NEW is ignored and the audit row rolls back or commits with the order', weight: 2, level: 'senior' },
+      { id: 'pool', text: 'Explains the cost of the fix: the audit on its own bean with REQUIRES_NEW suspends the order transaction but keeps its connection, so each request will need two; with the pool not larger than the concurrent threads, requests can wait on each other until timeout, unless the audit is written after the order transaction', weight: 2, level: 'senior' },
+      { id: 'failure-matrix', text: 'Gives the outcome of each step\'s failure, and makes retried steps idempotent (loyalty credit keyed by order id, event consumers deduplicating)', weight: 2, level: 'staff' },
+      { id: 'jpa-nested', text: 'Notes why NESTED and noRollbackFor are weak here: JpaTransactionManager disallows NESTED by default because a savepoint does not roll back the persistence context, and after a database error PostgreSQL has aborted the whole transaction (or JPA has marked it rollback-only)', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Says catching the exception of a REQUIRED method lets the outer transaction commit',
+      'Publishes to Kafka inside the transaction and assumes it is rolled back with the database',
+      'Uses REQUIRES_NEW for every step without considering connections or the independent commit',
+      'Expects a REQUIRES_NEW or NESTED method called on this to start its own transaction',
+      'Blames the self-invoked REQUIRES_NEW audit for today\'s timeouts, although it takes no second connection',
+    ],
+    explanation:
+      '**The core.** Order and stock reservation share an invariant, so they share one transaction: `REQUIRED` on the public `placeOrder`, entered through the proxy.\n\n**Loyalty credit.** Today it joins the order transaction. When it throws, its transaction interceptor marks the shared transaction rollback-only; `placeOrder` catches the exception and returns, Spring tries to commit, rolls back instead and throws `UnexpectedRollbackException`. The order is lost although the code "handled" the failure. `NESTED` is not the answer here: `JpaTransactionManager` refuses it by default, because rolling back to a savepoint does not roll back the persistence context. Credit loyalty after the order commits instead, either in its own transaction from an after-commit listener or from a consumer of `OrderPlaced`, keyed by order id so a retry cannot credit twice.\n\n**Audit of every attempt.** It must survive the rollback of the order, so it needs its own transaction: `REQUIRES_NEW` on another bean, or a write after the order transaction ends. In the same class it is self-invoked, so the annotation is ignored and the audit row shares the order\'s fate. A `REQUIRES_NEW` row also commits when the outer transaction later rolls back, which is right for an audit and wrong for business data.\n\n**Email and event.** Sent inside the method, they leave before the commit, which can still fail: emails for orders that do not exist. An `@TransactionalEventListener(phase = AFTER_COMMIT)` sends only after the commit, but the send is lost if the process dies between commit and send. For the event, an outbox row written in the order transaction and relayed afterwards gives at-least-once delivery; consumers then deduplicate. The email can usually be driven by the same event.\n\n**Connections today.** The self-invoked audit takes no second connection; it runs in the order transaction. The timeouts come from what the transaction holds its connection across: the loyalty provider\'s HTTP call, the SMTP send and the Kafka send all run before the commit, so each slow or failing remote call keeps a pooled connection busy, and under load the pool runs dry. Moving those calls after the commit fixes most of it.\n\n**Connections after the fix.** A `REQUIRES_NEW` audit on its own bean suspends the order transaction but does not release its connection; the audit transaction takes a second one. With a pool of size N and N concurrent checkouts, every request holds one connection and waits for another until the pool times out. Spring\'s documentation asks for a pool larger than the number of concurrent threads by at least one when using `REQUIRES_NEW`; writing the audit after the order transaction avoids the second connection altogether.\n\n**Failure of each step.** Order or stock fails: everything rolls back, the audit row stays, no event. Loyalty fails: the order commits, the credit is retried. Email or broker unavailable: the order is committed, the outbox relay retries later.\n\nVerified behaviour (Spring Boot 4.2.0, Spring Framework 7.1.0, H2; docs/verification/part7d/spring-tx-propagation): a caught `REQUIRED` failure ended in `UnexpectedRollbackException` with no rows; `REQUIRES_NEW` and `NESTED` failures left the outer row committed; a successful `REQUIRES_NEW` row survived the outer rollback while a `NESTED` one did not; a self-invoked `REQUIRES_NEW` ran in the outer transaction; `REQUIRES_NEW` with a pool of one failed after 1,037 ms with `CannotCreateTransactionException` caused by `SQLTransientConnectionException`.',
+    productionImplications:
+      'These designs fail quietly: orders lost behind a caught exception, audits that vanish with the rollback, emails for orders that do not exist, and pool exhaustion that looks like database slowness. Integration tests that commit against a real database, plus a pool sized from the propagation in use, catch most of it before production.',
+    misconceptions: [
+      {
+        claim: 'Catching the exception of an inner @Transactional method saves the outer transaction.',
+        correction: 'With REQUIRED the inner method shares the physical transaction; its failure marks it rollback-only and the commit becomes a rollback with UnexpectedRollbackException.',
+      },
+      {
+        claim: 'REQUIRES_NEW is free: the outer transaction is paused.',
+        correction: 'The outer transaction keeps its connection while the inner one takes another, so each call needs two connections at once.',
+      },
+    ],
+    modelAnswer:
+      'I would start from the invariant: the order and the stock reservation must succeed or fail together, so they form one REQUIRED transaction at the public service method. Everything else is designed around that commit.\n\nThe UnexpectedRollbackException comes from the loyalty call. It joins the order transaction, its failure marks the transaction rollback-only, and catching the exception does not clear the mark, so Spring rolls back at commit and tells us. I would take loyalty out of the order transaction: credit it after commit, from the OrderPlaced event, keyed by order id so retries are safe. NESTED is not an option with the JPA transaction manager by default, and the loyalty HTTP call should not hold the order transaction open anyway.\n\nThe timeouts are not caused by the audit: it is self-invoked, so its REQUIRES_NEW is ignored and it uses the order\'s connection. They come from the loyalty HTTP call, the email and the Kafka send, all made while the order transaction holds its connection. The audit row must survive a failed order, so it does need its own transaction: REQUIRES_NEW on a separate bean. That fix costs a second connection per request while the first is held, so either the pool must be larger than the number of request threads, or I write the audit after the order transaction ends.\n\nThe email and the event must not leave before the commit. I would write an outbox row in the order transaction and let a relay publish OrderPlaced; the email and the loyalty credit consume it. Then an order failure leaves only the audit, a loyalty or email failure is retried without touching the order, and a broker outage only delays the event.',
+    followUps: [
+      {
+        prompt: 'The team proposes `@Transactional(noRollbackFor = LoyaltyException.class)` on the loyalty method instead of your redesign. Does it fix the lost orders, and what does it leave unsolved?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The rule applies where the exception passes through a transactional method, so the participating method no longer marks the transaction rollback-only for that exception and the order commits',
+          'Any partial writes the loyalty method made before failing are committed with the order',
+          'Other exceptions from the loyalty call still mark the transaction rollback-only',
+          'The loyalty service still runs inside the order transaction: its latency and locks extend the order transaction, and a retry is still needed',
+          'If the failure was a database error, PostgreSQL has already aborted the transaction (and a JPA PersistenceException marks it rollback-only), so the commit still rolls back whatever the rule says',
+        ],
+        modelAnswer:
+          'It stops this exception from marking the shared transaction rollback-only, so the order would commit. But the loyalty method has run inside the order transaction, so whatever it wrote before failing commits as well, which may be half a credit. Any other exception type still causes the same UnexpectedRollbackException, and if the failure was a SQL error, PostgreSQL has already aborted the transaction, or JPA has marked it rollback-only, so the order is lost anyway. And the loyalty call still sits inside the order transaction, holding its connection and locks for as long as loyalty takes. So it treats the symptom; separating the steps fixes the design.',
+      },
+      {
+        prompt: 'Why can the after-commit listener lose the event while the outbox cannot, and what does the outbox cost in return?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The listener runs after the commit in the same process; a crash or broker error between commit and send loses the event, and there is no record to retry from',
+          'The outbox row commits atomically with the order, so the event exists whenever the order exists',
+          'Costs: a relay (polling or change data capture), delivery at least once so consumers must deduplicate, extra latency and a table to clean up',
+          'Ordering per aggregate must be preserved by the relay, for example by publishing in outbox order with the order id as key',
+        ],
+        modelAnswer:
+          'The listener runs after the commit, in memory. If the process dies or the broker rejects the send at that moment, the order exists and the event never will, and nothing records that it is missing. The outbox writes the event as a row in the same transaction as the order, so the two exist together, and a relay publishes it later and retries until the broker accepts it. The price is a relay to run, events delivered at least once so consumers must deduplicate, some latency, and a table to clean up; ordering per order also has to be kept by keying and publishing in outbox order.',
+      },
+    ],
+    prerequisites: ['Declarative transactions and proxies', 'Propagation behaviours', 'Transactional outbox'],
+    versions: [
+      { tech: 'Spring Framework', range: '6.x to 7.x', note: 'Recorded on 7.1.0 (Spring Boot 4.2.0) with JdbcTransactionManager and HikariCP 7.1.0.' },
+    ],
+    references: [
+      {
+        title: 'Spring Framework reference: Transaction Propagation',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework reference: Using @Transactional (proxy mode and self-invocation)',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework Javadoc: JpaTransactionManager (nested transactions)',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/orm/jpa/JpaTransactionManager.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Hibernate 7 user guide, the Spring Framework 7 transaction docs and PostgreSQL 17 docs; both Maven experiments (Hibernate 7.4, Spring Boot 4.2, H2) were re-run and matched the records. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'f03736645bdc8232',
+    },
+  },
 ])

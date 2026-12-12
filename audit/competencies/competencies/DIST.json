@@ -218,14 +218,14 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
-      "C": "mentioned",
+      "B": "taught",
+      "C": "assessed",
       "D": "assessed",
       "E": "implementation",
       "F": "mentioned",
       "G": "introduced",
-      "H": "missing",
-      "I": "missing",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
     "confidence": "inspected",

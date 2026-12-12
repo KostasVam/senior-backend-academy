@@ -216,6 +216,12 @@ export default defineKnowledge([
         text: 'Tune the cost of password hashing against a login latency budget and estimate the CPU and memory it needs at peak login rate.',
         relevance: 'expected',
       },
+      {
+        id: 'ps-params',
+        level: 2,
+        text: "Choose a password hashing algorithm and parameters at or above the OWASP minimums, handle bcrypt's 72-byte input limit, raise the cost by rehashing at login, and say what a pepper adds and what it costs.",
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['hashing-and-macs'],
     related: ['secrets-management'],
@@ -231,24 +237,30 @@ export default defineKnowledge([
         dimensions: ['recognition', 'mechanism'],
       },
       { kind: 'question', id: 'security-crypto-007', objective: 'ps-tune', dimensions: ['application'] },
+      { kind: 'question', id: 'security-crypto-018', objective: 'ps-params', dimensions: ['application', 'mechanism'] },
     ],
     readings: [
       {
         title: 'OWASP Password Storage Cheat Sheet',
         url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
         kind: 'official',
-        locator: 'Salting, Peppering, Work factors',
+        locator: 'Salting, Peppering, Work factors, Upgrading the Work Factor, bcrypt input limits',
+      },
+      {
+        title: 'RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications',
+        url: 'https://www.rfc-editor.org/rfc/rfc9106.html',
+        kind: 'spec',
+        locator: 'Sections 1, 3.1 and 4',
       },
     ],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
-      fingerprint: 'b1e799e711c1021d',
       checks: ['claims', 'references'],
-      limitations:
-        "Claims read against the OWASP Password Storage cheat sheet (hashing versus encryption, salt, work factor, rehash at login, Argon2id). Not verified: RFC 9106 parameters, bcrypt 72-byte limit. The primer does not teach capacity estimation (Little's law) that ps-tune assesses; no cryptographic parameters are stated.",
+      limitations: 'Checked by an independent model against the OWASP Password Storage Cheat Sheet and RFC 9106 (Argon2); findings applied and re-reviewed. No human expert review.',
+      fingerprint: '8e2009c432c74555',
     },
   },
   {

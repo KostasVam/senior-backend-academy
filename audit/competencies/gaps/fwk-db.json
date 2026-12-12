@@ -37,9 +37,13 @@
       "senior"
     ],
     "phase": "7D",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "project:rest-api/persistence"
+    ],
+    "statusNote": "Part 7D (P7D.5): the rest-api persistence stage adds QueryCountTest, a graded budget of at most three Hibernate statements for a page, with the incorrect variant no-fetch-plan rejected at 5 and 4 statements, and a task to remove the fetch plan and read the count. Not closed: the acceptance asks for an assessed item where the learner names how the count is measured, the failing threshold and the data volume, and the guard is supplied rather than written or argued; the volume is three categories and small pages; the lesson mentions statement-count assertions in one bullet. The open question or written exercise that was proposed does not exist."
   },
   {
     "id": "GAP-FWK-PERSISTENCE-CONCEPT",
@@ -86,9 +90,16 @@
       "senior"
     ],
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "concept:persistence-context",
+      "lesson:jpa-persistence-context",
+      "question:spring-jpa-013",
+      "question:spring-jpa-014"
+    ],
+    "statusNote": "Part 7D (P7D.5): the persistence-context concept exists with four objectives and linked assessments, the competency now lists it, and spring-jpa-013 (merge) and spring-jpa-014 (cascade, orphanRemoval) are assessed items, so the acceptance is met. A recorded-SQL lesson replaces the proposed primer extension. Caveats: both items are closed questions, so merge and cascade are recognised and predicted, not implemented; the E dimension stays at mentioned; statements were recorded on Hibernate 7.4 with H2 only; reviewed by an independent model, not a human."
   },
   {
     "id": "GAP-FWK-STARTUP-FAILURE-DIAGNOSIS",
@@ -260,9 +271,14 @@
       "senior"
     ],
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:spring-transaction-propagation-and-partial-failure",
+      "question:spring-transactions-010"
+    ],
+    "statusNote": "Part 7D (P7D.5): spring-transactions-010 is an open design question with a ten-item rubric that rewards boundary placement, rollback-only reasoning (UnexpectedRollbackException), the after-commit listener versus outbox choice, the audit REQUIRES_NEW on another bean and the connection cost, and the lesson runs REQUIRED, REQUIRES_NEW and NESTED under partial failure with recorded logs. Caveats: self-assessed against the rubric on a constructed scenario, H2 recordings with the PostgreSQL abort rule only stated, no executable boundary design by the learner (the projects cover that separately), SUPPORTS, NOT_SUPPORTED, MANDATORY and NEVER left out, no human review."
   },
   {
     "id": "GAP-DB-SCHEMA-DESIGN-PRACTICE",
@@ -303,8 +319,12 @@
       "senior"
     ],
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "exercise:exercise-sql-schema-constraints"
+    ],
+    "statusNote": "Part 7D (P7D.5): a graded DDL exercise with 39 accept or reject probes, so the acceptance on rejected and accepted rows is met, with six negatives (plain UNIQUE, missing foreign key, cascade delete, one-way CHECK, nullable status, full unique). Not closed: key choice (natural, surrogate, UUID) and column types are explained but not graded, no schema-critique item exists, the F (diagnosis) dimension is still missing, and the domain is three constructed tables."
   },
   {
     "id": "GAP-DB-LOCK-DIAGNOSIS",
@@ -384,8 +404,12 @@
       "senior"
     ],
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "exercise:exercise-sql-index-workload"
+    ],
+    "statusNote": "Part 7D (P7D.5): a graded workload exercise on PGlite: at most two indexes for three queries, checked by EXPLAIN (ANALYZE, BUFFERS) for scans, discarded rows and buffer budgets, with six negatives. It answers whether the in-browser engine reports usable plans (it does, with buffer counts about twice PostgreSQL 17). Not closed against the acceptance: the learner's before-and-after comparison is encouraged but not graded, no open item judges redundant against useful indexes (redundancy fails only through the index-count limit), a range-first composite index still passes, and the workload is three queries, not five."
   },
   {
     "id": "GAP-DB-MIGRATION-PRACTICE",

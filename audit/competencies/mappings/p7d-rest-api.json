@@ -1,0 +1,68 @@
+[
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "project:rest-api/tenant-isolation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner makes the equipment API multi-tenant behind a documented X-Test-User stub: the caller (user and tenant) is resolved on the server, every repository method is scoped by tenant, another tenant's item answers 404 on read, update and retire and changes nothing, lists and totals stay in the caller's tenant, and a tenant claimed in a header, parameter or body field is ignored. TenantIsolationTest drives it over HTTP as users of two tenants, and incorrect variants (trusts-client-tenant, missing-tenant-check-on-update, global-asset-tag) each fail their own tests.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The stub is not authentication: any client can name any test user. Tests cover this API's own operations and only the claim names they try; exports, search, caches and messages are absent, and a controller method that forgets its Caller parameter stays unchecked. Row-level security is excluded. The \"why 404, not 403\" note is a deliverable that nothing grades. Specification drafted by the author; no second model or person has reviewed the stage."
+  },
+  {
+    "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "resource": "project:rest-api/tenant-isolation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Password storage in code: POST /api/users hashes with a DelegatingPasswordEncoder whose default is Argon2id at least at the OWASP minimum (m=19456 KiB, t=2), the test reads the parameters back from the stored hash, accepts a 100-character passphrase and rejects equal hashes for equal passwords; bcrypt is only for verifying old hashes. Variants fast-password-hash and weak-hash-cost are rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Covers storing a credential only. There is no login, session, token issue or verification in this stage (the JWT exercise covers token checks), and the test enforces the OWASP minimum cost, not a cost tuned to a latency budget. Logs are not searched for the password. Needs a pinned Bouncy Castle dependency."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "project:rest-api/tenant-isolation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Removes three vulnerability classes in a Spring service, each with a rejected variant: trusting a client-supplied tenant, an unscoped inherited findById or deleteById on an update path, and a fast or low-cost password hash.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Narrow slice of secure coding: no injection, output encoding, deserialization or secret handling in this stage. The inherited-method hazard is caught only on the endpoints the tests call. Java and Spring only; no automated static check is run."
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "project:rest-api/tenant-isolation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner writes V2 so the database enforces the tenant rule: tenant_id not null (SQLSTATE 23502 without it) and unique (tenant_id, asset_tag) in place of the global constraint (23505 within a tenant, accepted across tenants), tested by a JDBC test that bypasses the application; variant global-asset-tag is rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One new table and one changed constraint on top of the V1 schema; no key or type choice is graded and no normalisation decision is involved. Completion of the stage is reported by the learner."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "project:rest-api/tenant-isolation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner evolves a populated schema with a second Flyway migration while V1 stays untouched: add tenant_id nullable, backfill, then set not null, replace the unique constraint and create app_user; the earlier tests must keep passing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "A single additive migration on a small table with no live traffic: no lock, long-running backfill or rollback is exercised, and a full expand-and-contract with a deploy in between is still a challenge without tests."
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "project:rest-api/persistence",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner makes QueryCountTest pass: a page of 10 and a page of 50 over three categories cost at most three statements by Hibernate Statistics (at least one, so it counts), which needs a fetch plan on the list query; the incorrect variant no-fetch-plan is rejected and costs 5 and 4 statements.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The guard is supplied, not written by the learner, and the volume is three categories and small pages, so it is no test at realistic volume. It counts statements Hibernate prepares, not their cost, so plain JDBC is missed, and is exact only while nothing else uses the application. Whether the learner removes the fetch plan and answers the batch-fetch question is not graded. Rev 2 of the project was reviewed by an independent model, with no human review."
+  }
+]

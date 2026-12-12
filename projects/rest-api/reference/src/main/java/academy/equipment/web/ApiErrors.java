@@ -40,6 +40,18 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiErrors.class);
     private static final String TYPES = "https://example.org/problems/";
 
+    /**
+     * No known user. RFC 9110 requires a WWW-Authenticate header with a 401; the scheme named
+     * here is the made-up one of the test stub, which is not a real authentication scheme.
+     */
+    @ExceptionHandler(UnauthenticatedException.class)
+    ResponseEntity<ProblemDetail> unauthenticated(UnauthenticatedException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.WWW_AUTHENTICATE, "TestUser")
+                .body(problem(HttpStatus.UNAUTHORIZED, "unauthenticated", "Unauthenticated", "Name a known user in the " + TestUserStub.HEADER + " header."));
+    }
+
+    /** Also the answer for an item of another tenant: indistinguishable from one that does not exist. */
     @ExceptionHandler(NotFoundException.class)
     ProblemDetail notFound(NotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, "not-found", "Equipment not found", e.getMessage());
@@ -66,15 +78,19 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * A constraint the database enforced. The unique asset tag is the expected one (two
-     * requests can race past any check the application makes first); anything else is a
-     * conflict the client cannot fix by retrying the same request.
+     * A constraint the database enforced. The unique asset tag (per tenant) and the unique
+     * username (per tenant) are the expected ones (two requests can race past any check the
+     * application makes first); anything else is a conflict the client cannot fix by retrying
+     * the same request.
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail integrity(DataIntegrityViolationException e) {
         String constraint = e.getCause() instanceof ConstraintViolationException c ? c.getConstraintName() : null;
-        if (constraint != null && constraint.contains("equipment_asset_tag_key")) {
+        if (constraint != null && constraint.endsWith("asset_tag_key")) {
             return problem(HttpStatus.CONFLICT, "duplicate-asset-tag", "Duplicate asset tag", "An item with this asset tag already exists.");
+        }
+        if (constraint != null && constraint.endsWith("username_key")) {
+            return problem(HttpStatus.CONFLICT, "duplicate-username", "Duplicate username", "A user with this username already exists.");
         }
         return problem(HttpStatus.CONFLICT, "constraint-violation", "Conflict", "The change breaks a rule of the stored data.");
     }

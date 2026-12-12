@@ -1,0 +1,142 @@
+[
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "exercise:exercise-sql-schema-constraints",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write the DDL of a three-table room booking schema so that PostgreSQL itself refuses bad rows: 39 accept or reject probes cover case-insensitive uniqueness (expression index), a partial unique index that lets cancelled bookings share a slot, a two-way status and cancelled_at CHECK, NOT NULL on every required column, foreign keys without cascade, and range checks; six negatives (plain UNIQUE, missing foreign key, ON DELETE CASCADE, one-way CHECK, nullable status, full unique) are rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Constructed three-table domain graded by behaviour on PGlite, with Docker PostgreSQL 17.2 only used by the author to compare verdicts. It does not grade key choice (natural, surrogate or UUID) or column types beyond what the probes reach, evolving requirements, or a written critique of someone else's schema. Capacity and non-overlap rules are explained but not required. The explanation is readable before solving. No human review."
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "exercise:exercise-sql-index-workload",
+    "dimensions": [
+      "E",
+      "G"
+    ],
+    "teaches": "Design at most two indexes for a three-query workload on a 30,000-row orders table: a composite index with the equality column before the range or sort column serves two queries, and a (status, created_at) index serves the third. The grade measures EXPLAIN (ANALYZE, BUFFERS): no Seq Scan, at most 100 rows fetched and discarded, and a buffer budget for Q1 and Q3; six negatives (index per column, range column first, status alone, created_at alone, disabling seq scans, a redundant prefix index) are rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One constructed table and three queries, not the five-query workload the gap proposed. Write cost is limited only by an index count, so redundancy is caught when it breaks the limit, not by a justification. A range-first composite index for Q2 passes the grade though it is worse, which the explanation admits. Buffer counts come from PGlite, about twice those of PostgreSQL 17. Predicting whether the planner uses an index is not asked. No human review."
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "exercise:exercise-sql-index-workload",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "The learner puts one query in the editor, presses Explain plan to see the plan and buffers without indexes, then changes the plan by creating indexes; the grade runs EXPLAIN ANALYZE JSON and checks plan facts (no Seq Scan, rows discarded by a filter, buffers read) rather than a fixed plan shape.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Measurement is encouraged but the learner's before-and-after comparison is not graded or recorded, and no node is diagnosed in writing. The planner can pick an Index Scan, Index Only Scan or Bitmap Heap Scan for the same index, so plan shape is deliberately not checked. Small data on one in-browser engine version."
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "lesson:jpa-persistence-context",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Entity states, one instance per id, dirty checking, flush versus commit, automatic flush and flush order, then merge by copy, per-association cascade, orphanRemoval, lazy proxies and a context that grows; four recorded units of work show the SQL Hibernate prepares (persist schedules only a sequence call, a second find sends no SELECT, an unchanged setter sends no UPDATE, an automatic flush is undone by a rollback), with an incorrect reading of the log as proof of commit.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Statements were recorded on Hibernate ORM 7.4.15 with H2 and one JDK; PostgreSQL behaviour, identity generation, batching and optimistic locking are only mentioned. Only the first two steps are fully shown; steps 3 and 4 are left for the learner to complete. Reviewed by an independent model, not a human."
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "lesson:jpa-persistence-context",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "The lesson's production notes say to assert the number of statements a use case sends in an integration test, to fix LazyInitializationException with a fetch plan rather than EAGER or open-in-view, and to flush and clear in chunks in batch jobs.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "A few sentences inside a persistence-context lesson: no N+1 trace, no query-count assertion shown and no fetch-plan comparison. The jpa primer and incident cover the performance side."
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "concept:persistence-context",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with four objectives (pc-states-identity, pc-flush-and-dirty-checking, pc-merge-and-cascade, pc-lazy-and-growth) that link the lesson, the primer, two flashcards and seven questions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only; the teaching is in the lesson. The concept's assessment list is made of questions of which the two merge and cascade items are closed."
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice with a code exhibit: after merge(detached) and a later setter on the detached argument, predict the stored name (Ana Detached) and the statements (a SELECT at merge, one UPDATE at commit).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single choice, so recognition of the right trace; one scenario, no @Version, no cascade and no graph. The wrong options each reveal a misconception but the learner is not asked to write the reasoning."
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multi-select over one mapping: persist cascades to three lines (four inserts), orphanRemoval deletes a removed line, getReference needs no SELECT; and why a new unsaved customer fails, why cascade ALL does not remove orphans and why a lazy collection cannot load after close.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed multi-select over one order mapping; it does not ask for merge of a partial detached graph (that is only a follow-up prompt). Outcomes were recorded on Hibernate 7.4.15 with H2 only."
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "lesson:spring-transaction-propagation-and-partial-failure",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "REQUIRED, REQUIRES_NEW and NESTED compared under partial failure: rollback-only marking and UnexpectedRollbackException, an independent commit on a second connection, savepoints, pool exhaustion with a pool of one, self-invocation, and PostgreSQL aborting after an error; a worked example predicts five recorded runs from the transaction manager log, with the incorrect try/catch around a REQUIRED step.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Recorded on Spring Boot 4.2.0 with H2, which keeps a transaction usable after a failed statement; the PostgreSQL abort rule is stated, not run. The outer-fails cells for REQUIRED are marked not run. Only the first step comes with its code and a completed answer; SUPPORTS, NOT_SUPPORTED, MANDATORY and NEVER are left out. No human review."
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "lesson:spring-transaction-propagation-and-partial-failure",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Propagation applies only through the proxy: the recorded self-invocation run shows a REQUIRES_NEW method called on this starting no transaction, so the \"failed\" write commits; the comparison table marks that row as bypassing the proxy.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One of five worked steps, plus a paragraph; no other proxy pitfall (final classes, private methods, aspect ordering, AspectJ mode) is shown, and the self-invocation run does not leave the learner a fix to apply."
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of a checkout on JpaTransactionManager and PostgreSQL: keep order and stock in one REQUIRED transaction, explain the UnexpectedRollbackException from the loyalty step, move loyalty after commit, put audit in REQUIRES_NEW on another bean while counting the second connection, and place email and Kafka after commit or in an outbox; a ten-item rubric with must, senior and staff levels and five red flags.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; the learner writes a design and does not run it. The scenario is constructed and the transaction manager is fixed. Failure handling, retries and idempotency appear only at the staff level of the rubric."
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-transactions-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "The rubric requires spotting that the audit method of the same class is self-invoked, so its REQUIRES_NEW is ignored and takes no second connection, and that today's timeouts come from other calls.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One rubric item among ten and one red flag; the proxy mechanism itself is not asked for. Self-assessed."
+  }
+]

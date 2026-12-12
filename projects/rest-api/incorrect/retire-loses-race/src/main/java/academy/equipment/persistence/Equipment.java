@@ -24,6 +24,14 @@ public class Equipment {
     @Id
     private UUID id;
 
+    /**
+     * The tenant that owns the item: set once, from the caller's identity, never from the request
+     * body, and never changed. A plain column rather than a relation, so scoping a query by tenant
+     * needs no join.
+     */
+    @Column(name = "tenant_id", nullable = false, updatable = false)
+    private Long tenantId;
+
     @Column(name = "asset_tag", nullable = false, updatable = false, length = 32)
     private String assetTag;
 
@@ -56,8 +64,9 @@ public class Equipment {
         // for JPA
     }
 
-    public Equipment(String assetTag, String name, Category category, int quantity, Instant now) {
+    public Equipment(long tenantId, String assetTag, String name, Category category, int quantity, Instant now) {
         this.id = UUID.randomUUID();
+        this.tenantId = tenantId;
         this.assetTag = assetTag;
         this.name = name;
         this.category = category;
@@ -65,13 +74,6 @@ public class Equipment {
         this.status = EquipmentStatus.ACTIVE;
         this.createdAt = now;
         this.updatedAt = now;
-    }
-
-    public void retire(Instant now) {
-        if (status != EquipmentStatus.RETIRED) {
-            status = EquipmentStatus.RETIRED;
-            updatedAt = now;
-        }
     }
 
     public void update(String name, Category category, int quantity, Instant now) {
@@ -83,6 +85,17 @@ public class Equipment {
 
     public UUID getId() {
         return id;
+    }
+
+    public void retire(Instant now) {
+        if (status != EquipmentStatus.RETIRED) {
+            status = EquipmentStatus.RETIRED;
+            updatedAt = now;
+        }
+    }
+
+    public Long getTenantId() {
+        return tenantId;
     }
 
     public String getAssetTag() {

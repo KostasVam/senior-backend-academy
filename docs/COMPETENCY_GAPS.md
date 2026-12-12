@@ -15,10 +15,10 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 101 |
+| confirmed | 80 |
 | in-progress | 0 |
-| partially-addressed | 5 |
-| addressed | 8 |
+| partially-addressed | 13 |
+| addressed | 21 |
 | withdrawn | 0 |
 | deferred | 1 |
 | awaiting-verification | 0 |
@@ -63,7 +63,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:concurrency-locks-001`, `question:concurrency-locks-003`, `question:concurrency-locks-004`, `question:concurrency-locks-006`, `question:concurrency-locks-008`, `question:concurrency-locks-009`, `question:concurrency-locks-040`, `question:concurrency-jmm-001`, `question:concurrency-jmm-003`, `question:concurrency-jmm-005`, `question:concurrency-jmm-006`, `question:concurrency-jmm-008`, `lesson:concurrency-synchronization-and-thread-pools`, `primer:concurrency/locks-atomics`, `primer:concurrency/memory-model`, `question:algorithms-patterns-001` (confidence: inspected)
 - **Why this priority:** LOCKING-DESIGN is essential at Senior and SHARED-STATE essential at Mid; the recognition coverage is excellent, but design judgement and unaided explanation, which is what a Senior interview probes, are not assessed.
 - **Intervention:** add-written-exercise, add-recall-assessment. Add three open questions with rubrics: protect a shared registry used by a request path and a scheduler (granularity, lock order, what must not run under the lock, alternatives to locking); explain, for a given publish-and-read snippet, which happens-before edge makes it safe; choose between synchronized, ReentrantReadWriteLock, StampedLock and an immutable snapshot for a read-mostly cache and justify with numbers.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.3): three open questions with must-level rubric items that name the rule or decision (invariant, no I/O under a lock, mechanism and happens-before edge, read-write ratio). Each of the three competencies has at least one. Acceptance requires the model answer to be checked on JDK 21: that holds for concurrency-jmm-041 (docs/verification/part7d SafePublication.java) but not for the two locking-design questions, whose model answers are arguments. Self-assessed against rubrics, no human review.
+- **Delivered:** `question:concurrency-locks-041`, `question:concurrency-locks-042`, `question:concurrency-jmm-041`
 - **Phase:** proposed in 7D
 - **Done when:** Each of the three competencies has at least one open question whose must-level rubric items name the rule or design decision, and the model answer is checked on JDK 21.
 - **Verification:** Compile and run the model-answer code on JDK 21 (and a stress run for the race it must prevent); content validator for rubrics. Authoring complexity: medium.
@@ -415,7 +416,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:security-attacks-006`, `question:security-attacks-001`, `question:security-attacks-008`, `question:security-identity-005`, `question:security-identity-002`, `lesson:security-input-and-injection`, `exercise:exercise-py-token-bucket`, `exercise:exercise-py-retry-backoff`, `project:rest-api`, `project:rest-api/create-and-read`, `project:satellite-telemetry/contract` (confidence: inspected)
 - **Why this priority:** Four of the essential or senior competencies in this family are normally expected at mid level and have no implementation dimension at all; the Academy already has an executable exercise format with incorrect implementations that fits small security tasks well.
 - **Intervention:** add-code-exercise. Add four to six small Python exercises using the existing cases and negatives format: verify a signed webhook (HMAC over timestamp and body, constant-time compare, tolerance window, replay set), confine a user-supplied file name to a base directory, build an ORDER BY from an allow-list, check object ownership and tenant scoping in a repository function with cross-tenant negatives, and validate JWT claims (issuer, audience, expiry, algorithm) with an injected clock.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.4 and P7D.5): two sources of executable practice. The Code Lab JWT exercise has 39 cases and eight negatives (algorithm choice, constant-time compare, audience, tenant claim). The rest-api tenant-isolation stage adds tenant scoping of every operation, a client-supplied tenant ignored, tenant-scoped uniqueness in the database and Argon2id password storage with a work-factor test, graded over HTTP and JDBC, with five incorrect variants that each fail their own tests. Tenant isolation, secure coding and, for tokens and password storage, authentication now have implementation evidence, but the acceptance asks for an exercise for each listed competency and none exists for keys and secrets (no secret is moved out of code or rotated). Authentication stops at password storage and token validation: no login or session is built. The stub is not authentication, the tests cover only the claim names and endpoints they try, the Java stage has no review beyond one independent model, and the four-to-six small-exercise proposal is only half met.
+- **Delivered:** `exercise:exercise-py-jwt-hs256-validation`, `project:rest-api/tenant-isolation`
 - **Phase:** proposed in 7D; depends on GAP-SEC-TENANT-ISOLATION
 - **Done when:** Each exercise has a runnable reference solution, at least two negatives that model a real vulnerability and fail, and states the vulnerability class it removes; at least one exercise per listed competency.
 - **Verification:** Run the exercise verification script: the solution passes all cases and each negative fails; review the negatives against the OWASP cheat sheets. Authoring complexity: medium.
@@ -466,7 +468,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:testing-strategy-010`, `question:testing-strategy-011`, `question:testing-strategy-007`, `question:testing-strategy-008`, `question:testing-async-003`, `lesson:testing-test-case-design`, `lesson:testing-coverage-and-properties`, `exercise:exercise-py-token-bucket`, `project:lru-cache/contract`, `project:lru-cache/eviction`, `project:rate-limiter/concurrency`, `project:ferry-reservation/concurrency`, `project:event-pipeline/failures`, `project:event-pipeline` (confidence: inspected)
 - **Why this priority:** Test design is an essential Mid competency whose core skill is practised only by recognition; the existing exercise format with incorrect implementations is a natural fit for judging submitted test cases.
 - **Intervention:** add-written-exercise, add-code-exercise. Add an open exercise that derives a minimal case set for a rule and defends it (rubric on partitions, boundaries, error paths); and a tests-as-answer Python exercise where the submitted test function must pass the reference implementation and fail each seeded incorrect implementation. Add a second variant that refactors an over-mocked test to a fake, and a Hypothesis property exercise.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.2): five Code Lab exercises in which the learner submits tests, graded against a correct implementation and 4 to 7 named planted faults (boundary, invariant, fault detection, regression, retry fault injection); failing seeds are reported by name. Judged against the acceptance, that part is met and E is now an implementation opportunity for test design, doubles, mutation, determinism and failure injection. Not met: no exercise on integration or contract testing (C-TEST-INTEGRATION-CONTRACT-TESTING is untouched), the concurrency-testing exercise belongs to P7D.3, there is no written communication (I) of test intent or independent recall (C), and everything is Python unit level with hand-chosen faults, not a mutation tool. A suite that recognises the implementation can pass (disclosed).
+- **Delivered:** `exercise:exercise-py-test-discount-tiers`, `exercise:exercise-py-test-ledger-invariant`, `exercise:exercise-py-test-dedupe-faults`, `exercise:exercise-py-test-split-regression`, `exercise:exercise-py-test-retry-fault-injection`, `lesson:testing-writing-tests-and-fault-injection`
 - **Phase:** proposed in 7D
 - **Done when:** A learner submits tests, and the reference passes while every seeded defect is caught; failing seeds are reported by name.
 - **Verification:** Run each reference and each incorrect implementation through the new exercise checker; confirm that deleting a case from the reference tests lets a seeded defect through. Authoring complexity: medium.
@@ -485,7 +488,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:architecture-ddd/tactical-ddd`, `primer:architecture-ddd/boundaries`, `question:arch-tactical-003`, `question:arch-boundaries-001`, `question:arch-tactical-007`, `question:arch-tactical-006`, `concept:modularity-coupling-cohesion`, `primer:architecture-ddd/styles-evolution`, `project:ferry-reservation/model`, `project:ferry-reservation/architecture`, `specialization:software-architecture`, `exercise:exercise-py-money-value-object`, `question:arch-boundaries-002` (confidence: inspected)
 - **Why this priority:** Senior important competency; assessment is already strong at the open-question level, so the missing part is teaching structure and implementation practice, not the topic itself.
 - **Intervention:** add-concept, add-code-exercise. Add registry concepts for aggregate design and for bounded contexts with context mapping, linked to the two primers; add a small executable exercise that completes an aggregate with its invariant and tests.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.6): the aggregate and bounded-context concepts have objectives (agg-building-blocks, agg-invariants, agg-boundary, bc-language, bc-context-map) linked to existing questions, a lesson with a worked example, and an exercise whose negatives include a getter that returns the internal list. Acceptance met. Limits: single process, no optimistic locking exercise; C-ARCH-HEXAGONAL-LAYERING is not covered by this delivery (see GAP-ARCH-HEXAGONAL-STRUCTURING).
+- **Delivered:** `lesson:architecture-aggregates-and-bounded-contexts`, `exercise:exercise-py-order-aggregate`
 - **Phase:** proposed in 7D
 - **Done when:** Concepts exist with objectives mapped to the existing questions; one exercise fails a mutating-getter implementation via negatives.
 - **Verification:** Concept registry validation; exercise run against the reference solution and incorrect implementations. Authoring complexity: medium.
@@ -635,7 +639,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:python/runtime-concurrency`, `question:python-runtime-002`, `question:python-runtime-005`, `question:python-runtime-006`, `question:python-runtime-007`, `question:python-runtime-003`, `question:python-web-001`, `lesson:python-data-and-functions`, `lesson:python-classes-modules-and-tooling`, `concept:python-concurrency-models`, `comparison:processes-threads-async`, `specialization:python-backend`, `project:satellite-telemetry` (confidence: sampled)
 - **Why this priority:** Important Senior competency for Python backends; recognition and one expert open case exist, so this is a depth gap. The Pyodide engine can run asyncio (single event loop), so a lesson and exercise are feasible.
 - **Intervention:** add-lesson, add-code-exercise. Add a lesson on the event loop, tasks, cancellation and timeouts with a worked example of bounded concurrent fetching using an injected fake clock, and one exercise ("fetch all with a limit and a per-item timeout, cancelling the rest on first failure") with tests and negatives such as an unbounded gather.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.3): lesson linked to the python-concurrency-models objectives and an executable exercise with 9 cases and 9 negatives, including plain gather that leaks tasks and cancelling without waiting. Acceptance met. Limit: runs on a virtual-time loop that depends on CPython internals, so it is a test device, not production code.
+- **Delivered:** `lesson:python-asyncio`, `exercise:exercise-py-asyncio-fetch-all`
 - **Phase:** proposed in 7D
 - **Done when:** A lesson linked to python-concurrency-models and an executable async exercise with at least five cases and five negatives including a leaked task and a missing cancellation.
 - **Verification:** Reference solution and negatives run in the Pyodide engine under the existing grader; check determinism with a fake clock. Authoring complexity: medium.
@@ -668,7 +673,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:testing/async-reliability`, `primer:concurrency/memory-model`, `question:testing-async-005`, `question:testing-async-006`, `visualizer:java-thread-interleaving`, `question:testing-integration-008` (confidence: inspected)
 - **Why this priority:** Important rather than essential at Senior. Races are explained and forced in four projects, but the learner never writes a test that provokes one, and no material shows how to make a race fail deterministically.
 - **Intervention:** add-lesson, add-code-exercise. Add a lesson on testing concurrent code: repeat and stress with many threads and a start latch, widen race windows with injected yields, deterministic interleaving through a scripted scheduler, liveness checks with timeouts and thread-dump capture, and fault injection for rejection and cancellation. Add one exercise that makes a racy counter fail deterministically with scripted interleavings.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.3): the lesson worked example turns a flaky race into a test that fails every time, and the exercise grades a learner-written scripted-interleaving test against racy, early-release, locked, atomic and slow-lock counters, with a negative that sleeps instead of interleaving. Acceptance met. Limits: the scheduler is a Python generator model, not Java threads; one schedule is a counterexample, not a proof.
+- **Delivered:** `lesson:concurrency-testing-and-cancellation`, `exercise:exercise-py-scripted-interleaving`
 - **Phase:** proposed in 7D
 - **Done when:** A lesson with a worked example that turns a flaky race into a deterministic failing test, and an executable exercise whose negatives include a sleep-based test.
 - **Verification:** Run the worked example on JDK 21 for 10,000 iterations to confirm the stress version fails intermittently and the scripted version fails every time. Authoring complexity: medium.
@@ -684,7 +690,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `lesson:concurrency-synchronization-and-thread-pools`, `question:concurrency-executors-005`, `question:concurrency-executors-006`, `question:concurrency-executors-004`, `question:infra-containers-002`, `primer:python/runtime-concurrency` (confidence: sampled)
 - **Why this priority:** Important Senior competency; shutdown and failure propagation questions exist, but cancellation, timeouts and drain are shallow and unassessed in recall form.
 - **Intervention:** improve-worked-example, add-recall-assessment. Add a worked example to the executors section: a request with a deadline fans out to three tasks, one fails, the siblings are cancelled by interruption, the pool drains on shutdown. Add an open question asking the learner to design shutdown for a service with in-flight tasks and a message consumer.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.3): the lesson worked example (deadline, then a draining pool) has output produced on JDK 21, and concurrency-executors-041 has a rubric covering interruption, budgets and deadline, drain order and the forced-stop limit (SIGKILL after the grace period). Acceptance met. E for Java is still not offered; the Python asyncio exercise adds implementation for cancellation.
+- **Delivered:** `lesson:concurrency-testing-and-cancellation`, `question:concurrency-executors-041`
 - **Phase:** proposed in 7D
 - **Done when:** A worked example with checked output and an open question with a rubric covering interruption, deadline, drain order and a forced-stop limit.
 - **Verification:** Run the worked example on JDK 21 and capture the printed order; content validator. Authoring complexity: small.
@@ -987,7 +994,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:distsys-consensus-003`, `question:distsys-consensus-005`, `question:distsys-consensus-006`, `lesson:distributed-replication-consistency-and-coordination`, `project:rate-limiter/refill`, `project:satellite-telemetry/store` (confidence: inspected)
 - **Why this priority:** Important Senior competency whose only assessment is recognition, which the rules classify as G4; wall-clock ordering errors are common but narrower than idempotency or consistency.
 - **Intervention:** add-code-exercise, add-recall-assessment. Add an executable exercise comparing version vectors and resolving LWW anomalies, and one open question on replacing timestamps in a multi-writer design with versions or logical clocks.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.3): the learner implements merge, compare, receive and siblings for vector clocks, and distsys-consensus-009 asks for a written explanation of how skew and timestamp ordering lose concurrent edits, with Lamport and vector alternatives. Acceptance met. Limits: no hybrid or TrueTime clocks, and the written item is self-assessed.
+- **Delivered:** `lesson:distributed-clocks-and-causality`, `exercise:exercise-py-vector-clocks`, `question:distsys-consensus-009`
 - **Phase:** proposed in 7D
 - **Done when:** A learner implements vector comparison and explains in writing how skew breaks an ordering assumption.
 - **Verification:** Exercise tests with concurrent, before and after cases; rubric reviewed against Lamport and Dynamo sources. Authoring complexity: small.
@@ -1119,7 +1127,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:spring-jpa-001`, `question:spring-jpa-002`, `question:spring-jpa-012`, `question:spring-jpa-040` (confidence: inspected)
 - **Why this priority:** Detection and fix are covered; the Lead and Staff expectation of query budgets and CI detection has no teaching or assessment, but it is an extension rather than a missing Senior skill.
 - **Intervention:** add-written-exercise, improve-worked-example. Add an open question where the learner specifies a query-count assertion and a volume test for an endpoint after an N+1 fix, and add a worked example in the jpa primer or concept.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.5): the rest-api persistence stage adds QueryCountTest, a graded budget of at most three Hibernate statements for a page, with the incorrect variant no-fetch-plan rejected at 5 and 4 statements, and a task to remove the fetch plan and read the count. Not closed: the acceptance asks for an assessed item where the learner names how the count is measured, the failing threshold and the data volume, and the guard is supplied rather than written or argued; the volume is three categories and small pages; the lesson mentions statement-count assertions in one bullet. The open question or written exercise that was proposed does not exist.
+- **Delivered:** `project:rest-api/persistence`
 - **Phase:** proposed in 7D
 - **Done when:** An assessed item requires naming how the query count is measured, what threshold fails the build and what data volume is used, graded against a rubric.
 - **Verification:** Rubric review against Hibernate statistics and datasource-proxy documentation; check any code snippet compiles. Authoring complexity: small.
@@ -1136,7 +1145,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:spring-hibernate/jpa-persistence`, `flashcard:concept-spring-dirty-checking`, `flashcard:concept-spring-flush-vs-commit`, `question:spring-jpa-005`, `question:spring-jpa-006`, `question:spring-jpa-007`, `question:spring-jpa-010`, `incident:incident-hibernate-n-plus-one`, `project:rest-api/persistence`, `project:rest-api/update-and-retire`, `specialization:java-backend` (confidence: inspected)
 - **Why this priority:** Without a concept the mastery model, lessons and paths cannot reference these competencies; the missing cascade and merge material is a secondary Senior gap.
 - **Intervention:** add-concept, improve-primer. Add a persistence-context concept with objectives (states, dirty checking, flush order, lazy loading, identity) linking the existing questions, and extend the primer with cascading and merge.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.5): the persistence-context concept exists with four objectives and linked assessments, the competency now lists it, and spring-jpa-013 (merge) and spring-jpa-014 (cascade, orphanRemoval) are assessed items, so the acceptance is met. A recorded-SQL lesson replaces the proposed primer extension. Caveats: both items are closed questions, so merge and cascade are recognised and predicted, not implemented; the E dimension stays at mentioned; statements were recorded on Hibernate 7.4 with H2 only; reviewed by an independent model, not a human.
+- **Delivered:** `concept:persistence-context`, `lesson:jpa-persistence-context`, `question:spring-jpa-013`, `question:spring-jpa-014`
 - **Phase:** proposed in 7D
 - **Done when:** The concept exists with objectives and assessments, the competency lists it, and at least one assessed item covers cascade or merge.
 - **Verification:** npm run content checks and audit:competencies; peer review of the new text against the Hibernate user guide. Authoring complexity: small.
@@ -1185,7 +1195,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:spring-transactions-004`, `question:spring-transactions-006`, `question:spring-transactions-007`, `question:spring-transactions-003`, `concept:spring-transaction-boundaries`, `primer:spring-hibernate/transactions`, `project:event-pipeline/outbox`, `project:rest-api/batch`, `project:ferry-reservation/recovery`, `specialization:java-backend` (confidence: inspected)
 - **Why this priority:** Reported gap on propagation is rejected: coverage is deep. What is missing is design practice, which the design audit may supply.
 - **Intervention:** add-written-exercise. Add an open question: given a service that writes, sends an email and publishes an event, specify the boundary, rollback rules, listener phase or outbox, and the failure of each step.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.5): spring-transactions-010 is an open design question with a ten-item rubric that rewards boundary placement, rollback-only reasoning (UnexpectedRollbackException), the after-commit listener versus outbox choice, the audit REQUIRES_NEW on another bean and the connection cost, and the lesson runs REQUIRED, REQUIRES_NEW and NESTED under partial failure with recorded logs. Caveats: self-assessed against the rubric on a constructed scenario, H2 recordings with the PostgreSQL abort rule only stated, no executable boundary design by the learner (the projects cover that separately), SUPPORTS, NOT_SUPPORTED, MANDATORY and NEVER left out, no human review.
+- **Delivered:** `lesson:spring-transaction-propagation-and-partial-failure`, `question:spring-transactions-010`
 - **Phase:** proposed in 7D
 - **Done when:** The item has a rubric that rewards correct boundary placement, rollback-only reasoning and the after-commit versus outbox choice.
 - **Verification:** Rubric review by a second reader; reproduce each failure in a Spring Boot 3 sample. Authoring complexity: small.
@@ -1201,7 +1212,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:databases-sql-008`, `question:databases-sql-009`, `question:databases-sql-018`, `lesson:data-normalization-indexes-and-plans`, `exercise:exercise-sql-dedupe`, `project:rest-api/schema` (confidence: inspected)
 - **Why this priority:** Essential Mid skill with solid concept coverage; the missing piece is producing constraints rather than recognising them.
 - **Intervention:** add-code-exercise, add-written-exercise. Add an SQL exercise: write DDL for a small domain so that listed invalid inserts are rejected and valid ones accepted, plus a schema-critique open question on keys and types.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.5): a graded DDL exercise with 39 accept or reject probes, so the acceptance on rejected and accepted rows is met, with six negatives (plain UNIQUE, missing foreign key, cascade delete, one-way CHECK, nullable status, full unique). Not closed: key choice (natural, surrogate, UUID) and column types are explained but not graded, no schema-critique item exists, the F (diagnosis) dimension is still missing, and the domain is three constructed tables.
+- **Delivered:** `exercise:exercise-sql-schema-constraints`
 - **Phase:** proposed in 7D
 - **Done when:** The exercise grades both rejected and accepted rows, with negatives for missing UNIQUE, CHECK and foreign keys.
 - **Verification:** Run the exercise verifier (scripts/verify-exercises.ts) with the reference solution and the negatives. Authoring complexity: medium.
@@ -1217,7 +1229,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:databases-plans-002`, `question:databases-plans-003`, `question:databases-plans-008`, `question:databases-plans-009`, `primer:databases/indexing-plans`, `lesson:data-normalization-indexes-and-plans` (confidence: sampled)
 - **Why this priority:** Essential competencies with strong diagnosis material; the gap is verification by measurement and workload-level design.
 - **Intervention:** add-code-exercise, add-written-exercise. Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, verified with EXPLAIN on generated data in the SQL Code Lab, which runs PostgreSQL (PGlite) in the browser.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.5): a graded workload exercise on PGlite: at most two indexes for three queries, checked by EXPLAIN (ANALYZE, BUFFERS) for scans, discarded rows and buffer budgets, with six negatives. It answers whether the in-browser engine reports usable plans (it does, with buffer counts about twice PostgreSQL 17). Not closed against the acceptance: the learner's before-and-after comparison is encouraged but not graded, no open item judges redundant against useful indexes (redundancy fails only through the index-count limit), a range-first composite index still passes, and the workload is three queries, not five.
+- **Delivered:** `exercise:exercise-sql-index-workload`
 - **Phase:** proposed in 7D
 - **Done when:** The learner measures a plan before and after, and an open item grades redundant versus useful indexes.
 - **Verification:** Run EXPLAIN on the reference data and confirm the plan shape is stable across runs. Authoring complexity: medium.
@@ -1400,7 +1413,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:sre/incident-recovery`, `question:sre-incidents-008`, `question:sre-targets-005`, `question:sre-targets-007` (confidence: inspected)
 - **Why this priority:** Important senior competency that is effectively missing; related fragments exist, so a concept plus one written case closes most of it.
 - **Intervention:** add-concept, add-written-exercise. Add a concept and a written case: review a described service against a readiness checklist, list launch blockers, justify what can wait and name the rollback trigger.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.6): the production-readiness concept and lesson list checks with the failure each prevents and the evidence to ask for, and sre-targets-009 rewards blockers tied to failure modes over a generic checklist. Acceptance met. Self-assessed; the closed item recognises blockers only.
+- **Delivered:** `lesson:reliability-production-readiness`, `question:sre-targets-009`, `question:sre-targets-010`
 - **Phase:** proposed in 7D
 - **Done when:** Concept lists checks with reasons; case rubric rewards blockers tied to failure modes, not generic checklists.
 - **Verification:** Checklist items traced to SRE book or Workbook launch guidance by reviewer. Authoring complexity: small.
@@ -1417,7 +1431,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:infrastructure/delivery-cloud`, `question:infra-delivery-005`, `flashcard:concept-infra-iac-drift`, `question:infra-delivery-009` (confidence: inspected)
 - **Why this priority:** Important senior competency with a single recognition-level question; not essential, but the thinnest INFRA entry.
 - **Intervention:** extend-concept, improve-primer, add-transfer-question. Extend the primer and concept for state, plan review and destructive changes and add a plan-reading question with an exhibit showing a replacement that would drop a database.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.6): the lesson explains state, locking, plans and drift, and infra-delivery-010 asks for a review of a plan that replaces the production database, with guards, a migration and environment parity. Identifying destroy-and-recreate and proposing parity are assessed; explaining state locking is taught but only appears in one staff-level rubric clause, and E (a plan-reading exercise) is not delivered.
+- **Delivered:** `lesson:infrastructure-as-code-and-managed-services`, `question:infra-delivery-010`, `primer:infrastructure/delivery-cloud`
 - **Phase:** proposed in 7D
 - **Done when:** Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.
 - **Verification:** Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation. Authoring complexity: small.
@@ -1503,7 +1518,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `lesson:security-core-principles`, `question:security-attacks-009`, `question:security-attacks-010`, `concept:security-principles` (confidence: inspected)
 - **Why this priority:** Important Senior competency where the method is taught but the assessment checks controls for one feature rather than the method; a modest improvement raises it to adequate.
 - **Intervention:** improve-question, improve-worked-example, add-written-exercise. Extend the upload-pipeline rubric with trust boundaries, STRIDE categories and ranking; add a worked threat model of the partner export (threats ranked, each with mitigation, acceptance or detection); add a written exercise to threat-model a webhook receiver.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.4): the lesson adds ranking and disposition with a worked threat model of the cloud sync, and security-attacks-011 asks for a ranked threat model of a webhook receiver whose rubric checks boundary identification, ranking and disposition. Acceptance met. Self-assessed against a rubric; one worked example and one case.
+- **Delivered:** `lesson:security-threat-model-cloud-sync`, `question:security-attacks-011`
 - **Phase:** proposed in 7D
 - **Done when:** A learner produces a ranked threat list with a disposition per threat for a new feature, and a rubric checks boundary identification, ranking and disposition.
 - **Verification:** Review the rubric against the OWASP Threat Modeling Cheat Sheet. Authoring complexity: small.
@@ -1519,7 +1535,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:security/application-attacks`, `lesson:security-input-and-injection`, `question:security-attacks-002`, `question:security-attacks-003`, `question:security-attacks-005`, `question:security-attacks-007`, `concept:injection-and-input-validation`, `lesson:web-api-design-essentials` (confidence: inspected)
 - **Why this priority:** Essential competency; injection is well covered but the other attack classes are taught only in bullets while being assessed, so they are effectively tested but not taught.
 - **Intervention:** add-concept, add-lesson. Add a concept and lesson on browser and server-side request attacks (CSRF with SameSite and tokens, CORS, SSRF with resolved-address checks) with a worked SSRF example; add an open question asking the learner to review a feature that fetches user-supplied URLs.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7D (P7D.4): a lesson with objectives for SSRF, CSRF, CORS and object-level authorization, replay and deserialization, a trust table, and open review items for SSRF, CSRF, CORS and deserialization. Acceptance asks for a worked example per class: only SSRF has one; CSRF, CORS and deserialization are explained and assessed, replay appears only inside the webhook threat model (security-attacks-011), and rate limiting is not covered.
+- **Delivered:** `lesson:security-request-attacks`, `question:security-attacks-012`, `question:security-attacks-013`, `question:security-attacks-014`, `question:security-attacks-015`
 - **Phase:** proposed in 7D
 - **Done when:** Each class has an objective, a taught segment with a worked example, and at least one non-recognition item.
 - **Verification:** Check mechanisms and defences against the OWASP cheat sheets for CSRF, SSRF and CORS; verify any code example by running it. Authoring complexity: medium.
@@ -1535,7 +1552,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:infra-delivery-007`, `question:infra-containers-003`, `question:infra-containers-008`, `question:infra-containers-018`, `concept:package-management` (confidence: sampled)
 - **Why this priority:** Important Senior competency with partial pipeline coverage but no vulnerability triage or dependency judgement, which are the core of the observable.
 - **Intervention:** add-concept, add-written-exercise. Add a supply-chain concept (inventory, pinning and lockfiles, advisory triage by exposure, update policy, build provenance) and a written exercise triaging a vulnerability advisory against a described dependency tree and deployment.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.4): a lesson with a worked triage example and an open question in which the learner prioritises two advisories by presence, reachability and exposure and justifies an upgrade plan (override, lockfile, tests, rollback), plus a closed item on SBOM, VEX and provenance. Acceptance met. Fictional packages; no tool is run; self-assessed.
+- **Delivered:** `lesson:security-supply-chain`, `question:security-attacks-016`, `question:security-attacks-017`
 - **Phase:** proposed in 7D
 - **Done when:** Learner prioritises two advisories by reachability and exposure and justifies an upgrade plan; rubric covers pinning, testing the upgrade and rollback.
 - **Verification:** Check claims against the NIST SSDF practices and GitHub or OpenSSF guidance; no code to run. Authoring complexity: medium.
@@ -1552,7 +1570,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `lesson:web-state-configuration-and-logging`, `question:spring-web-010`, `question:security-attacks-009`, `concept:application-logging` (confidence: inspected)
 - **Why this priority:** Important Senior competency absent from the content; designs may touch personal data but that is audited elsewhere.
 - **Intervention:** add-concept, add-lesson, add-written-exercise. Add a privacy-by-design concept and a short lesson with a worked example mapping where personal data lives in a service, justifying each field, and designing deletion across the primary store, replicas, caches, event log, search index and backups; add a written exercise on a data-subject deletion request.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.4): a lesson with a worked data-map example and an open question in which the learner maps every copy and designs deletion per store, with backups, timeline and proof, assessed by a rubric; three closed items support it. Acceptance met. Self-assessed; no legal or compliance coverage.
+- **Delivered:** `lesson:security-privacy-by-design`, `question:security-crypto-014`, `question:security-crypto-015`, `question:security-crypto-016`, `question:security-crypto-017`
 - **Phase:** proposed in 7D
 - **Done when:** The learner maps data flow copies and designs a deletion approach for each store, assessed by an open question with a rubric.
 - **Verification:** Review against the NIST privacy framework or GDPR articles on minimisation and erasure; no code to run. Authoring complexity: medium.
@@ -1586,7 +1605,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:testing/async-reliability`, `primer:testing/integration-contracts`, `question:testing-integration-004`, `question:testing-async-002`, `question:testing-strategy-001`, `question:distsys-resilience-004`, `exercise:exercise-py-retry-backoff` (confidence: sampled)
 - **Why this priority:** Important Senior competency with strong adjacent resilience content but essentially no teaching of fault-injection test design; incidents may add diagnosis (audited elsewhere).
 - **Intervention:** add-lesson, add-code-exercise. Add a short lesson with a worked example testing a client against a stub server that delays, drops and duplicates responses and a consumer against a redelivered message, and a Python exercise where the learner writes the fault-driving test with a fake dependency and injected clock.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.2): the lesson worked example (run on Python 3.11) asserts timeout handling, retry count, delays, stale fallback and recovery in one deterministic test; the exercise grades a learner-written fault-injecting fake against seven faults, including retrying a permanent error, wrapping the last error and a constant delay. Both acceptance conditions are met. Limits: synchronous only, no timeout enforcement against a fake clock or stub server, and C, F, H and I remain thin.
+- **Delivered:** `lesson:testing-writing-tests-and-fault-injection`, `exercise:exercise-py-test-retry-fault-injection`
 - **Phase:** proposed in 7D
 - **Done when:** The example asserts timeout, retry count, fallback and recovery explicitly; the exercise rejects an implementation that retries non-transient errors.
 - **Verification:** Run the examples; for Java snippets, compile and run with WireMock or equivalent in a scratch project. Authoring complexity: medium.
@@ -1899,7 +1919,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:infra-delivery-003`, `question:infra-delivery-004`, `primer:infrastructure/delivery-cloud` (confidence: inspected)
 - **Why this priority:** Important senior competency, but the existing open answer covers the decision method and the remaining gap is detail that varies by provider.
 - **Intervention:** extend-concept, add-transfer-question. Extend the delivery concept with managed-service failure semantics and add a transfer question on a managed queue or cache with a quota or failover surprise.
-- **Status:** confirmed
+- **Status:** addressed. Part 7D (P7D.6): a lesson with a worked example on documented RDS failover behaviour and a transfer question whose rubric requires what the provider guaranteed, what it did not, and a mitigation. Acceptance met. Fictional provider documentation in the question; self-assessed.
+- **Delivered:** `lesson:infrastructure-as-code-and-managed-services`, `question:infra-delivery-011`, `primer:infrastructure/delivery-cloud`
 - **Phase:** proposed in 7D
 - **Done when:** Transfer question requires learner to name what the provider guarantees, what it does not, and one mitigation.
 - **Verification:** Provider-neutral wording; claims checked against current provider documentation. Authoring complexity: small.

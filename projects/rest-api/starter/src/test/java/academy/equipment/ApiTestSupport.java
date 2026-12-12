@@ -24,6 +24,11 @@ import tools.jackson.databind.json.JsonMapper;
  * so they do not depend on how the application is built inside: only on the API contract and
  * the schema contract in README.md.
  *
+ * <p>Every request carries the header {@code X-Test-User: alice} unless a test names another
+ * user. The stages before tenant-isolation ignore the header; from that stage on, it is the
+ * synthetic identity the application must read (README.md, "Test identity"). It is not
+ * authentication: anyone can send it.
+ *
  * <p>Needs Docker (or another Testcontainers-compatible runtime). Testcontainers removes the
  * containers it started when the tests end; it does not touch any other container.
  */
@@ -35,6 +40,11 @@ abstract class ApiTestSupport {
     static {
         POSTGRES.start();
     }
+
+    /** The synthetic identity header of the tenant-isolation stage. Not authentication. */
+    static final String USER_HEADER = "X-Test-User";
+    /** alice and bob belong to the tenant acme, carol to globex (README.md, "Test identity"). */
+    static final String DEFAULT_USER = "alice";
 
     static final JsonMapper JSON = JsonMapper.shared();
     static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -81,9 +91,21 @@ abstract class ApiTestSupport {
 
     record Response(int status, String contentType, String location, String etag, JsonNode body) {}
 
+    /** A request as the default user, alice. */
     static Response send(String method, String url, Object body) {
+        return send(method, url, body, java.util.Map.of(USER_HEADER, DEFAULT_USER));
+    }
+
+    /** A request as the named test user. */
+    static Response sendAs(String user, String method, String url, Object body) {
+        return send(method, url, body, java.util.Map.of(USER_HEADER, user));
+    }
+
+    /** A request with exactly these headers (and none of the default ones). */
+    static Response send(String method, String url, Object body, java.util.Map<String, String> headers) {
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(30));
+            headers.forEach(request::header);
             if (body == null) {
                 request.method(method, HttpRequest.BodyPublishers.noBody());
             } else {
@@ -112,6 +134,11 @@ abstract class ApiTestSupport {
 
     static Response get(String path) {
         return send("GET", base + path, null);
+    }
+
+    /** The URL of the user accounts, next to the equipment. */
+    static String usersUrl() {
+        return base.replace("/api/equipment", "/api/users");
     }
 
     static java.util.Map<String, Object> item(String assetTag, String name, String category, Object quantity) {

@@ -1,6 +1,7 @@
 package academy.equipment.web;
 
 import academy.equipment.persistence.EquipmentStatus;
+import academy.equipment.service.Caller;
 import academy.equipment.service.EquipmentChange;
 import academy.equipment.service.EquipmentPage;
 import academy.equipment.service.EquipmentService;
@@ -33,7 +34,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The HTTP contract (README.md, "API contract"). No business rule lives here. */
+/**
+ * The HTTP contract (README.md, "API contract"). No business rule lives here. Every method takes
+ * the {@link Caller}, resolved from the request's identity by {@link TestUserStub} before the
+ * method runs; nothing the client sends in a body or a parameter chooses the tenant.
+ */
 @RestController
 @RequestMapping("/api/equipment")
 public class EquipmentController {
@@ -68,8 +73,8 @@ public class EquipmentController {
     }
 
     @PostMapping
-    public ResponseEntity<EquipmentView> create(@RequestBody CreateRequest request) { // MISTAKE: no @Valid
-        EquipmentView created = service.create(request.toDraft());
+    public ResponseEntity<EquipmentView> create(Caller caller, @RequestBody CreateRequest request) { // MISTAKE: no @Valid
+        EquipmentView created = service.create(caller, request.toDraft());
         return ResponseEntity.created(URI.create("/api/equipment/" + created.id())).eTag(etag(created)).body(created);
     }
 
@@ -79,7 +84,7 @@ public class EquipmentController {
      * in one transaction.
      */
     @PostMapping("/batch")
-    public ResponseEntity<Map<String, List<EquipmentView>>> createAll(@RequestBody List<CreateRequest> requests) {
+    public ResponseEntity<Map<String, List<EquipmentView>>> createAll(Caller caller, @RequestBody List<CreateRequest> requests) {
         if (requests.isEmpty() || requests.size() > MAX_BATCH_SIZE) {
             throw new InvalidRequestException("items", "must contain between 1 and " + MAX_BATCH_SIZE + " items");
         }
@@ -93,7 +98,7 @@ public class EquipmentController {
             throw new InvalidRequestException(errors);
         }
         try {
-            List<EquipmentView> created = service.createAll(requests.stream().map(CreateRequest::toDraft).toList());
+            List<EquipmentView> created = service.createAll(caller, requests.stream().map(CreateRequest::toDraft).toList());
             return ResponseEntity.status(201).body(Map.of("items", created));
         } catch (UnknownCategoryException e) {
             // The service knows the code, not the position in this request: name the items that use it.
@@ -105,13 +110,14 @@ public class EquipmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EquipmentView> get(@PathVariable UUID id) {
-        EquipmentView item = service.get(id);
+    public ResponseEntity<EquipmentView> get(Caller caller, @PathVariable UUID id) {
+        EquipmentView item = service.get(caller, id);
         return ResponseEntity.ok().eTag(etag(item)).body(item);
     }
 
     @GetMapping
     public EquipmentPage list(
+            Caller caller,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String category,
@@ -122,20 +128,20 @@ public class EquipmentController {
         if (size < 1 || size > MAX_PAGE_SIZE) {
             throw new InvalidRequestException("size", "must be between 1 and " + MAX_PAGE_SIZE);
         }
-        return service.list(page, size, category, status);
+        return service.list(caller, page, size, category, status);
     }
 
     /** A retired item can still be corrected; its status stays RETIRED. */
     @PutMapping("/{id}")
-    public ResponseEntity<EquipmentView> update(@PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
-        EquipmentView updated = service.update(id, new EquipmentChange(request.name().strip(), request.category(), request.quantity(), request.version()));
+    public ResponseEntity<EquipmentView> update(Caller caller, @PathVariable UUID id, @Valid @RequestBody UpdateRequest request) {
+        EquipmentView updated = service.update(caller, id, new EquipmentChange(request.name().strip(), request.category(), request.quantity(), request.version()));
         return ResponseEntity.ok().eTag(etag(updated)).body(updated);
     }
 
     /** Deactivates rather than deletes: the record stays, with the status RETIRED. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> retire(@PathVariable UUID id) {
-        service.retire(id);
+    public ResponseEntity<Void> retire(Caller caller, @PathVariable UUID id) {
+        service.retire(caller, id);
         return ResponseEntity.noContent().build();
     }
 

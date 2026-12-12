@@ -344,4 +344,275 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'infra-delivery-010',
+    tags: ['terraform', 'infrastructure-as-code', 'plan-review', 'drift', 'destructive-change'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Reviewing a Terraform plan for the production orders database',
+    prompt:
+      'A pull request on the infrastructure repository of a fictional shop changes the production `orders` database: it doubles the instance size and turns on storage encryption to close a security finding. CI ran `terraform plan` against production and posted the output; the pipeline applies the plan automatically when the pull request is merged. The same change went through the staging pipeline last week, and nobody reported a problem. The author asks you to approve.\n\nReview the change. What would happen if it were merged? What do you require before approving, and how would you deliver the encryption requirement safely? Also say what the first part of the plan output tells you.',
+    exhibits: [
+      {
+        id: 'config',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'database.tf after the change (abridged)',
+        code: code`
+          resource "aws_db_instance" "orders" {
+            identifier              = "orders-prod"
+            engine                  = "postgres"
+            instance_class          = "db.r6g.xlarge"   # was db.r6g.large
+            storage_encrypted       = true              # was false (security finding SEC-212)
+            backup_retention_period = 7
+            deletion_protection     = false
+            skip_final_snapshot     = true
+            # delete_automated_backups not set (provider default: true)
+            # other arguments unchanged
+          }
+        `,
+      },
+      {
+        id: 'plan',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Plan output posted by CI (abridged)',
+        command: 'terraform plan -out=tfplan',
+        code: code`
+          Note: Objects have changed outside of Terraform
+
+          Terraform detected the following changes made outside of Terraform since the
+          last "terraform apply" which may have affected this plan:
+
+            # aws_db_instance.orders has changed
+            ~ resource "aws_db_instance" "orders" {
+                ~ backup_retention_period = 7 -> 14
+                  id                      = "db-7QK2ORDERS"
+                  # (60 unchanged attributes hidden)
+              }
+
+          Terraform used the selected providers to generate the following execution
+          plan. Resource actions are indicated with the following symbols:
+            ~ update in-place
+          -/+ destroy and then create replacement
+
+          Terraform will perform the following actions:
+
+            # aws_cloudwatch_metric_alarm.orders_cpu will be updated in-place
+            ~ resource "aws_cloudwatch_metric_alarm" "orders_cpu" {
+                ~ threshold = 80 -> 70
+                  # (15 unchanged attributes hidden)
+              }
+
+            # aws_db_instance.orders must be replaced
+          -/+ resource "aws_db_instance" "orders" {
+                ~ address                 = "orders-prod.cx81.eu-west-1.rds.amazonaws.com" -> (known after apply)
+                ~ backup_retention_period = 14 -> 7
+                ~ id                      = "db-7QK2ORDERS" -> (known after apply)
+                  identifier              = "orders-prod"
+                ~ instance_class          = "db.r6g.large" -> "db.r6g.xlarge"
+                ~ storage_encrypted       = false -> true # forces replacement
+                  # (38 unchanged attributes hidden)
+              }
+
+          Plan: 1 to add, 1 to change, 1 to destroy.
+        `,
+      },
+    ],
+    rubric: [
+      { id: 'replacement', text: 'Reads the plan correctly: "must be replaced", the -/+ symbol and "# forces replacement" on storage_encrypted mean the production database is destroyed and a new, empty one is created; the instance size alone would have been an in-place update', weight: 3, level: 'must' },
+      { id: 'no-guard', text: 'Notices that nothing stops the delete or keeps a copy: deletion_protection is false, skip_final_snapshot is true, delete_automated_backups is left at its default of true, there is no prevent_destroy, and the apply runs automatically on merge', weight: 3, level: 'must' },
+      { id: 'reject-split', text: 'Rejects the pull request as it stands and splits it: the instance size goes alone as an in-place change, encryption becomes a planned migration', weight: 2, level: 'must' },
+      { id: 'drift', text: 'Reads the drift note: someone raised backup retention to 14 days outside Terraform and the plan would set it back to 7; asks who and why, then either codifies 14 or reverts it deliberately', weight: 2, level: 'must' },
+      { id: 'guards', text: 'Adds guards for stateful resources: prevent_destroy, provider deletion protection, a final snapshot, delete_automated_backups = false, and a pipeline rule that stops for human approval when a plan deletes or replaces a protected resource', weight: 2, level: 'senior' },
+      { id: 'migration', text: 'Plans encryption as a migration: an encrypted copy of a snapshot restored to a new instance, or a replication-based switch, with a cut-over window, verification, keeping the old instance for the recovery window because point-in-time history does not carry over, and only then retiring the old instance and updating the Terraform state', weight: 2, level: 'senior' },
+      { id: 'cbd', text: 'Explains create_before_destroy correctly: it only reverses the order of create and destroy, does not copy data, and would fail here because the new instance needs the same unique identifier', weight: 2, level: 'senior' },
+      { id: 'parity', text: 'Asks whether the staging plan showed the same replacement (if it did, the staging database was silently recreated; if not, staging was built differently), and proposes environment parity: one module, per-environment variables and state, the same pipeline applying the reviewed saved plan with state locking', weight: 2, level: 'staff' },
+      { id: 'limits', text: 'Knows the limits of prevent_destroy: it does not protect a resource whose block is removed from the configuration, so it is combined with provider-side protection and backups', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Approves because the change "only" turns on encryption and resizes the instance',
+      'Proposes adding create_before_destroy as the fix for data loss',
+      'Ignores the drift note or assumes the plan output is only about the code change',
+      'Suggests running the apply at night so that fewer users notice',
+      'Relies on recreating the data from application logs after the fact',
+    ],
+    explanation:
+      '**Read the symbols first.** A plan shows `~` for an in-place update and `-/+` for a replacement: destroy the existing object, then create a new one. The header "must be replaced" and the annotation `# forces replacement` name the attribute responsible. Here it is `storage_encrypted`: the provider marks it as an argument that cannot be changed on an existing instance, which matches AWS, where encryption can only be chosen when an RDS instance is created. The instance class change on its own would have been an in-place update; bundling it with encryption hides it inside a replacement.\n\n**What the apply would do.** It destroys `orders-prod` and creates a new, empty instance with the same identifier. The plan shows the `address` as "known after apply", as it does for any replacement, so it cannot tell you where clients will connect; what is certain is that the database behind the name is empty. With `deletion_protection = false`, AWS does not refuse the delete. With `skip_final_snapshot = true`, no final snapshot is taken. `delete_automated_backups` is not set, and the provider\'s default is `true`, so the automated backups, and with them point-in-time recovery, are removed together with the instance. There is no `prevent_destroy`, so Terraform does not refuse either, and the pipeline applies on merge. Unless a manual snapshot or a separate backup copy exists, the data may be unrecoverable.\n\n**What the first block says.** "Objects have changed outside of Terraform" is drift: someone changed backup retention from 7 to 14 days, perhaps during an incident. The plan proposes to set it back to 7, because the configuration says 7. That decision belongs to a person: codify 14 if it was right, or revert it on purpose. A `-refresh-only` plan and apply records the real value in the state without changing infrastructure, but the configuration still has to be updated.\n\n**Guards.**\n\n- `lifecycle { prevent_destroy = true }` makes Terraform reject any plan that would destroy the resource. It is configuration, not state: if someone deletes the resource block, the protection goes with it.\n- Provider-side `deletion_protection = true` makes the cloud API refuse the delete whatever the tool does.\n- `skip_final_snapshot = false` (with a `final_snapshot_identifier`) keeps a last copy if a delete does happen, and `delete_automated_backups = false` keeps the automated backups after the instance is gone.\n- A pipeline policy that stops for approval when a plan deletes or replaces a protected resource catches the case before apply.\n\n**create_before_destroy is not the answer.** It reverses the order (create the new object, then destroy the old) to avoid a gap for replaceable resources. It does not move data, and Terraform cannot know about unique-name constraints: a second instance named `orders-prod` cannot exist next to the first, so this replacement would fail anyway.\n\n**Delivering encryption.** Treat it as a database migration: snapshot the instance, make an encrypted copy of the snapshot, restore a new instance from it (or use the provider\'s replication or blue-green features to shorten the switch; AWS notes that point-in-time history does not carry over to the new instance after a blue/green switchover, so keep the old one for the recovery window), verify, change the connection configuration in a planned window, then retire the old instance and bring the state in line, for example by importing the new instance or renaming resources in the configuration.\n\n**Parity.** The same change went through staging without complaint. If staging uses the same module, its plan should have shown the same replacement: either the staging database was destroyed and recreated without anyone noticing, or staging was built differently (for example already encrypted). Both are findings.',
+    productionImplications:
+      'Destructive plans are rarely spotted in a long diff; they are spotted by tooling and by habit. Make CI summarise every plan by action, fail or require a second approver when a protected resource would be deleted or replaced, and apply only the saved plan that was reviewed, so the apply cannot differ from what was approved. Keep provider-side deletion protection on every stateful resource, because it survives mistakes in the tool and in the code. Run scheduled drift checks so that manual changes surface as their own review, not as a surprise line inside an unrelated change.',
+    misconceptions: [
+      {
+        claim: 'Terraform updates resources in place whenever it can, so a plan for an existing database never deletes data.',
+        correction:
+          'It updates in place only when the provider supports changing that argument. Otherwise it plans a replacement, which for a database means a new, empty instance unless something else restores the data.',
+      },
+      {
+        claim: 'prevent_destroy permanently protects a resource.',
+        correction:
+          'It rejects plans that destroy the resource while the setting is in the configuration. Removing the resource block removes the protection, which is why provider-side deletion protection and backups are still needed.',
+      },
+      {
+        claim: 'create_before_destroy makes replacements safe for stateful resources.',
+        correction:
+          'It only changes the order of create and destroy. The new object starts empty, and unique-name constraints can make the create fail.',
+      },
+    ],
+    modelAnswer:
+      'I would not approve this. The plan says the orders database must be replaced, and the annotation shows why: storage encryption forces replacement, because an existing RDS instance cannot be encrypted in place. So merging destroys the production database and creates an empty one under the same name. Nothing stops it or keeps a copy: deletion protection is off, the final snapshot is skipped, automated backups are deleted with the instance by the provider\'s default, there is no prevent_destroy, and the pipeline applies on merge.\n\nI would split the change. The instance size goes on its own, and the plan for that should show an in-place update. Encryption becomes a migration: snapshot, encrypted copy, restore to a new instance, verify, switch the connection in a planned window, retire the old one and fix up the state. Separately I want guards on every stateful resource: prevent_destroy, deletion protection on, final snapshot on, automated backups retained, and a pipeline rule that stops for approval on any delete or replace.\n\nThe first block of the output is drift. Someone set backup retention to 14 days outside Terraform, and this plan would quietly set it back to 7. I would find out why, and either put 14 in the code or revert it deliberately. Finally I would look at last week\'s staging plan: with the same module it should have shown the same replacement, so either staging lost its data without anyone noticing, or it was built differently.',
+    followUps: [
+      {
+        prompt: 'Two engineers merge infrastructure changes to the same state within a minute of each other. What protects the state, and what can still go wrong?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A backend with locking makes Terraform lock the state for every operation that could write it; a second run fails or waits instead of continuing',
+          'Locking prevents concurrent writes, not stale reviews: a plan reviewed before the other merge may no longer describe reality',
+          'Applying a saved plan fails if the state changed since the plan was made, which forces a fresh plan and review',
+          'One pipeline per state that serialises applies avoids most of this; force-unlock only for your own stuck lock',
+        ],
+        modelAnswer:
+          'With a backend that supports locking, Terraform locks the state for any operation that could write it, and if it cannot get the lock it does not continue, so two applies cannot write the state at the same time. What locking does not fix is a stale review: the plan I approved was computed before the other change landed. Applying a saved plan helps, because Terraform refuses a saved plan when the state has changed since, which forces a new plan and a new look. In practice I serialise applies in one pipeline per state and treat force-unlock as a last resort for my own stuck lock, since unlocking someone else\'s can create two writers.',
+      },
+      {
+        prompt: 'How do you keep staging and production consistent enough that a plan reviewed in staging predicts production?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'One module used by every environment, with differences only in variables (sizes, counts), never in structure',
+          'Separate state per environment, applied by the same pipeline in order: staging first, then production',
+          'Scheduled drift detection in both, so neither diverges by hand',
+          'Review the production plan anyway, because data, sizes and drift still differ',
+        ],
+        modelAnswer:
+          'I use one module for every environment and allow differences only through variables such as instance sizes and replica counts, never through different resources or arguments like encryption. Each environment has its own state, and the same pipeline applies to staging first and to production afterwards, so a replacement shows up in staging before it can reach production. Drift detection runs on a schedule in both, because a hand change in either breaks the comparison. And I still read the production plan, since the data, the sizes and any drift are different there; parity makes surprises rare, not impossible.',
+      },
+    ],
+    prerequisites: ['Infrastructure as code', 'Terraform state and plans', 'Database backups'],
+    versions: [
+      { tech: 'Terraform', range: '1.x', note: 'Plan symbols, lifecycle arguments and refresh-only mode as documented for Terraform 1.x; -refresh-only needs 0.15.4 or later.' },
+    ],
+    references: [
+      { title: 'Terraform documentation: terraform plan command', url: 'https://developer.hashicorp.com/terraform/cli/commands/plan', kind: 'official' },
+      { title: 'Terraform documentation: The lifecycle meta-argument', url: 'https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle', kind: 'official' },
+      { title: 'Terraform tutorial: Manage resource drift', url: 'https://developer.hashicorp.com/terraform/tutorials/state/resource-drift', kind: 'official' },
+      { title: 'Terraform documentation: State locking', url: 'https://developer.hashicorp.com/terraform/language/state/locking', kind: 'official' },
+      { title: 'AWS documentation: Encrypting Amazon RDS resources (limitations)', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html', kind: 'official' },
+      { title: 'Terraform AWS provider: aws_db_instance resource', url: 'https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance', kind: 'official' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
+      fingerprint: 'cf6ac5a8b2813c1f',
+    },
+  },
+  {
+    id: 'infra-delivery-011',
+    tags: ['managed-services', 'quotas', 'throttling', 'failover', 'at-least-once'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A managed queue that throttled during a sale',
+    prompt:
+      'An order service publishes an event to a managed message queue for every order. The queue is offered by Nimbus, a fictional cloud provider; excerpts from its documentation are in the exhibit. The service writes the order to its database, then publishes the event from the request thread, retrying immediately up to five times on any error.\n\nTwo things went wrong this quarter:\n\n1. During a sale the publish rate reached 450 requests per second. Publishes failed with HTTP 429, checkout latency rose sharply, and about 2% of orders were saved without their event ever being published.\n2. The consumer was down for five days over a holiday. When it came back, some events were gone.\n\nThe team says the provider failed them. Write your analysis: what did the provider guarantee, what did it not, and what do you change?',
+    exhibits: [
+      {
+        id: 'provider-docs',
+        kind: 'table',
+        title: 'Nimbus Queue documentation (excerpts, fictional provider)',
+        columns: ['Topic', 'Documented behaviour'],
+        rows: [
+          ['Delivery', 'At least once: a message can be delivered more than once. Ordering within a queue is best effort.'],
+          ['Throughput', '300 send requests per second per queue. Requests above the quota receive HTTP 429 with a Retry-After header. Quota increases are requested from support and usually take two business days.'],
+          ['Availability', 'Replicated across three zones. During maintenance or a zone failover, clients may see connection resets and errors for up to 60 seconds. Monthly availability commitment of 99.9%, with service credits as the only remedy.'],
+          ['Retention', 'Messages are kept for 4 days and then deleted, whether or not they were consumed.'],
+          ['Backups', 'None. The queue is not intended as a system of record.'],
+        ],
+        caption: 'Nimbus and its numbers are invented for this question; real providers document similar properties in their own terms.',
+      },
+    ],
+    rubric: [
+      { id: 'guaranteed', text: 'States what the provider promised and delivered: the 429 at 300 requests per second, at-least-once delivery, deletion after 4 days, errors for up to 60 seconds in a failover, credits as the only remedy for missed availability', weight: 3, level: 'must' },
+      { id: 'not-guaranteed', text: 'States what it never promised: absorbing traffic above the quota, keeping unconsumed messages beyond retention, exactly-once delivery, backups, or keeping the team\'s events durable before a send succeeds', weight: 2, level: 'must' },
+      { id: 'lost-events', text: 'Locates the lost 2% in the team\'s design: a database write followed by a separate publish with bounded retries can lose the event; fixes it with a transactional outbox relayed asynchronously', weight: 3, level: 'must' },
+      { id: 'backoff', text: 'Replaces immediate retries in the request thread with backoff that honours Retry-After, off the request path, so throttling does not amplify itself or hold checkout threads', weight: 2, level: 'must' },
+      { id: 'capacity', text: 'Treats the quota as a capacity limit: forecasts peaks, requests increases two business days ahead, alerts on approaching it, and considers sending fewer requests (batching if the API offers it, or splitting across queues if ordering allows)', weight: 2, level: 'senior' },
+      { id: 'retention', text: 'Monitors consumer lag and the age of the oldest message against the 4-day retention, with an alert long before it, and keeps the outbox or another store of record so events can be replayed', weight: 2, level: 'senior' },
+      { id: 'idempotent', text: 'Makes consumers idempotent because duplicates are documented behaviour, and does not rely on ordering', weight: 2, level: 'senior' },
+      { id: 'readiness', text: 'Turns the provider\'s documented limits into readiness checks and a shared-responsibility note: what the provider runs, what the team must design for', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Concludes that the provider broke its guarantees without checking what it documented',
+      'Proposes more or faster retries to get through the throttling',
+      'Plans to switch providers without changing the publish design',
+      'Treats the 99.9% commitment as a design input that removes the need for client-side handling',
+    ],
+    explanation:
+      'The useful way to read a managed service is as a contract with two columns: what the provider runs and promises, and what stays with the customer.\n\n**What was promised, and was kept.** Above 300 send requests per second the queue answers 429 with a Retry-After header; at 450 per second that is exactly what happened. Unconsumed messages are deleted after 4 days; a five-day consumer outage therefore loses messages by design. Delivery is at least once and ordering is best effort, so duplicates and reordering are normal. A failover can produce up to a minute of errors. The availability commitment is a billing promise: credits, not engineering.\n\n**What was never promised.** The provider never said it would absorb load above the quota, keep messages past retention, deliver exactly once, or back anything up. And it cannot protect an event the service never managed to send.\n\n**Where the 2% went.** The service writes the order and then publishes from the request thread. When all retries fail, the order exists and its event does not. This is the classic dual-write gap, and it is the team\'s design, not the provider\'s failure. A **transactional outbox** fixes it: write the event to an outbox table in the same transaction as the order, and let a relay publish it asynchronously, retrying with backoff until it succeeds. The request no longer waits for the queue, and no event is lost while the queue throttles or fails over.\n\n**Why latency rose.** Five immediate retries on a 429 multiply the request rate while the queue is already refusing it, and each retry holds a checkout thread. Retries belong off the request path, with exponential backoff and jitter, and they should honour Retry-After.\n\n**Designing for the documented limits.**\n\n- Forecast peaks and request quota increases ahead of time, given the two-day lead; alert well before the quota.\n- Reduce request count where the API allows, for example by batching, or spread load across queues if ordering permits.\n- Alert on consumer lag and on the age of the oldest message, with a threshold far below the 4-day retention; the outbox doubles as a replay source.\n- Make consumers idempotent, for example by recording processed event ids.\n\nNone of this is specific to Nimbus. Amazon SQS, for example, documents a default retention of 4 days (at most 14), a limit of 300 calls per second per partition for FIFO queues outside high-throughput mode, and batches of up to 10 messages per request. Real providers publish the same kinds of facts (quotas, throttling responses, retention, failover behaviour, and a shared-responsibility split), and reading them before launch is part of a readiness review.',
+    productionImplications:
+      'Managed services fail in documented ways, and incidents usually come from not reading the documentation, not from the provider breaking it. Keep a short page per managed dependency: quotas and how they are raised, throttling responses, failover behaviour and its duration, retention, backup and restore options, and which side is responsible for what. Turn each line into an alert or a client behaviour. Quotas deserve a capacity forecast like any other resource, with the provider\'s lead time built in.',
+    misconceptions: [
+      {
+        claim: 'A managed queue is durable storage for events.',
+        correction:
+          'It keeps messages for its documented retention and may offer no backups. The system of record for events is something the team owns, such as an outbox table.',
+      },
+      {
+        claim: 'A 99.9% availability commitment means the client does not need to handle provider errors.',
+        correction:
+          'It defines when credits are owed. Throttling, failovers and maintenance still produce errors that clients must retry, buffer or degrade around.',
+      },
+    ],
+    modelAnswer:
+      'I would start from what Nimbus documented, because by its own terms it behaved correctly. It throttles at 300 sends per second with a 429 and a Retry-After header, and we sent 450. It deletes messages after four days, and our consumer was away for five. It never promised to absorb load above the quota, to keep unconsumed messages, or to back anything up.\n\nThe lost two percent is ours. We write the order and then publish in a separate step with a handful of immediate retries, so when the queue refuses, the order exists without its event. I would move to a transactional outbox: the event is written in the same transaction as the order and a relay publishes it with backoff that honours Retry-After. That also takes the queue out of the checkout path, which is why latency rose: five immediate retries multiplied our load while holding request threads.\n\nThen I treat the documented limits as design inputs. We forecast sale peaks and request a higher quota at least two business days ahead, alert when we approach it, and send fewer requests where the API allows batching. We alert on the age of the oldest message long before four days, and keep the outbox so events can be replayed. Consumers become idempotent, since duplicates are documented. Finally, these limits go into our readiness checklist so the next managed service is read before launch, not after.',
+    followUps: [
+      {
+        prompt: 'During a zone failover the queue returns errors for about a minute. With the outbox in place, what does the customer see, and what do you monitor?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Checkout is unaffected because the order and the outbox row commit locally',
+          'The relay retries with backoff; events are delayed by about a minute, not lost',
+          'Monitor outbox backlog size and the age of the oldest unsent row, with an alert threshold',
+          'Consumers may receive duplicates after the failover and must be idempotent',
+        ],
+        modelAnswer:
+          'The customer sees nothing, because checkout only commits the order and the outbox row to our own database. The relay gets errors for about a minute, backs off and retries, so events arrive a minute late instead of being lost. What I watch is the outbox: how many rows are unsent and how old the oldest one is, with an alert if the age passes a few minutes. After the failover some events may be delivered twice, for example when a send succeeded but the acknowledgement was lost, so the consumers have to treat event ids idempotently.',
+      },
+      {
+        prompt: 'The same team now wants a managed cache in front of its product catalogue. Which documented properties would you check before relying on it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Eviction policy and memory limits: what is dropped when it is full',
+          'Failover behaviour: whether data survives a failover and how long clients see errors',
+          'Connection and request limits per node or plan, and the throttling response',
+          'Maintenance windows and whether they cause restarts or failovers',
+          'The application must work, slower, with a cold or absent cache; the database must survive the load of a cold start',
+        ],
+        modelAnswer:
+          'I would read the same columns as for the queue. What happens when memory is full, meaning which keys are evicted. What a failover does: whether the replica has the data, how long clients see errors, and whether the endpoint changes. The limits on connections and operations for our plan, and how the service signals throttling. When maintenance happens and whether it restarts nodes. Then I design for the worst documented case: the catalogue must keep working, slower, with an empty cache, and the database must be able to take the load of a cold start, ideally with request coalescing so a thousand misses on one key become one query.',
+      },
+    ],
+    prerequisites: ['Message queues and delivery guarantees', 'Transactional outbox', 'Retries with backoff'],
+    versions: [],
+    references: [
+      { title: 'Amazon SQS documentation: Message quotas (retention, throughput, batching)', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html', kind: 'official' },
+      { title: 'Supabase documentation: Shared responsibility model', url: 'https://supabase.com/docs/guides/deployment/shared-responsibility-model', kind: 'official' },
+      { title: 'Microservices.io: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
+      fingerprint: '03e89ddd34b02c4a',
+    },
+  },
 ])

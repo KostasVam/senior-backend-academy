@@ -3,45 +3,45 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 184,
+   "concept": 190,
    "design": 16,
-   "exercise": 38,
+   "exercise": 41,
    "flashcard": 126,
    "incident": 10,
    "interview-scenario": 5,
-   "lesson": 61,
+   "lesson": 67,
    "path": 10,
    "primer": 77,
    "project": 6,
-   "project-stage": 41,
-   "question": 836,
+   "project-stage": 42,
+   "question": 844,
    "specialization": 11,
    "track": 1,
    "visualizer": 12
   },
-  "newContent": 1380,
+  "newContent": 1403,
   "aggregators": 27,
   "questions": {
-   "total": 836,
+   "total": 844,
    "byDifficulty": {
-    "advanced": 271,
-    "expert": 76,
+    "advanced": 275,
+    "expert": 77,
     "foundational": 146,
-    "intermediate": 343
+    "intermediate": 346
    },
    "byInteraction": {
     "boolean": 37,
     "fill-blanks": 35,
     "line-select": 61,
     "matching": 70,
-    "multi": 99,
+    "multi": 102,
     "numeric": 50,
-    "open": 143,
+    "open": 147,
     "ordering": 43,
-    "single": 298
+    "single": 299
    },
    "byFormat": {
-    "case-study": 68,
+    "case-study": 71,
     "compare-approaches": 35,
     "complete-code": 35,
     "complexity": 13,
@@ -51,10 +51,10 @@
     "identify-bug": 63,
     "logs-metrics": 51,
     "match-concepts": 64,
-    "multiple-choice": 87,
-    "open-ended": 67,
+    "multiple-choice": 90,
+    "open-ended": 68,
     "order-steps": 43,
-    "predict-output": 85,
+    "predict-output": 86,
     "single-choice": 110,
     "sql-analysis": 16,
     "true-false": 37
@@ -68,7 +68,7 @@
     "design-patterns": 35,
     "distributed-systems": 46,
     "financial": 21,
-    "infrastructure": 40,
+    "infrastructure": 42,
     "java-jvm": 69,
     "kafka": 41,
     "leadership": 20,
@@ -76,22 +76,22 @@
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
-    "security": 53,
-    "spring-hibernate": 44,
-    "sre": 32,
+    "security": 54,
+    "spring-hibernate": 47,
+    "sre": 34,
     "system-design": 38,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 693,
-    "self-assessed": 143
+    "automatic": 697,
+    "self-assessed": 147
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 252,
+    "reviewed/second-model": 260,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -276,6 +276,14 @@
    ]
   },
   {
+   "ref": "concept:aggregate",
+   "kind": "concept",
+   "title": "Aggregates, entities and value objects",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:amortized-complexity",
    "kind": "concept",
    "title": "Amortized complexity",
@@ -391,6 +399,14 @@
    "ref": "concept:boolean-logic",
    "kind": "concept",
    "title": "Boolean logic and SQL's three-valued logic",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:bounded-context",
+   "kind": "concept",
+   "title": "Bounded contexts and context mapping",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -836,6 +852,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:infrastructure-as-code",
+   "kind": "concept",
+   "title": "Infrastructure as code: state, plans and drift",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:inheritance-polymorphism-composition",
    "kind": "concept",
    "title": "Inheritance, polymorphism and composition",
@@ -1020,6 +1044,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:managed-service-semantics",
+   "kind": "concept",
+   "title": "Managed services: guarantees, limits and shared responsibility",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:memory-hierarchy",
    "kind": "concept",
    "title": "The memory hierarchy and locality",
@@ -1156,6 +1188,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:persistence-context",
+   "kind": "concept",
+   "title": "JPA persistence context (entity states, dirty checking, flush, merge)",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:privacy-by-design",
    "kind": "concept",
    "title": "Privacy by design: minimisation, deletion and who can read data",
@@ -1175,6 +1215,14 @@
    "ref": "concept:process",
    "kind": "concept",
    "title": "Processes and their address spaces",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:production-readiness",
+   "kind": "concept",
+   "title": "Production readiness review",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -2107,6 +2155,21 @@
    ]
   },
   {
+   "ref": "exercise:exercise-py-order-aggregate",
+   "kind": "exercise",
+   "title": "An order aggregate that protects its limit",
+   "module": "architecture-ddd",
+   "subtopic": "tactical-ddd",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "aggregate"
+   ]
+  },
+  {
    "ref": "exercise:exercise-py-retry-backoff",
    "kind": "exercise",
    "title": "A retry decorator with exponential backoff",
@@ -2314,6 +2377,19 @@
    "concepts": []
   },
   {
+   "ref": "exercise:exercise-sql-index-workload",
+   "kind": "exercise",
+   "title": "Two indexes for a three-query workload",
+   "module": "databases",
+   "subtopic": "indexing-plans",
+   "difficulty": "advanced",
+   "format": "sql",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
+  },
+  {
    "ref": "exercise:exercise-sql-keyset-page",
    "kind": "exercise",
    "title": "The next page with keyset pagination",
@@ -2455,6 +2531,19 @@
    "concepts": []
   },
   {
+   "ref": "exercise:exercise-sql-schema-constraints",
+   "kind": "exercise",
+   "title": "A room booking schema that rejects bad rows",
+   "module": "databases",
+   "subtopic": "sql-modeling",
+   "difficulty": "advanced",
+   "format": "sql",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
+  },
+  {
    "ref": "exercise:exercise-sql-sessions",
    "kind": "exercise",
    "title": "Group events into sessions with a 30-minute timeout",
@@ -2588,6 +2677,7 @@
    "subtopic": "boundaries",
    "grading": "self-assessed",
    "concepts": [
+    "bounded-context",
     "modularity-coupling-cohesion"
    ]
   },
@@ -2598,7 +2688,9 @@
    "module": "architecture-ddd",
    "subtopic": "tactical-ddd",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "bounded-context"
+   ]
   },
   {
    "ref": "flashcard:concept-arch-entity-vs-value-object",
@@ -2607,7 +2699,9 @@
    "module": "architecture-ddd",
    "subtopic": "tactical-ddd",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "aggregate"
+   ]
   },
   {
    "ref": "flashcard:concept-arch-technical-debt-quadrant",
@@ -2943,7 +3037,9 @@
    "module": "infrastructure",
    "subtopic": "delivery-cloud",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "infrastructure-as-code"
+   ]
   },
   {
    "ref": "flashcard:concept-infra-image-container-layer",
@@ -3559,7 +3655,9 @@
    "module": "spring-hibernate",
    "subtopic": "jpa-persistence",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "flashcard:concept-spring-filter-interceptor-aop",
@@ -3578,6 +3676,7 @@
    "subtopic": "jpa-persistence",
    "grading": "self-assessed",
    "concepts": [
+    "persistence-context",
     "spring-transaction-boundaries"
    ]
   },
@@ -3974,6 +4073,18 @@
    "concepts": []
   },
   {
+   "ref": "lesson:architecture-aggregates-and-bounded-contexts",
+   "kind": "lesson",
+   "title": "Aggregates and bounded contexts: where rules and models live",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "aggregate",
+    "bounded-context"
+   ]
+  },
+  {
    "ref": "lesson:architecture-incremental-modernization",
    "kind": "lesson",
    "title": "Incremental modernization: seams, strangler fig and parallel run",
@@ -4253,6 +4364,18 @@
    ]
   },
   {
+   "ref": "lesson:infrastructure-as-code-and-managed-services",
+   "kind": "lesson",
+   "title": "Infrastructure as code and managed services: plans, drift and failure semantics",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "infrastructure-as-code",
+    "managed-service-semantics"
+   ]
+  },
+  {
    "ref": "lesson:java-exceptions-generics-streams-records",
    "kind": "lesson",
    "title": "Java at work: failure policy, generics, streams and Optional, records and immutability",
@@ -4278,6 +4401,17 @@
     "java-compilation-and-class-loading",
     "java-primitives-and-boxing",
     "java-strings"
+   ]
+  },
+  {
+   "ref": "lesson:jpa-persistence-context",
+   "kind": "lesson",
+   "title": "The persistence context: what Hibernate writes, and when",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "persistence-context"
    ]
   },
   {
@@ -4520,6 +4654,17 @@
    ]
   },
   {
+   "ref": "lesson:reliability-production-readiness",
+   "kind": "lesson",
+   "title": "Production readiness reviews: blockers, accepted risks and rollback",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "production-readiness"
+   ]
+  },
+  {
    "ref": "lesson:resilience-circuit-breakers-and-cascading-failure",
    "kind": "lesson",
    "title": "Circuit breakers and cascading failures",
@@ -4573,6 +4718,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "lesson:security-password-storage",
+   "kind": "lesson",
+   "title": "Storing passwords: salts, work factors and rehashing at login",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "password-storage"
    ]
   },
   {
@@ -4641,6 +4797,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "security-principles"
+   ]
+  },
+  {
+   "ref": "lesson:spring-transaction-propagation-and-partial-failure",
+   "kind": "lesson",
+   "title": "Propagation under partial failure: REQUIRED, REQUIRES_NEW and NESTED",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "spring-transaction-boundaries"
    ]
   },
   {
@@ -4884,6 +5051,7 @@
    "review": "reviewed/second-model",
    "concepts": [
     "architecture-basics",
+    "bounded-context",
     "modularity-coupling-cohesion"
    ]
   },
@@ -4923,7 +5091,9 @@
    "subtopic": "tactical-ddd",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "aggregate"
+   ]
   },
   {
    "ref": "primer:collections-streams/aggregation",
@@ -5266,7 +5436,9 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
-    "deployment-strategies"
+    "deployment-strategies",
+    "infrastructure-as-code",
+    "managed-service-semantics"
    ]
   },
   {
@@ -5664,7 +5836,8 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
-    "optimistic-locking"
+    "optimistic-locking",
+    "persistence-context"
    ]
   },
   {
@@ -5701,7 +5874,9 @@
    "subtopic": "incident-recovery",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "production-readiness"
+   ]
   },
   {
    "ref": "primer:sre/observability",
@@ -5721,7 +5896,9 @@
    "subtopic": "reliability-targets",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "production-readiness"
+   ]
   },
   {
    "ref": "primer:system-design/data-api-modeling",
@@ -6080,7 +6257,7 @@
    "format": "java",
    "grading": "blended",
    "review": "reviewed/second-model",
-   "rev": 1,
+   "rev": 2,
    "concepts": []
   },
   {
@@ -6118,7 +6295,7 @@
   {
    "ref": "project:rest-api/persistence",
    "kind": "project-stage",
-   "title": "Restart, failure and review",
+   "title": "Restart, failure, query budget and review",
    "grading": "blended",
    "parent": "project:rest-api",
    "concepts": []
@@ -6127,6 +6304,14 @@
    "ref": "project:rest-api/schema",
    "kind": "project-stage",
    "title": "Schema and migrations",
+   "grading": "blended",
+   "parent": "project:rest-api",
+   "concepts": []
+  },
+  {
+   "ref": "project:rest-api/tenant-isolation",
+   "kind": "project-stage",
+   "title": "Tenant isolation and password storage",
    "grading": "blended",
    "parent": "project:rest-api",
    "concepts": []
@@ -7082,7 +7267,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "bounded-context"
+   ]
   },
   {
    "ref": "question:arch-boundaries-002",
@@ -7096,7 +7283,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "bounded-context"
+   ]
   },
   {
    "ref": "question:arch-boundaries-003",
@@ -7110,7 +7299,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "bounded-context"
+   ]
   },
   {
    "ref": "question:arch-boundaries-004",
@@ -7227,6 +7418,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "bounded-context",
     "modularity-coupling-cohesion"
    ]
   },
@@ -7602,6 +7794,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "aggregate",
     "encapsulation-and-abstraction"
    ]
   },
@@ -7617,7 +7810,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "aggregate"
+   ]
   },
   {
    "ref": "question:arch-tactical-003",
@@ -7631,7 +7826,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "aggregate"
+   ]
   },
   {
    "ref": "question:arch-tactical-004",
@@ -7646,6 +7843,7 @@
    "review": "reviewed/executed",
    "rev": 1,
    "concepts": [
+    "aggregate",
     "object-equality-hashing",
     "python-classes-and-dataclasses"
    ]
@@ -7678,7 +7876,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "aggregate"
+   ]
   },
   {
    "ref": "question:arch-tactical-007",
@@ -7693,6 +7893,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "aggregate",
     "optimistic-locking",
     "write-skew"
    ]
@@ -11383,7 +11584,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "managed-service-semantics"
+   ]
   },
   {
    "ref": "question:infra-delivery-004",
@@ -11399,6 +11602,7 @@
    "rev": 1,
    "concepts": [
     "availability-redundancy",
+    "managed-service-semantics",
     "replication"
    ]
   },
@@ -11414,7 +11618,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "infrastructure-as-code"
+   ]
   },
   {
    "ref": "question:infra-delivery-006",
@@ -11475,6 +11681,38 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": []
+  },
+  {
+   "ref": "question:infra-delivery-010",
+   "kind": "question",
+   "title": "Reviewing a Terraform plan for the production orders database",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "infrastructure-as-code"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-011",
+   "kind": "question",
+   "title": "A managed queue that throttled during a sale",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "managed-service-semantics"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-001",
@@ -16803,6 +17041,22 @@
    ]
   },
   {
+   "ref": "question:security-crypto-018",
+   "kind": "question",
+   "title": "Reviewing a password-storage upgrade plan",
+   "module": "security",
+   "subtopic": "cryptography-secrets",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "password-storage"
+   ]
+  },
+  {
    "ref": "question:security-identity-001",
    "kind": "question",
    "title": "The authorization code flow with PKCE, step by step",
@@ -17299,7 +17553,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "question:spring-jpa-004",
@@ -17330,7 +17586,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "question:spring-jpa-006",
@@ -17344,7 +17602,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "question:spring-jpa-007",
@@ -17402,7 +17662,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "question:spring-jpa-011",
@@ -17432,7 +17694,41 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "persistence-context"
+   ]
+  },
+  {
+   "ref": "question:spring-jpa-013",
+   "kind": "question",
+   "title": "Editing an object after passing it to merge",
+   "module": "spring-hibernate",
+   "subtopic": "jpa-persistence",
+   "difficulty": "intermediate",
+   "format": "predict-output",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "persistence-context"
+   ]
+  },
+  {
+   "ref": "question:spring-jpa-014",
+   "kind": "question",
+   "title": "What cascades with an order and what does not",
+   "module": "spring-hibernate",
+   "subtopic": "jpa-persistence",
+   "difficulty": "advanced",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "persistence-context"
+   ]
   },
   {
    "ref": "question:spring-jpa-040",
@@ -17593,6 +17889,22 @@
    "concepts": [
     "isolation-levels",
     "lost-update"
+   ]
+  },
+  {
+   "ref": "question:spring-transactions-010",
+   "kind": "question",
+   "title": "Designing the transaction boundaries of a checkout",
+   "module": "spring-hibernate",
+   "subtopic": "transactions",
+   "difficulty": "expert",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "spring-transaction-boundaries"
    ]
   },
   {
@@ -17898,7 +18210,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "production-readiness"
+   ]
   },
   {
    "ref": "question:sre-incidents-009",
@@ -18256,6 +18570,38 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": []
+  },
+  {
+   "ref": "question:sre-targets-009",
+   "kind": "question",
+   "title": "A readiness review for a quoting service before launch",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "production-readiness"
+   ]
+  },
+  {
+   "ref": "question:sre-targets-010",
+   "kind": "question",
+   "title": "Which readiness findings block a launch",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "production-readiness"
+   ]
   },
   {
    "ref": "question:sysdesign-estimation-001",

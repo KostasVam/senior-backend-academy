@@ -299,4 +299,21 @@ export default defineFoundations('java', [
     },
     concepts: ['thread', 'shared-mutable-state'],
   },
+  {
+    id: 'orm-persistence-context',
+    title: 'ORM persistence context',
+    audit: {
+      coverage: 'partial',
+      found: [
+        { kind: 'question', id: 'spring-jpa-005' },
+        { kind: 'question', id: 'spring-jpa-006' },
+        { kind: 'question', id: 'spring-jpa-010' },
+        { kind: 'primer', id: 'spring-hibernate/jpa-persistence' },
+        { kind: 'flashcard', id: 'concept-spring-dirty-checking' },
+        { kind: 'flashcard', id: 'concept-spring-flush-vs-commit' },
+      ],
+      note: 'Recorded in Part 7D: entity states, dirty checking and flush order were assessed and explained in a primer, but no concept modelled them and no item covered cascade, orphan removal or merge of a detached graph.',
+    },
+    concepts: ['persistence-context'],
+  },
 ])

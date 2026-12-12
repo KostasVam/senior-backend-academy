@@ -53,6 +53,22 @@
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <!--
+      Password hashing (stage tenant-isolation). Only the crypto module of Spring Security, whose
+      version the Boot parent manages: no security filters, so the API's behaviour is unchanged.
+      Its Argon2PasswordEncoder needs Bouncy Castle, which the Boot parent does not manage, so
+      the version is pinned here and must be upgraded by hand (check bouncycastle.org for
+      security releases). The tests use the same encoders to check the stored hashes.
+    -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-crypto</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>1.87</version>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

@@ -45,10 +45,15 @@
     "limitations": "The exercise runner and harness were not read; Python-only tasks cannot cover Java frameworks such as Spring Security.",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [
       "GAP-SEC-TENANT-ISOLATION"
-    ]
+    ],
+    "delivered": [
+      "exercise:exercise-py-jwt-hs256-validation",
+      "project:rest-api/tenant-isolation"
+    ],
+    "statusNote": "Part 7D (P7D.4 and P7D.5): two sources of executable practice. The Code Lab JWT exercise has 39 cases and eight negatives (algorithm choice, constant-time compare, audience, tenant claim). The rest-api tenant-isolation stage adds tenant scoping of every operation, a client-supplied tenant ignored, tenant-scoped uniqueness in the database and Argon2id password storage with a work-factor test, graded over HTTP and JDBC, with five incorrect variants that each fail their own tests. Tenant isolation, secure coding and, for tokens and password storage, authentication now have implementation evidence, but the acceptance asks for an exercise for each listed competency and none exists for keys and secrets (no secret is moved out of code or rotated). Authentication stops at password storage and token validation: no login or session is built. The stub is not authentication, the tests cover only the claim names and endpoints they try, the Java stage has no review beyond one independent model, and the four-to-six small-exercise proposal is only half met."
   },
   {
     "id": "GAP-SEC-TENANT-ISOLATION",
@@ -257,8 +262,13 @@
     "complexity": "small",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-threat-model-cloud-sync",
+      "question:security-attacks-011"
+    ],
+    "statusNote": "Part 7D (P7D.4): the lesson adds ranking and disposition with a worked threat model of the cloud sync, and security-attacks-011 asks for a ranked threat model of a webhook receiver whose rubric checks boundary identification, ranking and disposition. Acceptance met. Self-assessed against a rubric; one worked example and one case."
   },
   {
     "id": "GAP-SEC-ATTACK-CLASSES-NOT-TAUGHT",
@@ -304,8 +314,16 @@
     "complexity": "medium",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-request-attacks",
+      "question:security-attacks-012",
+      "question:security-attacks-013",
+      "question:security-attacks-014",
+      "question:security-attacks-015"
+    ],
+    "statusNote": "Part 7D (P7D.4): a lesson with objectives for SSRF, CSRF, CORS and object-level authorization, replay and deserialization, a trust table, and open review items for SSRF, CSRF, CORS and deserialization. Acceptance asks for a worked example per class: only SSRF has one; CSRF, CORS and deserialization are explained and assessed, replay appears only inside the webhook threat model (security-attacks-011), and rate limiting is not covered."
   },
   {
     "id": "GAP-SEC-SUPPLY-CHAIN-MISSING",
@@ -350,8 +368,14 @@
     "limitations": "Infrastructure questions were read as secondary evidence; the infrastructure and CI/CD families may map them differently. Primer infrastructure/containers was read only in part.",
     "confidence": "sampled",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-supply-chain",
+      "question:security-attacks-016",
+      "question:security-attacks-017"
+    ],
+    "statusNote": "Part 7D (P7D.4): a lesson with a worked triage example and an open question in which the learner prioritises two advisories by presence, reachability and exposure and justifies an upgrade plan (override, lockfile, tests, rollback), plus a closed item on SBOM, VEX and provenance. Acceptance met. Fictional packages; no tool is run; self-assessed."
   },
   {
     "id": "GAP-SEC-PRIVACY-MISSING",
@@ -395,8 +419,16 @@
     "limitations": "Designs and projects that handle personal data were not read.",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-privacy-by-design",
+      "question:security-crypto-014",
+      "question:security-crypto-015",
+      "question:security-crypto-016",
+      "question:security-crypto-017"
+    ],
+    "statusNote": "Part 7D (P7D.4): a lesson with a worked data-map example and an open question in which the learner maps every copy and designs deletion per store, with backups, timeline and proof, assessed by a rubric; three closed items support it. Acceptance met. Self-assessed; no legal or compliance coverage."
   },
   {
     "id": "GAP-SEC-INCIDENT-RESPONSE-MISSING",
@@ -499,8 +531,17 @@
     "limitations": "The exercise runner was not read, so whether tests-as-answer needs a new exercise kind is unconfirmed; it may be large if so.",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "exercise:exercise-py-test-discount-tiers",
+      "exercise:exercise-py-test-ledger-invariant",
+      "exercise:exercise-py-test-dedupe-faults",
+      "exercise:exercise-py-test-split-regression",
+      "exercise:exercise-py-test-retry-fault-injection",
+      "lesson:testing-writing-tests-and-fault-injection"
+    ],
+    "statusNote": "Part 7D (P7D.2): five Code Lab exercises in which the learner submits tests, graded against a correct implementation and 4 to 7 named planted faults (boundary, invariant, fault detection, regression, retry fault injection); failing seeds are reported by name. Judged against the acceptance, that part is met and E is now an implementation opportunity for test design, doubles, mutation, determinism and failure injection. Not met: no exercise on integration or contract testing (C-TEST-INTEGRATION-CONTRACT-TESTING is untouched), the concurrency-testing exercise belongs to P7D.3, there is no written communication (I) of test intent or independent recall (C), and everything is Python unit level with hand-chosen faults, not a mutation tool. A suite that recognises the implementation can pass (disclosed)."
   },
   {
     "id": "GAP-TEST-FAULT-INJECTION-MISSING",
@@ -548,8 +589,13 @@
     "limitations": "Incident scenario retry-storm-cascade and the resilience questions were not read in full for testing content; candidate resilience questions were seen by title and prompt only.",
     "confidence": "sampled",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:testing-writing-tests-and-fault-injection",
+      "exercise:exercise-py-test-retry-fault-injection"
+    ],
+    "statusNote": "Part 7D (P7D.2): the lesson worked example (run on Python 3.11) asserts timeout handling, retry count, delays, stale fallback and recovery in one deterministic test; the exercise grades a learner-written fault-injecting fake against seven faults, including retrying a permanent error, wrapping the last error and a constant delay. Both acceptance conditions are met. Limits: synchronous only, no timeout enforcement against a fake clock or stub server, and C, F, H and I remain thin."
   },
   {
     "id": "GAP-TEST-FLAKY-DIAGNOSIS-PRACTICE",

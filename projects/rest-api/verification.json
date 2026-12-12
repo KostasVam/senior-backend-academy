@@ -1,8 +1,8 @@
 {
   "format": "sba-project-verification",
   "project": "rest-api",
-  "specRev": 1,
-  "ranAt": "2026-12-08T11:22:42.232Z",
+  "specRev": 2,
+  "ranAt": "2026-12-12T07:08:50.004Z",
   "environment": {
     "os": "Windows_NT 10.0.22000",
     "node": "24.14.0",
@@ -11,7 +11,7 @@
   },
   "runner": "maven",
   "starter": {
-    "fingerprint": "acefdecb8708dac855f72eaf4c813516ed94a13f71c9b9ab4143ab8ddbd6c390",
+    "fingerprint": "7e2431513dc96531c33667b1b5c009fa0748c6203576666ee3e19d0144428000",
     "checks": [
       "compiled",
       "tested"
@@ -99,6 +99,46 @@
         "outcome": "failed"
       },
       {
+        "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+        "outcome": "failed"
+      },
+      {
+        "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+        "outcome": "failed"
+      },
+      {
         "name": "TransactionTest.createsAWholeBatch",
         "outcome": "failed"
       },
@@ -149,11 +189,31 @@
       {
         "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
         "outcome": "failed"
+      },
+      {
+        "name": "UserCredentialsTest.acceptsALongPassphrase",
+        "outcome": "failed"
+      },
+      {
+        "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+        "outcome": "failed"
+      },
+      {
+        "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+        "outcome": "failed"
+      },
+      {
+        "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+        "outcome": "failed"
+      },
+      {
+        "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+        "outcome": "failed"
       }
     ]
   },
   "reference": {
-    "fingerprint": "41157d5b0de13c5838849b48e34419f2f7d3d0d323240130889040b1b7117d59",
+    "fingerprint": "f4faecb9c54dca166fe57b1a5af62dcea6a0570b823a4422fb120e8bb85e553c",
     "checks": [
       "compiled",
       "tested",
@@ -242,6 +302,46 @@
         "outcome": "passed"
       },
       {
+        "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+        "outcome": "passed"
+      },
+      {
+        "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+        "outcome": "passed"
+      },
+      {
         "name": "TransactionTest.createsAWholeBatch",
         "outcome": "passed"
       },
@@ -292,13 +392,33 @@
       {
         "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
         "outcome": "passed"
+      },
+      {
+        "name": "UserCredentialsTest.acceptsALongPassphrase",
+        "outcome": "passed"
+      },
+      {
+        "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+        "outcome": "passed"
+      },
+      {
+        "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+        "outcome": "passed"
+      },
+      {
+        "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+        "outcome": "passed"
+      },
+      {
+        "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+        "outcome": "passed"
       }
     ]
   },
   "incorrect": [
     {
       "id": "batch-not-atomic",
-      "fingerprint": "c73442613967acdfe52d0096af8ecb04ed8e5fc76bccc56abfba8658bc4160b4",
+      "fingerprint": "633959358c647bb99eff9c29e32ea6d96bbd9ca502c227b6c9058aeccdc5e98d",
       "checks": [
         "compiled",
         "tested",
@@ -387,6 +507,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -436,6 +596,26 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -443,7 +623,7 @@
     },
     {
       "id": "duplicate-is-server-error",
-      "fingerprint": "9873c52e390c97c7ee5f69f54d997bd072e3589fae9f5d6f67dd698465cc1a1c",
+      "fingerprint": "81505593168f3ee2f0cc6188a5bfe0d4b90893298e28847746f328ba770517ae",
       "checks": [
         "compiled",
         "tested",
@@ -532,6 +712,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -581,6 +801,436 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "fast-password-hash",
+      "fingerprint": "1f14a9b0796e476af23ef4265f7108ca2d42f69380a4a82b726a58977a625484",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "global-asset-tag",
+      "fingerprint": "39de2652ee24294ead0cbe9f1b1376a786882afe0e05071ac852e2d1c7f39fe3",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -662,7 +1312,7 @@
         },
         {
           "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
-          "outcome": "passed"
+          "outcome": "failed"
         },
         {
           "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
@@ -674,6 +1324,46 @@
         },
         {
           "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "failed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
           "outcome": "failed"
         },
         {
@@ -727,13 +1417,33 @@
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
           "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "failed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
         }
       ],
       "rejected": true
     },
     {
       "id": "last-write-wins",
-      "fingerprint": "0849e365ffe5922b2b5f44fe9cf2e463e41e35b1dd44bec326028be59174d04c",
+      "fingerprint": "19e25b662d92883b33711d08e48eb1da95845404a99794499ecabca6ff6228d7",
       "checks": [
         "compiled",
         "tested",
@@ -822,6 +1532,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -871,6 +1621,26 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -878,7 +1648,7 @@
     },
     {
       "id": "missing-is-server-error",
-      "fingerprint": "67e4176bce72abc2884519279a277b438dc5ef0ff7b161e4a74925860c777111",
+      "fingerprint": "0b60ff3344dcb726b0dedfa9fa67e6d178f12d0ce556ceb608317e4e9bbae6e4",
       "checks": [
         "compiled",
         "tested",
@@ -967,6 +1737,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -1016,6 +1826,436 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "missing-tenant-check-on-update",
+      "fingerprint": "c15cee29e1e5f9e3ed88cbb7f881bd80bbbef2fbb8b47a3730bf650dfb67775d",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-fetch-plan",
+      "fingerprint": "8c4aa2f1c78e9572c1e1518e8f75b5cf9859b08d77498896589d33786ad21983",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -1023,7 +2263,7 @@
     },
     {
       "id": "no-input-validation",
-      "fingerprint": "88c770ed6863b845ef3eaf02df1546c9e2d4f1f40f3fc41dd88a1511dd1dc0dc",
+      "fingerprint": "1e433206b08bb214fac3ec2a441e35481f45551ba70b6e63ca9eb6c08587e358",
       "checks": [
         "compiled",
         "tested",
@@ -1112,6 +2352,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -1161,6 +2441,26 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -1168,7 +2468,7 @@
     },
     {
       "id": "retire-loses-race",
-      "fingerprint": "8f22305d62c5ca6d9c76ca84be1226aabf98f72b76e251153f785cf94694e7bf",
+      "fingerprint": "3d2bd3b26e85e526716f415f7316c07524e8f3632d3b930a6eb6962ae0b31032",
       "checks": [
         "compiled",
         "tested",
@@ -1257,6 +2557,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -1306,6 +2646,231 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "trusts-client-tenant",
+      "fingerprint": "e0255f27d7b344518bcd5900a8bfeca5c8280d078812f167037f416c9df8f5c1",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "failed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -1313,7 +2878,7 @@
     },
     {
       "id": "unbounded-page-size",
-      "fingerprint": "1ead0382e388f3027784fc6098d32822dd2931e843aad7d33c68fed04d813552",
+      "fingerprint": "55a592720839a668c499866273b2e5945c18957b3c1e6952be4277e867268ed7",
       "checks": [
         "compiled",
         "tested",
@@ -1402,6 +2967,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -1451,6 +3056,26 @@
         },
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
           "outcome": "passed"
         }
       ],
@@ -1547,6 +3172,46 @@
           "outcome": "passed"
         },
         {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
           "name": "TransactionTest.createsAWholeBatch",
           "outcome": "passed"
         },
@@ -1597,6 +3262,231 @@
         {
           "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
           "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "weak-hash-cost",
+      "fingerprint": "ee9717fd89ae4f465c741978b05c4104fba6ad7629285c40bebdd9b4e1f7d607",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "QueryCountTest.aPageCostsAFixedNumberOfQueriesWhateverItHolds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.createsABatchInTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantReadIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantRetireIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.crossTenantUpdateIsNotFoundAndChangesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.ignoresATenantSuppliedByTheClient",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.listsOnlyTheCallersTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.refusesARequestWithoutAKnownTestUser",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theAssetTagIsUniquePerTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TenantIsolationTest.theDatabaseScopesTheAssetTagToTheTenant",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.acceptsALongPassphrase",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.hashesAreSaltedAndUseASlowFunction",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.refusesAShortPasswordWithoutEchoingIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.storesAHashThatVerifiesInsteadOfThePassword",
+          "outcome": "passed"
+        },
+        {
+          "name": "UserCredentialsTest.theWorkFactorMeetsTheOwaspMinimum",
+          "outcome": "failed"
         }
       ],
       "rejected": true

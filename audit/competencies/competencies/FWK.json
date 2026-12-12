@@ -115,12 +115,12 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",
       "F": "introduced",
-      "G": "introduced",
+      "G": "assessed",
       "H": "introduced",
       "I": "assessed",
       "J": "n/a"
@@ -154,10 +154,12 @@
     "sources": [
       "gitlab-backend"
     ],
-    "concepts": [],
+    "concepts": [
+      "persistence-context"
+    ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
@@ -207,7 +209,7 @@
       "B": "introduced",
       "C": "assessed",
       "D": "assessed",
-      "E": "mentioned",
+      "E": "implementation",
       "F": "practised",
       "G": "introduced",
       "H": "introduced",

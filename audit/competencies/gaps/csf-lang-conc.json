@@ -233,8 +233,13 @@
     "complexity": "medium",
     "confidence": "sampled",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:python-asyncio",
+      "exercise:exercise-py-asyncio-fetch-all"
+    ],
+    "statusNote": "Part 7D (P7D.3): lesson linked to the python-concurrency-models objectives and an executable exercise with 9 cases and 9 negatives, including plain gather that leaks tasks and cancelling without waiting. Acceptance met. Limit: runs on a virtual-time loop that depends on CPython internals, so it is a test device, not production code."
   },
   {
     "id": "GAP-CONC-LOCKING-DESIGN-ASSESSMENT",
@@ -289,8 +294,14 @@
     "complexity": "medium",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "question:concurrency-locks-041",
+      "question:concurrency-locks-042",
+      "question:concurrency-jmm-041"
+    ],
+    "statusNote": "Part 7D (P7D.3): three open questions with must-level rubric items that name the rule or decision (invariant, no I/O under a lock, mechanism and happens-before edge, read-write ratio). Each of the three competencies has at least one. Acceptance requires the model answer to be checked on JDK 21: that holds for concurrency-jmm-041 (docs/verification/part7d SafePublication.java) but not for the two locking-design questions, whose model answers are arguments. Self-assessed against rubrics, no human review."
   },
   {
     "id": "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE",
@@ -373,8 +384,13 @@
     "complexity": "medium",
     "confidence": "inspected",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:concurrency-testing-and-cancellation",
+      "exercise:exercise-py-scripted-interleaving"
+    ],
+    "statusNote": "Part 7D (P7D.3): the lesson worked example turns a flaky race into a test that fails every time, and the exercise grades a learner-written scripted-interleaving test against racy, early-release, locked, atomic and slow-lock counters, with a negative that sleeps instead of interleaving. Acceptance met. Limits: the scheduler is a Python generator model, not Java threads; one schedule is a counterexample, not a proof."
   },
   {
     "id": "GAP-CONC-CANCELLATION-SHUTDOWN-DEPTH",
@@ -417,8 +433,13 @@
     "complexity": "small",
     "confidence": "sampled",
     "phase": "7D",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:concurrency-testing-and-cancellation",
+      "question:concurrency-executors-041"
+    ],
+    "statusNote": "Part 7D (P7D.3): the lesson worked example (deadline, then a draining pool) has output produced on JDK 21, and concurrency-executors-041 has a rubric covering interruption, budgets and deadline, drain order and the forced-stop limit (SIGKILL after the grace period). Acceptance met. E for Java is still not offered; the Python asyncio exercise adds implementation for cancellation."
   },
   {
     "id": "GAP-LANG-JAVA-CORE-FUNDAMENTALS",

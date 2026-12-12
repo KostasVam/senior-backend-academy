@@ -258,15 +258,15 @@
       "environment-variables"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
-      "C": "introduced",
-      "D": "introduced",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "missing",
-      "F": "missing",
-      "G": "missing",
+      "F": "assessed",
+      "G": "assessed",
       "H": "n/a",
-      "I": "missing",
+      "I": "assessed",
       "J": "external"
     },
     "confidence": "inspected",
@@ -347,14 +347,14 @@
       "storage-and-durability"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "mentioned",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "n/a",
       "F": "missing",
       "G": "assessed",
-      "H": "missing",
+      "H": "assessed",
       "I": "assessed",
       "J": "external"
     },

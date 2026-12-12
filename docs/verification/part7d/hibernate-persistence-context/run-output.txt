@@ -1,0 +1,109 @@
+Hibernate ORM 7.4.15.Final, Java 21.0.5, H2 2.5.252 (2026-09-23)
+
+== 1. persist: new -> managed, and the INSERT waits for the flush
+  new Customer("Ana"): contains=false, id=null
+      SQL> select next value for customer_seq
+  after persist(): contains=true, id=1 (only the sequence was called)
+  calling flush()
+      SQL> insert into Customer (name,id) values (?,?)
+  calling commit()
+  after close(): the instance is detached; {INSERT=1, SELECT=1}
+
+== 2. identity: one instance per id in one persistence context
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  find() twice: a == b is true
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  JPQL query for the same id ran SQL, and returned the managed instance: c == a is true
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  find() in another EntityManager: d == a is false
+  {SELECT=3}
+
+== 3. dirty checking: a changed managed entity is updated at flush, without save()
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  setName("Ana Smith") called; no persist(), merge() or save(); calling commit()
+      SQL> update Customer set name=? where id=?
+  {SELECT=1, UPDATE=1}
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  setName() with the value it already has; calling commit()
+  no UPDATE: the snapshot comparison found no change; {SELECT=1}
+
+== 4. flush is not commit: an automatic flush before a query, then a rollback
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  setName("Temporary"); running a JPQL count on Customer (flush mode AUTO)
+      SQL> update Customer set name=? where id=?
+      SQL> select count(c1_0.id) from Customer c1_0 where c1_0.name='Temporary'
+  the query saw the change: count=1; calling rollback()
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  name read in a new EntityManager: Ana Smith
+  {SELECT=3, UPDATE=1}
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  same change with FlushModeType.COMMIT; running the same count
+      SQL> select count(c1_0.id) from Customer c1_0 where c1_0.name='Temporary'
+  the query did not see it: count=0; calling rollback()
+  {SELECT=2}
+
+== 5. merge copies a detached instance onto a managed one and returns that one
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  loaded, EntityManager closed, then setName("Ana Detached") on the detached instance
+  calling merge(detached)
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  merge returned the same object: false; contains(detached)=false, contains(returned)=true, returned name=Ana Detached
+  setName("Edited after merge") on the detached instance; calling commit()
+      SQL> update Customer set name=? where id=?
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  name in the database: Ana Detached
+  {SELECT=3, UPDATE=1}
+      SQL> select next value for customer_seq
+      SQL> insert into Customer (name,id) values (?,?)
+  merge(new Customer("Bob")): argument id=null, returned id=2; {INSERT=1, SELECT=1}
+
+== 6. cascade and orphanRemoval: lines follow the order; the customer does not
+  getReference(Customer): no SELECT; initialized=false
+      SQL> select next value for order_seq
+      SQL> select next value for line_seq
+      SQL> select next value for line_seq
+      SQL> select next value for line_seq
+  persist(order with 3 lines) called once; calling commit()
+      SQL> insert into purchase_order (customer_id,reference,id) values (?,?,?)
+      SQL> insert into OrderLine (order_id,quantity,sku,id) values (?,?,?,?)
+      SQL> insert into OrderLine (order_id,quantity,sku,id) values (?,?,?,?)
+      SQL> insert into OrderLine (order_id,quantity,sku,id) values (?,?,?,?)
+  {INSERT=4, SELECT=4}
+      SQL> select po1_0.id,po1_0.customer_id,po1_0.reference from purchase_order po1_0 where po1_0.id=?
+      SQL> select l1_0.order_id,l1_0.id,l1_0.quantity,l1_0.sku from OrderLine l1_0 where l1_0.order_id=? order by l1_0.id
+  removed the first line from the collection; calling commit()
+      SQL> delete from OrderLine where id=?
+  orphanRemoval deleted the row; {DELETE=1, SELECT=2}
+  (added a line again, so the order has 3; SQL not shown)
+  detached order with 2 of its 3 lines (one dropped while detached); calling merge(order)
+      SQL> select po1_0.id,po1_0.customer_id,po1_0.reference,l1_0.order_id,l1_0.id,l1_0.quantity,l1_0.sku from purchase_order po1_0 left join OrderLine l1_0 on po1_0.id=l1_0.order_id where po1_0.id=? order by l1_0.id
+      SQL> delete from OrderLine where id=?
+      SQL> select count(ol1_0.id) from OrderLine ol1_0 where ol1_0.order_id=?
+  lines in the database after merge and commit: 2; {DELETE=1, SELECT=2}
+  persist(order whose customer is new and not persisted; no cascade on customer), then commit()
+      SQL> select next value for order_seq
+  failed; rollback-only=true; exception chain:
+    java.lang.IllegalStateException: org.hibernate.TransientPropertyValueException: Instance of 'academy.verification.pc.PurchaseOrder' references an unsaved transient instance of 'academy.verification.pc.Customer' (persist the transient instance) [academy.verification.pc.PurchaseOrder.customer -> academy.verification.pc.Customer]
+    org.hibernate.TransientPropertyValueException: Instance of 'academy.verification.pc.PurchaseOrder' references an unsaved transient instance of 'academy.verification.pc.Customer' (persist the transient instance) [academy.verification.pc.PurchaseOrder.customer -> academy.verification.pc.Customer]
+  {SELECT=1}
+
+== 7. lazy loading: proxies and collections load on first access, only while the context is open
+      SQL> select po1_0.id,po1_0.customer_id,po1_0.reference from purchase_order po1_0 where po1_0.id=?
+  find(order): customer is Customer$HibernateProxy, initialized=false; lines initialized=false
+      SQL> select l1_0.order_id,l1_0.id,l1_0.quantity,l1_0.sku from OrderLine l1_0 where l1_0.order_id=? order by l1_0.id
+  lines.size() = 2
+      SQL> select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?
+  customer.getName() = Ana Detached
+  {SELECT=3}
+      SQL> select po1_0.id,po1_0.customer_id,po1_0.reference from purchase_order po1_0 where po1_0.id=?
+  loaded again, EntityManager closed; calling lines.size()
+  org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'academy.verification.pc.PurchaseOrder.lines' with key '1' (no session)
+  {SELECT=1}
+
+== 8. growth: every loaded entity stays in the context until clear() or close()
+  persist() of 2000 customers before commit: entities in context = 2000
+  statements: {INSERT=2000, SELECT=2000}
+  one query loaded 2002 customers: entities in context = 2002
+  setName() on one of them, then clear(): entities in context = 0, contains(it)=false
+  commit() after clear(): name in the database = Ana Detached (the unflushed change was discarded)
+  statements: {SELECT=2}

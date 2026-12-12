@@ -17,16 +17,31 @@ import tools.jackson.databind.JsonNode;
  * Acceptance criteria ac-schema, ac-constraints and ac-restart. The constraint tests write to
  * the table directly, bypassing the application, as a script or another service could: the
  * database must refuse what the application would refuse. They use the schema contract in
- * README.md (table and column names).
+ * README.md (table and column names). From the tenant-isolation stage on, every row needs a
+ * tenant; the helper below then writes the rows for the tenant acme.
  */
 class PersistenceTest extends ApiTestSupport {
 
     private static void insert(String tag, String status, int quantity, long categoryId) {
         Timestamp now = Timestamp.from(Instant.now());
+        if (hasTenantColumn()) {
+            jdbc.update(
+                    "insert into equipment (id, tenant_id, asset_tag, name, category_id, status, quantity, version, created_at, updated_at)"
+                            + " values (?, (select id from tenant where code = 'acme'), ?, 'Direct', ?, ?, ?, 0, ?, ?)",
+                    UUID.randomUUID(), tag, categoryId, status, quantity, now, now);
+            return;
+        }
         jdbc.update(
                 "insert into equipment (id, asset_tag, name, category_id, status, quantity, version, created_at, updated_at)"
                         + " values (?, ?, 'Direct', ?, ?, ?, 0, ?, ?)",
                 UUID.randomUUID(), tag, categoryId, status, quantity, now, now);
+    }
+
+    /** True once the tenant-isolation stage has added equipment.tenant_id (migration V2). */
+    private static boolean hasTenantColumn() {
+        return jdbc.queryForObject(
+                "select count(*) from information_schema.columns where table_name = 'equipment' and column_name = 'tenant_id'",
+                Integer.class) > 0;
     }
 
     private static long laptop() {

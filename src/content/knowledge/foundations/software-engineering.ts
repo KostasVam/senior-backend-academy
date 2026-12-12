@@ -205,7 +205,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'ADRs, hexagonal and layered styles, modular monolith and trade-offs are covered; quality attributes and architecture views are not.',
     },
-    concepts: ['architecture-basics'],
+    concepts: ['architecture-basics', 'bounded-context', 'aggregate'],
   },
   {
     id: 'dependency-management',

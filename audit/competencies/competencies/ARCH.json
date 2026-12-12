@@ -112,8 +112,8 @@
       "modularity-coupling-cohesion"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",

@@ -1120,4 +1120,118 @@ export default defineQuestions('security', 'cryptography-secrets', [
       fingerprint: 'dc8ffb25d604f9c8',
     },
   },
+  {
+    id: 'security-crypto-018',
+    tags: ['password-hashing', 'argon2', 'bcrypt', 'rehash-on-login', 'pepper'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Reviewing a password-storage upgrade plan',
+    prompt:
+      "A fictional service has stored bcrypt hashes with work factor 10 since 2019 and allows passphrases of up to 128 characters. The team adopts Argon2id with m = 19 MiB, t = 2, p = 1. You review its plan.\n\nWhich items are **sound**? Select all that apply.",
+    options: [
+      {
+        id: 'rehash-at-login',
+        text: 'After a successful login against an old bcrypt hash, hash the supplied password with Argon2id and a new salt, and replace the stored value.',
+        rationale:
+          'Correct. A successful login is the only moment the plaintext is available, so it is when a hash can be upgraded. The stored string records its algorithm and parameters, so the service knows which hashes are out of date.',
+      },
+      {
+        id: 'inactive-users',
+        text: 'Let inactive accounts keep their bcrypt hashes until their next login, and set a date after which any left are expired and need a reset.',
+        rationale:
+          'Correct. bcrypt at cost 10 already meets the OWASP minimum, so these hashes can wait for the next login; a final expiry date is optional tidying. Expiring or layering at once matters for legacy schemes below the minimum, such as MD5 or SHA-1, and OWASP notes that layered hashes can be easier to crack.',
+      },
+      {
+        id: 'bytes-not-chars',
+        text: 'Account for bcrypt reading only 72 bytes in most implementations: rehash long passphrases in full at login, without capping new Argon2id ones.',
+        rationale:
+          'Correct. A 128-character passphrase can be well over 72 bytes in UTF-8, and its bcrypt hash accepts any input sharing the first 72 bytes. Rehashing at login hashes the full passphrase with Argon2id, which has no such limit; capping all passwords at 72 bytes would protect nothing new and lock out users with longer passphrases.',
+      },
+      {
+        id: 'batch-convert',
+        text: 'Run a batch job tonight that turns every stored bcrypt hash into a direct Argon2id hash of the password, so that all users move at once.',
+        rationale:
+          'A direct Argon2id hash needs the password, which the service does not have. A batch job can only wrap the old hash, which must still be replaced at the next login.',
+      },
+      {
+        id: 'cheap-params',
+        text: 'To keep logins fast after the move, use Argon2id with m = 4 MiB, t = 1, p = 1 instead of the agreed parameters.',
+        rationale:
+          'That is below every OWASP minimum option for Argon2id, whose cheapest-memory listing is 7 MiB with t = 5. Trade memory for iterations among the listed options, or add capacity; do not drop below the minimum.',
+      },
+      {
+        id: 'global-salt',
+        text: 'Replace per-user salts with one random salt kept in the configuration, because a salt that the attacker cannot read is stronger.',
+        rationale:
+          'A salt is not meant to be secret; it must be unique per password so that equal passwords hash differently and guesses cannot be shared across users. A shared secret is a pepper, and it adds to per-user salts rather than replacing them.',
+      },
+      {
+        id: 'pepper-in-table',
+        text: 'Add a pepper stored in the users table next to each hash, and rotate it yearly; rotation needs no action from users.',
+        rationale:
+          'A pepper only helps if it does not leak with the database, so OWASP says it must be stored separately from the password database. Changing it also cannot be done without the passwords: OWASP notes it forces the affected users to reset.',
+      },
+    ],
+    answer: ['rehash-at-login', 'inactive-users', 'bytes-not-chars'],
+    explanation:
+      "**Rehash at login.** You cannot recompute a password hash without the password. OWASP's usual approach to raising the cost is to wait for the user's next successful login, verify with the stored parameters, then hash again with the current ones. This needs self-describing hash strings, which bcrypt and Argon2id produce.\n\n**Users who never return.** bcrypt at cost 10 already meets the OWASP minimum, so their hashes can wait for the next login; an eventual expiry date is optional. OWASP's advice to expire legacy hashes, or to use them as input to the stronger algorithm (a layered hash, which can be easier to crack and should be replaced at the next login), matters for schemes below the minimum, such as MD5 or SHA-1.\n\n**bcrypt's 72 bytes.** Most bcrypt implementations read only the first 72 bytes, counted in bytes: a UTF-8 character can take up to four. OWASP advises a 72-byte maximum for passwords hashed with bcrypt. Here no new password is hashed with bcrypt, so a global cap protects nothing and would lock out users whose existing passphrases are longer. The fix is rehash at login, which stores an Argon2id hash of the full passphrase.\n\n**What does not work.** A batch conversion to direct Argon2id hashes is impossible without the passwords. Argon2id with 4 MiB and t = 1 is below every OWASP minimum option. A global salt removes the uniqueness that salts exist for. A pepper stored in the same table as the hashes leaks together with them, and changing a pepper forces affected users to reset; it is an optional extra on top of a strong password hash.",
+    productionImplications:
+      'Use a library encoder that writes self-describing hashes and can report that one needs upgrading, so rehash at login is a few lines of code. Track how many hashes are still on old parameters, and set a date after which the remaining ones are expired. Measure the new cost on production hardware and check that memory per hash times concurrent logins fits the container limit.',
+    misconceptions: [
+      { claim: 'Stored password hashes can be upgraded in bulk.', correction: 'Only by layering a new hash over the old one; a direct new hash needs the plaintext, which is available only at login.' },
+      { claim: 'A salt works better if it is secret.', correction: 'A salt only has to be unique per password. A secret applied to all hashes is a pepper, which is an optional addition.' },
+      { claim: 'bcrypt accepts passwords of any length.', correction: 'In most implementations it only uses the first 72 bytes of its input.' },
+    ],
+    modelAnswer:
+      'Rehash at login is right: verify against the old bcrypt hash, then store an Argon2id hash of the full password just supplied. That also fixes long passphrases, which most bcrypt implementations read only to 72 bytes; I would not cap passwords at 72 bytes, because new hashes are Argon2id and the cap would lock out existing users. bcrypt at cost 10 meets the OWASP minimum, so inactive accounts can wait, with an optional final expiry. A batch conversion to direct Argon2id is impossible without the passwords, 4 MiB with t = 1 is below the minimum, a global salt defeats the point of salting, and a pepper stored in the users table leaks with it and cannot be rotated without resets.',
+    followUps: [
+      {
+        prompt: 'Security wants to add a pepper next year. What do you need to decide first?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Where it is kept: outside the database, such as a secrets manager or HSM',
+          'Which hashes it applies to, and how hashes record whether they use it',
+          'What happens if it leaks: changing it forces affected users to reset their passwords',
+          'It adds defence in depth; the Argon2id parameters still have to be strong on their own',
+        ],
+      },
+      {
+        prompt: 'After the migration, logins become slower and memory spikes at peak. How do you respond?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Measure verification time and memory per hash on production hardware',
+          'Memory per hash times concurrent logins must fit the container limit',
+          'Bound concurrent hashing and rate-limit the login endpoint',
+          'Choose an equivalent OWASP option with less memory and more iterations rather than going below the minimum',
+        ],
+      },
+    ],
+    prerequisites: ['Password hashing', 'Salts and work factors'],
+    versions: [],
+    references: [
+      {
+        title: 'OWASP Password Storage Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+        kind: 'official',
+        locator: 'Introduction; Peppering; Upgrading the Work Factor; Argon2id; bcrypt: Input Limits of bcrypt; Upgrading Legacy Hashes',
+      },
+      {
+        title: 'RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications',
+        url: 'https://www.rfc-editor.org/rfc/rfc9106.html',
+        kind: 'spec',
+        locator: 'Section 1 (Argon2id must be supported); Section 3.1 (16-byte salt); Section 4 (recommended parameters)',
+      },
+    ],
+    estimatedSeconds: 130,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the OWASP Password Storage Cheat Sheet and RFC 9106 (Argon2); findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'ada4b0ca42124a4f',
+    },
+  },
 ])

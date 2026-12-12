@@ -1,0 +1,259 @@
+[
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "exercise:exercise-py-scripted-interleaving",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write test_two_increments(counter_class): choose a schedule (a, b, a, b) that places both reads before both writes, assert the invariant value == 2, not the steps. Fails on every racy counter on every run, passes on locked and atomic counters; negatives include sleep-based and sequential schedules.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review. One failing schedule is a counterexample; passing one proves nothing about other schedules."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "exercise:exercise-py-scripted-interleaving",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Expose a lost update by constructing the interleaving read, read, write, write, and see why a lock must cover the whole read-add-write (EarlyReleaseCounter).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "resource": "exercise:exercise-py-scripted-interleaving",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Replace a stress test that fails by chance with a scripted scheduler that reproduces the failure on every run.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "exercise:exercise-py-asyncio-fetch-all",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write fetch_all with a semaphore limit, a per-fetch timeout inside the slot, ordered results, cancel-and-wait when a fetch fails, and cancellation that stays visible (no swallowed CancelledError). Nine cases including open, leaked and swallowed counts, and nine negatives such as plain gather (leaked tasks) and cancelling without waiting.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases against a virtual-time loop, with recorded wrong solutions rejected; the learner implements one model (asyncio) only, not a choice among models; grading internals are readable."
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "exercise:exercise-py-asyncio-fetch-all",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Bounded concurrency on a single-threaded event loop with tasks, a semaphore and gather or TaskGroup.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases against a virtual-time loop, with recorded wrong solutions rejected; the learner implements one model (asyncio) only, not a choice among models; grading internals are readable."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "exercise:exercise-py-asyncio-fetch-all",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable asyncio practice: coroutines, tasks, timeout and cancellation semantics, and the rule never to swallow CancelledError.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases against a virtual-time loop, with recorded wrong solutions rejected; the learner implements one model (asyncio) only, not a choice among models; grading internals are readable."
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "exercise:exercise-py-vector-clocks",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Implement merge, compare (before, after, equal, concurrent), receive and siblings for vector clocks over a fixed three-process history; negatives include sum comparison like a scalar clock, last-writer-wins in disguise and in-place merge.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases built from causal and concurrent histories, with recorded wrong solutions rejected; grading internals are readable."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-041",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: redesign a route registry whose refresh holds a monitor across an HTTP call: state the invariant, move I/O out of the critical section, publish an immutable snapshot (or lock only the swap), handle several writers, compare with ConcurrentHashMap and cost the copy.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. The model answer is an argument; it was not run on JDK 21."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-locks-041",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Which state a request relies on being consistent, and why volatile on a map that is still mutated does not make it safe.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-042",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Compare synchronized, ReentrantReadWriteLock, StampedLock and an immutable snapshot for a read-mostly cache from the given rates: lock utilisation as hold time times rate, the cross-rate invariant, and when the answer changes.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. Numbers are arguments; no benchmark was run."
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-locks-042",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A cross rate needs two rates from one batch, so per-entry atomicity is not enough; a volatile snapshot gives a consistent view.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-041",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open exhibit review: show with the Java Memory Model that a reader can see a new Settings reference with stale fields, fix it with a volatile write, build the happens-before chain by program order and transitivity, and state what remains (no freshness bound, read once per request, no mutation after publication).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. The model-answer code was run on JDK 21 (docs/verification/part7d); a passing run supports the design but does not prove it, and the racy version was not stress-tested."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-jmm-041",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Recognise a data race on a published reference and explain why final fields and volatile each do and do not help.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-executors-041",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of a worker shutdown within a 30 s grace: stop intake, drain with a budget, shutdownNow only interrupts, queued messages stay unacknowledged, idempotent redelivery, deadline propagation, SIGKILL after the grace period runs nothing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. The shutdown example behind the lesson was run on JDK 21; the question itself is a design argument."
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "question:distsys-consensus-009",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open transfer to a multi-region profile store: why NTP-synchronised timestamps still lose edits, what Lamport clocks fix and why they cannot detect conflicts, how vector clocks detect them and what they cost, with a field-level merge.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. Written explanation of skew and ordering; no implementation in this item."
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "lesson:concurrency-testing-and-cancellation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Three kinds of evidence (an interleaving, a stress test, a proof) with a table of what each can show, and a worked example that turns a flaky race into a test that always fails; the stress-run counts are real and vary between runs.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. The scripted scheduler is Python; the Java side is described with latches and barriers, and jcstress or Lincheck are named, not run."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "lesson:concurrency-testing-and-cancellation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Interruption, deadlines, drain order and forced stop; worked example of a request with a deadline and a pool that drains, with output produced on JDK 21.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "lesson:python-asyncio",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "One thread and many coroutines, tasks, gather and TaskGroup, timeouts and cancellation, and a worked example with bounded fetches on a virtual clock (timeout inside versus around the slot).",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. Runs on a virtual-time loop that depends on CPython internals; asyncio.run is not available in the Code Lab."
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "lesson:python-asyncio",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "The asyncio model next to threads and processes: what blocks the loop, how tasks interleave, and bounded concurrency with a semaphore.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "lesson:python-asyncio",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Cancellation is a request delivered at the next suspension point; timeout and TaskGroup are built on it; never swallow CancelledError; worked example shows the limit and timeout together.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "lesson:distributed-clocks-and-causality",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Physical, Lamport and vector clocks and what each can say about order, one history with every vector, and a worked example of two cart writes and a wall-clock trap.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  }
+]

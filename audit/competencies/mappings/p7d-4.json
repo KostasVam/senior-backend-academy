@@ -1,0 +1,270 @@
+[
+  {
+    "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "resource": "exercise:exercise-py-jwt-hs256-validation",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Validate an HS256 JWT with the standard library: strict shape, algorithm allow-list that the header cannot change, HMAC over the received bytes with hmac.compare_digest, then iss, aud, exp and nbf with bounded leeway and an injected clock; 39 cases and eight negatives such as header-chosen algorithm and no audience check.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases, with recorded wrong solutions rejected; HS256 with the standard library only; constant-time comparison is checked by a call-count proxy, not timing; grading internals are readable."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "exercise:exercise-py-jwt-hs256-validation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "authorize(claims, scope, tenant_id): exact scope match and the signed tenant claim equal to the resource tenant, 401 for an untrusted token and 403 for a refused caller; a negative that checks scope only reaches another tenant.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases, with recorded wrong solutions rejected; HS256 with the standard library only; constant-time comparison is checked by a call-count proxy, not timing; grading internals are readable."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "exercise:exercise-py-jwt-hs256-validation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Removes named vulnerability classes in code: algorithm confusion and alg none, timing differences in MAC comparison, missing audience check, lookalike scope and audience matching.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Code Lab exercise graded by cases, with recorded wrong solutions rejected; HS256 with the standard library only; constant-time comparison is checked by a call-count proxy, not timing; grading internals are readable."
+  },
+  {
+    "competency": "C-SEC-THREAT-MODELLING",
+    "resource": "question:security-attacks-011",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: model a payment webhook receiver (components, assets, trust boundaries), name at least five threats tied to a boundary, rank them by likelihood and impact with reasons and give each a disposition and a check.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "question:security-attacks-012",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open code review of an import-from-URL feature: SSRF mechanism, why the prefix check is bypassed (DNS names, redirects, metadata and IPv6 forms) and a redesign with resolved-address checks, no redirects and egress controls.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "question:security-attacks-013",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of CSRF protection for a cookie-session app with SameSite=None: why CORS does not stop it, token or Fetch Metadata defences, the JSON endpoint, the GET that changes state and a separate embedded-cart credential.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "resource": "question:security-attacks-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Cookie attributes and what SameSite=None, Lax and Strict do for a session cookie.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "question:security-attacks-014",
+    "dimensions": [
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open review of an API that treats CORS as access control: reflected Origin with credentials and a missing object-level check, with fixes and negative tests.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "question:security-attacks-014",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Object-level authorization: any customer reads any account by changing an id; structural, deny-by-default ownership checks.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review. Object ownership, not multi-tenant isolation as such."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "question:security-attacks-015",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open review of three deserialization points (cookie, queue, YAML): why pickle and unsafe loaders run input-chosen code, data-only formats, safe_load and prioritisation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-SUPPLY-CHAIN-SECURITY",
+    "resource": "question:security-attacks-016",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Open triage of two advisories the day before a release by presence, reachability and exposure rather than severity label, with a release decision, an upgrade plan (override, lockfile, tests, rollback digest) and a recorded rationale.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-SUPPLY-CHAIN-SECURITY",
+    "resource": "question:security-attacks-017",
+    "dimensions": [],
+    "teaches": "Single choice: what an SBOM, a VEX statement and build provenance each tell you about an advisory.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item that checks the distinction between three document types.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "question:security-crypto-014",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: map every copy of a user's data (replica, cache, two topics, index, warehouse, backups, logs, help desk), question the data itself, give a deletion approach per store, treat backups honestly and state a timeline and proof.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question self-assessed against a rubric; constructed scenario; no human review."
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "question:security-crypto-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: who can read data encrypted in transit and at rest, and what end-to-end encryption would change.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item."
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "question:security-crypto-016",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multiple choice: review a sign-up feature for data minimisation and personal data in logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item."
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "question:security-crypto-017",
+    "dimensions": [],
+    "teaches": "True or false: a hosting region does not by itself make a privacy or compliance claim true.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item that checks a fact.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "resource": "question:security-crypto-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multiple choice: review a bcrypt to Argon2id upgrade plan (rehash at login, inactive accounts, the 72-byte limit, no bulk conversion).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed item."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "lesson:security-request-attacks",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "SSRF, CSRF, CORS, replay and deserialization as attacks that borrow a trust the request carries, with a table of defence and the test that proves it; a worked example of an SSRF destination check that survives DNS tricks.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. Only SSRF has a worked example; CSRF, CORS and deserialization are explained and practised by open questions; rate limiting is not covered."
+  },
+  {
+    "competency": "C-SEC-THREAT-MODELLING",
+    "resource": "lesson:security-threat-model-cloud-sync",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "From a list of threats to a ranked plan: ranking by residual risk, dispositions and checks; worked example that threat-models the Academy's optional cloud sync with five trust boundaries and eight ranked threats.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-SEC-SUPPLY-CHAIN-SECURITY",
+    "resource": "lesson:security-supply-chain",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "What is in a release and where it came from (SBOM, pinning, provenance) and triage by presence, reachability and exposure; worked example of an advisory that is present but not reachable.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. Fictional packages; no scanner or SBOM tool is run."
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "lesson:security-privacy-by-design",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Personal data as a liability: minimisation, every copy, deletion, readers and region; worked example reads the Academy's optional cloud sync as a privacy design.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. Not legal advice and no compliance claim."
+  },
+  {
+    "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "resource": "lesson:security-password-storage",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Why a fast hash is wrong for passwords, minimum parameters, the bcrypt 72-byte limit, rehashing and pepper; worked example of moving a bcrypt login service to Argon2id at login.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  }
+]

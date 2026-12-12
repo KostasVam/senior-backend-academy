@@ -410,15 +410,15 @@
       "application-logging"
     ],
     "coverage": {
-      "A": "mentioned",
-      "B": "n/a",
-      "C": "missing",
-      "D": "introduced",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
       "F": "missing",
-      "G": "missing",
+      "G": "assessed",
       "H": "missing",
-      "I": "missing",
+      "I": "assessed",
       "J": "external"
     },
     "confidence": "inspected",

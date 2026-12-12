@@ -91,6 +91,12 @@ describe('cloud sync in Settings', () => {
 describe('conflict review page', () => {
   it('is reachable and says when there is nothing to review', async () => {
     await bootApp()
+    // The route renders a React.lazy page. Its first import makes Vite transform the page and its
+    // dependency graph in this worker, which takes ~0.7 s on an idle machine and was measured at
+    // 3.4 s during a full parallel run: longer than findBy's 1 s budget. Await that import here, as
+    // an explicit step with no time limit, so the findBy calls below wait only for the render.
+    // React.lazy still suspends on first render; the route resolves through the same module.
+    await import('@/features/sync/ConflictsPage')
     renderAt('/sync/conflicts')
     expect(await screen.findByRole('heading', { name: 'Sync conflicts' })).toBeInTheDocument()
     expect(await screen.findByText('No conflicts')).toBeInTheDocument()

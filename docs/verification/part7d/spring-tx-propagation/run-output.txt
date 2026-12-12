@@ -1,0 +1,125 @@
+Spring Boot 4.2.0, Spring Framework 7.1.0, Java 21.0.5, transaction manager JdbcTransactionManager
+
+== A. REQUIRED inner throws an unchecked exception, outer catches it
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.catchRequired]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@707992390 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@707992390 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.catchRequired, active connections=1
+DEBUG JdbcTransactionManager - Participating in existing transaction
+      inner wrote 'inner REQUIRED'; transaction=Outer.catchRequired, active connections=1
+DEBUG JdbcTransactionManager - Participating transaction failed - marking existing transaction as rollback-only
+DEBUG JdbcTransactionManager - Setting JDBC transaction [HikariProxyConnection@707992390 wrapping conn0: url=jdbc:h2:mem:tx user=SA] rollback-only
+      outer caught IllegalStateException: inner REQUIRED failed; rollback-only now=true
+DEBUG JdbcTransactionManager - Global transaction is marked as rollback-only but transactional code requested commit
+DEBUG JdbcTransactionManager - Initiating transaction rollback
+DEBUG JdbcTransactionManager - Rolling back JDBC transaction on Connection [HikariProxyConnection@707992390 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@707992390 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller received org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only
+  committed rows: []
+
+== B. REQUIRED inner throws a checked exception, outer catches it
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.catchRequiredChecked]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@347572726 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@347572726 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.catchRequiredChecked, active connections=1
+DEBUG JdbcTransactionManager - Participating in existing transaction
+      inner wrote 'inner REQUIRED, checked'; transaction=Outer.catchRequiredChecked, active connections=1
+      outer caught AuditFailure: inner REQUIRED failed with a checked exception; rollback-only now=false
+DEBUG JdbcTransactionManager - Initiating transaction commit
+DEBUG JdbcTransactionManager - Committing JDBC transaction on Connection [HikariProxyConnection@347572726 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@347572726 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller: outer returned normally
+  committed rows: [outer, inner REQUIRED, checked]
+
+== C. REQUIRES_NEW inner throws, outer catches it
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.catchRequiresNew]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@1703040426 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@1703040426 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.catchRequiresNew, active connections=1
+DEBUG JdbcTransactionManager - Suspending current transaction, creating new transaction with name [academy.verification.tx.Inner.requiresNewThenFail]
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@1985363238 wrapping conn1: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@1985363238 wrapping conn1: url=jdbc:h2:mem:tx user=SA] to manual commit
+      inner wrote 'inner REQUIRES_NEW'; transaction=Inner.requiresNewThenFail, active connections=2
+DEBUG JdbcTransactionManager - Initiating transaction rollback
+DEBUG JdbcTransactionManager - Rolling back JDBC transaction on Connection [HikariProxyConnection@1985363238 wrapping conn1: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@1985363238 wrapping conn1: url=jdbc:h2:mem:tx user=SA] after transaction
+DEBUG JdbcTransactionManager - Resuming suspended transaction after completion of inner transaction
+      outer caught IllegalStateException: inner REQUIRES_NEW failed; rollback-only now=false
+DEBUG JdbcTransactionManager - Initiating transaction commit
+DEBUG JdbcTransactionManager - Committing JDBC transaction on Connection [HikariProxyConnection@1703040426 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@1703040426 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller: outer returned normally
+  committed rows: [outer]
+
+== D. NESTED inner throws, outer catches it
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.catchNested]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@1032867484 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@1032867484 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.catchNested, active connections=1
+DEBUG JdbcTransactionManager - Creating nested transaction with name [academy.verification.tx.Inner.nestedThenFail]
+      inner wrote 'inner NESTED'; transaction=Outer.catchNested, active connections=1
+DEBUG JdbcTransactionManager - Rolling back transaction to savepoint
+      outer caught IllegalStateException: inner NESTED failed; rollback-only now=false
+DEBUG JdbcTransactionManager - Initiating transaction commit
+DEBUG JdbcTransactionManager - Committing JDBC transaction on Connection [HikariProxyConnection@1032867484 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@1032867484 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller: outer returned normally
+  committed rows: [outer]
+
+== E. REQUIRES_NEW inner succeeds, then outer throws
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.requiresNewThenOuterFails]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@837693403 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@837693403 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.requiresNewThenOuterFails, active connections=1
+DEBUG JdbcTransactionManager - Suspending current transaction, creating new transaction with name [academy.verification.tx.Inner.requiresNew]
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@640161448 wrapping conn1: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@640161448 wrapping conn1: url=jdbc:h2:mem:tx user=SA] to manual commit
+      inner wrote 'inner REQUIRES_NEW, succeeded'; transaction=Inner.requiresNew, active connections=2
+DEBUG JdbcTransactionManager - Initiating transaction commit
+DEBUG JdbcTransactionManager - Committing JDBC transaction on Connection [HikariProxyConnection@640161448 wrapping conn1: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@640161448 wrapping conn1: url=jdbc:h2:mem:tx user=SA] after transaction
+DEBUG JdbcTransactionManager - Resuming suspended transaction after completion of inner transaction
+DEBUG JdbcTransactionManager - Initiating transaction rollback
+DEBUG JdbcTransactionManager - Rolling back JDBC transaction on Connection [HikariProxyConnection@837693403 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@837693403 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller received java.lang.IllegalStateException: outer failed after the inner call returned
+  committed rows: [inner REQUIRES_NEW, succeeded]
+
+== F. NESTED inner succeeds, then outer throws
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.nestedThenOuterFails]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@1187146208 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@1187146208 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.nestedThenOuterFails, active connections=1
+DEBUG JdbcTransactionManager - Creating nested transaction with name [academy.verification.tx.Inner.nested]
+      inner wrote 'inner NESTED, succeeded'; transaction=Outer.nestedThenOuterFails, active connections=1
+DEBUG JdbcTransactionManager - Releasing transaction savepoint
+DEBUG JdbcTransactionManager - Initiating transaction rollback
+DEBUG JdbcTransactionManager - Rolling back JDBC transaction on Connection [HikariProxyConnection@1187146208 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@1187146208 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller received java.lang.IllegalStateException: outer failed after the inner call returned
+  committed rows: []
+
+== G. self-invocation of a REQUIRES_NEW method that throws, outer catches it
+DEBUG JdbcTransactionManager - Creating new transaction with name [academy.verification.tx.Outer.selfInvocation]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@6267452 wrapping conn0: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@6267452 wrapping conn0: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer wrote 'outer'; transaction=Outer.selfInvocation, active connections=1
+      self-invoked method wrote 'self-invoked REQUIRES_NEW'; transaction=Outer.selfInvocation, active connections=1
+      outer caught IllegalStateException: self-invoked REQUIRES_NEW failed; rollback-only now=false
+DEBUG JdbcTransactionManager - Initiating transaction commit
+DEBUG JdbcTransactionManager - Committing JDBC transaction on Connection [HikariProxyConnection@6267452 wrapping conn0: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@6267452 wrapping conn0: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller: outer returned normally
+  committed rows: [outer, self-invoked REQUIRES_NEW]
+
+== H. REQUIRES_NEW inside a transaction, pool of one connection, connectionTimeout 1000 ms
+DEBUG JdbcTransactionManager - Creating new transaction with name [null]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+DEBUG JdbcTransactionManager - Acquired Connection [HikariProxyConnection@2058127492 wrapping conn2: url=jdbc:h2:mem:tx user=SA] for JDBC transaction
+DEBUG JdbcTransactionManager - Switching JDBC Connection [HikariProxyConnection@2058127492 wrapping conn2: url=jdbc:h2:mem:tx user=SA] to manual commit
+      outer holds the only connection; active=1
+DEBUG JdbcTransactionManager - Suspending current transaction, creating new transaction with name [null]
+DEBUG JdbcTransactionManager - Initiating transaction rollback
+DEBUG JdbcTransactionManager - Rolling back JDBC transaction on Connection [HikariProxyConnection@2058127492 wrapping conn2: url=jdbc:h2:mem:tx user=SA]
+DEBUG JdbcTransactionManager - Releasing JDBC Connection [HikariProxyConnection@2058127492 wrapping conn2: url=jdbc:h2:mem:tx user=SA] after transaction
+  caller received after 1037 ms: org.springframework.transaction.CannotCreateTransactionException: Could not open JDBC Connection for transaction
+    caused by java.sql.SQLTransientConnectionException: one - Connection is not available, request timed out after 1032ms (total=1, active=1, idle=0, waiting=0)

@@ -1405,4 +1405,230 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       fingerprint: '4f4f8a44a8470643',
     },
   },
+  {
+    id: 'spring-jpa-013',
+    tags: ['merge', 'detached', 'persistence-context', 'entity-identity'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Editing an object after passing it to merge',
+    prompt:
+      'Plain Jakarta Persistence with Hibernate 7.4 and H2. The `Customer` with id 1 is stored with the name `Ana`. `Customer` has no `@Version` attribute, and no second-level cache is configured.\n\nAfter the code runs, what is the customer\'s name in the database, and which statements does the second `EntityManager` send?',
+    exhibits: [
+      {
+        id: 'code',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          EntityManager first = emf.createEntityManager();
+          Customer detached = first.find(Customer.class, 1L);
+          first.close();
+          detached.setName("Ana Detached");
+
+          EntityManager em = emf.createEntityManager();
+          em.getTransaction().begin();
+          Customer managed = em.merge(detached);
+          detached.setName("Edited after merge");
+          em.getTransaction().commit();
+          em.close();
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'copy',
+        text: '`Ana Detached`; a `SELECT` of customer 1 at `merge`, then one `UPDATE` at commit.',
+        rationale:
+          'Correct. `merge` loads the managed instance (a `SELECT`, since this context is empty), copies the detached state onto it and returns it. At commit, dirty checking finds the copied name and sends one `UPDATE`. The later setter changed only the detached object.',
+      },
+      {
+        id: 'attached',
+        text: '`Edited after merge`; a `SELECT` at `merge`, then one `UPDATE` at commit.',
+        rationale:
+          'This assumes `merge` attaches the object it receives. It does not: `managed == detached` is false, and `em.contains(detached)` stays false, so the last setter is never seen by the persistence context.',
+      },
+      {
+        id: 'blind-update',
+        text: '`Ana Detached`; one `UPDATE` at `merge`, with no `SELECT`.',
+        rationale:
+          'The name is right, but `merge` needs the current managed state to copy onto, so it loads the row first. The `UPDATE` is sent at the flush during commit, not inside `merge`.',
+      },
+      {
+        id: 'ignored',
+        text: '`Ana`; a `SELECT` at `merge` and no `UPDATE`, because changes made while detached are lost.',
+        rationale:
+          'Changes made while detached are exactly what `merge` carries over. Without `@Version` there is also no stale-state check; the detached state simply wins.',
+      },
+    ],
+    answer: 'copy',
+    explanation:
+      'A persistence context keeps at most one managed instance per identity, and `merge` never makes its argument that instance. It finds or loads the managed instance with the same id, copies the state of the argument onto it, and returns the managed one. For a new argument it creates a new managed instance instead, and the argument still does not get an id.\n\nRecorded on Hibernate 7.4.15 with H2 (docs/verification/part7d/hibernate-persistence-context):\n\n- `merge(detached)` sent `select c1_0.id,c1_0.name from Customer c1_0 where c1_0.id=?`;\n- it returned another object: `contains(detached)` was false and `contains(returned)` was true;\n- the commit sent `update Customer set name=? where id=?`;\n- a fresh `EntityManager` then read `Ana Detached`.\n\nThe rule to keep: after `merge`, continue with the returned instance and drop the argument. Spring Data\'s `save` follows the same rule when it merges, which is why its return value matters.',
+    productionImplications:
+      'Code that keeps using the argument after `merge` loses every later change, silently. Merging a whole detached graph also copies every field, including ones the client never meant to send, and without `@Version` it overwrites concurrent changes. In services, prefer loading the entity by id inside the transaction and applying a command to it.',
+    misconceptions: [
+      {
+        claim: '`merge` reattaches the detached object to the persistence context.',
+        correction: 'It copies the object\'s state onto a managed instance and returns that instance. The argument stays detached.',
+      },
+      {
+        claim: '`merge` sends an UPDATE immediately.',
+        correction: 'It may send a SELECT to load the current state. The UPDATE comes from dirty checking at the next flush.',
+      },
+    ],
+    modelAnswer:
+      'The database ends up with Ana Detached. Merge looks up customer 1 in the new persistence context, which is empty, so it selects the row, copies the detached state onto that managed instance and returns it. The returned object is a different instance from the one I passed in, which stays detached, so the setter after merge changes nothing that Hibernate tracks. At commit, dirty checking sees the copied name and sends one update.',
+    followUps: [
+      {
+        prompt: 'The same code passes a `new Customer("Bob")` with a null id to `merge`. What happens to the argument and to the database?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'merge creates a new managed instance, copies the state into it and returns it',
+          'The insert happens at flush; the returned instance gets the generated id',
+          'The argument stays new: its id is still null, so code holding it would insert again on a later merge',
+        ],
+      },
+    ],
+    prerequisites: ['Entity states', 'Dirty checking'],
+    versions: [{ tech: 'Hibernate ORM', range: '6.x to 7.x', note: 'Recorded on 7.4.15 with H2 2.5.252; the merge contract is defined by Jakarta Persistence.' }],
+    references: [
+      {
+        title: 'Jakarta Persistence 3.2 specification, section 3.3.7.1 (merging detached entity state)',
+        url: 'https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2',
+        kind: 'spec',
+      },
+      {
+        title: 'An Introduction to Hibernate 7, section 5.4 (operations on the persistence context)',
+        url: 'https://docs.hibernate.org/orm/7.0/introduction/html_single/',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which object does `em.contains(...)` report as managed after the `merge` call?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Hibernate 7 user guide, the Spring Framework 7 transaction docs and PostgreSQL 17 docs; both Maven experiments (Hibernate 7.4, Spring Boot 4.2, H2) were re-run and matched the records. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '262563ccdde8b15b',
+    },
+  },
+  {
+    id: 'spring-jpa-014',
+    tags: ['cascade', 'orphan-removal', 'lazy-loading', 'transient-reference'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What cascades with an order and what does not',
+    prompt:
+      'Hibernate 7.4 with the mapping shown (Jakarta Persistence, H2). Each statement describes one separate unit of work that ends with a commit unless it says otherwise.\n\nWhich statements are correct? Select all that apply.',
+    exhibits: [
+      {
+        id: 'mapping',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Entity
+          public class PurchaseOrder {
+              @Id @GeneratedValue Long id;
+
+              @ManyToOne(fetch = FetchType.LAZY, optional = false)   // no cascade
+              Customer customer;
+
+              @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+              List<OrderLine> lines = new ArrayList<>();
+
+              void addLine(String sku, int quantity) {
+                  lines.add(new OrderLine(this, sku, quantity));   // sets OrderLine.order
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'persist-cascades',
+        text: 'A new order with three lines added through `addLine`, passed once to `persist`, produces one `INSERT` into the order table and three into the line table.',
+        rationale: 'Correct. `CascadeType.ALL` includes `PERSIST`, so persisting the order persists each line. The recorded run sent four inserts at commit.',
+      },
+      {
+        id: 'orphan-delete',
+        text: 'Loading an order and removing one line from `lines` deletes that line\'s row at flush.',
+        rationale: 'Correct. `orphanRemoval = true` treats a line removed from the collection as an orphan and deletes it. The recorded run sent one `delete from OrderLine where id=?`.',
+      },
+      {
+        id: 'cascade-all-enough',
+        text: 'Without `orphanRemoval`, `CascadeType.ALL` alone would also delete a line removed from the collection.',
+        rationale: 'Cascade `REMOVE` applies when the order itself is removed. Taking a line out of an inverse (`mappedBy`) collection changes no column, so without orphan removal nothing is deleted.',
+      },
+      {
+        id: 'new-customer',
+        text: 'A new order whose `customer` is a new `Customer` that was never persisted is saved together with that customer, because the order cascades to its lines.',
+        rationale: 'Cascade is per association, and `customer` has none. The recorded run failed with `TransientPropertyValueException` (wrapped in `IllegalStateException`), thrown by `persist` itself on Hibernate 7.4.',
+      },
+      {
+        id: 'reference',
+        text: 'Using `em.getReference(Customer.class, id)` as the customer of a new order sends no `SELECT` for the customer.',
+        rationale: 'Correct. `getReference` returns an uninitialised proxy; only its id is needed for the foreign key. The recorded run showed no customer `SELECT`.',
+      },
+      {
+        id: 'lazy-after-close',
+        text: 'Calling `lines.size()` on an order whose `EntityManager` has been closed loads the lines on a new connection.',
+        rationale: 'A lazy collection can load only through its open persistence context. The recorded run threw `LazyInitializationException: ... (no session)`.',
+      },
+    ],
+    answer: ['persist-cascades', 'orphan-delete', 'reference'],
+    explanation:
+      'Cascading is configured per association and per operation. Here the lines are part of the order: `CascadeType.ALL` makes `persist`, `merge` and `remove` of the order apply to them, and `orphanRemoval` deletes a line that leaves the collection. The customer has its own life cycle, so nothing cascades to it, and a new customer must be persisted first (or referenced by id with `getReference`).\n\nRecorded on Hibernate 7.4.15 with H2 (docs/verification/part7d/hibernate-persistence-context):\n\n- `persist(order with 3 lines)`: one insert into `purchase_order`, three into `OrderLine`;\n- `lines.remove(0)`, then commit: `delete from OrderLine where id=?`;\n- `getReference(Customer)`: no SQL, proxy not initialised;\n- order with an unsaved customer: `IllegalStateException` caused by `TransientPropertyValueException ... [PurchaseOrder.customer -> Customer]`, thrown by `persist`, and the transaction was marked rollback-only;\n- `lines.size()` after `close()`: `LazyInitializationException: Cannot lazily initialize collection of role ... (no session)`.\n\nThe specification only requires an `IllegalStateException` by the time of the flush; failing inside `persist` is Hibernate\'s choice here, for a non-optional association.',
+    productionImplications:
+      'Put `CascadeType.ALL` and orphan removal only on associations whose children cannot exist without the parent (order lines, not customers or products). Cascading `REMOVE` towards a shared entity deletes data other aggregates still use. Lazy-loading errors after the transaction usually mean the use case needs a fetch plan (a join fetch, an entity graph or a DTO projection), not open-in-view or `EAGER`.',
+    misconceptions: [
+      {
+        claim: 'Cascade ALL deletes children that are removed from the collection.',
+        correction: 'That is orphan removal, a separate setting. Cascade REMOVE applies when the parent is removed.',
+      },
+      {
+        claim: 'A lazy association loads whenever it is accessed.',
+        correction: 'Only while the persistence context that loaded the owner is open; afterwards Hibernate throws LazyInitializationException.',
+      },
+    ],
+    modelAnswer:
+      'Persisting the order cascades to its three lines, so I get four inserts, and removing a line from the collection deletes it because orphan removal is on. A reference from getReference is a proxy, so it needs no select. Two statements are wrong: cascade is per association, and the customer has none, so a new unsaved customer makes persist fail with a transient-reference error; and a lazy collection cannot load after its EntityManager is closed, it throws LazyInitializationException. Cascade ALL alone would not delete orphans either; that is what orphanRemoval adds.',
+    followUps: [
+      {
+        prompt: 'A detached order arrives from a client with two of its three lines and is passed to `merge`. With this mapping, what happens to the missing line, and why might that be dangerous?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'merge cascades to lines (CascadeType.ALL includes MERGE), so the managed collection is replaced by the merged state',
+          'The line missing from the detached collection becomes an orphan and is deleted at flush',
+          'A client that sent a partial list deletes data it never meant to touch; apply explicit commands instead of merging graphs from clients',
+        ],
+      },
+    ],
+    prerequisites: ['Entity states', 'Lazy loading'],
+    versions: [{ tech: 'Hibernate ORM', range: '7.4', note: 'Observed on 7.4.15: the transient non-optional reference fails inside persist().' }],
+    references: [
+      {
+        title: 'An Introduction to Hibernate 7, sections 5.5 (cascading persistence operations) and 5.6 (proxies and lazy fetching)',
+        url: 'https://docs.hibernate.org/orm/7.0/introduction/html_single/',
+        kind: 'official',
+      },
+      {
+        title: 'Jakarta Persistence 3.2 specification, section 3.3.4 (synchronization to the database)',
+        url: 'https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Hibernate 7 user guide, the Spring Framework 7 transaction docs and PostgreSQL 17 docs; both Maven experiments (Hibernate 7.4, Spring Boot 4.2, H2) were re-run and matched the records. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'bd31f4b227c3f4fe',
+    },
+  },
 ])

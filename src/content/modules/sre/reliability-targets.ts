@@ -877,4 +877,207 @@ export default defineQuestions('sre', 'reliability-targets', [
       fingerprint: 'c7b1e402263d9a78',
     },
   },
+  {
+    id: 'sre-targets-009',
+    tags: ['production-readiness', 'launch-review', 'rollback', 'dependencies', 'on-call'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A readiness review for a quoting service before launch',
+    prompt:
+      'Corvid Freight, a fictional logistics company, plans to send all checkout traffic to a new `rate-quote-service` next Tuesday. Today the checkout calls a legacy pricing endpoint. You chair the production readiness review; the team\'s answers are in the exhibit.\n\nWhich findings block the launch, which risks can be accepted, and on what terms? Say what the rollback trigger is and who may pull it.',
+    exhibits: [
+      {
+        id: 'review-notes',
+        kind: 'table',
+        title: 'Readiness review notes for rate-quote-service',
+        columns: ['Area', 'What the team reports'],
+        rows: [
+          ['Ownership', 'Owned by the Pricing team. The team has an on-call rotation, but the service is not yet registered in the paging tool, so its alerts page nobody.'],
+          ['Objectives and alerts', 'Draft SLO: 99.9% of quote requests succeed within 300 ms over 28 days. Alerts: CPU above 80% and memory above 85%. No runbook yet.'],
+          ['Capacity', 'Load test passed at twice the expected peak of 120 quotes per second, in staging, with the carrier API mocked.'],
+          ['Dependencies', 'Every quote calls the external carrier API once; there is no cache. The carrier contract allows 100 requests per second for this account and answers excess requests with HTTP 429. Client: 10 s timeout, 3 immediate retries on any error.'],
+          ['Rollback', 'Checkout chooses legacy or new pricing by a feature flag. The flag was switched back and forth in staging. The legacy endpoint stays deployed for 30 days.'],
+          ['Data', 'Quote audit records go to a new PostgreSQL database with daily automated backups; no restore has been tried. The same records are exported every night to the data warehouse.'],
+          ['Dashboards', 'Request rate, error ratio and latency percentiles per endpoint exist. A per-carrier breakdown is planned.'],
+        ],
+        caption: 'Fictional review notes. Peak figures are the team\'s own forecast for the first month.',
+      },
+    ],
+    rubric: [
+      { id: 'blockers', text: 'Names as blockers the findings that would cause or prolong customer impact at launch, each tied to its failure mode: alerts that page nobody, alerts that cannot see user impact, and a dependency quota below the expected peak', weight: 3, level: 'must' },
+      { id: 'quota', text: 'Compares 120 expected quotes per second with the carrier limit of 100, notes that the load test mocked the carrier, and that three immediate retries multiply the calls on 429, while on a slow carrier the 10 s timeout over four attempts can hold a request thread for up to 40 s', weight: 3, level: 'must' },
+      { id: 'accepted', text: 'Decides explicitly about the untested restore and the missing per-carrier dashboard with sound reasons: either accepts them as risks, each with an owner, a date and why it is tolerable (the nightly export bounds the loss of audit records; the existing dashboards show impact), or justifies blocking, for example on audit retention obligations', weight: 2, level: 'must' },
+      { id: 'trigger', text: 'Defines a concrete rollback trigger, such as quote error ratio or fast SLO burn above a stated threshold for a few minutes, and lets the on-call engineer flip the flag to legacy without asking for approval', weight: 2, level: 'must' },
+      { id: 'fixes', text: 'Proposes specific fixes for the blockers: register paging and test a page, alert on the SLO (error ratio and latency) with a linked runbook, cache or batch carrier calls or raise the quota, back off on 429 and shorten the timeout, or degrade to legacy prices', weight: 2, level: 'senior' },
+      { id: 'evidence', text: 'Asks for evidence instead of statements: a test page reaching the on-call, an alert firing in a drill, the flag flipped in production at low traffic, a load test against the carrier sandbox or a confirmed quota', weight: 2, level: 'senior' },
+      { id: 'staged', text: 'Launches in stages through the flag (for example a small share of checkouts first) and widens only while the SLO holds', weight: 2, level: 'senior' },
+      { id: 'specific', text: 'Keeps the review short and specific to this service instead of reciting a generic checklist, and does not block on items that do not change launch risk', weight: 1, level: 'staff' },
+      { id: 'follow-through', text: 'Records owners and dates for every accepted risk, schedules a review after the first weeks, and feeds the quota lesson back into the team\'s readiness checklist', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Approves because the load test passed at twice the peak',
+      'Treats every checklist line as a blocker, so the review can never pass',
+      'Accepts risks without an owner or a date',
+      'Says "roll back if something goes wrong" without a measurable trigger or a named person',
+      'Proposes more retries to handle the carrier\'s 429 responses',
+    ],
+    explanation:
+      'A readiness review asks one question per finding: **if we launch with this, what fails, how badly, and how fast can we undo it?** Findings that cause or prolong user impact are blockers. Findings whose worst case is bounded, or covered by another control, are accepted risks with an owner and a date.\n\n**Blockers here.**\n\n- **Nobody is paged.** Every other control assumes a human responds. Registering the service in the paging tool and sending a test page is cheap, and without it an outage at night lasts until someone notices.\n- **The alerts cannot see users.** CPU and memory say nothing about failed or slow quotes. The SLO already defines what matters, so alert on its error ratio and latency (ideally on burn rate) and link each alert to a runbook that says how to confirm impact and flip the flag.\n- **The carrier quota is below the forecast peak.** 120 quotes per second, each calling the carrier once, is 120 calls per second against a limit of 100. The load test could not show this because the carrier was mocked. Worse, three immediate retries on any error turn every 429 into up to four calls, which keeps the account over its limit, and when the carrier is slow rather than refusing, a 10-second timeout over four attempts can hold a request thread for up to 40 seconds. This is a cascading-failure recipe on launch day. Fixes include caching quotes for identical routes, asking the carrier for a higher limit before launch, backing off on 429 (honouring any retry delay) with a much shorter timeout, and falling back to legacy prices when the carrier refuses.\n\n**Accepted risks.**\n\n- **Untested restore.** A backup that was never restored is a hypothesis. Quotes themselves are on the checkout path, but the audit records in the new database are not, and the nightly warehouse export bounds their loss to about a day. Accepting it with an owner and a restore test on a date within the first weeks is reasonable; blocking is also defensible if the business has retention obligations for the audit trail, as long as the reason is stated.\n- **No per-carrier dashboard.** The existing dashboards show user impact; the breakdown speeds diagnosis but does not change the launch risk.\n\n**Rollback.** The flag is the strongest control in this design and the reason most risks are tolerable, so the trigger must be concrete: for example, quote errors above 1% for five minutes, or a fast SLO burn, means the on-call engineer flips the flag to legacy at once and asks questions afterwards. The flag should be flipped once in production at low traffic before launch, since staging is not production.\n\nA staged launch, with a small share of checkouts first, turns the remaining unknowns into measurements.',
+    productionImplications:
+      'Launch checklists grow from past failures, and that is their value and their danger: each line should name the failure it prevents, and lines that no longer prevent anything should be removed. Dependency quotas are a classic launch-day failure because load tests mock external services. Retry policies deserve a review line of their own: immediate retries on throttling responses are one of the commonest ways a small overload becomes an outage. Finally, accepted risks without dates are how temporary gaps become permanent; track them like any other work.',
+    misconceptions: [
+      {
+        claim: 'A readiness review passes when every checklist item is green.',
+        correction:
+          'A review classifies findings by the failure they would cause. Some gaps are acceptable with an owner and a date; the outcome is a decision with stated risks, not a perfect checklist.',
+      },
+      {
+        claim: 'A load test at twice the expected peak proves the service is ready for that peak.',
+        correction:
+          'Only for the parts that were really exercised. A mocked dependency hides its quota, latency and failure behaviour, which are often what fails first.',
+      },
+    ],
+    modelAnswer:
+      'I sort the findings by what they would do to customers on launch day. Three are blockers. First, the alerts page nobody, so any failure at night lasts until someone happens to notice; register the service and send a test page. Second, CPU and memory alerts cannot see failed or slow quotes; alert on the SLO itself and link a runbook that says how to confirm and how to flip back. Third, the carrier allows 100 requests a second and we forecast 120, each calling it once, and the load test mocked the carrier. With three immediate retries on 429 we would hammer the carrier, and if it is slow rather than refusing, four ten-second timeouts tie up a thread for forty seconds. I want a cache or a confirmed higher quota, backoff on 429 with a short timeout, and a fallback to legacy prices.\n\nI would accept the untested restore, because the audit records are not on the checkout path and the nightly export bounds their loss to a day, with a named owner and a restore test within two weeks. If finance tells me the audit trail has retention obligations, I would block on it instead. The per-carrier dashboard can follow.\n\nThe rollback trigger is quote errors above one percent for five minutes or a fast SLO burn, and the on-call engineer flips the flag without asking anyone. Before Tuesday I want that flag flipped once in production at low traffic, and I would launch to a small share of checkouts first.',
+    followUps: [
+      {
+        prompt: 'The product manager says the launch date is fixed by a marketing campaign. Which of your blockers can be traded, and for what?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Paging and SLO alerts are cheap and non-negotiable; they take hours, not weeks',
+          'The quota blocker can be traded for a different control: launch to a share of traffic that stays under the quota, or fall back to legacy prices on 429',
+          'State the residual risk in writing and who accepted it',
+          'A fixed date is a constraint on scope, not on whether the failure mode exists',
+        ],
+        modelAnswer:
+          'Paging and SLO alerts are not tradeable, because they take a few hours and everything else depends on them. The quota blocker can be traded for a different control. If the carrier cannot raise the limit in time, I would launch with the flag at a share of checkouts that keeps carrier calls well under 100 per second, and make the client fall back to legacy prices on a 429 instead of retrying. The campaign still runs; the new pricing simply serves part of the traffic. I would write down the remaining risk and have the product owner accept it by name, because a fixed date changes how much we launch, not whether the carrier will throttle us.',
+      },
+      {
+        prompt: 'Two weeks after launch, how would you check that the accepted risks were really closed, and what would you add to the team\'s checklist?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each accepted risk is a tracked item with an owner and a date; review them in the follow-up meeting',
+          'Evidence: restore log with duration, dashboard link, quota confirmation',
+          'Add a checklist line for external quotas versus forecast peak, citing this review',
+          'Remove checklist lines that no longer prevent a known failure',
+        ],
+        modelAnswer:
+          'Every accepted risk went into the team\'s tracker with an owner and a date, so in the follow-up I go through them and ask for evidence, not status: the restore log with how long it took and a row count check, the dashboard link, the carrier\'s written quota. For the checklist I would add one line, external quotas compared with the forecast peak and the retry policy on throttling, and I would cite this review as the reason, because a checklist line that names the failure it prevents is the one people keep. I would also prune a line or two that no longer prevent anything, so the list stays short enough to be used.',
+      },
+    ],
+    prerequisites: ['Service level objectives', 'Feature flags', 'Retries and backoff', 'Backups and restores'],
+    versions: [],
+    references: [
+      { title: 'Site Reliability Engineering, chapter 32: The Evolving SRE Engagement Model', url: 'https://sre.google/sre-book/evolving-sre-engagement-model/', kind: 'book' },
+      { title: 'Site Reliability Engineering, chapter 27: Reliable Product Launches at Scale', url: 'https://sre.google/sre-book/reliable-product-launches/', kind: 'book' },
+      { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
+      fingerprint: '65526f8872214d17',
+    },
+  },
+  {
+    id: 'sre-targets-010',
+    tags: ['production-readiness', 'launch-review', 'rollback', 'alerting'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which readiness findings block a launch',
+    prompt:
+      'A new internal search service is about to replace an old one. A feature flag can send all traffic back to the old service within a minute. The readiness review produced the findings below.\n\nWhich findings should **block** the launch until they are fixed? Select all that apply.',
+    options: [
+      {
+        id: 'no-pager',
+        text: 'The service\'s alerts are routed to a team that has not yet agreed to own it, so nobody is on call for it.',
+        rationale:
+          'Blocker. Every other control, the flag included, needs a person who reacts. Without an owner on call, an outage lasts until someone notices by chance.',
+      },
+      {
+        id: 'resource-alerts',
+        text: 'The only alerts are on CPU and memory; nothing alerts when searches fail or become slow.',
+        rationale:
+          'Blocker. Resource alerts can stay quiet while every request fails, for example on a dependency error. Alerts must follow the user-facing objective so that the flag is flipped in time.',
+      },
+      {
+        id: 'flag-untested',
+        text: 'The flag that switches traffic back has never been switched in any environment.',
+        rationale:
+          'Blocker. The flag is what makes the other risks acceptable. An untested rollback path may fail exactly when it is needed, so it must be exercised before launch.',
+      },
+      {
+        id: 'quota',
+        text: 'The expected peak is three times the request rate a downstream service allows this client, and the downstream answers excess with HTTP 429.',
+        rationale:
+          'Blocker. This failure is predictable at the first peak. It needs a fix (a higher limit, caching, or a smaller launch share) or a fallback before launch.',
+      },
+      {
+        id: 'restore',
+        text: 'Backups of the service\'s index are enabled but have never been restored; the index can be rebuilt from the source data within a day.',
+        rationale:
+          'An accepted risk, not a blocker. The rebuild bounds the worst case and the flag covers the outage meanwhile. Accept it with an owner and a date for a restore test.',
+      },
+      {
+        id: 'runbook-stub',
+        text: 'The runbook for a certificate-expiry alert is still a stub; the certificate expires in 80 days and renewal is automated.',
+        rationale:
+          'An accepted risk. It has no effect on launch day and has a long lead time. Give it an owner and a date.',
+      },
+      {
+        id: 'p50-panel',
+        text: 'The dashboard shows p99 latency and error ratio, but not median latency.',
+        rationale:
+          'Not a blocker. The panels that show user impact exist; a median panel helps analysis but does not change the launch risk.',
+      },
+    ],
+    answer: ['no-pager', 'resource-alerts', 'flag-untested', 'quota'],
+    explanation:
+      'A finding blocks a launch when launching with it would cause or prolong user impact and nothing else covers it. The test is not whether the item is on the checklist, but **what fails, how badly and how fast it can be undone**.\n\nThe fast rollback flag changes the picture, but only if the flag works and someone uses it. That is why the three findings about detection and response block: no owner on call, alerts that cannot see user impact, and a rollback path that was never exercised. Each removes a link from the chain "detect, decide, roll back".\n\nThe quota finding blocks for a different reason: it is not a risk but a near certainty at the first peak, and rolling back after every peak is not a plan.\n\nThe remaining findings have bounded consequences or long lead times. They become accepted risks, each with an owner, a date and a stated reason, which is what keeps them from being forgotten.',
+    productionImplications:
+      'Readiness reviews fail in two directions. Too lax, and a service launches with nobody able to see or stop its failures. Too strict, and every review becomes an exercise in moving checklist items to green, which teaches teams to treat the review as paperwork. Classifying by failure mode, and writing down accepted risks with owners, keeps the review honest in both directions.',
+    misconceptions: [
+      {
+        claim: 'A fast rollback makes every other readiness finding acceptable.',
+        correction:
+          'Only if someone detects the problem and the rollback actually works. Detection, ownership and a tested rollback are the preconditions for relying on it.',
+      },
+    ],
+    modelAnswer:
+      'I block on what breaks the chain of detect, decide and roll back: nobody on call, alerts that only watch CPU and memory, and a flag that has never been flipped. I also block on the downstream quota, because at three times the allowed rate it will fail at the first peak. The untested restore, the certificate runbook and the missing median panel I accept, each with an owner and a date, because their worst case is bounded or far away.',
+    followUps: [
+      {
+        prompt: 'How would you test the rollback flag before launch without affecting users?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Flip it in production at a low-traffic time with only internal users or a tiny share on the new path',
+          'Measure how long the switch takes to take effect everywhere',
+          'Check that the old path still has capacity and current configuration',
+          'Record the procedure in the runbook linked from the alert',
+        ],
+      },
+    ],
+    prerequisites: ['Service level objectives', 'Feature flags'],
+    versions: [],
+    references: [
+      { title: 'Site Reliability Engineering, chapter 32: The Evolving SRE Engagement Model', url: 'https://sre.google/sre-book/evolving-sre-engagement-model/', kind: 'book' },
+      { title: 'Site Reliability Engineering, chapter 27: Reliable Product Launches at Scale', url: 'https://sre.google/sre-book/reliable-product-launches/', kind: 'book' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
+      fingerprint: 'a588d1ef63010612',
+    },
+  },
 ])

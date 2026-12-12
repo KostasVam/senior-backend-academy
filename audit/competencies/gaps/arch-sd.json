@@ -45,13 +45,18 @@
     ],
     "proposal": "Add registry concepts for aggregate design and for bounded contexts with context mapping, linked to the two primers; add a small executable exercise that completes an aggregate with its invariant and tests.",
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "Concepts exist with objectives mapped to the existing questions; one exercise fails a mutating-getter implementation via negatives.",
     "verification": "Concept registry validation; exercise run against the reference solution and incorrect implementations.",
     "complexity": "medium",
     "confidence": "inspected",
-    "limitations": "Executable exercises exist only for Python and SQL while the DDD questions are Java."
+    "limitations": "Executable exercises exist only for Python and SQL while the DDD questions are Java.",
+    "delivered": [
+      "lesson:architecture-aggregates-and-bounded-contexts",
+      "exercise:exercise-py-order-aggregate"
+    ],
+    "statusNote": "Part 7D (P7D.6): the aggregate and bounded-context concepts have objectives (agg-building-blocks, agg-invariants, agg-boundary, bc-language, bc-context-map) linked to existing questions, a lesson with a worked example, and an exercise whose negatives include a getter that returns the internal list. Acceptance met. Limits: single process, no optimistic locking exercise; C-ARCH-HEXAGONAL-LAYERING is not covered by this delivery (see GAP-ARCH-HEXAGONAL-STRUCTURING)."
   },
   {
     "id": "GAP-ARCH-HEXAGONAL-STRUCTURING",

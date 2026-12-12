@@ -1,0 +1,164 @@
+[
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "exercise:exercise-py-test-discount-tiers",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write a test suite for a tiered discount rule: one test for the invalid class and both sides of each edge at a one-cent step (9,999 / 10,000, 49,999 / 50,000). Passes on the correct implementation and must fail four planted faults (either edge exclusive, negative accepted, rounding to whole units), each reported by name.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "exercise:exercise-py-test-ledger-invariant",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write tests for a ledger transfer: assert balances and the total after rejected transfers as well as successful ones, and pair the invariant (total never changes) with example tests of validation, since a negative amount or a rejected whole balance keeps the total. Five planted faults, including crediting before checking funds and a self-transfer that creates money.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "exercise:exercise-py-test-dedupe-faults",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Choose inputs by the kind of mistake the specification allows (unsorted input with early and late repeats, falsy items, an unchanged argument) rather than more data of one shape; five faulty implementations of dedupe, each needing a different idea.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "exercise:exercise-py-test-split-regression",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write regression tests from a bug report: the reported input with the full expected result, a second example with a different remainder, and a rule checked over a range of inputs (sum, spread, order), so that plausible but wrong fixes also fail.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-PROPERTY-MUTATION-TESTING",
+    "resource": "exercise:exercise-py-test-dedupe-faults",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "The grader acts as a hand-made mutation run: planted faulty implementations are the mutants and a surviving one means a missing test; the explanation contrasts this with PIT or mutmut, including equivalent mutants.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review. Faults are chosen by hand; no mutation tool is run."
+  },
+  {
+    "competency": "C-TEST-PROPERTY-MUTATION-TESTING",
+    "resource": "exercise:exercise-py-test-split-regression",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "A property-style check over many generated totals and part counts (sum, spread of at most one cent, descending order), written by the learner and graded against planted faults.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review. A loop over a small range, not a property-based testing library with generation and shrinking."
+  },
+  {
+    "competency": "C-TEST-FAILURE-INJECTION-TESTING",
+    "resource": "exercise:exercise-py-test-retry-fault-injection",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Write a fault-injecting fake that scripts outcomes (raise an exception instance or return a value) and records calls, then tests for recovery after a transient error and a timeout, a permanent error that must not be retried, and the same exception propagating after the last attempt; asserts call count and delays. Seven planted faults including retrying permanent errors, wrapping or replacing the last error and a constant delay.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review. Synchronous retry policy only; no fallback, timeout enforcement against a clock or stub server."
+  },
+  {
+    "competency": "C-TEST-TEST-DOUBLES",
+    "resource": "exercise:exercise-py-test-retry-fault-injection",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Hand-write a scripted fake that is also a spy (records calls) and inject the sleep function as a seam, instead of using a mocking library.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review. The grader does not check how the double is built; unittest.mock would also pass."
+  },
+  {
+    "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "resource": "exercise:exercise-py-test-retry-fault-injection",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Make failure and time deterministic: failures are scripted data and delays are a list the test asserts, so nothing waits and every run is identical.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graded by cases against a correct implementation and planted faults; a suite that recognises the implementation or is tuned to the grader run order can pass (disclosed), and catching the planted faults does not prove a suite complete. Python unit level only; no human review."
+  },
+  {
+    "competency": "C-TEST-FAILURE-INJECTION-TESTING",
+    "resource": "lesson:testing-writing-tests-and-fault-injection",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Scripted faults, injected time, and what to assert for timeouts and retries (calls, delays, errors not retried, exact error on exhaustion); worked example with Python 3.11 values in which one deterministic test proves timeout handling, retry count, stale fallback and recovery, with the random-failure approach as the incorrect one.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. The worked example is synchronous; stub servers such as WireMock are described, not run; timeout enforcement against a fake clock is described only."
+  },
+  {
+    "competency": "C-TEST-TEST-DOUBLES",
+    "resource": "lesson:testing-writing-tests-and-fault-injection",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Seams and the roles of stub, fake, mock and spy, with doubles written by hand.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. Mocking libraries are not covered."
+  },
+  {
+    "competency": "C-TEST-PROPERTY-MUTATION-TESTING",
+    "resource": "lesson:testing-writing-tests-and-fault-injection",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Why coverage does not show that a suite would notice wrong code, the mutation-testing idea, and why catching planted faults does not prove a suite complete.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings. No mutation tool is demonstrated."
+  },
+  {
+    "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "resource": "lesson:testing-writing-tests-and-fault-injection",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Why random failure rates, real networks and real timeouts make tests flaky, and how injecting failure and time removes the non-determinism.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  },
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "lesson:testing-writing-tests-and-fault-injection",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "The kinds of test and what each proves, and the practice segments that lead to the four test-writing exercises (boundaries, invariants, distinguishing implementations, regression).",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Lesson reviewed by an independent model, not by a human; the learner reads and works the example, and the practice items are separate mappings."
+  }
+]

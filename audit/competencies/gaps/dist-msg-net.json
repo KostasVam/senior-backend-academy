@@ -45,7 +45,7 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-DIST-CLOCKS-ORDERING-PRACTICE",
     "title": "Logical clocks and conflict detection are assessed only by recognition questions",
@@ -86,7 +86,13 @@
     "acceptance": "A learner implements vector comparison and explains in writing how skew breaks an ordering assumption.",
     "verification": "Exercise tests with concurrent, before and after cases; rubric reviewed against Lamport and Dynamo sources.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:distributed-clocks-and-causality",
+      "exercise:exercise-py-vector-clocks",
+      "question:distsys-consensus-009"
+    ],
+    "statusNote": "Part 7D (P7D.3): the learner implements merge, compare, receive and siblings for vector clocks, and distsys-consensus-009 asks for a written explanation of how skew and timestamp ordering lose concurrent edits, with Lamport and vector alternatives. Acceptance met. Limits: no hybrid or TrueTime clocks, and the written item is self-assessed."
   },
   {
     "phase": "7A",
