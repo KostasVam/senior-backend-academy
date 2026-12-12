@@ -1,0 +1,217 @@
+ok   WAL pg-b had not received at the failure = 582,620,000 bytes
+ok   incident contains '582620000'
+ok   incident contains '582,620,000 bytes'
+ok   pg-b time lag at the failure 22.408 s = 22.4 s
+ok   incident contains 'lagged 22 s behind'
+ok   incident contains 'the lag grew from 0.2 s to 22.4 s in 97 s'
+ok   burst lasted 97 s before the failure
+ok   incident contains 'progress 150,000 rows; pg-a WAL generation 26.0 MB/s (before phase 2: 3.1 MB/s)'
+ok   incident contains 'about 20 MB/s sustained to pg-b, 18 MB/s to pg-c'
+ok   incident contains 'grew by about 3.5 s every 15 s'
+ok   lag growth per 15 s sample = 3.5 s
+ok   lag above the 5 s RPO from 03:12:51.600 for 75 s (more than a minute)
+ok   incident contains 'above the 5 s RPO for more than a minute'
+ok   pg-b write lag at 03:12.50 min = 0.2 s
+ok   incident contains '[12.5, 0.2],'
+ok   pg-b write lag at 03:12.75 min = 3.5 s
+ok   incident contains '[12.75, 3.5],'
+ok   pg-b write lag at 03:13.00 min = 6.9 s
+ok   incident contains '[13, 6.9],'
+ok   pg-b write lag at 03:13.25 min = 10.4 s
+ok   incident contains '[13.25, 10.4],'
+ok   pg-b write lag at 03:13.50 min = 13.9 s
+ok   incident contains '[13.5, 13.9],'
+ok   pg-b write lag at 03:13.75 min = 17.3 s
+ok   incident contains '[13.75, 17.3],'
+ok   pg-b write lag at 03:14.00 min = 20.8 s
+ok   incident contains '[14, 20.8],'
+ok   last lag sample stays under the 30 s alert
+ok   switch 1C4/9D3E2A10, end of WAL 1C4/BFF83D70
+ok   history file line with the switch point
+ok   incident contains '-s 1C4/9D3E2A10 -e 1C4/BFF83D70'
+ok   incident contains 'end of WAL 1C4/BFF83D70 before the crash'
+ok   pg-b received position corresponds to 03:13:44.592
+ok   last replayed < received point < first lost < last lost < failure
+ok   first lost commit follows the last replayed one by one user interval (24 ms)
+ok   incident contains 'last completed transaction was at log time 2026-12-12 03:13:44.580117+00'
+ok   incident contains 'last_replay=03:13:44.580'
+ok   incident contains 'COMMIT 2026-12-12 03:13:44.604331 UTC'
+ok   incident contains 'COMMIT 2026-12-12 03:14:06.981207 UTC'
+ok   RPO incurred 22.401 s = 22.4 s (stated 5 s, more than 4 times)
+ok   missed the RPO by more than four times
+ok   incident contains 'missed its RPO by more than four times'
+ok   incident contains 'value: 22.4,'
+ok   incident contains "unit: 's (stated RPO 5 s)'"
+ok   user transactions lost: 41/s x 22.408 s = 919
+ok   sla-recompute committed 48 batches before the failure
+ok   of which 11 after the switch point
+ok   150,000 rows by 03:13:30
+ok   incident contains 'after 48 committed batches (240,000 rows)'
+ok   919 + 11 = 930 commits after the switch point
+ok   pg_waldump commit count 930
+ok   incident contains 'of these, sla-recompute batches (xids recorded in the job log): 11'
+ok   incident contains 'value: 919,'
+ok   incident contains "unit: 'transactions'"
+ok   incident contains '919 user transactions from 171 tenants (and 11 sla-recompute batches, left out)'
+ok   reconciliation 735 + 129 + 55 = 919
+ok   incident contains '735 re-applied through ticket-api; 129 already redone by users; 55 conflicts sent to tenant admins'
+ok   first failed check (2 s timeout) logged at 03:14:09.112
+ok   sixth failure 25 s later, 03:14:34.118
+ok   dbwatch reports failover complete in 37.9 s
+ok   incident contains 'failover complete in 37.9 s'
+ok   RTO incurred 38 s (stated 5 min)
+ok   incident contains 'value: 38,'
+ok   incident contains "unit: 's (stated RTO 5 min)'"
+ok   incident contains 'Computes the RPO incurred (22.4 s) and RTO (38 s)'
+ok   failure detected in 27 s
+ok   incident contains 'The failover was detected in 27 s and completed in 38 s.'
+ok   incident opened about 86 minutes after the loss
+ok   incident contains 'about 86 minutes after the loss'
+ok   pg-c received 1C4/91ADF590, before the switch point, so it can follow timeline 2
+ok   incident contains 'pg-c receive_lsn=1C4/91ADF590 replay_lsn=1C4/91ADF590 last_replay=03:13:37.118'
+ok   pg-c last replayed commit 03:13:37.118, just before its received point
+ok   pg-c lag at minute 13 = 9.3 s
+ok   incident contains '[13, 9.3],'
+ok   pg-c lag at minute 13.5 = 18.5 s
+ok   incident contains '[13.5, 18.5],'
+ok   pg-c lag at minute 14 = 27.7 s
+ok   incident contains '[14, 27.7],'
+ok   pg-c lag also stays under the 30 s alert
+ok   pg-c lag while stuck, minute 15 = 82.9 s
+ok   incident contains '[15, 82.9],'
+ok   pg-c lag while stuck, minute 18 = 262.9 s
+ok   incident contains '[18, 262.9],'
+ok   pg-c lag while stuck, minute 21.5 = 472.9 s
+ok   incident contains '[21.5, 472.9],'
+ok   incident contains 'climbed to 473 s'
+ok   caught up 40 s after re-pointing (minute 22.17)
+ok   incident contains '[22.17, 0.4],'
+ok   pg-c replay position at 04:41 after 3.1 MB/s since 03:14:45
+ok   incident contains 't|1C8/597349B0|2'
+ok   router: 1,301 + 17 = 1,318 requests
+ok   incident contains 'requests 1,318   served by pg-b 1,301   served by pg-c 17'
+ok   Age 159 and 298 on the HITs
+ok   incident contains 'x-cache=HIT  age=159'
+ok   incident contains 'x-cache=HIT  age=298'
+ok   entry expired before the 03:19:03 MISS
+ok   incident contains 'until 03:19:01'
+ok   every pre-failure entry expired by 03:19:07
+ok   incident contains 'expired by 03:19:07'
+ok   incident contains 'cache-control: private, max-age=300'
+ok   reports: 19 reopened, 14 replies, 5 tickets, 3 emails = 41
+ok   incident contains "['03:15', 3, 1, 0, 0, 4],"
+ok   incident contains "['03:30', 5, 3, 1, 0, 9],"
+ok   incident contains "['03:45', 4, 4, 2, 0, 10],"
+ok   incident contains "['04:00', 3, 3, 1, 1, 8],"
+ok   incident contains "['04:15', 3, 2, 1, 1, 7],"
+ok   incident contains "['04:30', 1, 1, 0, 1, 3],"
+ok   incident contains 'Automation audit for the 19 reopened tickets'
+ok   emails on pg-a: 187 at 04:45, 252 at the 04:58 fence
+ok   187 = 75 new tickets + 112 replies
+ok   252 = 101 new tickets + 151 replies
+ok   incident contains '187|2026-12-12 03:53:21+00|2026-12-12 04:44:52+00'
+ok   incident contains '75|112'
+ok   incident contains 'value: 187,'
+ok   incident contains "unit: 'emails (75 new tickets, 112 replies)'"
+ok   incident contains "'252: 101 new tickets, 151 replies'"
+ok   pg_waldump commit count after the restart, 187
+ok   incident contains 'In hindsight, fencing at 04:58 left 252'
+ok   split brain ran 65 minutes before the fence
+ok   incident contains 'the split brain ran for 65 minutes'
+ok   reference low: 187 + 5 x 7 = 222 (linear from 04:45, all connections on pg-a)
+ok   stranded estimate 222 to 312
+ok   incident contains 'low: 222,'
+ok   incident contains 'high: 312,'
+ok   collisions 0.4 x 222 -> 89, 0.4 x 312 -> 125
+ok   incident contains 'low: 89,'
+ok   incident contains 'high: 125,'
+ok   incident contains 'low: 171,'
+ok   incident contains 'Notices to the 214 affected tenants'
+ok   tenants notified: 171 window A + 64 email tenants - 21 in both = 214
+ok   incident contains '919 user transactions from 171 tenants'
+ok   incident contains 'from 64 tenants (21 of them also in window A)'
+ok   tenant upper bound at 05:10: 171 + 125 new + 187 replies = 483
+ok   at the 04:58 fence: 171 + 101 + 151 = 423
+ok   incident contains 'high: 483,'
+ok   incident contains '125 new tickets (the high end of the collision estimate) + 187 replies = 312, so 171 + 312 = 483'
+ok   incident contains '101 + 151 = 252 gives 423'
+ok   05:00 update no longer cites an unknown tenant count
+ok   window A ids 4,812,208 to 4,812,216, never issued by pg-b
+ok   incident contains '#4,812,208 to #4,812,216'
+ok   incident contains "['#4,812,212', 'created it in the portal', '03:13:55.204', 'pg-a', 'no ticket with this number', 'n/a'],"
+ok   pg-a email tickets by 04:45: 4,812,241 to 4,812,315
+ok   incident contains '4812241|4812315'
+ok   pg-a email tickets by the fence: 4,812,241 to 4,812,341 (the void range)
+ok   incident contains '#4,812,241 to #4,812,341'
+ok   held mail by 07:30: 29.3 + 3.7 + 8.7 = 42
+ok   incident contains '42 held by 07:30 (29 replies to stranded tickets before their re-ingestion at 06:25, 4 after it without In-Reply-To, 9 replies to pg-b tickets'
+ok   incident contains 'routed by its thread, never by the number'
+ok   incident contains 'An open ticket gets 0.2 customer replies per hour'
+ok   incident contains '17% of customers’ mail clients drop the In-Reply-To header'
+ok   incident contains 'a 2 hour review deadline'
+ok   incident contains 'Ticket numbers #4,812,241 to #4,812,341 in automatic replies sent between 03:52 and 04:58 UTC are void'
+ok   incident contains 'POOL_SIZE=4                  # per instance; 2 instances, 8 connections in all'
+ok   pg-b had issued 4,812,315 by 03:18:20, so all of them collide
+ok   pg-b passed 4,812,241 at 03:15:15 ("about 03:15")
+ok   incident contains 'pg-b passed that at about 03:15'
+ok   pg-b ticket #4,812,288 created 03:17:12.5, shown as 03:17:13
+ok   incident contains 'a different tenant’s ticket, created 03:17:13'
+ok   incident contains 'above #4,812,240'
+ok   timeline 2 transactions: 222,000 by 04:45, 274,000 by the 05:06 failback
+ok   incident contains 'about 222,000 transactions by 04:45'
+ok   incident contains 'value: 222000'
+ok   incident contains "'about 274,000'"
+ok   incident contains 'standby WAL flush (pg-b, pg-c): p50 0.4 ms'
+ok   about 12 ms per 3-commit ticket update
+ok   incident contains 'roughly 12 ms on a 3-commit request against a 138 ms p95'
+ok   incident contains 'round trip p50 3.6 ms'
+ok   incident contains 'ticket-api p95 138 ms'
+ok   Part 7.0 record contains 'primary reports commit of id 3: 1'
+ok   incident contains 'primary reports commit of id 3: 1'
+ok   Part 7.0 record contains 'written to the OLD primary after failover'
+ok   incident contains 'written to the OLD primary after failover'
+ok   Part 7.0 record contains 'written to the NEW primary after failover'
+ok   incident contains 'written to the NEW primary after failover'
+ok   Part 7B run output contains 'standby receive 0/30001D0 replay 0/30001D0'
+ok   Part 7B run output contains 'commit acknowledged: ticket 101 resolved'
+ok   Part 7B run output contains 'commit acknowledged: ticket 103 created'
+ok   Part 7B run output contains 'old primary pg_current_wal_lsn: 0/3000420'
+ok   Part 7B run output contains 'LOG:  selected new timeline ID: 2'
+ok   Part 7B run output contains 'LOG:  received promote request'
+ok   Part 7B run output contains 'LOG:  last completed transaction was at log time'
+ok   Part 7B run output contains 'LOG:  archive recovery complete'
+ok   Part 7B run output contains '1\t0/30001D0\tno recovery target specified'
+ok   Part 7B run output contains '101|open|printer on floor 3'
+ok   Part 7B run output contains '102|in progress|VPN drops every hour'
+ok   Part 7B run output contains 'tx:        744, lsn: 0/03000238'
+ok   Part 7B run output contains 'tx:        745, lsn: 0/030002D0'
+ok   Part 7B run output contains 'tx:        746, lsn: 0/030003F8'
+ok   Part 7B run output contains 'servers diverged at WAL location 0/30001D0 on timeline 1'
+ok   Part 7B run output contains 'need to copy 52 MB (total source directory size is 77 MB)'
+ok   Part 7B run output contains 'SyncRep'
+ok   Part 7B run output contains 'ticket 101 as another session reads it: open'
+ok   Part 7B run output contains 'WARNING:  canceling wait for synchronous replication due to user request'
+ok   Part 7B run output contains 'DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.'
+ok   Part 7B run output contains 'ticket 101 after the wait was cancelled: resolved'
+ok   Part 7B run output contains 'forensic copy: in_recovery false, read_only on'
+ok   Part 7B run output contains 'PostgreSQL 17.2'
+ok   incident contains 'standby receive 0/30001D0 replay 0/30001D0'
+ok   incident contains 'commit acknowledged: ticket 101 resolved / ticket 102 resolved / ticket 103 created'
+ok   incident contains 'pg_current_wal_lsn 0/3000420'
+ok   incident contains 'LOG:  selected new timeline ID: 2'
+ok   incident contains '00000002.history 1\t0/30001D0\tno recovery target specified'
+ok   incident contains '101|open|printer on floor 3'
+ok   incident contains '102|in progress|VPN drops every hour'
+ok   incident contains 'tx 744 lsn 0/03000238 COMMIT, tx 745 lsn 0/030002D0 COMMIT, tx 746 lsn 0/030003F8 COMMIT'
+ok   incident contains 'servers diverged at WAL location 0/30001D0 on timeline 1'
+ok   incident contains 'need to copy 52 MB (total source directory size is 77 MB)'
+ok   incident contains 'WARNING:  canceling wait for synchronous replication due to user request'
+ok   incident contains 'DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.'
+ok   incident contains 'ticket 101 after the wait was cancelled: resolved'
+ok   forensic copy contents quoted
+ok   forensic copy row '101 | resolved | replaced toner' observed
+ok   forensic copy row '102 | resolved | new VPN profile pushed' observed
+ok   forensic copy row '103 | open     | laptop will not boot' observed
+ok   incident file present
+
+all 215 checks passed

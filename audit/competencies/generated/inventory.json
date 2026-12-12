@@ -7,7 +7,7 @@
    "design": 16,
    "exercise": 42,
    "flashcard": 126,
-   "incident": 13,
+   "incident": 16,
    "interview-scenario": 5,
    "lesson": 73,
    "path": 10,
@@ -19,7 +19,7 @@
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1433,
+  "newContent": 1436,
   "aggregators": 27,
   "questions": {
    "total": 859,
@@ -102,7 +102,7 @@
    "studio": 4
   },
   "incidents": {
-   "lab": 13
+   "lab": 16
   }
  },
  "entries": [
@@ -3917,6 +3917,19 @@
    ]
   },
   {
+   "ref": "incident:incident-event-schema-semantic-break",
+   "kind": "incident",
+   "title": "SLA credits to merchants jump fivefold while every schema check stays green",
+   "module": "kafka",
+   "subtopic": "ecosystem-operations",
+   "difficulty": "expert",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
+  },
+  {
    "ref": "incident:incident-hibernate-n-plus-one",
    "kind": "incident",
    "title": "Order list latency creeps up for the largest merchants",
@@ -4034,6 +4047,19 @@
    "concepts": []
   },
   {
+   "ref": "incident:incident-migration-lock-queue",
+   "kind": "incident",
+   "title": "Nobody can check out at lunchtime peak, minutes after a routine deploy started",
+   "module": "databases",
+   "subtopic": "migrations",
+   "difficulty": "advanced",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
+  },
+  {
    "ref": "incident:incident-outbox-publishing-stall",
    "kind": "incident",
    "title": "Orders are accepted but no order events reach downstream services",
@@ -4092,6 +4118,19 @@
     "circuit-breakers",
     "retries-backoff"
    ]
+  },
+  {
+   "ref": "incident:incident-stale-reads-after-failover",
+   "kind": "incident",
+   "title": "Resolved tickets reopen and replies vanish after a night-time database failover",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "expert",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
   },
   {
    "ref": "incident:incident-thread-pool-starvation",

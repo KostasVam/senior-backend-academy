@@ -1,0 +1,39 @@
+## times (UTC): before batch 1 2026-12-12T12:45:52.000, between batch 1 and 2 2026-12-12T12:45:58.000
+## 2. group sla-ledger-repro reads everything and commits
+CreateTime:1797079555731	Offset:0	batch1-record1
+CreateTime:1797079555742	Offset:1	batch1-record2
+CreateTime:1797079555742	Offset:2	batch1-record3
+CreateTime:1797079555742	Offset:3	batch1-record4
+CreateTime:1797079555742	Offset:4	batch1-record5
+CreateTime:1797079562826	Offset:5	batch2-record1
+CreateTime:1797079562840	Offset:6	batch2-record2
+CreateTime:1797079562840	Offset:7	batch2-record3
+CreateTime:1797079562840	Offset:8	batch2-record4
+CreateTime:1797079562840	Offset:9	batch2-record5
+CreateTime:1797079567629	Offset:10	batch3-record1
+CreateTime:1797079567641	Offset:11	batch3-record2
+CreateTime:1797079567641	Offset:12	batch3-record3
+CreateTime:1797079567641	Offset:13	batch3-record4
+CreateTime:1797079567641	Offset:14	batch3-record5
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+parcel-delivered-repro 0 15 15 0
+## 3. preview: reset sla-ledger-repro to 2026-12-12T12:45:58.000 (no --execute)
+GROUP                          TOPIC                          PARTITION  NEW-OFFSET     
+sla-ledger-repro               parcel-delivered-repro         0          5              
+## 4. reset while a consumer of sla-ledger-repro is running
+Error: Assignments can only be reset if the group 'sla-ledger-repro' is inactive, but the current state is Stable.
+GROUP                          TOPIC                          PARTITION  NEW-OFFSET     
+## 5. delete records below offset 10 (what retention does to old segments)
+Executing records delete operation
+Records delete operation completed:
+partition: parcel-delivered-repro-0	low_watermark: 10
+earliest retained: parcel-delivered-repro:0:10
+## 6. preview: reset sla-ledger-repro to 2026-12-12T12:45:52.000, older than every retained record
+GROUP                          TOPIC                          PARTITION  NEW-OFFSET     
+sla-ledger-repro               parcel-delivered-repro         0          10             
+## 7. a new group with auto.offset.reset=earliest
+Offset:10	batch3-record1
+Offset:11	batch3-record2
+Offset:12	batch3-record3
+Offset:13	batch3-record4
+Offset:14	batch3-record5

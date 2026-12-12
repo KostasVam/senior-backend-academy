@@ -292,7 +292,7 @@ test('Incident Lab: an enriched incident offers starting hypotheses, filterable 
   page,
 }) => {
   await open(page, '/incidents')
-  await expect(page.getByText('Enriched evidence', { exact: true })).toHaveCount(13)
+  await expect(page.getByText('Enriched evidence', { exact: true })).toHaveCount(16)
 
   await open(page, '/incidents/incident-retry-storm-cascade')
   await expect(page.getByRole('heading', { name: 'Concepts this incident exercises' })).toBeVisible()

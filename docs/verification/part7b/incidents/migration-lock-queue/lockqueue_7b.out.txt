@@ -1,0 +1,195 @@
+image digest: postgres@sha256:888402a8cd6075c5dc83a31f58287f13306c318eaad016661ed12e076f3e6341
+== version
+PostgreSQL 17.2 (Debian 17.2-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+                name                 | setting 
+-------------------------------------+---------
+ client_connection_check_interval    | 0
+ idle_in_transaction_session_timeout | 0
+ lock_timeout                        | 0
+ statement_timeout                   | 0
+ transaction_timeout                 | 0
+(5 rows)
+
+
+######## A. queue behind a waiting migration, then pg_cancel_backend on the migration
+NOTICE:  table "orders" does not exist, skipping
+NOTICE:  table "payment_captures" does not exist, skipping
+relfilenode before: 16385
+-- pg_stat_activity at 12:41:59
+ pid | application_name  | state  | wait_event_type | wait_event |                             query                              | blocked_by 
+-----+-------------------+--------+-----------------+------------+----------------------------------------------------------------+------------
+ 115 | settlement-export | active | Timeout         | PgSleep    | select count(*), pg_sleep(40) from payment_captures;           | {}
+ 122 | flyway            | active | Lock            | relation   | set application_name='flyway'; alter table orders add column s | {115}
+ 129 | explain           | active | Lock            | relation   | set application_name='explain'; set lock_timeout='3s'; explain | {122}
+ 142 | checkout-read     | active | Lock            | relation   | set application_name='checkout-read'; select count(*) from ord | {122}
+ 143 | checkout-insert   | active | Lock            | relation   | set application_name='checkout-insert'; insert into orders val | {122}
+(5 rows)
+
+-- pg_locks on orders at 12:41:59
+ pid | application_name  |        mode         | granted 
+-----+-------------------+---------------------+---------
+ 115 | settlement-export | AccessShareLock     | t
+ 122 | flyway            | AccessExclusiveLock | f
+ 129 | explain           | AccessShareLock     | f
+ 142 | checkout-read     | AccessShareLock     | f
+ 143 | checkout-insert   | RowExclusiveLock    | f
+(5 rows)
+
+[explain] ERROR:  canceling statement due to lock timeout
+[explain] LINE 1: ...in'; set lock_timeout='3s'; explain select * from orders whe...
+[explain]                                                              ^
+-- 12:42:02 select pg_cancel_backend(122)  (the migration)
+t
+[read]  count 
+[read] -------
+[read]      9
+[read] (1 row)
+[read] 
+[flyway] ERROR:  canceling statement due to user request
+[read] finished 12:42:02, waited 5s
+[insert] finished 12:42:02, waited 5s
+-- after the cancel, at 12:42:04
+ application_name  | state  | wait_event_type | wait_event 
+-------------------+--------+-----------------+------------
+ settlement-export | active | Timeout         | PgSleep
+(1 row)
+
+ substitution_pref_columns 
+---------------------------
+                         0
+(1 row)
+
+-- terminating the export of part A so part B starts clean
+[export]  count 
+[export] -------
+[export]   1000
+[export] (1 row)
+[export] 
+[export] FATAL:  terminating connection due to administrator command
+[export] server closed the connection unexpectedly
+[export] 	This probably means the server terminated abnormally
+[export] 	before or while processing the request.
+[export] connection to server was lost
+
+######## B. same queue, then pg_terminate_backend on the long transaction
+relfilenode before: 16397
+-- pg_stat_activity at 12:42:11
+ pid | application_name  | state  | wait_event_type | wait_event |                             query                              | blocked_by 
+-----+-------------------+--------+-----------------+------------+----------------------------------------------------------------+------------
+ 214 | settlement-export | active | Timeout         | PgSleep    | select count(*), pg_sleep(40) from payment_captures;           | {}
+ 221 | flyway            | active | Lock            | relation   | alter table orders add column substitution_pref text not null  | {214}
+ 228 | checkout-read     | active | Lock            | relation   | set application_name='checkout-read'; select count(*) from ord | {221}
+(3 rows)
+
+-- pg_locks on orders at 12:42:11
+ pid | application_name  |        mode         | granted 
+-----+-------------------+---------------------+---------
+ 214 | settlement-export | AccessShareLock     | t
+ 221 | flyway            | AccessExclusiveLock | f
+ 228 | checkout-read     | AccessShareLock     | f
+(3 rows)
+
+-- 12:42:11 select pg_terminate_backend(214)  (the long transaction)
+t
+[export]  count 
+[export] -------
+[export]   1000
+[export] (1 row)
+[export] 
+[export] FATAL:  terminating connection due to administrator command
+[export] server closed the connection unexpectedly
+[export] 	This probably means the server terminated abnormally
+[export] 	before or while processing the request.
+[export] connection to server was lost
+[read]  count 
+[read] -------
+[read]      9
+[read] (1 row)
+[read] 
+[flyway] Time: 4627.816 ms (00:04.628)
+[read] finished 12:42:12, waited 3s
+[flyway] finished 12:42:12, waited 5s
+relfilenode after: 16397
+      attname      | atthasmissing | attmissingval 
+-------------------+---------------+---------------
+ substitution_pref | t             | {allow}
+(1 row)
+
+-- the same ALTER on an idle copy of the table, timed
+Time: 1.543 ms
+
+######## C. the migration client disappears while its ALTER waits (pod deleted)
+-- before removing the client, at 12:42:20
+ application_name  | state  | wait_event_type | wait_event | blocked_by 
+-------------------+--------+-----------------+------------+------------
+ settlement-export | active | Timeout         | PgSleep    | {}
+ flyway            | active | Lock            | relation   | {291}
+(2 rows)
+
+-- 12:42:20 docker rm -f p7b-mlq-client
+-- 3 s after removing the client, at 12:42:23
+ application_name  | state  | wait_event_type | wait_event | blocked_by 
+-------------------+--------+-----------------+------------+------------
+ settlement-export | active | Timeout         | PgSleep    | {}
+ flyway            | active | Lock            | relation   | {291}
+(2 rows)
+
+[read]  count 
+[read] -------
+[read]      9
+[read] (1 row)
+[read] 
+[export]  count 
+[export] -------
+[export]   1000
+[export] (1 row)
+[export] 
+[export]  count | pg_sleep 
+[export] -------+----------
+[export]   1000 | 
+[export] (1 row)
+[export] 
+[read] finished 12:42:40, waited 16s
+-- after the export committed, at 12:42:40
+ flyway_backends 
+-----------------
+               0
+(1 row)
+
+ substitution_pref_columns 
+---------------------------
+                         0
+(1 row)
+
+
+-- C2. the same with client_connection_check_interval = 1s on the migration session
+-- 12:42:45 docker rm -f p7b-mlq-client2
+-- 4 s after removing the client, at 12:42:50
+ application_name  | state  | wait_event_type | wait_event 
+-------------------+--------+-----------------+------------
+ settlement-export | active | Timeout         | PgSleep
+(1 row)
+
+[export]  count 
+[export] -------
+[export]   1000
+[export] (1 row)
+[export] 
+[export] FATAL:  terminating connection due to administrator command
+[export] server closed the connection unexpectedly
+[export] 	This probably means the server terminated abnormally
+[export] 	before or while processing the request.
+[export] connection to server was lost
+
+######## D. transaction_timeout ends a long reporting transaction (PostgreSQL 17)
+[report]  count 
+[report] -------
+[report]   1000
+[report] (1 row)
+[report] 
+[report] FATAL:  terminating connection due to transaction timeout
+[report] server closed the connection unexpectedly
+[report] 	This probably means the server terminated abnormally
+[report] 	before or while processing the request.
+[report] connection to server was lost
+== done

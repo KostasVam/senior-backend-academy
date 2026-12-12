@@ -1,0 +1,65 @@
+Python 3.11.2 on Windows 10
+fastavro 1.14.0
+
+== 1. Compatibility (fastavro 1.14.0, Python 3.11.2)
+schema of producer 4.1.3, CRC-64-AVRO fingerprint: 30059ec4b1a6d228
+schema of producer 4.2.0, CRC-64-AVRO fingerprint: 30059ec4b1a6d228
+identical canonical form: True
+writer v4, reader v5 (backward)                -> resolved 16 of 16 events
+writer v5, reader v4 (forward)                 -> resolved 16 of 16 events
+writer v5, reader v6 (backward)                -> resolved 16 of 16 events
+writer v6, reader v5 (forward)                 -> resolved 16 of 16 events
+writer v4, reader v6 (backward, transitive)    -> resolved 16 of 16 events
+example, v4 event read with v6: {'parcel_id': 'p-01', 'merchant_id': 'm-1', 'delivered_at': datetime.datetime(2026, 12, 9, 12, 20, tzinfo=datetime.timezone.utc), 'delay': 0, 'scan_source': 'handheld', 'delay_ms': None}
+
+== 2. Deserialization (Avro, reader schema v5)
+decoded 16 of 16 events, 0 errors (7 written by 4.1.3, 9 by 4.2.0)
+  offset  minute  parcel  delay (as written)  header keys
+       0  12:20   p-01                     0  traceparent
+       1  12:31   p-02                   412  traceparent
+       2  12:40   p-03                  2710  traceparent
+       3  12:52   p-04                 19800  traceparent
+       4  12:58   p-05                 95000  traceparent
+       5  13:04   p-06                  1250  traceparent
+       6  13:10   p-07               7420000  traceparent
+       7  13:17   p-08                388000  traceparent
+       8  13:25   p-09                     0  traceparent
+       9  13:33   p-10                   300  traceparent
+      10  13:39   p-11                 51000  traceparent
+      11  13:50   p-12               3605000  traceparent
+      12  13:58   p-13                640000  traceparent
+      13  14:06   p-14                     0  traceparent
+      14  14:13   p-15              16900000  traceparent
+      15  14:21   p-16               1020000  traceparent
+
+== Attribution: deploy window 13:02 to 13:41, no version header on any record
+  p-06  delay=1250      -> unknown (in the window, value plausible in both units)
+  p-07  delay=7420000   -> ms      (in the window, value above 604800: only plausible as ms)
+  p-08  delay=388000    -> unknown (in the window, value plausible in both units)
+  p-09  delay=0         -> either  (value 0: the unit does not matter)
+  p-10  delay=300       -> unknown (in the window, value plausible in both units)
+  p-11  delay=51000     -> unknown (in the window, value plausible in both units)
+in the window: 6 events, 4 unknown without an independent source
+independent source (booking-db window_end, scan-db delivered_at) for the unknown ones:
+  p-06  written 1250    true delay 1250 s -> written in seconds
+  p-08  written 388000  true delay 388 s -> written in ms
+  p-10  written 300     true delay 300 s -> written in seconds
+  p-11  written 51000   true delay 51 s -> written in ms
+
+== 3. Downstream aggregates after the semantic break (consumer reads delay as seconds)
+live ledger:   m-1 22.00 EUR, m-2 47.00 EUR, m-3 15.00 EUR | total 84.00 EUR
+true credits:  m-1 9.00 EUR, m-2 14.00 EUR, m-3 7.00 EUR | total 30.00 EUR
+parcels with a wrong credit: 7 of 16 (p-07 p-08 p-11 p-12 p-13 p-15 p-16)
+
+== 4a. Naive replay: correct unit logic, live handler (total = total + credit), from offset 0
+aggregates:    m-1 31.00 EUR, m-2 61.00 EUR, m-3 22.00 EUR | total 114.00 EUR
+rows:          total 30.00 EUR (rows were upserted, so they are right)
+aggregate minus true total: 84.00 EUR = the live (wrong) total applied a second time
+
+== 4b. Naive replay: consumer switched to milliseconds for every event, from offset 0
+aggregates:    m-1 7.00 EUR, m-2 2.00 EUR, m-3 2.00 EUR | total 11.00 EUR
+late parcels written in seconds that lose their credit: p-03 p-04 p-05 p-06
+
+== 4c. Idempotent replay: unit per event (window, magnitude, independent source), upsert rows, recompute aggregates
+after replay run 1: m-1 9.00 EUR, m-2 14.00 EUR, m-3 7.00 EUR | total 30.00 EUR | equals true credits: True
+after replay run 2: m-1 9.00 EUR, m-2 14.00 EUR, m-3 7.00 EUR | total 30.00 EUR | equals true credits: True

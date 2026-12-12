@@ -1,0 +1,43 @@
+timeline and dashboard
+  ok  alert marker at 14:05 = 15 min after 13:50: 15.0
+  ok  failed per second during the outage: 4.25
+  ok  completed per second during the outage: 0
+  ok  completed per second before (forecast): 2.5
+  ok  alert delay after the queue started (s): 136.0
+impact at the decision time
+  ok  minutes without a checkout at 14:12: 9.3
+  ok  failed sessions at 14:12: 1390.0
+  ok  failed requests at 14:12: 2363.0
+  ok  checkouts per minute: 150.0
+  ok  basket EUR: 64.8
+  ok  value of failed sessions at 14:12: 90072.0
+  ok  failed courier updates at 14:12: 5004.0
+  ok  basket value lost per minute: 9720.0
+pools and connections
+  ok  pending threads per pod: 17
+  ok  active per pod during the outage: 10
+  ok  client sessions (120 + 48 + 80 + 6 + export + flyway): 256
+  ok  pg_locks rows: 1 + 1 + 43 + 77 + 41 + 7: [1, 1, 43, 77, 41, 7]
+  ok  checkout locks waiting: 120
+  ok  fulfilment locks waiting: 48
+  ok  CPU during the outage = one core of 16, rounded: 6
+settlement export
+  ok  export work lost if terminated at 14:15:20 (whole minutes): 44
+  ok  payout slack, rerun at 14:35 at the slowest runtime (low): -5.0
+  ok  payout slack, rerun at 14:20 (high): 14.0
+mitigation evidence
+reference impact arithmetic
+  ok  outage seconds 14:02:44 to 14:15:21: 757.0
+  ok  sessions estimate: (1840.0, 2890.0)
+  ok  value estimate (rounded to 100): (119200.0, 187300.0)
+  ok  share back within 10 min (rounded): 35
+  ok  value not recovered (rounded to 100): (17900.0, 121700.0)
+  ok  cost of waiting (sessions): (1650.0, 2250.0)
+observed reproduction lines against the recorded runs
+  ok  39 observed lines occur in order in the recorded runs
+  ok  both runs report PostgreSQL 17.2
+labels
+  ok  exhibits found: 22
+  ok  captions found: 22
+  ok  all 22 exhibits carry an "Exhibit data:" label
+all 158 checks passed

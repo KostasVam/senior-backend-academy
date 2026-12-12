@@ -1,0 +1,119 @@
+== versions
+PostgreSQL 17.2 (Debian 17.2-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+wal_log_hints=on track_commit_timestamp=on data_checksums=off
+== 1. replication state on the primary (asynchronous)
+ synchronous_commit 
+--------------------
+ on
+(1 row)
+
+ synchronous_standby_names 
+---------------------------
+ 
+(1 row)
+
+ wal_keep_size 
+---------------
+ 256MB
+(1 row)
+
+ application_name |   state   | sync_state | sent_lsn  | write_lsn | flush_lsn | replay_lsn 
+------------------+-----------+------------+-----------+-----------+-----------+------------
+ walreceiver      | streaming | async      | 0/30001D0 | 0/30001D0 | 0/30001D0 | 0/30001D0
+(1 row)
+
+primary pg_current_wal_lsn: 0/30001D0
+-- standby
+standby receive 0/30001D0 replay 0/30001D0 in_recovery true
+101|open
+102|in progress
+== 2. cut the primary off the network, then commit three changes on it
+commit acknowledged: ticket 101 resolved
+commit acknowledged: ticket 102 resolved
+commit acknowledged: ticket 103 created
+old primary pg_current_wal_lsn: 0/3000420
+101|resolved|744|2026-12-12 12:48:19.423103+00
+102|resolved|745|2026-12-12 12:48:19.601697+00
+103|open|746|2026-12-12 12:48:19.774789+00
+-- standby before promotion
+standby receive 0/30001D0 replay 0/30001D0 last replayed commit 2026-12-12 12:48:17.218396+00
+== 3. promote the standby (the failover)
+promotion requested at 2026-12-12 12:48:22.484934+00
+pg_promote: true
+in recovery after promote: false
+-- standby server log around the promotion
+LOG:  database system is ready to accept read-only connections
+LOG:  received promote request
+LOG:  redo done at 0/3000198 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 9.02 s
+LOG:  last completed transaction was at log time 2026-12-12 12:48:17.218396+00
+LOG:  selected new timeline ID: 2
+LOG:  archive recovery complete
+LOG:  database system is ready to accept connections
+new primary timeline 2, redo 0/3000310
+-- timeline history file on the new primary
+1	0/30001D0	no recovery target specified
+
+-- new primary contents (what users now read)
+101|open|printer on floor 3
+102|in progress|VPN drops every hour
+old primary timeline 1
+== 4. fence: stop the old primary (clean shutdown) before anything else touches it
+p7b-srf-primary Exited (0) Less than a second ago
+Database cluster state:               shut down
+Latest checkpoint location:           0/3000420
+Latest checkpoint's TimeLineID:       1
+Latest checkpoint's PrevTimeLineID:   1
+== 5. the old primary WAL after the switch point (commit records, timeline 1)
+switch point from the history file: 0/30001D0
+rmgr: Transaction len (rec/tot):     34/    34, tx:        744, lsn: 0/03000238, prev 0/030001D0, desc: COMMIT 2026-12-12 12:48:19.423103 UTC
+rmgr: Transaction len (rec/tot):     34/    34, tx:        745, lsn: 0/030002D0, prev 0/03000260, desc: COMMIT 2026-12-12 12:48:19.601697 UTC
+rmgr: Transaction len (rec/tot):     34/    34, tx:        746, lsn: 0/030003F8, prev 0/03000358, desc: COMMIT 2026-12-12 12:48:19.774789 UTC
+== 6. forensic copy of the old primary, started in an isolated container (no network, read-only)
+forensic copy: in_recovery false, read_only on
+-- the forensic copy (old primary, timeline 1)
+ id  |  status  |          note          |           committed           
+-----+----------+------------------------+-------------------------------
+ 101 | resolved | replaced toner         | 2026-12-12 12:48:19.423103+00
+ 102 | resolved | new VPN profile pushed | 2026-12-12 12:48:19.601697+00
+ 103 | open     | laptop will not boot   | 2026-12-12 12:48:19.774789+00
+(3 rows)
+
+-- the same rows as the new primary has them
+ id  |   status    |         note         |           committed           
+-----+-------------+----------------------+-------------------------------
+ 101 | open        | printer on floor 3   | 2026-12-12 12:48:07.057961+00
+ 102 | in progress | VPN drops every hour | 2026-12-12 12:48:17.218396+00
+(2 rows)
+
+== 7. pg_rewind --dry-run of the old primary against the new one (nothing is changed)
+pg_rewind: connected to server
+pg_rewind: servers diverged at WAL location 0/30001D0 on timeline 1
+pg_rewind: rewinding from last common checkpoint at 0/2000080 on timeline 1
+pg_rewind: reading source file list
+pg_rewind: reading target file list
+pg_rewind: reading WAL in target
+pg_rewind: need to copy 52 MB (total source directory size is 77 MB)
+    0/54137 kB (0%) copied
+54137/54137 kB (100%) copied
+pg_rewind: creating backup label and updating control file
+pg_rewind: syncing target data directory
+pg_rewind: Done!
+== 8. synchronous commit with a named standby that is not connected
+ synchronous_standby_names 
+---------------------------
+ walreceiver
+(1 row)
+
+ application_name | state  | wait_event_type | wait_event 
+------------------+--------+-----------------+------------
+ agent-ui         | active | IPC             | SyncRep
+(1 row)
+
+-- what another session reads while the commit waits
+ticket 101 as another session reads it: open
+cancel sent: true
+-- what the waiting client received
+WARNING:  canceling wait for synchronous replication due to user request
+DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.
+ticket 101 after the wait was cancelled: resolved
+== removed containers, volume and network

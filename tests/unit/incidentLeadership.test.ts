@@ -39,7 +39,13 @@ const content = await testContent()
 const pilot = content.incidentById.get('incident-retry-storm-cascade')!
 const lead = pilot.leadership!
 /** Incidents that carry a leadership block: the pilot, then the new incidents that were written with one. */
-const WITH_LEADERSHIP = ['incident-retry-storm-cascade', 'incident-lease-expiry-stale-writer']
+const WITH_LEADERSHIP = [
+  'incident-retry-storm-cascade',
+  'incident-lease-expiry-stale-writer',
+  'incident-migration-lock-queue',
+  'incident-stale-reads-after-failover',
+  'incident-event-schema-semantic-break',
+]
 
 /** A complete update for one audience, so the work can be submitted. */
 function withUpdate(state: LeadershipState = {}, audience: 'support' | 'engineering' = 'support'): LeadershipState {

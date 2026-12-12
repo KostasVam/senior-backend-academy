@@ -1,0 +1,277 @@
+30-day baseline: EUR 23,810 per day (min EUR 23,281, max EUR 24,476)
+
+== Daily: premium deliveries, credits booked by sla-ledger, true credits
+Tue           parcels  182,000  credited  7,249 (true  7,249)  booked  EUR 24,060.00  true EUR 24,060.00  on-time 96.0% (true 96.0%)  EUR 10 tier 8.0% of credited
+Wed           parcels  182,000  credited 10,166 (true  7,318)  booked  EUR 79,372.00  true EUR 23,585.00  on-time 94.4% (true 96.0%)  EUR 10 tier 69.3% of credited
+Thu           parcels  182,000  credited 11,965 (true  7,340)  booked EUR 117,326.00  true EUR 24,229.00  on-time 93.4% (true 96.0%)  EUR 10 tier 96.5% of credited
+Fri to 11:20  parcels   46,645  credited  3,090 (true  1,847)  booked  EUR 30,172.00  true  EUR 5,956.00  on-time 93.4% (true 96.0%)  EUR 10 tier 95.7% of credited
+Thu booked / baseline = 4.9x
+
+== Wednesday by hour: credits booked (EUR), true, p50 and p90 of non-zero delay values
+08:00  booked   1900  true  1900  p50       5236  p90      60240
+09:00  booked   1815  true  1815  p50       4122  p90      53700
+10:00  booked   1878  true  1878  p50       4345  p90      53996
+11:00  booked   1717  true  1717  p50       3959  p90      45561
+12:00  booked   1916  true  1916  p50       4292  p90      58155
+13:00  booked   6161  true  1775  p50     453943  p90   14916796
+14:00  booked   9131  true  1766  p50    4492723  p90   54970295
+15:00  booked   8944  true  1873  p50    4520357  p90   63133186
+16:00  booked   9198  true  1788  p50    4381926  p90   47915776
+17:00  booked   8861  true  1808  p50    4917788  p90   58208265
+18:00  booked   9365  true  1810  p50    3889688  p90   51218295
+19:00  booked   9608  true  1935  p50    4131143  p90   57591928
+20:00  booked   8878  true  1604  p50    3109269  p90   39398071
+
+== Deploy window 13:02:10 to 13:41:20 (no version header)
+events 9,181, value 0: 8,578, non-zero 603
+  > 604,800 (only plausible as ms): 224
+  1 to 604,800 (unknown): 379, of which written by 4.2.0 (hidden): 74
+expected share from 4.2.0 by pod switch times 51.1%; actual 51.8%
+overstatement inside the window: EUR 2,335.00
+
+== Sample records (first non-zero event at or after each time)
+12:58:10.426  p8  off 41242121  PD70251594  delay=54229      version(hidden)=4.1.3  true 54229 s
+13:05:03.297  p1  off 40276960  PD70253124  delay=766        version(hidden)=4.1.3  true 766 s
+13:12:06.983  p10 off 41518337  PD70254747  delay=8770       version(hidden)=4.1.3  true 8770 s
+13:19:05.260  p0  off 40139453  PD70256367  delay=74598311   version(hidden)=4.2.0  true 74598 s
+13:27:05.136  p10 off 41518626  PD70258261  delay=807271     version(hidden)=4.2.0  true 807 s
+13:36:03.581  p4  off 40691333  PD70260384  delay=32367      version(hidden)=4.2.0  true 32 s
+13:44:03.805  p2  off 40415754  PD70262285  delay=26341      version(hidden)=4.2.0  true 26 s
+13:52:00.936  p7  off 41105271  PD70264104  delay=43777458   version(hidden)=4.2.0  true 43777 s
+
+== Credit notes posted at 02:00 (Wed posted Thu, Thu posted Fri)
+posted overstatement Wed EUR 55,787.00, Thu EUR 93,097.00, total EUR 148,884.00
+merchants with an overstated credit note: 1,116 of 1,240
+largest: merchant 1: booked EUR 35,322.00, true EUR 8,590.00, over EUR 26,732.00
+top 10 merchants carry EUR 70,226.00 (47.2%) of the overstatement
+merchants overstated by less than EUR 100: 948, together EUR 27,458.00
+Fri 08:00-11:20 not yet posted: booked EUR 30,172.00, true EUR 5,956.00
+Fri overstatement rate: EUR 7,264.80 per hour
+
+== Retention (3 days, hourly segments)
+at Fri 11:00 the earliest retained hour starts Tue 11:00
+  partition 0: log start offset 40121409 at Tue 11:00:02
+  partition 1: log start offset 40259453 at Tue 11:00:01
+  partition 2: log start offset 40397301 at Tue 11:00:02
+replay start Wed 12:55; its segment ends 13:00 and is deletable Sat 13:00 to 13:05; 26.0 to 26.1 h from Fri 11:00
+Monday 10:00: earliest retained hour starts Fri 10:00
+  partition 0: wanted offset 40138956 (Wed 12:55), log start 40166081 at Fri 10:00:01
+  partition 1: wanted offset 40276769 (Wed 12:55), log start 40303821 at Fri 10:00:01
+  partition 2: wanted offset 40414793 (Wed 12:55), log start 40441737 at Fri 10:00:01
+not replayable on Monday: 321,508 events, 19,894 parcels with a wrong credit, EUR 163,015.00 overstated
+
+== Recovery replay, Wed 12:55 to Fri 15:20
+events replayed 397,800; credit rows changed 21,114; overrides from booking/scan 379
+events with a producer-version header (4.2.1): 40,187
+corrected Wed EUR 23,585.00, Thu EUR 24,229.00, Fri to 15:20 EUR 13,606.00
+credit notes to correct: Wed EUR 55,787.00, Thu EUR 93,097.00
+
+== Naive replay: new group from earliest, every value read as ms, aggregate += credit
+Tue: aggregate  EUR 24,060.00  rows  EUR 5,321.00  true EUR 24,060.00
+Wed: aggregate  EUR 93,045.00  rows EUR 13,673.00  true EUR 23,585.00
+Thu: aggregate EUR 141,555.00  rows EUR 24,229.00  true EUR 24,229.00
+Fri: aggregate  EUR 42,780.00  rows  EUR 9,539.00  true  EUR 9,539.00
+Tue late parcels after 11:00 whose rows were zeroed: 5,582
+
+== Tiers by day (credits booked by sla-ledger)
+Tue           EUR 2:  5,030  EUR 5:  1,638  EUR 10:    581  EUR 10 share 8.0%
+Wed           EUR 2:  2,221  EUR 5:    904  EUR 10:  7,041  EUR 10 share 69.3%
+Thu           EUR 2:     68  EUR 5:    356  EUR 10: 11,541  EUR 10 share 96.5%
+Fri to 11:20  EUR 2:     21  EUR 5:    112  EUR 10:  2,957  EUR 10 share 95.7%
+
+== Credits booked per hour, Tue and Wed (EUR)
+08:00  Tue   1703  Wed   1900
+09:00  Tue   1764  Wed   1815
+10:00  Tue   1854  Wed   1878
+11:00  Tue   1898  Wed   1717
+12:00  Tue   1780  Wed   1916
+13:00  Tue   1826  Wed   6161
+14:00  Tue   1897  Wed   9131
+15:00  Tue   1796  Wed   8944
+16:00  Tue   1954  Wed   9198
+17:00  Tue   1788  Wed   8861
+18:00  Tue   2135  Wed   9365
+19:00  Tue   1954  Wed   9608
+20:00  Tue   1711  Wed   8878
+
+== Non-zero delay values per hour
+Wed 11:00  events 14,000  non-zero 918  p50 3,959  p90 45,561
+Wed 12:00  events 14,000  non-zero 953  p50 4,292  p90 58,155
+Wed 13:00  events 14,000  non-zero 895  p50 453,943  p90 14,916,796
+Wed 14:00  events 14,000  non-zero 932  p50 4,492,723  p90 54,970,295
+Wed 15:00  events 14,000  non-zero 914  p50 4,520,357  p90 63,133,186
+Thu 10:00  events 14,000  non-zero 952  p50 4,527,065  p90 61,055,828
+
+== Regions on Thursday (reported on-time by sla-ledger, and from depot scans)
+North  deliveries  40,394  sla-ledger 93.4%  scans 95.9%
+East   deliveries  46,846  sla-ledger 93.6%  scans 96.1%
+South  deliveries  49,094  sla-ledger 93.4%  scans 96.0%
+West   deliveries  45,666  sla-ledger 93.3%  scans 95.9%
+
+== Independent check: 2,000 random credited parcels per day against booking-db and scan-db
+Tue: delay field = true seconds: 2,000; delay field = true milliseconds: 0
+Wed: delay field = true seconds: 607; delay field = true milliseconds: 1,393
+Thu: delay field = true seconds: 0; delay field = true milliseconds: 2,000
+ok   Tue: every sampled parcel is explained by one of the two units
+ok   Wed: every sampled parcel is explained by one of the two units
+ok   Thu: every sampled parcel is explained by one of the two units
+
+== Merchant impact
+merchant 1 (Larkfield Home) share of premium parcels 17.5%; Thu booked EUR 21,084.00, true EUR 4,396.00
+reverse only >= EUR 100: 168 merchants, EUR 121,426.00; waived EUR 27,458.00
+Fri 08:00-11:20 overstated, not posted: EUR 24,216.00
+parcels credited Wed and Thu, recomputed from booking-db and scan-db: 22,131
+
+== Observed runs
+ok   repro output contains 'schema of producer 4.1.3, CRC-64-AVRO fingerprint: 30059ec4b1a6d228'
+ok   repro output contains 'schema of producer 4.2.0, CRC-64-AVRO fingerprint: 30059ec4b1a6d228'
+ok   repro output contains 'decoded 16 of 16 events, 0 errors (7 written by 4.1.3, 9 by 4.2.0)'
+ok   repro output contains 'live ledger:   m-1 22.00 EUR, m-2 47.00 EUR, m-3 15.00 EUR | total 84.00 EUR'
+ok   repro output contains 'true credits:  m-1 9.00 EUR, m-2 14.00 EUR, m-3 7.00 EUR | total 30.00 EUR'
+ok   repro output contains 'aggregates:    m-1 31.00 EUR, m-2 61.00 EUR, m-3 22.00 EUR | total 114.00 EUR'
+ok   repro output contains 'aggregates:    m-1 7.00 EUR, m-2 2.00 EUR, m-3 2.00 EUR | total 11.00 EUR'
+ok   repro output contains 'after replay run 2: m-1 9.00 EUR, m-2 14.00 EUR, m-3 7.00 EUR | total 30.00 EUR | equals true credits: True'
+ok   repro output contains 'in the window: 6 events, 4 unknown without an independent source'
+ok   kafka output contains "Error: Assignments can only be reset if the group 'sla-ledger-repro' is inactive, but the current state is Stable."
+ok   kafka output contains 'partition: parcel-delivered-repro-0\tlow_watermark: 10'
+ok   kafka output contains 'sla-ledger-repro               parcel-delivered-repro         0          10'
+ok   kafka output contains 'Offset:10\tbatch3-record1'
+
+== Incident file
+ok   incident contains '4.9 times the 30-day daily average of EUR 23,810'
+ok   incident contains '(lowest 23,281, highest 24,476)'
+ok   credit notes row for Tue
+ok   credit notes values for Tue
+ok   credit notes row for Wed
+ok   credit notes values for Wed
+ok   credit notes row for Thu
+ok   credit notes values for Thu
+ok   incident contains 'EUR 21,084.00 of credits for a single day'
+ok   Thursday is 4.9 times the baseline
+ok   Wednesday is 3.3 times the baseline
+ok   incident contains 'Wednesday’s credits were 3.3 times and Thursday’s 4.9 times the 30-day average'
+ok   tier row for Tue
+ok   tier row for Wed
+ok   tier row for Thu
+ok   tier row for Fri to 11:20
+ok   incident contains 'normally 8% of credited parcels, is 96.5% on Thursday'
+ok   Tuesday 08:00 = 1703
+ok   Tuesday 09:00 = 1764
+ok   Tuesday 10:00 = 1854
+ok   Tuesday 11:00 = 1898
+ok   Tuesday 12:00 = 1780
+ok   Tuesday 13:00 = 1826
+ok   Tuesday 14:00 = 1897
+ok   Tuesday 15:00 = 1796
+ok   Tuesday 16:00 = 1954
+ok   Tuesday 17:00 = 1788
+ok   Tuesday 18:00 = 2135
+ok   Tuesday 19:00 = 1954
+ok   Tuesday 20:00 = 1711
+ok   Wednesday 08:00 = 1900
+ok   Wednesday 09:00 = 1815
+ok   Wednesday 10:00 = 1878
+ok   Wednesday 11:00 = 1717
+ok   Wednesday 12:00 = 1916
+ok   Wednesday 13:00 = 6161
+ok   Wednesday 14:00 = 9131
+ok   Wednesday 15:00 = 8944
+ok   Wednesday 16:00 = 9198
+ok   Wednesday 17:00 = 8861
+ok   Wednesday 18:00 = 9365
+ok   Wednesday 19:00 = 9608
+ok   Wednesday 20:00 = 8878
+ok   Wed 13:00 about 3x and 14:00 about 5x Tuesday
+ok   delay values row Wed 11:00
+ok   delay values row Wed 12:00
+ok   delay values row Wed 13:00
+ok   delay values row Wed 14:00
+ok   delay values row Wed 15:00
+ok   delay values row Thu 10:00
+ok   non-zero delays per hour about 900 to 950
+ok   median grows by about 1,000
+ok   rollout entry at 13:02:10
+ok   rollout entry at 13:09:40
+ok   rollout entry at 13:17:05
+ok   rollout entry at 13:24:30
+ok   rollout entry at 13:33:15
+ok   rollout entry at 13:41:20
+ok   incident contains "['In the window, all', '9,181', 'mixed']"
+ok   incident contains "['  delay 0', '8,578'"
+ok   incident contains "['  delay above 604,800', '224'"
+ok   incident contains "['  delay 1 to 604,800', '379'"
+ok   incident contains '51.1% of the window’s events would come from 4.2.0 pods'
+ok   incident contains 'Of the 603 non-zero delays in that window, 224 could only be milliseconds and 379 were plausible either way'
+ok   incident contains '74 written in milliseconds, 305 in seconds'
+ok   incident contains 'The 379 unknown window events resolved from booking-db and scan-db'
+ok   raw record PD70251594
+ok   raw record PD70253124
+ok   raw record PD70254747
+ok   raw record PD70256367
+ok   raw record PD70258261
+ok   raw record PD70260384
+ok   raw record PD70262285
+ok   raw record PD70264104
+ok   independent check row Tue
+ok   independent check row Wed
+ok   independent check row Thu
+ok   region North
+ok   region East
+ok   region South
+ok   region West
+ok   incident contains "'EUR 79,372.00 / EUR 23,585.00'"
+ok   incident contains "'EUR 117,326.00 / EUR 24,229.00'"
+ok   incident contains "'Overstated in posted credit notes', 'EUR 148,884.00'"
+ok   incident contains "'1,116 of 1,240'"
+ok   incident contains 'Larkfield Home (17.5% of premium parcels)'
+ok   incident contains 'EUR 26,732.00 over (booked 35,322.00, recomputed 8,590.00)'
+ok   incident contains "'EUR 70,226.00, 47.2% of the overstatement'"
+ok   incident contains "'948, together EUR 27,458.00'"
+ok   incident contains "'EUR 30,172.00 / EUR 5,956.00'"
+ok   incident contains 'about EUR 7,265 per delivery hour'
+ok   incident contains 'the 22,131 parcels credited on Wednesday and Thursday and the 3,090 credited on Friday to 11:20'
+ok   the largest overstatement is the largest merchant
+ok   impact value 148884
+ok   impact value 1116
+ok   impact value 26732
+ok   impact value 948
+ok   impact value 7265
+ok   incident contains 'value: 47.2,'
+ok   incident contains '1,116 - 948 = 168'
+ok   incident contains '(168 notes, EUR 27,458.00 waived)'
+ok   reverse plus waived equals the total
+ok   incident contains '117,326.00 - 24,229.00 = 93,097'
+ok   incident contains 'EUR 7,264.80 per delivery hour (EUR 24,216 from 08:00 to 11:20, 3.33 hours) × 13 delivery hours = 94,442'
+ok   Friday rate 7,265 per hour, 94,442 for 13 hours
+ok   earliest offset of partition 0
+ok   Monday log start of partition 0
+ok   earliest offset of partition 1
+ok   Monday log start of partition 1
+ok   earliest offset of partition 2
+ok   Monday log start of partition 2
+ok   incident contains '40138956, 40276769 and 40414793'
+ok   incident contains '321,508 events from Wed 13:02:10 to Fri 10:00'
+ok   incident contains 'with 19,894 wrong credits, EUR 163,015.00 overstated'
+ok   incident contains "'Replay caught up: 397,800 events'"
+ok   incident contains "'21,114 credit rows changed; Wed EUR 23,585.00, Thu EUR 24,229.00, Fri to 15:20 EUR 13,606.00; on time 96.0% both days'"
+ok   incident contains 'Corrections for finance: Wed EUR 55,787.00, Thu EUR 93,097.00'
+ok   true on-time 96.0% on Wed and Thu
+ok   naive replay row Tue
+ok   naive replay row Wed
+ok   naive replay row Thu
+ok   naive replay row Fri
+ok   incident contains '5,582 parcels delivered late on Tuesday after 11:00 now have a credit row of EUR 0'
+ok   incident contains "'364,000 / 364,000'"
+ok   incident contains "'2,480 of 2,480 merchant-days'"
+ok   incident contains 'becomes deletable on Saturday between 13:00 and 13:05, about 26 hours from now'
+ok   incident contains 'From Friday 11:00 that is 26.0 to 26.1 hours'
+ok   incident contains 'high: 26.1,'
+ok   every partition starts at Tue 11:00 (segments on the hour)
+ok   incident quotes observed line 'schema of producer 4.2.0, CRC-64-AVRO fingerprint:'
+ok   incident quotes observed line 'decoded 16 of 16 events, 0 errors (7 written by 4.'
+ok   incident quotes observed line 'aggregates:    m-1 31.00 EUR, m-2 61.00 EUR, m-3 2'
+ok   incident quotes observed line 'after replay run 2: m-1 9.00 EUR, m-2 14.00 EUR, m'
+ok   incident quotes observed line 'Error: Assignments can only be reset if the group '
+ok   incident quotes observed line 'sla-ledger-repro               parcel-delivered-re'
+
+151 checks passed
