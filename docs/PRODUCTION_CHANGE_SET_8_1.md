@@ -76,10 +76,29 @@ back that step.
 
   The dry run must list exactly the two files above and nothing else.
 
-- **Verify:** in the Academy, sign in, change something and sync: the revision goes up, with no error. On the Coach
-  page, turn "Share with my AI connector" on and sync once: "Last shared from this device" appears. In the SQL editor,
-  `select user_id, snapshot_revision, octet_length(payload::text) from public.coach_context;` shows one row. Turn it
-  off: the row is gone. Never run `supabase test db` or `npm run test:cloud` against production.
+- **Verify** (sharing is **not** turned on here: the switch stays disabled until step 7 sets `VITE_MCP_URL`; the
+  sharing check is step 8e):
+  - First-party sign-in and sync still work: on each device, sign in, change something and sync. The revision goes up,
+    with no error and no new conflict.
+  - The objects exist, with read-only queries in the SQL editor:
+
+    ```sql
+    select version from supabase_migrations.schema_migrations order by version;
+    -- 20261211000000, 20261212000000, 20261213000000
+    select to_regclass('public.coach_context'), to_regclass('public.coach_sharing'),
+           to_regclass('private.coach_allowed_clients');
+    -- three non-null names
+    select count(*) from private.coach_allowed_clients;  -- 0 until step 5
+    select count(*) from public.coach_context;           -- 0
+    select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private') and proname like '%coach%' order by 1;
+    select tablename, policyname, permissive from pg_policies where schemaname = 'public' order by 1, 2;
+    -- includes the RESTRICTIVE first-party policies on progress, backups and sync_ops
+    ```
+
+  - Never run `supabase test db` or `npm run test:cloud` against production. Local tests run only against a local
+    stack started from a scratch `--workdir` copy of `supabase/` without `.temp` (`docs/MCP_SETUP.md`); the repository's
+    `supabase/.temp` links production and is used only by the commands in this document that say `--remote`.
 - **Rollback:** usually none is needed: the migrations change nothing for first-party sessions and are inert without
   steps 3 to 6. For a full revert, first undo steps 3 to 7 (the hook must be **disabled before** its function is
   dropped, or every sign-in fails), then run `supabase/rollback/part8_1_coach_down.sql` as `postgres` in the SQL
@@ -208,6 +227,11 @@ sync acceptance checklist (`docs/CLOUD_SYNC_SETUP.md`), which is still the owner
 d. **Repeat on the hosted project** the facts the local stack showed (`docs/AUTHORIZATION_GATE.md`, "Production checks
 to repeat"): hosted OAuth tokens carry `client_id`; the consent URL is built from the production Site URL and
 path; the GitHub sign-in returns to the consent page.
+
+e. **Connector sharing, now that the switch is available** (step 7): on the Coach page, turn "Share with my AI
+connector" on and sync once. "Last shared from this device" appears, and in the SQL editor
+`select user_id, snapshot_revision, octet_length(payload::text) from public.coach_context;` shows one row. Turn it off:
+the row is gone, and `select enabled from public.coach_sharing;` shows `false` (or no row). Turn it on again before step 9.
 
 - **Rollback:** the rollback of the step whose check failed.
 
