@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { APP_VERSION } from '@/app/version'
 import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useMeta } from '@/app/store'
 import { now } from '@/domain/clock'
 import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPreview } from '@/domain/persistence/exportImport'
@@ -8,8 +10,6 @@ import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented,
 import { useSyncStatus } from '@/app/sync/status'
 import { CloudSyncCard } from '@/features/sync/CloudSyncCard'
 import { OfflineCard } from './OfflineCard'
-
-const APP_VERSION = '3.3.0'
 
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
@@ -162,6 +162,13 @@ export function SettingsPage() {
             </Button>
             <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a progress file" onChange={(e) => e.target.files?.[0] && void readFile(e.target.files[0])} />
           </div>
+          <p className="text-[13px] text-muted">
+            For an AI assistant, use{' '}
+            <Link className="text-accent underline" to="/coach">
+              Export for AI Coach
+            </Link>
+            : a short progress summary without your notes or answers, instead of this full backup.
+          </p>
 
           {preview && (
             <div ref={previewRef} tabIndex={-1} className="outline-none">

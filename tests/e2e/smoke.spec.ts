@@ -722,3 +722,17 @@ test('Engineering Projects: the catalogue filters by language and by your own pr
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page.getByRole('status').filter({ hasText: /of \d+ projects/ })).toHaveText(total ?? '')
 })
+
+test('AI Coach: a compact daily summary is prepared on the device with no console errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  await open(page, '/coach')
+  await page.getByRole('combobox', { name: /^Preset/ }).selectOption('daily')
+  await page.getByRole('radiogroup', { name: 'Detail' }).getByRole('radio', { name: 'Compact' }).click()
+  await expect(page.getByRole('status').filter({ hasText: /^Ready: / })).toBeVisible()
+  await page.getByText('Show the text exactly as it is copied').click()
+  await expect(page.getByLabel('Summary text')).toContainText('# Coach context (sba-coach-context v1, daily, compact)')
+  await expect(page.getByRole('button', { name: 'Download JSON' })).toBeEnabled()
+  expect(errors).toEqual([])
+})

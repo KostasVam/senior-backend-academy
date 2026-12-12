@@ -70,6 +70,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [
       { to: '/analytics', label: 'Analytics', icon: 'analytics', key: 'n' },
       { to: '/bookmarks', label: 'Bookmarks', icon: 'bookmark', key: 'b' },
+      { to: '/coach', label: 'AI Coach', icon: 'info' },
       { to: '/settings', label: 'Settings', icon: 'settings', key: 's' },
     ],
   },

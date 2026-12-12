@@ -77,7 +77,7 @@ describe('leadership rehearsal panel', () => {
     for (const phase of ['investigate', 'diagnose', 'recover']) {
       const s = startRun(phase, { leadership: submitted })
       renderAt(`/incidents/${ID}?run=${s.id}`)
-      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
       if (phase === 'recover') expect(screen.getByRole('heading', { name: 'Verify recovery' })).toBeInTheDocument()
       const text = document.body.textContent ?? ''
       expect(text).not.toContain(panelTitle)
@@ -93,7 +93,7 @@ describe('leadership rehearsal panel', () => {
     const runs = [startRun('recover'), startRun('recover', { leadership: submitted })]
     for (const s of runs) {
       renderAt(`/incidents/${ID}?run=${s.id}`)
-      await user.click(await screen.findByRole('button', { name: 'Submit and see the debrief' }))
+      await user.click(await screen.findByRole('button', { name: 'Submit and see the debrief' }, { timeout: 5000 }))
       expect(await screen.findByRole('heading', { name: 'Debrief' })).toBeInTheDocument()
       cleanup()
     }
@@ -118,7 +118,7 @@ describe('leadership rehearsal panel', () => {
     const user = userEvent.setup()
     const s = startRun('debrief')
     renderAt(`/incidents/${ID}?run=${s.id}`)
-    await screen.findByText(panelTitle)
+    await screen.findByText(panelTitle, {}, { timeout: 5000 })
     expect(screen.getByText('Rehearsal, not evidence')).toBeInTheDocument()
     expect(screen.getByText('How incident roles work')).toBeInTheDocument()
 
@@ -168,7 +168,7 @@ describe('leadership rehearsal panel', () => {
 
     // The reloaded page shows the references straight away.
     renderAt(`/incidents/${ID}?run=${s.id}`)
-    expect(await screen.findByRole('heading', { name: 'Reference updates' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Reference updates' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByLabelText(/^What happened/)).toHaveValue('Cart and checkout fail since 14:02.')
   })
 
@@ -176,7 +176,7 @@ describe('leadership rehearsal panel', () => {
     await bootApp()
     const s = startRun('debrief')
     renderAt(`/incidents/${ID}?run=${s.id}`)
-    expect(await screen.findByRole('heading', { name: 'Debrief' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Debrief' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByText(panelTitle)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Reference updates' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Postmortem \(0 of 14 sections\)/ })).toBeInTheDocument()

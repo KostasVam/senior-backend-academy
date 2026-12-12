@@ -63,6 +63,16 @@ export interface TimelineEntry {
   self: boolean
 }
 
+/** Whether an attempt counts as correct for concept evidence: not revealed, and scoring at least DEMONSTRATED_SCORE. */
+export function evidenceCorrect(attempt: Attempt): boolean {
+  return !attempt.revealed && attemptScore(attempt) >= DEMONSTRATED_SCORE
+}
+
+/** A wrong answer (by `evidenceCorrect`) given with "I knew it": the strongest sign of a misconception. */
+export function isConfidentWrong(attempt: Attempt): boolean {
+  return !evidenceCorrect(attempt) && effectiveConfidence(attempt) === 'knew'
+}
+
 function empty(): DimensionEvidence {
   return {
     independent: 0,
@@ -98,7 +108,7 @@ export function computeConceptEvidence(
       const history = byItem.get(mapping.id) ?? []
       if (history.length) itemsAttempted++
       for (const { attempt, independent } of history) {
-        const correct = !attempt.revealed && attemptScore(attempt) >= DEMONSTRATED_SCORE
+        const correct = evidenceCorrect(attempt)
         const self = attempt.grading.kind === 'self'
         firstSeen[attempt.itemId] = Math.min(firstSeen[attempt.itemId] ?? Infinity, attempt.answeredAt)
         if (independent) {
@@ -128,7 +138,7 @@ export function computeConceptEvidence(
             const set = distinct.get(d) ?? new Set<string>()
             set.add(attempt.itemId)
             distinct.set(d, set)
-          } else if (effectiveConfidence(attempt) === 'knew') e.confidentWrong++
+          } else if (isConfidentWrong(attempt)) e.confidentWrong++
         }
         // Recall written before the options appeared is recall evidence of its own, self-assessed.
         if (independent && attempt.recall && attempt.recall.selfRating !== undefined) {
@@ -161,6 +171,53 @@ export function computeConceptEvidence(
     })
   }
   return result
+}
+
+/**
+ * Answers on a concept, each attempt counted once (unlike the per-dimension counts above, where
+ * an attempt counts in every dimension its mapping lists). Independence and correctness are
+ * those of `computeConceptEvidence`.
+ */
+export interface AnswerCounts {
+  independent: number
+  /** Guided practice and repeats within 18 hours of feedback. */
+  assisted: number
+  /** Independent answers graded by the learner. */
+  selfAssessed: number
+  /** Independent answers that are `isConfidentWrong`. */
+  confidentWrong: number
+}
+
+/** Answer counts per item, from attempts up to `now`, flashcards excluded. */
+export function answerCountsByItem(attempts: readonly Attempt[], now: number): Map<string, AnswerCounts> {
+  const out = new Map<string, AnswerCounts>()
+  for (const { attempt, independent } of classifyAttempts(
+    attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
+  )) {
+    const c = out.get(attempt.itemId) ?? { independent: 0, assisted: 0, selfAssessed: 0, confidentWrong: 0 }
+    if (!independent) c.assisted++
+    else {
+      c.independent++
+      if (attempt.grading.kind === 'self') c.selfAssessed++
+      if (isConfidentWrong(attempt)) c.confidentWrong++
+    }
+    out.set(attempt.itemId, c)
+  }
+  return out
+}
+
+/** A concept's answer counts: the sum over its distinct mapped items. */
+export function conceptAnswerCounts(concept: Concept, byItem: ReadonlyMap<string, AnswerCounts>): AnswerCounts {
+  const total: AnswerCounts = { independent: 0, assisted: 0, selfAssessed: 0, confidentWrong: 0 }
+  for (const id of new Set(concept.assessments.map((m) => m.id))) {
+    const c = byItem.get(id)
+    if (!c) continue
+    total.independent += c.independent
+    total.assisted += c.assisted
+    total.selfAssessed += c.selfAssessed
+    total.confidentWrong += c.confidentWrong
+  }
+  return total
 }
 
 /** True when some independent attempt on the concept was correct. */

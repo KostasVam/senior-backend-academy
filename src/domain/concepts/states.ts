@@ -194,11 +194,16 @@ export function conceptState(concept: Concept, e: ConceptEvidence | undefined, c
   }
 }
 
+/** Whether there are correct answers and every one of them only recognised an option. */
+export function recognitionOnly(correct: readonly TimelineEntry[]): boolean {
+  return correct.length > 0 && !correct.some((t) => t.dimensions.some((d) => d !== 'recognition'))
+}
+
 /** Why the correct answers do not yet demonstrate the concept, or undefined when they do. */
 function demonstrationGap(correct: readonly TimelineEntry[]): string | undefined {
   if (new Set(correct.map((t) => t.itemId)).size < 2)
     return 'One correct question is not enough evidence: a single answer can be a lucky one.'
-  if (!correct.some((t) => t.dimensions.some((d) => d !== 'recognition')))
+  if (recognitionOnly(correct))
     return 'Every correct answer recognised an option. None yet shows the mechanism, recall or an application.'
   if (!correct.some((t) => !t.self))
     return 'Every correct answer was self-assessed. One automatically graded answer would confirm it.'

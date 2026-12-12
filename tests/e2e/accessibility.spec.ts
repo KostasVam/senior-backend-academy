@@ -92,6 +92,8 @@ const ROUTES = [
   '/specializations',
   '/specializations/space-telemetry',
   '/specializations/staff-engineering',
+  // Part 8: the AI coach export.
+  '/coach',
 ]
 
 async function loadFixture(page: Page) {

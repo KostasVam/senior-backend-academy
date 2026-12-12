@@ -500,6 +500,24 @@ export interface Settings {
   recallFirst?: boolean
   /** The daily plan's settings. Absent until the learner sets up a plan. */
   plan?: PlanSettings
+  /**
+   * The external AI coach (Part 8.0). Optional and device-specific: not listed in the shared
+   * sync settings, so it never syncs as a shared setting. Absent in data written before it.
+   */
+  coach?: CoachSettings
+}
+
+/** Preferences for the coach context export (src/domain/coach). None of it is evidence. */
+export interface CoachSettings {
+  preferredClient?: 'claude' | 'chatgpt' | 'other' | 'manual'
+  /** The learner allowed a connector to read the coach context. */
+  shareWithConnector?: boolean
+  /** When that consent was given (ISO). */
+  consentAt?: string
+  /** The learner's specialization, in their own words or as a specialization id. */
+  specialization?: string
+  /** The learner's background, in their own words. Shared only when the learner opts in, and always marked untrusted. */
+  background?: string
 }
 
 export type PlanActivityKind =

@@ -54,6 +54,7 @@ const Projects = page(() => import('@/features/projects/ProjectsPage'), 'Project
 const ProjectDetail = page(() => import('@/features/projects/ProjectPage'), 'ProjectPage')
 const Specializations = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationsPage')
 const SpecializationDetail = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationPage')
+const Coach = page(() => import('@/features/coach/CoachPage'), 'CoachPage')
 
 /** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
 const full = (element: ReactNode) => <WithContent>{element}</WithContent>
@@ -82,6 +83,7 @@ export const routes = [
           { path: 'analytics', element: <Analytics /> },
           { path: 'analytics/scoring', element: <Scoring /> },
           { path: 'settings', element: <Settings /> },
+          { path: 'coach', element: <Coach /> },
           { path: 'sync/conflicts', element: <SyncConflicts /> },
           { path: 'lab', element: <Labs /> },
           { path: 'lab/:id', element: full(<Lab />) },

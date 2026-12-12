@@ -6,6 +6,7 @@ import { MemoryAdapter } from '@/domain/persistence/memory'
 import { MIGRATIONS, MigrationError, migrateSnapshot } from '@/domain/persistence/migrations'
 import { openDB } from 'idb'
 import { classifyAttempts } from '@/domain/scoring'
+import { buildEnvelope, readEnvelope } from '@/domain/sync/envelope'
 import golden from '../fixtures/exports/v1.json'
 import goldenV2 from '../fixtures/exports/v2.json'
 import goldenV3 from '../fixtures/exports/v3.json'
@@ -354,5 +355,60 @@ describe('upgrading a version 1 browser database', () => {
     expect(after.attempts).toHaveLength(2)
     expect(after.events).toEqual([{ id: 'e1', type: 'lesson-started', at: 5, lessonId: 'l' }])
     adapter.close()
+  })
+})
+
+describe('coach settings (Part 8.0, optional in data version 5)', () => {
+  const coach = {
+    preferredClient: 'claude' as const,
+    shareWithConnector: false,
+    consentAt: '2026-12-01T10:00:00.000Z',
+    specialization: 'java-backend',
+    background: 'Ten years of Java services.',
+  }
+
+  it('imports every older export, which has no coach settings, without inventing them', () => {
+    for (const file of [golden, goldenV2, goldenV3, goldenV4, goldenV5]) {
+      const { snapshot } = parseImport(JSON.stringify(file))
+      expect(snapshot.dataVersion).toBe(DATA_VERSION)
+      expect(snapshot.settings.coach).toBeUndefined()
+    }
+  })
+
+  it('keeps coach settings through an export and import round trip, still at data version 5', () => {
+    const base = parseImport(JSON.stringify(goldenV5)).snapshot
+    const withCoach: Snapshot = { ...base, settings: { ...base.settings, coach } }
+    const file = buildExport(withCoach, 'test', new Date('2026-12-08T00:00:00Z'))
+    expect(file.dataVersion).toBe(5)
+    const again = parseImport(JSON.stringify(file)).snapshot
+    expect(again.settings.coach).toEqual(coach)
+    expect(again).toEqual(withCoach)
+  })
+
+  it('keeps coach settings through the cloud sync envelope', () => {
+    const base = parseImport(JSON.stringify(goldenV5)).snapshot
+    const withCoach: Snapshot = { ...base, settings: { ...base.settings, coach } }
+    const read = readEnvelope(JSON.parse(JSON.stringify(buildEnvelope(withCoach, []))))
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(read.snapshot.settings.coach).toEqual(coach)
+  })
+
+  it('rejects a background longer than 1000 characters', () => {
+    const base = parseImport(JSON.stringify(goldenV5)).snapshot
+    const bad = { ...base, settings: { ...base.settings, coach: { background: 'x'.repeat(1001) } } }
+    expect(() => migrateSnapshot(bad)).toThrow(MigrationError)
+  })
+})
+
+describe('a coach context file (Part 8.0) is not a progress file', () => {
+  it('is rejected by the import with an error that says what it is', async () => {
+    const { buildCoachContext, coachContextToJson } = await import('@/domain/coach/context')
+    const { testContent } = await import('../helpers')
+    const snapshot = parseImport(JSON.stringify(goldenV5)).snapshot
+    const context = buildCoachContext({ snapshot, content: await testContent(), now: Date.parse('2026-12-08T00:00:00Z'), appVersion: 'test' })
+    expect(context.format).toBe('sba-coach-context')
+    const text = coachContextToJson(context)
+    expect(() => parseImport(text)).toThrow(ImportError)
+    expect(() => parseImport(text)).toThrow(/AI Coach summary, not a progress file/)
   })
 })

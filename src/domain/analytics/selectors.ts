@@ -3,6 +3,7 @@ import { CONFIDENCE_FACTOR, DAY_MS } from '@/domain/constants'
 import { DIFFICULTIES, MODULE_IDS, type Difficulty, type ModuleId } from '@/domain/content/schema'
 import { attemptScore, classifyAttempts, effectiveConfidence, isCorrect, type ClassifiedAttempt } from '@/domain/scoring'
 import type { Attempt, Confidence } from '@/domain/types'
+import { evidenceCorrect, isConfidentWrong } from '@/domain/concepts/evidence'
 
 export interface Tally {
   attempts: number
@@ -179,6 +180,53 @@ export function summarize(attempts: readonly Attempt[], now: number): AnalyticsS
     studyDays: days.length,
     currentStreakDays: streak,
   }
+}
+
+/** An item with independent confident mistakes, by the concept-evidence predicate (`isConfidentWrong`). */
+export interface ConfidentMistakeItem {
+  itemId: string
+  module: ModuleId
+  subtopic: string
+  /** Independent confident wrong answers on the item. */
+  count: number
+  lastAt: number
+  /** The latest independent answer on the item came later and is correct. */
+  resolvedSince: boolean
+}
+
+/**
+ * Items with confident mistakes, from independent attempts up to `now`. Unlike
+ * `AnalyticsSummary.misconceptions`, which counts every automatic answer, repeats within 18
+ * hours do not count, so a concept's `confidentWrong` is the sum over its items.
+ */
+export function confidentMistakesByItem(attempts: readonly Attempt[], now: number): ConfidentMistakeItem[] {
+  const items = new Map<string, ConfidentMistakeItem>()
+  const latest = new Map<string, Attempt>()
+  for (const { attempt, independent } of classifyAttempts(
+    attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
+  )) {
+    if (!independent) continue
+    latest.set(attempt.itemId, attempt)
+    if (!isConfidentWrong(attempt)) continue
+    const x = items.get(attempt.itemId)
+    if (x) {
+      x.count++
+      x.lastAt = Math.max(x.lastAt, attempt.answeredAt)
+    } else
+      items.set(attempt.itemId, {
+        itemId: attempt.itemId,
+        module: attempt.module,
+        subtopic: attempt.subtopic,
+        count: 1,
+        lastAt: attempt.answeredAt,
+        resolvedSince: false,
+      })
+  }
+  for (const x of items.values()) {
+    const last = latest.get(x.itemId)!
+    x.resolvedSince = last.answeredAt > x.lastAt && evidenceCorrect(last)
+  }
+  return [...items.values()]
 }
 
 export interface WeekPoint {

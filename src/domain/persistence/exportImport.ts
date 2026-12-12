@@ -39,6 +39,9 @@ export function parseImport(text: string): ImportPreview {
   } catch {
     throw new ImportError('The file is not valid JSON.')
   }
+  // A coach context (src/domain/coach) is a summary for an AI assistant, not a backup.
+  if (typeof json === 'object' && json !== null && (json as { format?: unknown }).format === 'sba-coach-context')
+    throw new ImportError('This is an AI Coach summary, not a progress file. It cannot be imported: choose a file made with Export progress.')
   const envelope = ExportFileSchema.safeParse(json)
   if (!envelope.success) throw new ImportError('This is not a Senior Backend Academy progress file.')
   let snapshot: Snapshot

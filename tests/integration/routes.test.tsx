@@ -8,8 +8,8 @@ describe('route smoke test', () => {
     await bootApp()
   })
 
-  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan, foundations and (Part 6) engineering projects and specializations', () => {
-    expect(NAV).toHaveLength(23)
+  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan, foundations (Part 6) engineering projects and specializations, and (Part 8) the AI coach export', () => {
+    expect(NAV).toHaveLength(24)
   })
 
   it('groups the navigation into the Academy, the Engineering Labs and Interview Prep, with unique routes and shortcuts', () => {

@@ -389,6 +389,16 @@ export const SettingsSchema = z.object({
       project: z.object({ projectId: z.string().min(1).max(80), minutes: z.number().int().min(5).max(480) }).optional(),
     })
     .optional(),
+  /** The external AI coach (Part 8.0). Optional, so data version 5 files without it stay valid. */
+  coach: z
+    .object({
+      preferredClient: z.enum(['claude', 'chatgpt', 'other', 'manual']).optional(),
+      shareWithConnector: z.boolean().optional(),
+      consentAt: z.string().max(40).optional(),
+      specialization: z.string().max(120).optional(),
+      background: z.string().max(1000).optional(),
+    })
+    .optional(),
 })
 
 export const SnapshotSchema = z.object({
