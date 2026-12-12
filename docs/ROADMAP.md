@@ -1,12 +1,14 @@
 # Roadmap
 
-Stable baseline: `v3.2.0` (Part 7.0 and Part 7D, 2026-12-12; tag at `e65c5e4`; `docs/PART7D_REPORT.md`).
-Earlier baselines: `v3.1.0` (Part 6.1), `v3.0.0` (Part 6), `v2.0.0` (Part 5.1) and `v1.0.0`.
+Stable baseline: `v3.3.0` (Part 7B, 2026-12-12; tag at `8244f6a`; `docs/PART7B_REPORT.md`).
+Earlier baselines: `v3.2.0` (Part 7.0 and Part 7D), `v3.1.0` (Part 6.1), `v3.0.0` (Part 6),
+`v2.0.0` (Part 5.1) and `v1.0.0`.
 
-The phases below were proposals recorded at the close of Part 6. Part 6.1 has since been
-specified and implemented (see its section). **The others are not authorised.** Each needs its
-own specification and an explicit decision before any work starts. Until then, the constraints
-of the current release stand:
+The phases below began as proposals recorded at the close of Part 6. The parts that have been
+authorised are marked in the table. After the `v3.3.0` release the owner set a new order
+("Owner decision: order after Part 7B" below): **only Parts 8.0 and 8.1 are authorised now.**
+Every other part needs its own specification and an explicit decision before any work starts.
+Until then, the constraints of the current release stand:
 
 - a static site on GitHub Pages
 - local-first operation, with all progress in the browser
@@ -18,13 +20,17 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 
 | Phase    | Title                                                                   | Status                                                                             |
 | -------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured                               |
+| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync configured by the owner, production acceptance pending (`docs/CLOUD_SYNC_SETUP.md`) |
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
-| Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
-| Part 7B  | Advanced Production Incident scenarios                                  | Delivered; pending owner acceptance (`docs/PART7B_REPORT.md`); release proposal `v3.3.0`, not tagged |
-| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7A  | Advanced System Design scenarios                                        | Postponed by the owner, not cancelled; proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
+| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
+| Part 8.0 | Coach Context and Curriculum Discovery                                  | Authorised; in progress                                                            |
+| Part 8.1 | External AI Coach and Academy MCP Server                                | Authorised; in progress                                                            |
+| Part 8.2 | Guided Learning Experience                                              | Planned; not authorised                                                            |
+| Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -41,12 +47,17 @@ backed up.
 
 **Released** as `v3.1.0` on 2026-12-11.
 
+**Production.** The owner has configured the production Supabase project, GitHub OAuth and the
+two repository variables. Only the owner's first GitHub sign-in and first upload have been
+verified, manually by the owner (`docs/CLOUD_SYNC_SETUP.md`).
+
 **Not yet done**
 
-- The production Supabase project and GitHub OAuth app are not configured
-  (`docs/CLOUD_SYNC_SETUP.md`), so the deployed site stays local-only.
-- Production sync must not be described as operational until the production acceptance
-  requirements in `docs/PART6_1_REPORT.md` pass.
+- The owner-operated production acceptance checklist in `docs/CLOUD_SYNC_SETUP.md`: sync across
+  devices in both directions, reconciliation on a second device, conflicts, isolation between
+  accounts, the Code Lab with sync on, and the remaining security checks.
+- Production sync must not be described as operational until that checklist and the production
+  acceptance requirements in `docs/PART6_1_REPORT.md` pass.
 - An independent security review is separate work.
 
 **Deferred by its specification.** Other providers (Google Drive, Firebase), end-to-end
@@ -101,7 +112,7 @@ These decisions were taken in the specification that authorized Parts 7.0 and 7D
 
 4. **Catalogue consolidation.** Only overlapping competencies that describe the same observable capability are merged. Retired ids are kept in a crosswalk. The application's concept registry is not changed for this.
 5. **Remaining inspection.** The previously unread resources, the two possibly understated system-design competencies and the 60 fallback mappings are inspected in Part 7.0. The unreviewed final corrections are re-reviewed there too. This is not a repeat of the whole audit.
-6. **Production cloud sync.** It remains independent of Part 7. Production stays local-only, with no Supabase provisioning or GitHub OAuth configuration. The snapshot format and its 5 MiB limit are unchanged.
+6. **Production cloud sync.** It remains independent of Part 7. Production stays local-only, with no Supabase provisioning or GitHub OAuth configuration. The snapshot format and its 5 MiB limit are unchanged. (Since then the owner has configured production sync; see the Part 6.1 section.)
 
 ## Part 7.0 — Audit closure and shared prerequisites
 
@@ -145,7 +156,23 @@ Plan: `docs/PART7_0_PLAN.md`.
 4. **Audit limitations.** The 80 sampled competencies do not block Part 7D. Before Parts 7B, 7A and 7C, the resources behind their competencies and gaps are inspected in full; the whole audit is not repeated.
 5. **Part 7D** proceeds with P7D.1 to P7D.9. Parts 7B, 7A and 7C are not started. `v3.2.0` is not tagged without owner approval.
 
+## Owner decision: order after Part 7B
+
+After the `v3.3.0` release the owner set this order:
+
+1. Part 8.0, Coach Context and Curriculum Discovery: authorised, in progress.
+2. Part 8.1, External AI Coach and Academy MCP Server: authorised, in progress.
+3. Part 8.2, Guided Learning Experience: planned.
+4. Part 8.3, AI-assisted Study Plans: planned.
+5. Part 7A, Advanced System Designs: postponed.
+6. Part 7C, Staff Engineering Lab: postponed.
+
+Parts 7A and 7C are postponed, not cancelled. Only Parts 8.0 and 8.1 are authorised now; the
+others each need a separate decision.
+
 ## Part 7A — Advanced System Design scenarios
+
+**Status.** Postponed by owner decision, not cancelled. It comes after Parts 8.0 to 8.3.
 
 New and deeper design scenarios beyond the 16 current ones, using the System Design Studio
 contract. It is related to the backlog item to enrich the 12 scenarios that are not yet
@@ -155,17 +182,21 @@ enriched.
 
 **Purpose.** Deeper incidents and an incident-leadership layer, using the Incident Lab contract.
 
-**Status.** Delivered in packages P7B.0 to P7B.7 (`docs/PART7B_PLAN.md`) and pending owner
-acceptance. The report is `docs/PART7B_REPORT.md`. It covers:
+**Status.** Delivered in packages P7B.0 to P7B.7 (`docs/PART7B_PLAN.md`), accepted by the
+owner and released as `v3.3.0`. The report is `docs/PART7B_REPORT.md`. It covers:
 
 - the six basic incidents, now enriched;
 - six new incidents, so the catalogue has 16 incidents and all are enriched;
 - an optional, self-assessed leadership rehearsal on five incidents, which is never scored;
 - the prerequisite teaching: 6 lessons, 15 questions, 3 registry concepts and 1 Code Lab exercise.
 
-**Release proposal.** `v3.3.0`, a compatible minor release. It is **not tagged**: tagging needs
-separate owner approval. The app still reports 3.2.0, and the version bump belongs to the release
-step after approval.
+**Released** as `v3.3.0`, a compatible minor release:
+
+- release commit `8244f6a`, which sets the version to 3.3.0;
+- annotated tag `v3.3.0` at `8244f6a`, and its GitHub release
+  https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.3.0;
+- CI run 48993443943 on `main`: check, cloud, projects and deploy succeeded;
+- Settings on the deployed site shows "Version 3.3.0", checked in Edge.
 
 **Not done.**
 
@@ -177,6 +208,8 @@ step after approval.
 These are in `docs/BACKLOG.md`.
 
 ## Part 7C — Staff Engineering and Technical Leadership Lab
+
+**Status.** Postponed by owner decision, not cancelled. It comes after Part 7A.
 
 **Purpose.** Practice for Staff-level work that the Staff engineering extension today covers
 only through questions and project reviews: strategy, written decisions, influence, risk and

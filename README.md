@@ -456,9 +456,10 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - Some track topics are practised only through questions, without a lesson; the tracks
     say which. The specialization review fixes were not re-reviewed.
 - **Platform:**
-  - Sync between devices needs the owner's Supabase setup (docs/CLOUD_SYNC_SETUP.md). As of
-    Part 6.1 the production site is not configured, so it remains local-only: use export
-    and import. A cloud snapshot is limited to 5 MiB, which is reached at about 6,500
+  - Sync between devices needs the owner's Supabase setup (docs/CLOUD_SYNC_SETUP.md). The
+    owner has configured it for the production site, but only the first sign-in and upload
+    have been verified; sync between devices has not, so keep using export and import. A
+    cloud snapshot is limited to 5 MiB, which is reached at about 6,500
     answers. Beyond it, progress stays on the device and the learner is told. There is no
     realtime sync and no end-to-end encryption.
   - The site can be installed and works offline once a service worker has stored it

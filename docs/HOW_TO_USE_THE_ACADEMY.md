@@ -262,10 +262,11 @@ device, starts from nothing unless you import an export.
   downloads a `.json` file (the page shows "Last export"). "Import progress..." opens a preview and
   offers **Merge** (keep what is here, add what is new) or **Replace** (discard this browser's
   progress first). Export before replacing, and export regularly: that file is your backup.
-- **Cloud sync (not available on the deployed site).** The Settings page has a "Cloud sync" card,
-  and on the deployed site it reads "Not available on this site." The deployed site is local-only.
-  Sync works only if the site owner has set up their own backend (`docs/CLOUD_SYNC_SETUP.md`); the
-  owner has not done so for this deployment. Until then, move progress between devices by
+- **Cloud sync (configured on the deployed site, not yet fully verified).** The Settings page has
+  a "Cloud sync" card. Sync works only if the site owner has set up their own backend
+  (`docs/CLOUD_SYNC_SETUP.md`). The owner has done so for this deployment, but so far only the
+  owner's first sign-in and upload have been verified; sync between devices has not. Until the
+  owner's acceptance checks pass, keep exporting regularly, and move progress between devices by
   exporting on one and importing on the other.
 
 ---

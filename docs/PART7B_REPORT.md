@@ -468,7 +468,7 @@ The checks run on this report's documentation changes are listed under "Checks o
 
 - **Unchanged.** The cloud snapshot format, its 5 MiB limit and the persistence schema (`DATA_VERSION`).
 - **Tests.** The `leadership` key travels inside the existing session state; the tests listed under "Persistence and export" cover its paths. `test:cloud` (14 of 14) and `test:db` (58 of 58) pass against the local stack.
-- **Production.** No Supabase resource was provisioned and no GitHub OAuth was configured; production sync is still not configured.
+- **Production.** No Supabase resource was provisioned and no GitHub OAuth was configured; production sync is still not configured. (The owner has since configured it; see "Release".)
 
 ### Performance
 
@@ -553,7 +553,27 @@ Part 7A is not started, and nothing below implements it. The prerequisite gaps t
 
 Part 7A still needs an approved specification. Owner decision 4 also applies to it: the resources behind 7A's competencies and gaps must be inspected in full before work starts. Nothing in Part 7B blocks 7A.
 
-## Release proposal
+## Release
+
+The owner accepted Part 7B at `46ebfa8` and approved `v3.3.0`.
+
+- **Release commit:** `8244f6a`, which sets the version to 3.3.0. The local checks were rerun on it:
+  - `npm run check`: 1685 of 1685 tests;
+  - Code Lab exercises: 18 SQL and 24 Python, 0 failures;
+  - snippets: 83 of 83;
+  - the content report, the project archives and the competency audit: clean;
+  - `npm run content:projects -- --run`: all six project suites ran with JDK 21 (Temurin 21.0.5), including their incorrect implementations, with 0 problems;
+  - Playwright: 93 passed and 6 skipped.
+- **CI on `main`:** run 48993443943. Check, cloud, projects and deploy succeeded.
+- **Tag:** annotated `v3.3.0` at `8244f6a`, titled "v3.3.0 — Production incident lab".
+- **GitHub release:** https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.3.0. The notes list the main limitations and refer to this report for the full record.
+- **Live check:** Settings on the deployed site shows "Version 3.3.0", checked with Edge.
+
+The release does not resolve any limitation listed in this report.
+
+One carried-over limitation has changed since this report was written: the owner has configured production cloud sync. Only the owner's GitHub sign-in and first upload were verified, manually by the owner; the production acceptance checklist in `docs/CLOUD_SYNC_SETUP.md` is still pending. The limitation is kept below as it was written.
+
+## Release proposal (as made before approval)
 
 The proposal is `v3.3.0`, a compatible minor release. It contains Part 7B, at the commit that carries this report once its CI and deploy succeed.
 
@@ -582,7 +602,7 @@ The proposal is `v3.3.0`, a compatible minor release. It contains Part 7B, at th
 - **Intermittent tests.** Three load-related intermittent failures were seen and not reproduced. The Part 7D exercise-test timeout is still unresolved.
 - **Carried over from Part 7D:**
   - the ports-and-adapters stage is deferred;
-  - production cloud sync is not configured;
+  - production cloud sync is not configured (since configured by the owner, with production acceptance pending; see "Release");
   - the slow-network first-content delay is a backlog item, now 17.2 s on emulated slow mobile.
 - **Single measurement machine.** Performance is measured on one desktop with emulated throttling.
 - **Unbounded runs.** The number of incident runs is unbounded, so the per-run leadership budget does not bound a learner's total data.
