@@ -15,12 +15,12 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 80 |
+| confirmed | 79 |
 | in-progress | 0 |
 | partially-addressed | 13 |
 | addressed | 21 |
 | withdrawn | 0 |
-| deferred | 1 |
+| deferred | 2 |
 | awaiting-verification | 0 |
 
 | Implemented in | Gaps |
@@ -506,7 +506,7 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:arch-styles-001`, `question:arch-styles-010`, `question:arch-principles-006`, `question:patterns-applied-007`, `question:patterns-applied-002`, `lesson:programming-object-oriented-design`, `primer:architecture-ddd/styles-evolution` (confidence: inspected)
 - **Why this priority:** Important Senior competency whose positive skill (structuring) is only recognised; the critique side is well assessed.
 - **Intervention:** add-transfer-question, add-code-exercise. Add one open question that structures a service with ports and adapters from requirements, and a Python exercise whose tests fail when the core imports an adapter.
-- **Status:** confirmed
+- **Status:** deferred. Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part.
 - **Phase:** proposed in 7D
 - **Done when:** Open rubric requires dependency direction, port ownership, mapping and transaction placement; exercise negatives include a core importing infrastructure.
 - **Verification:** Rubric review and exercise tests against reference and incorrect implementations. Authoring complexity: medium.

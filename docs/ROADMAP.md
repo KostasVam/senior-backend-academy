@@ -7,6 +7,7 @@ The phases below were proposals recorded at the close of Part 6. Part 6.1 has si
 specified and implemented (see its section). **The others are not authorised.** Each needs its
 own specification and an explicit decision before any work starts. Until then, the constraints
 of the current release stand:
+
 - a static site on GitHub Pages
 - local-first operation, with all progress in the browser
 - no backend or accounts beyond Part 6.1's optional cloud sync; no tracking or paid services
@@ -15,15 +16,15 @@ of the current release stand:
 
 Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 
-| Phase    | Title                                                                  | Status   |
-| -------- | ---------------------------------------------------------------------- | -------- |
-| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured |
-| Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); awaiting the owner's review |
-| Part 7.0 | Audit closure and shared prerequisites                                  | In progress (`docs/PART7_0_PLAN.md`) |
-| Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification |
-| Part 7B  | Advanced Production Incident scenarios                                  | Proposed (`docs/PART7B_PROPOSAL.md`); needs an approved specification |
-| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification |
-| Part 7D  | Advanced Performance, Reliability and Architecture                      | Authorized; starts after Part 7.0 (`docs/PART7D_PLAN.md`) |
+| Phase    | Title                                                                   | Status                                                                             |
+| -------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured                               |
+| Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
+| Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
+| Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7B  | Advanced Production Incident scenarios                                  | Proposed (`docs/PART7B_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7D  | Advanced Performance, Reliability and Architecture                      | Completed; awaiting owner acceptance (`docs/PART7D_REPORT.md`)                     |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -32,6 +33,7 @@ backed up.
 
 **Status.** Specified by the owner and implemented in packages P6.1.0 to P6.1.10
 (`docs/PART6_1_PLAN.md`, `docs/PART6_1_REPORT.md`):
+
 - optional GitHub sign-in through Supabase, with local profiles per account;
 - a deterministic three-way merge with tombstones, and compare-and-swap with epochs;
 - bounded cloud backups, restore, reset and deletion;
@@ -40,6 +42,7 @@ backed up.
 **Released** as `v3.1.0` on 2026-12-11.
 
 **Not yet done**
+
 - The production Supabase project and GitHub OAuth app are not configured
   (`docs/CLOUD_SYNC_SETUP.md`), so the deployed site stays local-only.
 - Production sync must not be described as operational until the production acceptance
@@ -59,12 +62,14 @@ thin or only tested, never taught.
 describes coverage; it does not certify anyone.
 
 **Outcome.** Done against `v3.1.0` content. The outputs are:
+
 - 165 competencies in 18 families;
 - 1,584 mappings and 112 gaps with priorities and phases;
 - four Part 7 proposals and a daily-use guide;
 - an independent model review, whose findings were corrected.
 
 See `docs/PART6_2_REPORT.md`. The reassessed content targets replace the planning figures below:
+
 - up to 22 designs;
 - a verified 13 to 16 incidents, with 19 as a ceiling;
 - at most 2 visualizers;
@@ -79,13 +84,13 @@ These decisions were taken in the specification that authorized Parts 7.0 and 7D
 1. **Order.** The parts run in this order: 7.0 (audit closure and shared prerequisites), 7D, 7B, 7A, 7C. The order follows educational dependencies (`docs/PART7_DEPENDENCIES.md`). Parts 7B, 7A and 7C each need a separate specification.
 2. **Targets.** These are planning boundaries, not quotas. Existing resources are enriched first.
 
-   | Resource | Target |
-   | --- | --- |
-   | System designs in total | Up to 22 |
-   | Verified incidents | 13 to 16, with 19 as a possible future ceiling |
-   | Additional visualizers during Part 7 | At most two |
-   | Additional standalone projects | At most one, conditional |
-   | Staff Lab cases in its first release | Six |
+   | Resource                             | Target                                         |
+   | ------------------------------------ | ---------------------------------------------- |
+   | System designs in total              | Up to 22                                       |
+   | Verified incidents                   | 13 to 16, with 19 as a possible future ceiling |
+   | Additional visualizers during Part 7 | At most two                                    |
+   | Additional standalone projects       | At most one, conditional                       |
+   | Staff Lab cases in its first release | Six                                            |
 
 3. **Staff Lab drafts.** Written drafts will be stored as learner data when Part 7C is authorized. They need:
    - local persistence, export, import, optional cloud sync and explicit deletion;
@@ -93,6 +98,7 @@ These decisions were taken in the specification that authorized Parts 7.0 and 7D
    - plain text or safely rendered Markdown.
 
    The 5 MiB cloud snapshot limit stays in force. The Staff Lab must account for its effect on snapshot size and must never silently truncate drafts or history. Nothing of this is built before Part 7C: no workspace, draft schema, migration or cloud-format change.
+
 4. **Catalogue consolidation.** Only overlapping competencies that describe the same observable capability are merged. Retired ids are kept in a crosswalk. The application's concept registry is not changed for this.
 5. **Remaining inspection.** The previously unread resources, the two possibly understated system-design competencies and the 60 fallback mappings are inspected in Part 7.0. The unreviewed final corrections are re-reviewed there too. This is not a repeat of the whole audit.
 6. **Production cloud sync.** It remains independent of Part 7. Production stays local-only, with no Supabase provisioning or GitHub OAuth configuration. The snapshot format and its 5 MiB limit are unchanged.
@@ -100,6 +106,7 @@ These decisions were taken in the specification that authorized Parts 7.0 and 7D
 ## Part 7.0 — Audit closure and shared prerequisites
 
 **Purpose.** Finish the remaining audit inspection and consolidate the overlapping competencies. Then teach the eight prerequisites that several later parts need, each once:
+
 - online schema migration;
 - database failover;
 - OAuth and OpenID Connect;
@@ -127,12 +134,14 @@ Plan: `docs/PART7_0_PLAN.md`.
    - design-pattern vocabulary.
 
    Only prerequisites that Part 7D directly needs are addressed in 7D; the rest goes to the prioritized backlog.
+
 3. **CI cost.** A 33-minute project verification is acceptable when project artifacts change. A bounded optimization is allowed:
    - verify only the affected projects for project-specific changes;
    - verify all projects when shared tooling, dependencies or verification infrastructure change, and for stable releases;
    - avoid redundant container start-up only where test isolation stays guaranteed.
 
    Real PostgreSQL, Kafka and Redis tests are kept.
+
 4. **Audit limitations.** The 80 sampled competencies do not block Part 7D. Before Parts 7B, 7A and 7C, the resources behind their competencies and gaps are inspected in full; the whole audit is not repeated.
 5. **Part 7D** proceeds with P7D.1 to P7D.9. Parts 7B, 7A and 7C are not started. `v3.2.0` is not tagged without owner approval.
 

@@ -61,7 +61,7 @@ It includes:
 - **Lessons:** step-by-step lessons on connected concepts: explanations at up to four
   depths, diagrams, worked examples and guided practice, then recall, application and
   transfer on your own. Steps your answers already cover are marked optional, and any
-  step can be skipped; reading and skipping never count as evidence. There are 43 lessons,
+  step can be skipped; reading and skipping never count as evidence. There are 67 lessons,
   from hash tables and JVM memory to circuit breakers, thread pools and hot partitions. Each
   records how it was reviewed: all were written or reviewed by models, and none has had a
   human review.
@@ -120,14 +120,14 @@ It includes:
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.
-- **Concept Explorer:** 174 registry concepts, each with views from refresher to interview,
+- **Concept Explorer:** 190 registry concepts, each with views from refresher to interview,
   a connections view with a text outline, a glossary, faceted search, 14 comparison pages
   (for example TCP and UDP) and 10 knowledge paths that cross domains, such as "from a DNS
   lookup to a resilient remote call". A path page says where to start or continue.
-- **Interactive visualizers:** 12 step-by-step simulations (Kafka consumer groups and
+- **Interactive visualizers:** 14 step-by-step simulations (Kafka consumer groups and
   delivery semantics, PostgreSQL isolation and deadlocks, Java thread interleaving, the
   transactional outbox, floating point, hash tables, search trees, process memory, graph
-  traversal, the request lifecycle). Each asks for a prediction before showing the outcome,
+  traversal, the request lifecycle, consistent hashing, thread-pool saturation). Each asks for a prediction before showing the outcome,
   explains every step, and states what it models and simplifies. Five were compared with
   running systems (`experiments/`); a simulation is not the real system.
 - **System Design Lab and Studio:** scenarios with 15 sections each, a visual architecture

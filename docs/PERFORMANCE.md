@@ -117,6 +117,16 @@ Measured on 2026-12-11 with the same method (`docs/perf/part6-local.md`, `part6-
 - **Offline storage.** The precache is 406 files, 4.09 MiB with gzip. Project archives
   (317 KiB) are not precached.
 
+## Part 7D
+
+Measured on 2026-12-12 with the same method (`docs/perf/part7d-local.md`):
+
+- **Start-up.** 590 KiB of compressed JavaScript before the dashboard is usable, against 557 KiB
+  at Part 6.1, with 101 requests. Desktop timings are within run-to-run variation; under slow
+  mobile conditions the dashboard is usable at 6.5 s instead of 6.4 s.
+- **Background content.** Under slow mobile conditions, an item opened in the first seconds waits
+  16.2 s instead of 14.4 s, because there is more content to load.
+
 ## Offline storage and start-up
 
 Start-up and offline storage are separate downloads. Start-up needs about 548 KiB of

@@ -3,6 +3,10 @@
 **Status: proposal only.** Nothing here is implemented. Part 7D starts only after the owner approves
 a separate implementation specification.
 
+**Delivered (Part 7D, 2026-12-12).** Part 7D was implemented as `docs/PART7D_PLAN.md` and is awaiting
+owner acceptance. See `docs/PART7D_REPORT.md` for the outcome and the package table in the plan for the
+status of each package. The text below is the original proposal and is unchanged.
+
 Evidence:
 
 - `docs/SENIOR_STAFF_COVERAGE.md`

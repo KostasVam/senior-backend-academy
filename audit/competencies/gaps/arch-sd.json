@@ -95,12 +95,13 @@
     ],
     "proposal": "Add one open question that structures a service with ports and adapters from requirements, and a Python exercise whose tests fail when the core imports an adapter.",
     "phase": "7D",
-    "status": "confirmed",
+    "status": "deferred",
     "dependsOn": [],
     "acceptance": "Open rubric requires dependency direction, port ownership, mapping and transaction placement; exercise negatives include a core importing infrastructure.",
     "verification": "Rubric review and exercise tests against reference and incorrect implementations.",
     "complexity": "medium",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part."
   },
   {
     "id": "GAP-ARCH-ADR-WRITING",
