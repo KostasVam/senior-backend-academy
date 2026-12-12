@@ -4,6 +4,7 @@
  *   npm run content:projects                    check every project's files, archives and verification record
  *   npm run content:projects -- --run           build and test them for real, then write projects/<id>/verification.json
  *   npm run content:projects -- --run --only lru-cache
+ *   npm run content:projects -- --run --only rest-api,ferry-reservation   (several; CI passes the affected ones)
  *
  * The check (no arguments) needs no toolchain. It fails when a template has a forbidden file,
  * a secret or a personal path; when an archive is over budget or has an unsafe entry; when a
@@ -24,6 +25,7 @@ import { release, tmpdir, type as osType } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
+import { parseOnly } from '../build/affected.ts'
 import { fingerprint, LIMITS, readTemplate, type ArtifactFile } from '../build/archive.ts'
 import {
   assemble,
@@ -40,8 +42,7 @@ interface Spec extends ProjectSpec {
 
 const args = process.argv.slice(2)
 const run = args.includes('--run')
-const onlyIndex = args.indexOf('--only')
-const only = onlyIndex >= 0 ? args[onlyIndex + 1] : undefined
+const only = parseOnly(args)
 const root = fileURLToPath(new URL('..', import.meta.url))
 
 async function loadSpecs(): Promise<Spec[]> {
@@ -316,7 +317,15 @@ function check(
 
 // --- main --------------------------------------------------------------------------------
 
-const specs = (await loadSpecs()).filter((s) => !only || s.id === only)
+const allSpecs = await loadSpecs()
+if (only) {
+  const unknown = only.filter((id) => !allSpecs.some((s) => s.id === id))
+  if (unknown.length || only.length === 0) {
+    console.error(`--only: ${unknown.length ? `no project ${unknown.join(', ')}` : 'no project id given'}`)
+    process.exit(1)
+  }
+}
+const specs = allSpecs.filter((s) => !only || only.includes(s.id))
 let failures = 0
 let total = 0
 for (const spec of specs) {

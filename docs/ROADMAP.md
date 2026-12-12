@@ -111,6 +111,31 @@ These decisions were taken in the specification that authorized Parts 7.0 and 7D
 
 Plan: `docs/PART7_0_PLAN.md`.
 
+**Status.** Accepted by the owner on 2026-12-12 (`docs/PART7_0_REPORT.md`).
+
+## Owner decisions at the Part 7.0 acceptance (2026-12-12)
+
+1. **Intermittent test failures.**
+   - The intermittent failures in `tests/integration/cloudSync.test.tsx` and in the Firefox Code Lab isolation test are investigated before the final Part 7D release.
+   - The investigation distinguishes timing-dependent tests, test-environment instability, race conditions, synchronization defects and isolation defects.
+   - It reproduces them under full-suite conditions.
+   - Raising timeouts, unconditional retries or removing assertions are not acceptable fixes.
+   - A confirmed synchronization or isolation defect blocks the release.
+2. **Three new competency gaps.** They are added to the audit after inspecting existing resources:
+   - Git and version-control fundamentals;
+   - core Java fundamentals;
+   - design-pattern vocabulary.
+
+   Only prerequisites that Part 7D directly needs are addressed in 7D; the rest goes to the prioritized backlog.
+3. **CI cost.** A 33-minute project verification is acceptable when project artifacts change. A bounded optimization is allowed:
+   - verify only the affected projects for project-specific changes;
+   - verify all projects when shared tooling, dependencies or verification infrastructure change, and for stable releases;
+   - avoid redundant container start-up only where test isolation stays guaranteed.
+
+   Real PostgreSQL, Kafka and Redis tests are kept.
+4. **Audit limitations.** The 80 sampled competencies do not block Part 7D. Before Parts 7B, 7A and 7C, the resources behind their competencies and gaps are inspected in full; the whole audit is not repeated.
+5. **Part 7D** proceeds with P7D.1 to P7D.9. Parts 7B, 7A and 7C are not started. `v3.2.0` is not tagged without owner approval.
+
 ## Part 7A — Advanced System Design scenarios
 
 New and deeper design scenarios beyond the 16 current ones, using the System Design Studio

@@ -8,6 +8,8 @@ name: CI
 on:
   push:
     branches: [main]
+    # Release tags: every project artifact is re-verified (docs/CI.md). Nothing is deployed.
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -88,34 +90,63 @@ jobs:
           path: dist
 
   # Re-executes the project artifacts (builds, acceptance suites, known incorrect
-  # implementations) on Ubuntu when a project or the artifact tooling changed, and on manual
-  # runs. Other pushes skip the run; the check job still compares every verification record
-  # with the files.
+  # implementations) on Ubuntu. Which ones (docs/CI.md, build/affected.ts): every project on a
+  # release tag, on a manual run, when the base of the change is unknown, or when shared artifact
+  # tooling, the workflow or the dependencies changed; otherwise only the projects whose files or
+  # specification changed, and none when no project is affected. The check job still compares
+  # every project's verification record with its files on every run.
   projects:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read # to find the last successful CI run on main
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - id: changed
-        name: Did a project or the artifact tooling change?
-        env:
-          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if git diff --name-only "$BEFORE" HEAD | grep -E '^(projects/|src/content/projects/|src/domain/content/project\.ts|build/(archive|projects)\.ts|scripts/projects\.ts)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v5
-        if: steps.changed.outputs.run == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
+      - id: changed
+        name: Which projects must be verified?
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # The base of the diff. A pull request: its base. A push to main: the commit of the last
+          # successful CI run on main (its projects job verified everything up to that commit), so
+          # pushes whose runs were cancelled or failed are included. Anything else, or a base that
+          # cannot be found or is not an ancestor of HEAD: every project.
+          BASE=""
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE="$PR_BASE"
+          elif [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
+            if gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=100" --jq '.workflow_runs' > "$RUNNER_TEMP/runs.json"; then
+              BASE="$(node scripts/affected-projects.ts --last-verified "$RUNNER_TEMP/runs.json" main)" || BASE=""
+            else
+              echo "could not list the CI runs on main"
+            fi
+          fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$BASE" HEAD; then
+            echo "every project: $EVENT on $REF, no usable base (${BASE:-none})"
+            selection=all
+          else
+            echo "changes since $BASE"
+            git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed-paths.txt"
+            selection="$(node scripts/affected-projects.ts "$RUNNER_TEMP/changed-paths.txt")"
+          fi
+          if [ "$selection" = "all" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "only=" >> "$GITHUB_OUTPUT"
+          elif [ -n "$selection" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "only=$selection" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@v5
         if: steps.changed.outputs.run == 'true'
         with:
@@ -128,11 +159,17 @@ jobs:
           python-version: '3.11'
       - if: steps.changed.outputs.run == 'true'
         run: npm ci
-      - name: Build and test every project artifact (writes fresh records, not committed)
+      - name: Build and test the selected project artifacts (writes fresh records, not committed)
         if: steps.changed.outputs.run == 'true'
-        run: npm run content:projects -- --run
+        run: |
+          if [ -n "$ONLY" ]; then
+            npm run content:projects -- --run --only "$ONLY"
+          else
+            npm run content:projects -- --run
+          fi
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
+          ONLY: ${{ steps.changed.outputs.only }}
 
   # Part 6.1: the cloud sync schema and API against a local Supabase stack started here, with
   # synthetic users. It never contacts a real Supabase project and needs no secret.
