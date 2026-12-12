@@ -559,27 +559,34 @@ describe('authorization (P8.1.1)', () => {
       .setProtectedHeader({ alg: 'HS256', kid: 'k1' })
       .setExpirationTime('1h')
       .sign(new TextEncoder().encode('a-shared-secret-of-at-least-32-bytes!!'))
-    const cases: [string, string][] = [
-      ['wrong issuer', await token({ iss: 'https://evil.example/auth/v1' })],
-      ['default audience only', await token({ aud: 'authenticated' })],
-      ['another resource', await token({ aud: 'https://evil.example/mcp' })],
-      ['expired', await token({}, { expiresIn: -10 })],
-      ['signed by another key', await token({}, { key: other.privateKey })],
-      ['tampered payload', `${h}.${tamperedPayload}.${s}`],
-      ['tampered signature', `${h}.${p}.${s.slice(0, -4)}AAAA`],
-      ['HS256', hs256],
-      ['role anon', await token({ role: 'anon' })],
-      ['service role', await token({ role: 'service_role' })],
-      ['anonymous user', await token({ is_anonymous: true })],
-      ['first-party session (no client_id)', await token({ client_id: undefined })],
-      ['empty client_id', await token({ client_id: '' })],
-      ['no subject', await token({ sub: undefined })],
-      ['malformed', 'not-a-jwt'],
+    // The third value is the fixed reason code the function logs (never a claim value).
+    const cases: [string, string, string][] = [
+      ['wrong issuer', await token({ iss: 'https://evil.example/auth/v1' }), 'iss-mismatch'],
+      ['default audience only', await token({ aud: 'authenticated' }), 'aud-authenticated-with-client-id'],
+      [
+        'default audience, no client_id',
+        await token({ aud: 'authenticated', client_id: undefined }),
+        'aud-authenticated-no-client-id',
+      ],
+      ['another resource', await token({ aud: 'https://evil.example/mcp' }), 'aud-mismatch'],
+      ['expired', await token({}, { expiresIn: -10 }), 'expired'],
+      ['signed by another key', await token({}, { key: other.privateKey }), 'bad-signature'],
+      ['tampered payload', `${h}.${tamperedPayload}.${s}`, 'bad-signature'],
+      ['tampered signature', `${h}.${p}.${s.slice(0, -4)}AAAA`, 'bad-signature'],
+      ['HS256', hs256, 'alg-not-allowed'],
+      ['role anon', await token({ role: 'anon' }), 'role'],
+      ['service role', await token({ role: 'service_role' }), 'role'],
+      ['anonymous user', await token({ is_anonymous: true }), 'anonymous'],
+      ['first-party session (no client_id)', await token({ client_id: undefined }), 'no-client-id'],
+      ['empty client_id', await token({ client_id: '' }), 'no-client-id'],
+      ['no subject', await token({ sub: undefined }), 'verify-failed'],
+      ['malformed', 'not-a-jwt', 'malformed-token'],
     ]
-    for (const [what, t] of cases) {
+    for (const [what, t, reason] of cases) {
       const r = await authorize(bearer(t), config, verify)
       expect(r.ok, what).toBe(false)
       if (!r.ok) {
+        expect(r.reason, what).toBe(reason)
         expect(r.response.status, what).toBe(401)
         expect(r.response.headers.get('www-authenticate'), what).toMatch(/^Bearer error="invalid_token"/)
       }
@@ -600,6 +607,21 @@ describe('authorization (P8.1.1)', () => {
         expect(await r.response.json(), what).toMatchObject({ error: { code } })
       }
     }
+  })
+
+  it('tells the operator log only a fixed reason code, and nothing for a request without a token', async () => {
+    const reasons: string[] = []
+    const app = createApp({
+      auth: config,
+      verify,
+      mcp: async () => new Response('{}'),
+      checkOrigin: () => undefined,
+      onRefused: (r) => reasons.push(r),
+    })
+    expect((await app(new Request(RESOURCE, { method: 'POST', body: '{}' }))).status).toBe(401)
+    expect((await app(bearer(await token({ aud: 'authenticated' }))))).toHaveProperty('status', 401)
+    expect((await app(bearer(await token({ sub: 'cccccccc-0000-4000-8000-000000000003' }))))).toHaveProperty('status', 403)
+    expect(reasons).toEqual(['aud-authenticated-with-client-id', 'user-not-allowed'])
   })
 
   it('checks the claims itself even when a verifier lets everything through', async () => {
@@ -705,7 +727,7 @@ describe('logging', () => {
         expect(call, `${file}: ${call}`).not.toMatch(/message|body|header|text|String\(|JSON|\.\.\.|args|request/i)
       // Every logged value is a fixed string or an error name.
       for (const call of calls)
-        expect(call, `${file}: ${call}`).toMatch(/^console\.\w+\('academy-mcp: [a-z-]+'(, error\.name)?\)$/)
+        expect(call, `${file}: ${call}`).toMatch(/^console\.\w+\('academy-mcp: [a-z-]+'(, error\.name|, reason)?\)$/)
     }
   })
 })

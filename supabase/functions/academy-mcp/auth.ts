@@ -159,50 +159,122 @@ function audiences(payload: Record<string, unknown>): string[] {
 }
 
 /**
- * Authorizes one request. Returns the identity, or the 401/403 response to send. Never throws and
- * never logs; the reason is a fixed code.
+ * Why a request was refused: a fixed code, safe to log. It never carries the token, a claim value,
+ * an e-mail address or a user id; the `aud-*` codes say only whether `aud` was the default
+ * `authenticated` and whether a `client_id` was present, which is what an operator needs to tell a
+ * token hook that did not run from a token that is not for this resource.
+ */
+export type RefusalReason =
+  | 'missing-token'
+  | 'malformed-token'
+  | 'expired'
+  | 'bad-signature'
+  | 'unknown-key'
+  | 'alg-not-allowed'
+  | 'iss-mismatch'
+  | 'aud-authenticated-with-client-id'
+  | 'aud-authenticated-no-client-id'
+  | 'aud-mismatch'
+  | 'role'
+  | 'anonymous'
+  | 'bad-sub'
+  | 'no-client-id'
+  | 'client-not-allowed'
+  | 'user-not-allowed'
+  | 'verify-failed'
+
+function hasClientId(payload: Record<string, unknown>): boolean {
+  return typeof payload.client_id === 'string' && payload.client_id !== ''
+}
+
+function audienceReason(payload: unknown): RefusalReason {
+  if (!payload || typeof payload !== 'object') return 'aud-mismatch'
+  const p = payload as Record<string, unknown>
+  if (!audiences(p).includes('authenticated')) return 'aud-mismatch'
+  return hasClientId(p) ? 'aud-authenticated-with-client-id' : 'aud-authenticated-no-client-id'
+}
+
+/**
+ * The reason for a verifier error. `jose` checks the signature before the claims, so the payload a
+ * claim error carries is signed; it is used only to choose the code, never for a decision.
+ */
+export function verifyErrorReason(error: unknown): RefusalReason {
+  const e = (error ?? {}) as { code?: unknown; claim?: unknown; payload?: unknown }
+  switch (e.code) {
+    case 'ERR_JWT_EXPIRED':
+      return 'expired'
+    case 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED':
+      return 'bad-signature'
+    case 'ERR_JWKS_NO_MATCHING_KEY':
+      return 'unknown-key'
+    case 'ERR_JOSE_ALG_NOT_ALLOWED':
+      return 'alg-not-allowed'
+    case 'ERR_JWT_CLAIM_VALIDATION_FAILED':
+      if (e.claim === 'iss') return 'iss-mismatch'
+      if (e.claim === 'aud') return audienceReason(e.payload)
+      return 'verify-failed'
+    default:
+      return 'verify-failed'
+  }
+}
+
+type Refused = { ok: false; response: Response; reason: RefusalReason }
+
+/**
+ * Authorizes one request. Returns the identity, or the 401/403 response to send with a fixed
+ * reason code (RefusalReason) for the operator's log. Never throws and never logs itself.
  */
 export async function authorize(
   request: Request,
   config: AuthConfig,
   verify: TokenVerifier,
   now: () => number = Date.now,
-): Promise<{ ok: true; identity: Identity } | { ok: false; response: Response }> {
+): Promise<{ ok: true; identity: Identity } | Refused> {
+  const invalid = (reason: RefusalReason, description = 'The access token is invalid or expired.'): Refused => ({
+    ok: false,
+    response: refuse(config, 401, 'invalid-token', description),
+    reason,
+  })
   const raw = request.headers.get('authorization')
   const token = bearerToken(request)
-  if (!raw) return { ok: false, response: refuse(config, 401, 'missing-token', 'An access token is required.') }
-  if (!token) return { ok: false, response: refuse(config, 401, 'invalid-token', 'The access token is malformed.') }
+  if (!raw)
+    return {
+      ok: false,
+      response: refuse(config, 401, 'missing-token', 'An access token is required.'),
+      reason: 'missing-token',
+    }
+  if (!token) return invalid('malformed-token', 'The access token is malformed.')
   let payload: Record<string, unknown>
   try {
     payload = await verify(token)
-  } catch {
-    return { ok: false, response: refuse(config, 401, 'invalid-token', 'The access token is invalid or expired.') }
+  } catch (error) {
+    return invalid(verifyErrorReason(error))
   }
   // The library checked these; they are checked again so that a misconfigured verifier cannot pass.
   const exp = payload.exp
   const sub = payload.sub
   const clientId = payload.client_id
-  if (
-    payload.iss !== config.issuer ||
-    !audiences(payload).includes(config.resource) ||
-    typeof exp !== 'number' ||
-    exp * 1000 <= now() ||
-    payload.role !== 'authenticated' ||
-    payload.is_anonymous === true ||
-    typeof sub !== 'string' ||
-    !UUID_PATTERN.test(sub)
-  )
-    return { ok: false, response: refuse(config, 401, 'invalid-token', 'The access token is invalid or expired.') }
+  if (payload.iss !== config.issuer) return invalid('iss-mismatch')
+  if (!audiences(payload).includes(config.resource)) return invalid(audienceReason(payload))
+  if (typeof exp !== 'number' || exp * 1000 <= now()) return invalid('expired')
+  if (payload.role !== 'authenticated') return invalid('role')
+  if (payload.is_anonymous === true) return invalid('anonymous')
+  if (typeof sub !== 'string' || !UUID_PATTERN.test(sub)) return invalid('bad-sub')
   // A first-party session (no client_id) is not a token for this resource.
   if (typeof clientId !== 'string' || clientId === '')
+    return invalid('no-client-id', 'Only OAuth client access tokens are accepted.')
+  if (!config.allowedClients.has(clientId))
     return {
       ok: false,
-      response: refuse(config, 401, 'invalid-token', 'Only OAuth client access tokens are accepted.'),
+      response: refuse(config, 403, 'client-not-allowed', 'This OAuth client is not allowed.'),
+      reason: 'client-not-allowed',
     }
-  if (!config.allowedClients.has(clientId))
-    return { ok: false, response: refuse(config, 403, 'client-not-allowed', 'This OAuth client is not allowed.') }
   if (!config.allowedUsers.has(sub))
-    return { ok: false, response: refuse(config, 403, 'user-not-allowed', 'This user is not allowed.') }
+    return {
+      ok: false,
+      response: refuse(config, 403, 'user-not-allowed', 'This user is not allowed.'),
+      reason: 'user-not-allowed',
+    }
   return { ok: true, identity: { userId: sub, clientId } }
 }
 

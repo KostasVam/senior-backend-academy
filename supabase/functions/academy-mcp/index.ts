@@ -120,6 +120,8 @@ Deno.serve(
   createApp({
     auth,
     verify,
+    // A fixed code (auth.ts, RefusalReason): never the token, a claim value or an identity.
+    onRefused: (reason) => console.warn('academy-mcp: auth-refused', reason),
     // The verified identity goes to the tools through the SDK's pass-through authInfo; the token is the
     // one authorize() verified. No tool takes a user id.
     mcp: handler

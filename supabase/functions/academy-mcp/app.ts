@@ -14,7 +14,15 @@
  * Nothing here logs. index.ts logs only error names and fixed codes, never messages, bodies,
  * headers or tokens.
  */
-import { authorize, isMetadataRequest, protectedResourceMetadata, type AuthConfig, type Identity, type TokenVerifier } from './auth.ts'
+import {
+  authorize,
+  isMetadataRequest,
+  protectedResourceMetadata,
+  type AuthConfig,
+  type Identity,
+  type RefusalReason,
+  type TokenVerifier,
+} from './auth.ts'
 import {
   capRequestBody,
   clientKey,
@@ -38,6 +46,8 @@ export interface AppOptions {
   mcp: ((request: Request, identity: Identity) => Promise<Response>) | undefined
   /** The Origin check (the SDK's `originValidationResponse`); a response refuses the request. */
   checkOrigin: (request: Request) => Response | undefined
+  /** Told the fixed reason code of each refused token (never for a request without one). */
+  onRefused?: (reason: RefusalReason) => void
   /** Per token subject and client. */
   limiter?: RateLimiter
   /** Per address, before authorization. */
@@ -70,7 +80,10 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
       })
     }
     const result = await authorize(request, auth, verify, options.now)
-    if (!result.ok) return result.response
+    if (!result.ok) {
+      if (result.reason !== 'missing-token') options.onRefused?.(result.reason)
+      return result.response
+    }
     const bySubject = limiter.take(subjectKey(result.identity))
     if (!bySubject.ok) return tooMany(bySubject.retryAfterSeconds)
     if (!options.mcp) return jsonError(503, 'site-not-configured', 'ACADEMY_SITE_URL is missing or invalid.')
