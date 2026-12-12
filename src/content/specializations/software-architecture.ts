@@ -42,9 +42,11 @@ export default defineSpecialization({
       id: 'domain-boundaries',
       title: 'Domain-driven design and boundaries',
       summary:
-        'Model the business first. Entities, value objects and aggregates protect invariants inside a boundary; bounded contexts decide which model owns which word. The registry has no DDD concepts, so this stage leans on the DDD question subtopics and on the contract concepts around them.',
-      concepts: ['api-contracts-and-errors', 'rest-resource-design', 'relational-integrity', 'dependency-injection-and-inversion'],
+        'Model the business first. Entities, value objects and aggregates protect invariants inside a boundary; bounded contexts decide which model owns which word. Aggregates and bounded contexts have a lesson and an exercise; the contract concepts around them come from the API material.',
+      concepts: ['aggregate', 'bounded-context', 'api-contracts-and-errors', 'rest-resource-design', 'relational-integrity', 'dependency-injection-and-inversion'],
       steps: [
+        { kind: 'lesson', ref: 'architecture-aggregates-and-bounded-contexts', why: 'Where a rule lives: a root that checks its invariant on every change, and the context that decides what a word means.' },
+        { kind: 'exercise', ref: 'exercise-py-order-aggregate', why: 'Turn an anemic order into an aggregate whose root refuses any change that breaks its limit.' },
         { kind: 'lesson', ref: 'web-api-design-essentials', why: 'A published API is the contract between two models; its errors and compatibility rules are a boundary in practice.' },
         { kind: 'project', ref: 'ferry-reservation/model', why: 'Domain model, state machine and contract for a reservation: a state machine and invariants for one reservation.' },
         { kind: 'design', ref: 'design-order-management', why: 'Order lifecycle as a saga across payment, inventory and shipping: where service boundaries fall and what each owns. It does not teach aggregate or bounded-context modelling.' },
@@ -73,7 +75,9 @@ export default defineSpecialization({
       concepts: ['deployment-strategies', 'transactional-outbox', 'regression-tests', 'application-configuration'],
       steps: [
         { kind: 'design', ref: 'design-monolith-migration', why: 'Incremental modernisation of a lending monolith: strangler seams, data ownership, rollback.' },
+        { kind: 'lesson', ref: 'architecture-incremental-modernization', why: 'Seams, characterization tests, strangler fig and parallel run: how each migration step stays reversible.' },
         { kind: 'visualizer', ref: 'transactional-outbox', why: 'Why a dual write fails and what an outbox changes.' },
+        { kind: 'exercise', ref: 'exercise-py-test-split-regression', why: 'Write regression tests for a reported bug that fail on the bug and on wrong fixes: the safety net each migration step relies on.' },
         { kind: 'project', ref: 'rest-api/schema', why: 'The first versioned Flyway migration with constraints and indexes; creating a schema under version control, not evolving a live one.' },
       ],
       practice: ['databases/migrations', 'architecture-ddd/styles-evolution'],
@@ -110,11 +114,11 @@ export default defineSpecialization({
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: '0463dad50b3afb57',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: 'c4cce92365d7213d',
   },
 })

@@ -37,6 +37,18 @@ describe('visualizer registry', () => {
     }
   })
 
+  it('asks at most one prediction at each scenario step, since the player shows only one there', async () => {
+    const content = await testContent()
+    for (const entry of content.visualizers) {
+      const seen = new Set<string>()
+      for (const p of entry.predictions) {
+        const at = `${p.scenario}@${p.beforeStep}`
+        expect(seen.has(at), `${entry.id}/${p.id}: another prediction is already asked at ${at}`).toBe(false)
+        seen.add(at)
+      }
+    }
+  })
+
   it('keys every prediction to what the simulation does next', async () => {
     const content = await testContent()
     for (const entry of content.visualizers) {

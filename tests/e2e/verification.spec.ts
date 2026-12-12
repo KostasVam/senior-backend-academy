@@ -88,6 +88,7 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
   test.use({ viewport: { width: 320, height: 720 } })
   const VISUALIZERS = [
     'binary-floating-point',
+    'consistent-hashing',
     'graph-traversal',
     'hash-tables',
     'java-thread-interleaving',
@@ -97,6 +98,7 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
     'process-memory',
     'request-lifecycle',
     'search-trees',
+    'thread-pool-saturation',
     'transactional-outbox',
     'transactions-isolation',
   ]

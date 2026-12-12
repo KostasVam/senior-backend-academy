@@ -23,12 +23,14 @@ export default defineSpecialization({
       id: 'modeling',
       title: 'Relational modeling and normalization',
       summary:
-        'Tables, keys and constraints that enforce invariants, normalization to remove update anomalies, and financial invariants as an example of rules the schema should guard.',
+        'Tables, keys and constraints that enforce invariants, normalization to remove update anomalies, financial invariants as an example of rules the schema should guard, and changing a live schema without blocking traffic.',
       concepts: ['relational-model', 'relational-algebra', 'relational-integrity', 'normalization', 'financial-invariants'],
       steps: [
         { kind: 'lesson', ref: 'data-relational-model-and-sql', why: 'Tables, algebra and keys.' },
         { kind: 'lesson', ref: 'data-normalization-indexes-and-plans', why: 'Normal forms, denormalization and index design.' },
+        { kind: 'exercise', ref: 'exercise-sql-schema-constraints', why: 'Write DDL whose constraints refuse every invalid row, including a slot taken twice, graded by which inserts and one delete the database accepts.' },
         { kind: 'project', ref: 'rest-api/schema', why: 'Design a schema with constraints and migrations.' },
+        { kind: 'lesson', ref: 'databases-online-schema-migration', why: 'Changing a live schema: lock queues, expand and contract, and backfills that do not block writers.' },
         { kind: 'design', ref: 'design-double-entry-ledger', why: 'A schema where invariants must always hold.' },
       ],
       practice: ['databases/sql-modeling', 'databases/migrations'],
@@ -60,6 +62,7 @@ export default defineSpecialization({
         { kind: 'comparison', ref: 'btree-vs-hash-index', why: 'Which predicates each index type serves.' },
         { kind: 'visualizer', ref: 'search-trees', why: 'Why a B-tree stays shallow.' },
         { kind: 'exercise', ref: 'exercise-sql-keyset-page', why: 'Keyset pagination instead of OFFSET.' },
+        { kind: 'exercise', ref: 'exercise-sql-index-workload', why: 'At most two indexes for a three-query workload, graded by the plan nodes, filtered rows and buffers PostgreSQL reports.' },
         { kind: 'project', ref: 'rest-api/list', why: 'After the earlier stages of this project (create-and-read): Paginated lists with a stable order, one query per page and the N+1 trap.' },
         { kind: 'incident', ref: 'incident-hibernate-n-plus-one', why: 'Latency that grows because of query count, not plan quality.' },
       ],
@@ -99,11 +102,12 @@ export default defineSpecialization({
       id: 'durability-replication',
       title: 'Durability, replication and partitioning',
       summary:
-        'Fsync and the page cache, leaders and followers with replication lag, consistency models, and hash partitioning. Replication specifics of any one database engine are not covered; the material is conceptual.',
+        'Fsync and the page cache, leaders and followers with replication lag, consistency models, failover and promotion of a replica, and hash partitioning. Replication specifics of any one database engine are not covered; the material is conceptual.',
       concepts: ['storage-and-durability', 'replication', 'consistency-models', 'hash-partitioning'],
       steps: [
         { kind: 'lesson', ref: 'hardware-memory-hierarchy-and-storage', why: 'What a durable commit requires of storage.' },
         { kind: 'lesson', ref: 'distributed-replication-consistency-and-coordination', why: 'Leaders, followers, lag and consistency models.' },
+        { kind: 'lesson', ref: 'databases-failover-and-promotion', why: 'Promoting a replica: which commits can be lost, and how fencing stops two primaries.' },
         { kind: 'comparison', ref: 'replication-vs-partitioning', why: 'Copies for availability versus shards for scale.' },
         { kind: 'comparison', ref: 'acid-vs-cap-consistency', why: 'The two meanings of consistency.' },
       ],
@@ -143,11 +147,11 @@ export default defineSpecialization({
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: '2b2a17b529a80149',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: 'c3f933c7644dd747',
   },
 })

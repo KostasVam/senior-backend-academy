@@ -13,7 +13,7 @@ export default defineSpecialization({
     'Compare how an architectural decision would be framed, with context, options, trade-offs and a recommendation, so another team can act on it.',
     'Describe how a trade-off would be explained to a reviewer, a peer team and a non-technical stakeholder.',
     'Plan a migration in reversible steps, with explicit risks and a rollback.',
-    'Identify the main risks of a system from its failure and operations reviews, and rank them.',
+    'Identify the main risks of a system from its failure, operations, readiness and threat reviews, and rank them.',
     'Weigh operational trade-offs such as availability, consistency, cost and complexity against stated requirements.',
     'Describe the dependencies between teams that a design creates and how to reduce their coupling.',
   ],
@@ -61,9 +61,12 @@ export default defineSpecialization({
       id: 'risk-operations',
       title: 'Risk and operational trade-offs',
       summary:
-        'Read operations reviews for the risks they reveal: overload, cascading failure, weak redundancy. Decide how much reliability is worth, and how to lead through an incident. These stages assume the earlier stages of the same project.',
-      concepts: ['cascading-failure', 'availability-redundancy', 'rate-limiting'],
+        'Read operations reviews for the risks they reveal: overload, cascading failure, weak redundancy. Decide how much reliability is worth, which findings block a launch, how to rank threats, and how to lead through an incident. These stages assume the earlier stages of the same project.',
+      concepts: ['cascading-failure', 'availability-redundancy', 'rate-limiting', 'production-readiness'],
       steps: [
+        { kind: 'lesson', ref: 'reliability-production-readiness', why: 'A readiness review that separates blocking findings from accepted risks with owners, and requires a rollback.' },
+        { kind: 'lesson', ref: 'security-threat-model-cloud-sync', why: 'A ranked threat model of a real feature: the same ranking by likelihood and impact, applied to security risks. It assumes authentication, authorization and OAuth, which this extension does not teach.' },
+        { kind: 'lesson', ref: 'security-privacy-by-design', why: 'The same feature seen as personal data: minimisation, retention and deletion as design decisions with owners.' },
         { kind: 'incident', ref: 'incident-retry-storm-cascade', why: 'A small outage amplified by retries across a whole shop.' },
         { kind: 'project', ref: 'rate-limiter/operate', why: 'After the earlier stages of this project (refill, expiry and failure): Operate and review a limiter: what the metrics said and what to change.' },
         { kind: 'project', ref: 'event-pipeline/operate', why: 'After the earlier stages of this project (failures and poison): Outage, backlog and review of an event pipeline.' },
@@ -100,11 +103,11 @@ export default defineSpecialization({
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: 'd36b9986ab66b5ee',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: '2fe61f6a448b7f78',
   },
 })

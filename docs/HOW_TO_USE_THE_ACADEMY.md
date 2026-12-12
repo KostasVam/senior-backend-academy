@@ -131,6 +131,11 @@ practice. Only the linked questions count as evidence.
 - **Code Lab**: after a lesson or a wrong answer in SQL or Python topics. Exercises run in your
   browser tab and are limited to **SQL (PostgreSQL) and Python**. Java is not run in the browser;
   for Java, use **Engineering Projects** on your own machine.
+  - In **exercises whose answer is a test suite** you write `test_*` functions, not the code. They pass only
+    if they pass on a correct implementation and fail on every planted faulty one. Catching the
+    planted faults does not prove a suite complete.
+  - Some **SQL design exercises** are graded by behaviour (which inserts your schema accepts or
+    refuses) or by the query plans your indexes produce, not by the exact statements you write.
 - **Skill Drills**: when you want one skill at a time (code review, reading evidence, predicting
   output, estimation, comparing approaches, complexity, low-level design). This is a different
   slice of the same question bank, not a separate set of exercises.
@@ -341,8 +346,8 @@ for the ordered stages. A specialization page's "Use as my learning goal" button
 | 2 | Data structures and algorithmic complexity | Specializations: "Computer science and backend foundations", stages "Data structures" and "Algorithms and complexity"; Goal "Computer science foundations"; Foundations domains; Accelerated track stage "Algorithm complexity analysis"; lessons `dsa-*` | Supported. Use "Include" for Foundations so Today offers Test Outs. |
 | 3 | Computer architecture and operating systems | Same specialization, stages "Computer architecture" and "Operating systems"; visualizer "process memory"; lessons `hardware-*`, `os-*` | Supported, but the concept coverage is thinner than for later steps: `docs/FOUNDATIONS.md` lists unmodelled and deferred topics, and Foundations itself says how many topics have no concept yet. |
 | 4 | Java collections and runtime behaviour | "Java backend engineering" stages "Java language fundamentals", "Collections and streams", "The JVM: memory and garbage collection"; Goal "Java backend engineering"; Accelerated track first stage | Supported. |
-| 5 | Java concurrency and the memory model | "Java backend engineering" stage "Concurrency"; Accelerated track stage "Java concurrency and the memory model"; visualizers "Java thread interleaving" and locks and deadlocks; Project "LRU cache" concurrency stage | Supported. No Java runs in Code Lab, so practice is questions plus the project. |
-| 6 | Spring and Hibernate | "Java backend engineering" stages "Spring and the web layer", "SQL and Hibernate persistence", "Testing services"; Project "Equipment API with Spring Boot and PostgreSQL" | Partly supported. The tracks state that Spring transactions, Hibernate and some other topics are practised through questions only; there is no dedicated Spring or Hibernate lesson (`docs/BACKLOG.md`). Expect to read primary documentation alongside. |
+| 5 | Java concurrency and the memory model | "Java backend engineering" stage "Concurrency"; Accelerated track stage "Java concurrency and the memory model"; visualizers "Java thread interleaving" and locks and deadlocks; Project "LRU cache" concurrency stage | Supported. No Java runs in Code Lab, so practice is questions plus the project; the stage's scripted-interleaving exercise teaches race testing in Python. |
+| 6 | Spring and Hibernate | "Java backend engineering" stages "Spring and the web layer", "SQL and Hibernate persistence", "Testing services"; Project "Equipment API with Spring Boot and PostgreSQL" | Partly supported. Transaction propagation and the persistence context have dedicated lessons; the rest of Spring and Hibernate is practised through questions and incidents (`docs/BACKLOG.md`). Expect to read primary documentation alongside. |
 | 7 | SQL, transactions and database performance | "Database engineering" track; Goal "Database engineering"; Code Lab (SQL); lessons on relational model, normalization and indexes, transaction control; visualizer "transactions and isolation"; Incident "Postgres deadlocks" | Supported. |
 | 8 | Kafka and distributed systems | "Distributed systems and messaging" track; Goal "Distributed systems"; Kafka visualizers; Project "Reliable event pipeline"; lesson "messaging and Kafka" | Supported. |
 | 9 | Production engineering | "Production engineering" track; Goal "Production engineering"; Production Incident Lab (10 scenarios); Projects' failure and operate stages | Supported. |

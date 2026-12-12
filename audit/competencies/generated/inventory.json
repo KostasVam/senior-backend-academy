@@ -17,9 +17,9 @@
    "question": 844,
    "specialization": 11,
    "track": 1,
-   "visualizer": 12
+   "visualizer": 14
   },
-  "newContent": 1403,
+  "newContent": 1405,
   "aggregators": 27,
   "questions": {
    "total": 844,
@@ -19806,6 +19806,17 @@
    ]
   },
   {
+   "ref": "visualizer:consistent-hashing",
+   "kind": "visualizer",
+   "title": "Consistent hashing: key movement and load skew",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "hash-partitioning"
+   ]
+  },
+  {
    "ref": "visualizer:graph-traversal",
    "kind": "visualizer",
    "title": "Graph traversal: BFS, DFS and Dijkstra on one small graph",
@@ -19914,6 +19925,19 @@
    "concepts": [
     "balanced-search-trees",
     "binary-search-tree"
+   ]
+  },
+  {
+   "ref": "visualizer:thread-pool-saturation",
+   "kind": "visualizer",
+   "title": "Thread-pool saturation: queues, waits, rejection and recovery",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "capacity-and-headroom",
+    "executors-thread-pools",
+    "server-thread-pool"
    ]
   },
   {

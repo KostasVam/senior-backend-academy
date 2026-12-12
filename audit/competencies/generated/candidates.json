@@ -405,7 +405,8 @@
    "question:spring-web-007",
    "question:sysdesign-estimation-006",
    "question:sysdesign-estimation-007",
-   "question:sysdesign-scaling-007"
+   "question:sysdesign-scaling-007",
+   "visualizer:thread-pool-saturation"
   ],
   "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN": [
    "concept:executors-thread-pools",
@@ -442,7 +443,8 @@
    "question:spring-web-007",
    "question:spring-web-040",
    "question:sre-incidents-005",
-   "question:sysdesign-modeling-002"
+   "question:sysdesign-modeling-002",
+   "visualizer:thread-pool-saturation"
   ],
   "C-CONC-BACKPRESSURE-AND-OVERLOAD": [
    "concept:cascading-failure",
@@ -484,7 +486,8 @@
    "question:spring-web-007",
    "question:sysdesign-estimation-006",
    "question:sysdesign-estimation-007",
-   "question:sysdesign-scaling-007"
+   "question:sysdesign-scaling-007",
+   "visualizer:thread-pool-saturation"
   ],
   "C-CONC-VIRTUAL-THREADS-AND-MODELS": [
    "comparison:processes-threads-async",
@@ -525,7 +528,8 @@
    "question:python-runtime-008",
    "question:python-web-001",
    "question:spring-web-007",
-   "visualizer:java-thread-interleaving"
+   "visualizer:java-thread-interleaving",
+   "visualizer:thread-pool-saturation"
   ],
   "C-CONC-CONCURRENCY-TESTING": [
    "concept:deterministic-tests",
@@ -791,6 +795,7 @@
    "question:sysdesign-estimation-010",
    "question:sysdesign-modeling-001",
    "question:sysdesign-scaling-005",
+   "visualizer:consistent-hashing",
    "visualizer:hash-tables"
   ],
   "C-CSF-HARDWARE-MEMORY-BEHAVIOUR": [
@@ -1278,7 +1283,8 @@
    "question:kafka-producers-004",
    "question:kafka-producers-005",
    "question:sysdesign-modeling-001",
-   "question:sysdesign-scaling-005"
+   "question:sysdesign-scaling-005",
+   "visualizer:consistent-hashing"
   ],
   "C-DIST-TIME-ORDERING-CLOCKS": [
    "comparison:log-vs-queue",
@@ -2247,6 +2253,7 @@
    "question:sysdesign-modeling-001",
    "question:sysdesign-scaling-005",
    "question:testing-async-001",
+   "visualizer:consistent-hashing",
    "visualizer:kafka-consumer-groups"
   ],
   "C-MSG-CONSUMER-GROUPS-OFFSETS": [
@@ -2690,7 +2697,8 @@
    "question:sysdesign-estimation-007",
    "question:sysdesign-scaling-007",
    "question:testing-integration-006",
-   "visualizer:request-lifecycle"
+   "visualizer:request-lifecycle",
+   "visualizer:thread-pool-saturation"
   ],
   "C-NET-GATEWAY-LOAD-BALANCING": [
    "concept:deployment-strategies",
@@ -2879,7 +2887,8 @@
    "question:sre-incidents-009",
    "question:sysdesign-estimation-006",
    "question:testing-integration-006",
-   "visualizer:request-lifecycle"
+   "visualizer:request-lifecycle",
+   "visualizer:thread-pool-saturation"
   ],
   "C-PERF-NETWORK-LATENCY-ANALYSIS": [
    "comparison:tcp-vs-udp",
@@ -3271,7 +3280,8 @@
    "question:redis-locks-004",
    "question:sysdesign-modeling-001",
    "question:sysdesign-modeling-008",
-   "question:sysdesign-scaling-005"
+   "question:sysdesign-scaling-005",
+   "visualizer:consistent-hashing"
   ],
   "C-SD-FAILURE-BOUNDARIES": [
    "comparison:replication-vs-partitioning",

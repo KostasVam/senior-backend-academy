@@ -14,7 +14,7 @@ export default defineSpecialization({
     'Explain why binary floating point fails for currency and show a failing example.',
     'Protect a balance from lost updates and write skew with transactions, locks or version checks.',
     'Make a retried request or redelivered message take effect effectively once with an idempotency key.',
-    'State the invariants of a double-entry ledger and write a query that checks them.',
+    'State the invariants of a double-entry ledger, and write a query and tests that check them.',
     'Reconcile an internal ledger against an external statement and classify each difference.',
     'Design recovery for a crash between a payment decision and its confirmation.',
   ],
@@ -79,6 +79,7 @@ export default defineSpecialization({
         { kind: 'design', ref: 'design-bank-transfer', why: 'Account-to-account transfers with atomicity and failure handling.' },
         { kind: 'design', ref: 'design-payment-processing', why: 'Payment flow for a marketplace: authorise, capture, refund.' },
         { kind: 'exercise', ref: 'exercise-sql-running-balance', why: 'A running balance per account with window functions.' },
+        { kind: 'exercise', ref: 'exercise-py-test-ledger-invariant', why: 'Write the tests that money is neither created nor destroyed by a transfer, including failed ones; planted faults must fail them.' },
       ],
       practice: ['financial/ledger-integrity'],
     },
@@ -135,11 +136,11 @@ export default defineSpecialization({
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: 'a1b8c611bbb9f0b7',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: 'df68f687a2440ba7',
   },
 })

@@ -233,7 +233,7 @@ export default definePaths([
   {
     id: 'packet-to-authenticated-request',
     title: 'From a packet to an authenticated HTTP request',
-    goal: 'Follow a request from Ethernet frame to HTTP session, saying what each layer contributes, and end with the distinction between authentication (who) and authorization (what). Login mechanisms such as passwords, OAuth and token validation are not covered.',
+    goal: 'Follow a request from Ethernet frame to HTTP session, saying what each layer contributes, and end with the distinction between authentication (who) and authorization (what), applied by validating a signed token before authorizing a request. Password login is not covered.',
     audience: 'Engineers who call HTTP APIs daily but have not tied the layers underneath to authentication.',
     steps: [
       concept('network-layers-and-ethernet', 'Starts with layered framing: how a frame carries a packet on one link.'),
@@ -269,11 +269,24 @@ export default definePaths([
         'security-identity-004',
         'Tests the status code for a valid token without permission, which is authentication versus authorization.',
       ),
+      lesson(
+        'security-oauth-and-oidc',
+        'Explains where an access token comes from and what a resource server must check before trusting it.',
+      ),
+      exercise(
+        'exercise-py-jwt-hs256-validation',
+        'Applies the distinction in code: validate an HS256 token (signature, algorithm, issuer, audience, expiry) to establish who the caller is, then decide what they may do.',
+      ),
     ],
-    review: reviewedAgain(
-      '18013b4c2ab4b593',
-      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
-    ),
+    review: {
+      status: 'reviewed',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims'],
+      fingerprint: '1534491c6ca71230',
+      limitations:
+        'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    },
   },
   {
     id: 'log-to-effectively-once',
@@ -381,11 +394,20 @@ export default definePaths([
         'databases-plans-010',
         'Tests diagnosing an indexed account lookup that still scans forty million rows.',
       ),
+      exercise(
+        'exercise-sql-index-workload',
+        'Applies the whole path on a real planner: choose at most two indexes for a three-query workload, graded by the plan nodes, filtered rows and buffers PostgreSQL reports.',
+      ),
     ],
-    review: reviewedAgain(
-      '9ad8ca7b1cabe552',
-      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
-    ),
+    review: {
+      status: 'reviewed',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims'],
+      fingerprint: 'd3d3749be37887db',
+      limitations:
+        'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    },
   },
   {
     id: 'memory-to-garbage-collector',
@@ -557,6 +579,10 @@ export default definePaths([
         'concurrency-synchronization-and-thread-pools',
         'Works through a lost update and its fix, then sizes a pool and finds the limit a connection pool puts on it, with practice on locks, semaphores, starvation and shutdown.',
       ),
+      visualizer(
+        'thread-pool-saturation',
+        'Feed a fixed pool with a bounded or unbounded queue and predict, before each run, how long the queue grows, when tasks are rejected and how waits rise as utilisation nears 100%.',
+      ),
       concept(
         'server-thread-pool',
         'Applies the executor model to a server: request threads, their queue, and what happens when all of them are busy or waiting.',
@@ -582,10 +608,15 @@ export default definePaths([
         'Applies the chain: checkout hangs and fails while the database looks idle; investigate from metrics and logs and choose the fix.',
       ),
     ],
-    review: reviewedAgain(
-      '073de5c144405477',
-      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
-    ),
+    review: {
+      status: 'reviewed',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims'],
+      fingerprint: 'b96bc769b6206622',
+      limitations:
+        'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    },
   },
   {
     id: 'bits-to-ledger',
@@ -622,11 +653,20 @@ export default definePaths([
         'Tests posting balanced double-entry journal entries for top-up, fee, refund and withdrawal.',
       ),
       exercise('exercise-py-allocate', 'Implements allocation so cents are conserved after rounding.'),
+      exercise(
+        'exercise-py-test-ledger-invariant',
+        'Turns the invariant into tests: a transfer, successful or refused, never creates or destroys money, and planted faulty ledgers must fail the tests.',
+      ),
       design('design-double-entry-ledger', 'Designs the ledger that enforces the invariants.'),
     ],
-    review: reviewedAgain(
-      '02016dcf19b44d84',
-      'Order, step accuracy and practice fit checked by a second model against the repository content, including the added visualizer step; referenced items not re-reviewed.',
-    ),
+    review: {
+      status: 'reviewed',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims'],
+      fingerprint: 'c677685b87d877b4',
+      limitations:
+        'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    },
   },
 ])

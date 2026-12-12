@@ -27,8 +27,10 @@ export const SIMULATIONS: Record<string, () => Promise<AnySimDefinition>> = {
   'transactional-outbox': () => import('./outbox').then((m) => m.definition),
   'binary-floating-point': () => import('./numbers').then((m) => m.definition),
   'hash-tables': () => import('./hashTable').then((m) => m.definition),
+  'consistent-hashing': () => import('./consistentHashing').then((m) => m.definition),
   'search-trees': () => import('./searchTrees').then((m) => m.definition),
   'graph-traversal': () => import('./graphTraversal').then((m) => m.definition),
   'process-memory': () => import('./processMemory').then((m) => m.definition),
   'request-lifecycle': () => import('./requestLifecycle').then((m) => m.definition),
+  'thread-pool-saturation': () => import('./threadPool').then((m) => m.definition),
 }

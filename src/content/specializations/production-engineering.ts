@@ -16,7 +16,8 @@ export default defineSpecialization({
     'Read a query plan, and explain how indexes, connection pools and locks produce database slowness.',
     'Explain how file descriptors, memory limits, CPU quotas and queues exhaust a host or container.',
     'Configure timeouts, retries, circuit breakers and rate limits that contain a failure instead of amplifying it.',
-    'Estimate capacity from latency, throughput and queueing arithmetic.',
+    'Estimate capacity and headroom from latency, throughput and queueing arithmetic, and investigate a slowdown from a measured baseline.',
+    'Review a service for production readiness, and an infrastructure plan for destructive changes, before either ships.',
   ],
   stages: [
     {
@@ -35,11 +36,14 @@ export default defineSpecialization({
     },
     {
       id: 'incident-response',
-      title: 'Incident response and recovery',
+      title: 'Readiness, incident response and recovery',
       summary:
-        'An incident is a process: detect, triage, mitigate, then find the cause. Reliability targets decide how much risk is acceptable. The incidents here are case studies to reason from the symptoms.',
-      concepts: ['cascading-failure', 'deployment-strategies', 'deadlock'],
+        'An incident is a process: detect, triage, mitigate, then find the cause. Reliability targets decide how much risk is acceptable. Before launch, a readiness review separates blockers from accepted risks, and an infrastructure plan review catches destructive changes and drift, and dependency advisories are triaged against what is deployed. The incidents here are case studies to reason from the symptoms.',
+      concepts: ['cascading-failure', 'deployment-strategies', 'deadlock', 'production-readiness', 'infrastructure-as-code', 'managed-service-semantics'],
       steps: [
+        { kind: 'lesson', ref: 'reliability-production-readiness', why: 'A readiness review: which findings block a launch, which are accepted risks with an owner, and the rollback it requires.' },
+        { kind: 'lesson', ref: 'security-supply-chain', why: 'Lockfiles, pinning, SBOMs and advisory triage: deciding whether an advisory affects what is actually deployed.' },
+        { kind: 'lesson', ref: 'infrastructure-as-code-and-managed-services', why: 'Reading an infrastructure plan for destructive changes and drift, and how a managed service fails and limits you.' },
         { kind: 'incident', ref: 'incident-retry-storm-cascade', why: 'A shop-wide outage that outlives a 38-second database switchover: retries as the amplifier.' },
         { kind: 'incident', ref: 'incident-kafka-rebalance-loop', why: 'Lag grows while consumers sit idle: symptoms that point away from the obvious cause.' },
         { kind: 'incident', ref: 'incident-outbox-publishing-stall', why: 'Business writes succeed, but events stop: finding the stage that is silently stuck.' },
@@ -51,13 +55,18 @@ export default defineSpecialization({
       id: 'jvm-performance',
       title: 'JVM and application performance',
       summary:
-        'Heap, stack and native memory, generational GC and pauses, leaks in managed languages and thread pools. Know what a profile or GC log would show before you run one.',
-      concepts: ['jvm-memory-areas', 'garbage-collection', 'managed-memory-leak', 'executors-thread-pools', 'stack-and-heap'],
+        'An investigation method and latency attribution first, then heap, stack and native memory, generational GC and pauses, leaks in managed languages and thread pools. Know what a profile or GC log would show before you run one; the LRU cache\'s optional profiling experiment then runs one.',
+      concepts: ['jvm-memory-areas', 'garbage-collection', 'managed-memory-leak', 'executors-thread-pools', 'stack-and-heap', 'performance-investigation'],
       steps: [
+        { kind: 'lesson', ref: 'performance-investigation-method', why: 'A method before tools: baseline, one hypothesis, one change, a second measurement, and benchmarks that warm up.' },
+        { kind: 'lesson', ref: 'performance-latency-attribution', why: 'Read a trace waterfall along the critical path to find which span a fix must shorten.' },
         { kind: 'lesson', ref: 'processes-threads-and-jvm-memory', why: 'Stack, heap, JVM memory areas, GC and leaks in one connected explanation.' },
         { kind: 'visualizer', ref: 'process-memory', why: 'Stack frames, the heap, garbage collection and resident pages.' },
         { kind: 'incident', ref: 'incident-jvm-memory-leak', why: 'A quote service slows over days until the heap is gone: diagnosing a leak.' },
         { kind: 'lesson', ref: 'concurrency-synchronization-and-thread-pools', why: 'Sizing pools and how a saturated queue shows up as latency.' },
+        { kind: 'visualizer', ref: 'thread-pool-saturation', why: 'Push a fixed pool towards full utilisation and predict queue length, waits, rejections and recovery after a burst.' },
+        { kind: 'lesson', ref: 'performance-cpu-profiling', why: 'Sampling, self and total time and flame graphs, and what a profile cannot show: read before the profiling experiment.' },
+        { kind: 'project', ref: 'lru-cache/metrics', why: 'After the earlier stages of this project (eviction): The optional profile-recency experiment: record a profile on JDK 21, make one change chosen from it, and measure again.' },
       ],
       practice: ['java-jvm/gc-diagnostics', 'java-jvm/jvm-runtime'],
     },
@@ -111,10 +120,11 @@ export default defineSpecialization({
       id: 'capacity',
       title: 'Capacity planning',
       summary:
-        'Latency, throughput and queueing arithmetic predict where a system saturates; partition skew and redundancy change the answer. Measurement and load experiments confirm it.',
-      concepts: ['latency-throughput', 'hot-partitions', 'availability-redundancy'],
+        'Latency, throughput and queueing arithmetic predict where a system saturates; partition skew and redundancy change the answer, and headroom and unit cost decide how much spare capacity to pay for. Measurement and load experiments confirm it.',
+      concepts: ['latency-throughput', 'hot-partitions', 'availability-redundancy', 'capacity-and-headroom'],
       steps: [
         { kind: 'lesson', ref: 'distributed-systems-basics', why: 'Latency, throughput and availability as the basic quantities.' },
+        { kind: 'lesson', ref: 'performance-capacity-and-headroom', why: 'Utilisation and queueing with stated assumptions, an instance count that survives a zone loss, and cost per request.' },
         { kind: 'lesson', ref: 'distributed-hot-partitions', why: 'Why one key limits the capacity of the whole group.' },
         { kind: 'design', ref: 'design-rate-limiter', why: 'A design that sizes its state and traffic before choosing a store.' },
         { kind: 'project', ref: 'satellite-telemetry/load', why: 'After the earlier stages of this project (pipeline): Lag with one consumer, three consumers and a constant key.' },
@@ -140,17 +150,17 @@ export default defineSpecialization({
   goalId: 'production-engineering',
   boundaries: [
     'This track teaches reasoning about production behaviour. The projects run locally; they are not a substitute for on-call experience with real traffic, real alerting and real people.',
-    'It does not teach a specific cloud provider, monitoring product or Kubernetes operations in depth. Observability is covered through logging, host metrics and the project metrics, with no dedicated tracing lesson or exercise.',
+    'It does not teach a specific cloud provider, monitoring product or Kubernetes operations in depth. Observability is covered through logging, host metrics, the project metrics and one lesson on reading a trace waterfall; instrumenting traces is not practised in this track.',
     'Completing it is not an SRE qualification or certification.',
   ],
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: '81ed957abbb5fcc3',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: '8bff63a8439b259a',
   },
 })

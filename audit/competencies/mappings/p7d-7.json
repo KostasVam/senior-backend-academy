@@ -1,0 +1,26 @@
+[
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "visualizer:consistent-hashing",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Places 1000 seeded keys by hash mod N, a one-position ring and a virtual-node ring; four predict steps on the share of keys moved when a node is added or removed, where moved keys go, and how max/mean load skew changes with V.",
+    "mode": "guided",
+    "limits": "Equal-weight keys only: no hot keys, key sizes or request rates, so skew from hot keys is not shown. No replication, data transfer or membership agreement. Single seeded FNV-1a/fmix32 layout of 1000 keys with sampling noise of about 14 keys per node. Predictions are closed items and give no independent recall or communication.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "visualizer:thread-pool-saturation",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Simulates a fixed worker pool with a bounded or unbounded FIFO queue on a virtual clock; four predict steps on rejections in a burst, the wait of the last queued task, backlog recovery time from spare capacity, and mean wait at 50% versus 90% utilisation.",
+    "mode": "guided",
+    "limits": "Fixed pool only (core equals maximum), abort policy only, fixed service time, FIFO. No growth above core size, caller-runs or other policies, timeouts, context-switch cost or shared CPU and database-connection limits, so it does not show how to size a pool against a downstream resource. Predictions are closed items and give no independent recall or communication.",
+    "confidence": "semantic"
+  }
+]

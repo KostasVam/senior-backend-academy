@@ -13,7 +13,7 @@ export default defineSpecialization({
     'Explain partial failure and unknown outcomes, and set timeouts that fit a deadline budget.',
     'Design retries with backoff and jitter and know when circuit breakers prevent cascading failure.',
     'Choose a partition key and explain hot partitions and rebalancing.',
-    'Compare replication and consistency models and describe quorum and leader election at a basic level.',
+    'Compare replication and consistency models, describe quorum and leader election at a basic level, and detect concurrent writes with vector clocks.',
     'Explain Kafka partitions, consumer groups, offsets and delivery guarantees, and when to use a log or a queue.',
     'Make consumers idempotent and publish reliably with a transactional outbox.',
     'Implement and reason about a distributed rate limiter backed by Redis.',
@@ -50,10 +50,11 @@ export default defineSpecialization({
       id: 'partitioning',
       title: 'Partitioning and hot keys',
       summary:
-        'Splitting data and traffic by hash, why modulo hashing moves most keys when nodes change, consistent hashing, and the skew that one hot key causes. Consistent hashing comes from the scaling-topology practice questions.',
+        'Splitting data and traffic by hash, why modulo hashing moves most keys when nodes change, consistent hashing, and the skew that one hot key causes. Consistent hashing has a visualizer and scaling-topology practice questions.',
       concepts: ['hash-partitioning', 'hot-partitions', 'kafka-partitions-ordering'],
       steps: [
         { kind: 'lesson', ref: 'distributed-hot-partitions', why: 'Why one key or partition limits the whole system.' },
+        { kind: 'visualizer', ref: 'consistent-hashing', why: 'Add or remove a node under hash mod N, a ring and a ring with virtual nodes, and count which keys move and how even the load stays.' },
         { kind: 'comparison', ref: 'replication-vs-partitioning', why: 'Sharding for scale versus replicas for availability.' },
         { kind: 'visualizer', ref: 'kafka-consumer-groups', why: 'Partition assignment across consumers.' },
       ],
@@ -67,6 +68,8 @@ export default defineSpecialization({
       concepts: ['replication', 'consistency-models', 'coordination-basics'],
       steps: [
         { kind: 'lesson', ref: 'distributed-replication-consistency-and-coordination', why: 'Replication, consistency and coordination in one place.' },
+        { kind: 'lesson', ref: 'distributed-clocks-and-causality', why: 'Why physical timestamps cannot order events across machines, and what Lamport and vector clocks capture instead.' },
+        { kind: 'exercise', ref: 'exercise-py-vector-clocks', why: 'Merge and compare vector clocks, and find the writes that are concurrent and so conflict.' },
         { kind: 'comparison', ref: 'acid-vs-cap-consistency', why: 'Consistency in ACID versus in CAP.' },
       ],
       practice: ['distributed-systems/consistency-models', 'distributed-systems/consensus-coordination'],
@@ -134,11 +137,11 @@ export default defineSpecialization({
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-11',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references'],
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: 'd649793f553d49bf',
+      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+    fingerprint: '1ab21dd3a21d07ac',
   },
 })

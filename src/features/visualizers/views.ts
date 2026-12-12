@@ -24,8 +24,10 @@ export const VIEWS: Record<string, () => Promise<AnyStateView>> = {
   'transactional-outbox': () => import('./OutboxView').then((m) => m.OutboxView as AnyStateView),
   'binary-floating-point': () => import('./FoundationsViews').then((m) => m.NumbersView as AnyStateView),
   'hash-tables': () => import('./FoundationsViews').then((m) => m.HashTableView as AnyStateView),
+  'consistent-hashing': () => import('./HashingViews').then((m) => m.ConsistentHashingView as AnyStateView),
   'search-trees': () => import('./FoundationsViews').then((m) => m.TreesView as AnyStateView),
   'graph-traversal': () => import('./FoundationsViews').then((m) => m.GraphView as AnyStateView),
   'process-memory': () => import('./FoundationsViews').then((m) => m.MemoryView as AnyStateView),
   'request-lifecycle': () => import('./FoundationsViews').then((m) => m.RequestView as AnyStateView),
+  'thread-pool-saturation': () => import('./ThreadPoolView').then((m) => m.ThreadPoolView as AnyStateView),
 }

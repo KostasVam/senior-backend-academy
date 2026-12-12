@@ -99,12 +99,15 @@ export const GOALS: readonly Goal[] = [
     scope: {
       // Core concepts of the specialization that uses this goal (src/content/specializations).
       concepts: [
+        'authentication-and-authorization',
         'delivery-guarantees',
         'deterministic-tests',
         'idempotency',
         'latency-throughput',
+        'password-storage',
         'rate-limiting',
         'test-case-design',
+        'test-coverage',
         'test-doubles',
         'test-levels',
         'transactional-outbox',
@@ -124,6 +127,7 @@ export const GOALS: readonly Goal[] = [
       // Core concepts of the specialization that uses this goal (src/content/specializations).
       concepts: [
         'append-only-log',
+        'authentication-and-authorization',
         'big-o-notation',
         'consumer-groups-offsets',
         'delivery-guarantees',
@@ -138,6 +142,7 @@ export const GOALS: readonly Goal[] = [
         'sync-async-communication',
         'synchronization',
         'test-case-design',
+        'test-coverage',
         'test-doubles',
       ],
       domains: ['python', 'programming', 'databases', 'web-backend'],
@@ -257,6 +262,7 @@ export const GOALS: readonly Goal[] = [
         'application-configuration',
         'consistency-models',
         'deployment-strategies',
+        'production-readiness',
         'rate-limiting',
         'regression-tests',
       ],
