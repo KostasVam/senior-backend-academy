@@ -123,6 +123,25 @@ describe('sync engine', () => {
     expect(cloud.pushes).toBe(before)
   })
 
+  it('Scenario A2: a fresh browser adopts the cloud’s study plan and settings without a conflict', async () => {
+    // Reported from production: a browser with no progress signed in and showed "plan (deleted)".
+    const cloud = new FakeCloud()
+    const first = golden()
+    first.settings = {
+      ...first.settings,
+      dailyReviewCap: 12,
+      plan: { minutes: 45, daysPerWeek: 5, priorities: [], foundations: 'as-needed', preferred: [], balance: 'balanced' },
+    } as Snapshot['settings']
+    const a = new MemoryAdapter(first)
+    const b = new MemoryAdapter({ ...empty(), settings: { theme: 'light', dailyReviewCap: 30 } })
+    expect(await sync(a, cloud, { consent: true })).toMatchObject({ kind: 'up-to-date', revision: 1 })
+    expect(await sync(b, cloud, { consent: true })).toMatchObject({ kind: 'up-to-date' })
+    expect((await b.readForSync()).sync.conflicts).toEqual([])
+    const settings = (await b.load()).settings
+    expect(settings).toMatchObject({ plan: first.settings.plan, dailyReviewCap: 12, theme: 'light' })
+    expect(await ids(b)).toEqual(await ids(a))
+  })
+
   it('Scenario B: attempts made offline on two devices all survive', async () => {
     const cloud = new FakeCloud()
     const a = new MemoryAdapter(golden())

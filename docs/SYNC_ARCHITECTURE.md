@@ -331,6 +331,15 @@ backups too.
 | `activeTrackId` | the offline download choice (not a setting; it lives in the browser) |
 | `recallFirst` | Code Lab drafts (`localStorage`) |
 
+**First sync of a pristine profile.** Without a common base, a shared setting that is missing on one side cannot be
+told apart from one that was never set, and settings have no tombstones. When this device's profile has no records
+of any kind (a fresh browser meeting an existing cloud profile), a shared setting it lacks, or still holds at its
+default, is taken from the cloud instead of being reported as a conflict (`adoptIntoPristine` in
+`src/domain/sync/merge.ts`). A value the learner set on that device still competes with the cloud's and is reported;
+with a common base the usual three-way rules apply, so deleting the plan on one device while another edits it is
+still a conflict. Records are unaffected. Found in production on 2026-12-13 ("Both devices changed: plan" on a fresh
+Firefox profile); tests: `tests/unit/syncMerge.test.ts` and Scenario A2 in `tests/unit/syncEngine.test.ts`.
+
 ## 11. Limits (initial; measured in P6.1.9)
 
 | Limit | Value |

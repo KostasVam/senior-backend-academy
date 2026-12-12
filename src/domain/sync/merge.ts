@@ -418,10 +418,41 @@ function mergeKind(kind: RecordKind, input: MergeInput): KindMerge {
   return { records, conflicts, stats }
 }
 
+/** No record of any kind: nothing has been studied or written on this side yet. */
+function pristine(s: Snapshot): boolean {
+  return (
+    !s.attempts.length &&
+    !s.events.length &&
+    !s.sessions.length &&
+    !s.itemState.length &&
+    !s.designs.length &&
+    !s.projects.length &&
+    !(s.stories ?? []).length
+  )
+}
+
+/**
+ * Without a common base, a shared setting missing on one side cannot be told apart from one that was
+ * never set, and settings have no tombstones. When this device's profile is pristine (a fresh
+ * browser meeting an existing cloud profile), a shared setting it lacks, or still holds at its
+ * default, is not a competing edit: the cloud's value is adopted. A value set here still competes
+ * with the cloud's and conflicts as before; with a base, the normal three-way rules apply.
+ */
+function adoptIntoPristine(local: SharedSettings, remote: SharedSettings): SharedSettings {
+  const out: Record<string, unknown> = { ...local }
+  const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>
+  for (const [key, value] of Object.entries(remote)) {
+    const mine = out[key]
+    if (mine === undefined || sameValue(mine, defaults[key])) out[key] = value
+  }
+  return out as SharedSettings
+}
+
 function mergeSettings(input: MergeInput): { settings: Settings; conflict?: Conflict } {
   const local = splitSettings(input.local.settings)
   const remote = splitSettings(input.remote.settings)
   const base = input.base ? splitSettings(input.base.settings).shared : undefined
+  if (base === undefined && pristine(input.local)) local.shared = adoptIntoPristine(local.shared, remote.shared)
   const merged = mergeFields(base, local.shared, remote.shared, SETTINGS_RULES, '', base !== undefined)
   const candidate = { ...DEFAULT_SETTINGS, ...(merged.value as SharedSettings), ...local.device } as Settings
   if (merged.conflicts.length === 0 && SettingsSchema.safeParse(candidate).success) return { settings: candidate }

@@ -287,6 +287,90 @@ describe('settings', () => {
   })
 })
 
+describe('settings on a first sync without a common base', () => {
+  // A fresh browser (no records, default settings) signing in to an account whose cloud profile
+  // already has a study plan. Reported from production: the absent local plan showed as "deleted".
+  const plan = {
+    minutes: 45,
+    daysPerWeek: 5,
+    priorities: ['kafka'],
+    foundations: 'as-needed',
+    preferred: [],
+    balance: 'balanced',
+  } as unknown as NonNullable<Snapshot['settings']['plan']>
+  const pristine = (): Snapshot => ({
+    ...golden(),
+    attempts: [],
+    events: [],
+    sessions: [],
+    itemState: [],
+    designs: [],
+    projects: [],
+    stories: [],
+    settings: { theme: 'system', dailyReviewCap: 30 },
+  })
+  const cloud = (): Snapshot => {
+    const s = golden()
+    s.settings = { ...s.settings, plan, dailyReviewCap: 12, recallFirst: true }
+    return s
+  }
+
+  it('adopts the cloud’s shared settings into a pristine profile, with no conflict, keeping device settings', () => {
+    const local = pristine()
+    local.settings.theme = 'light'
+    const remote = cloud()
+    const r = merge({ base: undefined, local, remote })
+    expect(r.conflicts).toEqual([])
+    expect(r.snapshot.settings).toMatchObject({
+      plan,
+      dailyReviewCap: 12,
+      recallFirst: true,
+      interviewDate: remote.settings.interviewDate,
+      theme: 'light',
+    })
+    // Every cloud record is kept.
+    expect(r.snapshot.attempts).toEqual(remote.attempts)
+    expect(r.snapshot.events).toEqual(remote.events)
+  })
+
+  it('still reports a value set on the pristine device that competes with the cloud’s', () => {
+    const local = pristine()
+    local.settings.interviewDate = '2027-05-01'
+    const remote = cloud()
+    const r = merge({ base: undefined, local, remote })
+    expect(r.conflicts).toMatchObject([{ kind: 'settings', fields: ['interviewDate'] }])
+    expect(r.snapshot.settings.interviewDate).toBe('2027-05-01')
+  })
+
+  it('still reports a missing plan when this device has learning records (not pristine)', () => {
+    const local = golden()
+    delete local.settings.plan
+    const remote = cloud()
+    const r = merge({ base: undefined, local, remote })
+    expect(r.conflicts).toMatchObject([{ kind: 'settings', fields: expect.arrayContaining(['plan']) }])
+  })
+
+  it('with a common base, deleting the plan on one device while the other edits it is still a conflict', () => {
+    const base = cloud()
+    const local = cloud()
+    const remote = cloud()
+    delete local.settings.plan
+    remote.settings.plan = { ...plan, minutes: 60 }
+    const r = merge({ base, local, remote })
+    expect(r.conflicts).toMatchObject([{ kind: 'settings', fields: expect.arrayContaining(['plan']) }])
+  })
+
+  it('with a common base, deleting the plan on one device while the other left it applies the deletion', () => {
+    const base = cloud()
+    const local = cloud()
+    const remote = cloud()
+    delete local.settings.plan
+    const r = merge({ base, local, remote })
+    expect(r.conflicts).toEqual([])
+    expect(r.snapshot.settings.plan).toBeUndefined()
+  })
+})
+
 describe('cloud envelope', () => {
   it('round-trips a snapshot with its tombstones', () => {
     const s = golden()
