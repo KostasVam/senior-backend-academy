@@ -126,10 +126,22 @@ describe('academy-mcp over Streamable HTTP', () => {
     await modern.close()
   })
 
-  it('lists the three read-only, closed-world tools with strict schemas', async () => {
+  it('lists the read-only, closed-world tools (three public, eight private since P8.1.2) with strict schemas', async () => {
     const client = await connect()
     const { tools } = await client.listTools()
-    expect(tools.map((t) => t.name).sort()).toEqual(['get_coaching_guide', 'get_resource', 'search_curriculum'])
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      'get_coaching_guide',
+      'get_concept_evidence',
+      'get_daily_plan',
+      'get_due_reviews',
+      'get_learner_context',
+      'get_priority_gaps',
+      'get_progress_summary',
+      'get_project_progress',
+      'get_recent_activity',
+      'get_resource',
+      'search_curriculum',
+    ])
     for (const tool of tools) {
       expect(tool.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false })
       expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false })
@@ -171,7 +183,8 @@ describe('academy-mcp over Streamable HTTP', () => {
     })
     expect(shown.structuredContent.spoiler[0].text.length).toBeGreaterThan(100)
     const guide = await timedCall(client, 'get_coaching_guide', 'get_coaching_guide', {})
-    expect(guide.structuredContent.privateLearnerToolsAvailable).toBe(false)
+    // The local serve has SUPABASE_URL and the anon key, so learner data access is configured (P8.1.2).
+    expect(guide.structuredContent.privateLearnerToolsAvailable).toBe(true)
     await client.close()
   })
 

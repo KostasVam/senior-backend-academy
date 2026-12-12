@@ -37,8 +37,9 @@ select is(
   (select array_agg(n.nspname || '.' || p.proname order by n.nspname, p.proname)
    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname in ('public', 'private') and p.prosecdef),
-  array['private.coach_reader_allowed', 'public.coach_status', 'public.delete_coach_context',
-        'public.delete_my_account', 'public.push_coach_context']::text[],
+  array['private.coach_reader_allowed', 'private.forget_coach_sharing', 'public.coach_status',
+        'public.delete_coach_context', 'public.delete_my_account', 'public.enable_coach_sharing',
+        'public.push_coach_context']::text[],
   'exactly the reviewed security definer functions');
 select ok(
   (select prosecdef and proconfig @> array['search_path=""'] from pg_proc where oid = 'public.delete_my_account()'::regprocedure),

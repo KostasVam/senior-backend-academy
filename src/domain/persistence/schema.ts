@@ -395,6 +395,7 @@ export const SettingsSchema = z.object({
       preferredClient: z.enum(['claude', 'chatgpt', 'other', 'manual']).optional(),
       shareWithConnector: z.boolean().optional(),
       consentAt: z.string().max(40).optional(),
+      shareBackground: z.boolean().optional(),
       specialization: z.string().max(120).optional(),
       background: z.string().max(1000).optional(),
     })

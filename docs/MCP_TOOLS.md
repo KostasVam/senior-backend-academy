@@ -1,9 +1,12 @@
-# Academy MCP tools (Part 8.1, P8.1.0)
+# Academy MCP tools (Part 8.1, P8.1.0 and P8.1.2)
 
-The Academy MCP server has three tools. All of them read the public curriculum only:
+The Academy MCP server has eleven tools: three public curriculum tools (P8.1.0) and eight private learner
+tools (P8.1.2, [below](#private-learner-tools-p812)).
 
 - every tool is annotated `readOnlyHint: true` and `openWorldHint: false`;
-- no tool writes anything or reads learner data.
+- no tool writes anything: not progress, mastery, evidence, retention, assessments or completion;
+- the private tools read only the learner's own shared coach context and `coach_status()`, with the
+  learner's own token. No tool takes a user id, runs SQL or reads the progress snapshot.
 
 Setup and limits are in [MCP_SETUP.md](MCP_SETUP.md), and the catalogue behind the tools is described in
 [CURRICULUM_CATALOGUE.md](CURRICULUM_CATALOGUE.md). The code is in `supabase/functions/academy-mcp/tools.ts`.
@@ -18,7 +21,8 @@ Setup and limits are in [MCP_SETUP.md](MCP_SETUP.md), and the catalogue behind t
   has a bound. The handler validates the input itself, so every invalid call gets the stable code
   `invalid-input` and a short message naming the field.
 - **Errors** are tool results with `isError: true` and `structuredContent` `{ error: { code, message, … } }`.
-  They are never protocol errors:
+  They carry no freshness metadata and no `evaluatedAt`: an error says nothing about the learner. They are
+  never protocol errors:
 
   | Code               | Meaning                                                                                             |
   | ------------------ | --------------------------------------------------------------------------------------------------- |
@@ -30,6 +34,16 @@ Setup and limits are in [MCP_SETUP.md](MCP_SETUP.md), and the catalogue behind t
   | `upstream-error`   | The curriculum site is unreachable or malformed, or is between versions mid-deploy. Retry later.    |
   | `output-too-large` | The result would exceed 32 KB even after shortening. Ask for less.                                  |
   | `internal-error`   | An unexpected failure. No details are returned.                                                     |
+
+  Private learner tools add:
+
+  | Code                       | Meaning                                                                                  |
+  | -------------------------- | ---------------------------------------------------------------------------------------- |
+  | `not-configured`           | This deployment has no learner data access (no `SUPABASE_URL` and anon key, or invalid). |
+  | `access-denied`            | The database refused the learner's token (HTTP 401 or 403 from the Data API).            |
+  | `learner-data-unavailable` | The Data API failed, timed out or answered malformed. Retry later.                       |
+  | `context-too-large`        | The stored context is over 256 KiB, or the Data API response over 320 KiB.               |
+  | `rate-limited`             | Over 60 private tool calls a minute for this learner, in one isolate.                    |
 
 - **Output cap:** at most 32 KB (32,768 bytes) per result. The cap counts the JSON of the whole tool result:
   the structured content plus its text copy, which repeats it as an escaped string. The JSON-RPC envelope
@@ -208,8 +222,10 @@ A single spoiler section, `{ "ref": "question:leadership-collab-001", "section":
 ## `get_coaching_guide`
 
 This tool takes no input (`{}`, strict). It returns
-`{ guideVersion, format: "markdown", privateLearnerToolsAvailable: false, text }`. The text is static, about
-1,000 words (a test keeps it at 1,500 at most). It covers:
+`{ guideVersion, format: "markdown", privateLearnerToolsAvailable, text }`. `privateLearnerToolsAvailable` is
+true when the deployment has learner data access configured; whether this learner shares a context is only
+known by calling a private tool. The text is static, guide version 2, about 1,400 words (a test keeps it at
+1,500 at most). It covers:
 
 - the learning methodology;
 - evidence semantics: demonstrated, missing and weak evidence; independent and assisted answers;
@@ -218,7 +234,145 @@ This tool takes no input (`{}`, strict). It returns
 - recommended coaching behaviour: one objective, one next action, a direct link, respect for time, few
   alternatives, no prescribing everything, experience is not mastery, Test Out;
 - spoiler etiquette;
-- limitations, including that private learner tools are not available in this deployment.
+- the private learner tools: when to call which, the statuses, freshness and stale data, untrusted learner
+  text, and that the summary is not the record and nothing can be written.
+
+## Private learner tools (P8.1.2)
+
+**Pending owner approval:** the private tools read learner data with the learner's OAuth token against the same
+project's Data API (`${SUPABASE_URL}/rest/v1/rpc/get_coach_context` and `rpc/coach_status`). This access path
+is isolated in `supabase/functions/academy-mcp/learner.ts`; the handlers are in `private.ts`.
+
+- **Identity** comes only from the verified token's `sub`. No tool has a user id parameter; an extra property
+  such as `userId` is `invalid-input`. The database applies RLS (`user_id = auth.uid()`) and the client and
+  user allowlists again.
+- **The token** goes to `SUPABASE_URL` only, which must be the token issuer's origin. The one exception is the
+  local stack: `SUPABASE_URL` host `kong` or `host.docker.internal` over http, paired with an issuer host
+  `127.0.0.1` or `localhost` over http at the configured API port (`54321`, or `SUPABASE_LOCAL_API_PORT`).
+  Every other mismatch leaves the private tools `not-configured`. It is never sent to
+  `ACADEMY_SITE_URL` or anywhere else; the cloud test counts site requests with an `Authorization` header and
+  finds none. The function holds the anon key only; a secret or service-role key is refused at start.
+- **Read-only:** two `SELECT`-only RPCs, `POST` with an empty body, `redirect: "error"`, 5 s timeout.
+- **What the learner shares:** the Academy pushes the compact `weekly` coach context after a successful sync,
+  only while "Share with my AI connector" is on (Coach page) and sharing is on for the account in the
+  database (`coach_sharing`, switched by `enable_coach_sharing(p_consent_at)` and `delete_coach_context`). Learner-authored text (the background) is in it
+  only if the learner ticks "Share my background text too".
+- **Limits:** 60 private calls a minute per learner per isolate (`rate-limited`); every result at most 32 KB,
+  `get_learner_context` at most 64 KiB; lists are capped (40 concepts, 25 modules, 15 misconceptions,
+  12 prerequisite gaps, 15 reviews, 8 next actions, 20 activities, 10 projects). A result over its cap is
+  built again with smaller list caps and carries `shortened: { scale, note }`; `omitted` counts say what is
+  not shown. Responses are `Cache-Control: no-store`; logs carry codes only.
+
+### Input
+
+Every private tool takes `{}` (strict), except `get_concept_evidence`, which takes
+`{ conceptId }`: a string of at most 80 characters matching `^[a-z0-9][a-z0-9-]*$`.
+
+### Statuses
+
+Every private result is `{ status, freshness, … }` with one of:
+
+| `status`      | When                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ok`          | A valid shared context was read. The rest of the result comes from it.                                         |
+| `sharing-off` | No shared context: sharing is off, was turned off, or nothing was synced since it was turned on. By design the database answers the same in all three cases. Nothing about the learner is returned or invented. |
+| `no-context`  | A stored context exists but cannot be used (`reason`: `unsupported-schema-version` or `invalid-context`).      |
+
+Real `sharing-off` result (local stack, after the learner turned sharing off):
+
+```json
+{
+  "status": "sharing-off",
+  "freshness": {
+    "evaluatedAt": "2026-12-12T18:49:57.708Z",
+    "snapshotRevision": null,
+    "cloudRevision": null,
+    "generatedAt": null,
+    "curriculumVersion": null
+  },
+  "message": "No shared coach context. The learner has not turned on “Share with my AI connector” on the Academy’s Coach page, has turned it off, or has not synced since turning it on; by design the Academy cannot tell which. Nothing is known about this learner’s progress: do not guess or invent it. …",
+  "links": { "coach": "http://host.docker.internal:54390/#/coach" }
+}
+```
+
+### Freshness
+
+Every `ok` result carries `freshness`:
+
+| Field                                    | Meaning                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `evaluatedAt`                            | When the tool ran; time-dependent parts are recomputed for this moment                     |
+| `snapshotRevision`                       | The sync revision the context was built from                                               |
+| `cloudRevision`                          | The learner's latest synced revision (`coach_status()`), or null if unknown                |
+| `generatedAt`, `sharedAt`                | When the Academy built the context, and when it was stored                                 |
+| `curriculumVersion`                      | The curriculum the context was built against; `siteCurriculumVersion` is the live one      |
+| `ageHours`, `maxAgeHours`                | Age of the context, from the earlier of `generatedAt` (device clock) and `sharedAt` (the database's `updated_at`); older than 24 hours is stale |
+| `sharedAgeHours`                         | Time since the database stored it                                                           |
+| `planDay`                                | The study day of the stored plan (04:00 to 04:00 in the learner's time zone offset)        |
+| `stale`, `flags`, `staleReasons`, `guidance` | Whether to trust it as current, why, and what to tell the learner                     |
+
+`flags`: `behindCloud` (the learner synced a newer revision than the context), `planDayPassed` (the plan's
+study day is over), `contextOld` (older than 24 hours) and `generatedInFuture` (`generatedAt` more than
+5 minutes after now or after `sharedAt`: the device clock is wrong), each of which makes `stale` true; and
+`curriculumChanged`, `cloudRevisionUnknown` and `evidenceStale`, which are reported but do not. Nothing is
+re-planned: a stale plan is returned as stored, with `stalePlan: true` and a notice. Real stale freshness,
+after the learner synced revision 2 without a new projection:
+
+```json
+{
+  "snapshotRevision": 1,
+  "cloudRevision": 2,
+  "stale": true,
+  "flags": { "behindCloud": true, "planDayPassed": false, "contextOld": false, "curriculumChanged": false, "cloudRevisionUnknown": false, "evidenceStale": false },
+  "staleReasons": ["The learner has synced newer progress (cloud revision 2) than this context (revision 1)."],
+  "planDay": { "start": "2026-12-12T02:00:00.000Z", "end": "2026-12-13T02:00:00.000Z", "timezoneOffsetMinutes": 120 },
+  "guidance": "Stale: treat this as a past view of the learner, say so, and ask them to open the Academy (which syncs and shares a new context) before relying on it."
+}
+```
+
+### Links
+
+Every route in a private result has a `url` beside it: `ACADEMY_SITE_URL` + `#` + route (concepts
+`/concepts/<id>`, questions `/question/<id>`, projects `/projects/<id>`, the plan `/plan`). `links` holds the
+relevant pages.
+
+### The tools
+
+| Tool                    | Returns (besides `status` and `freshness`)                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_learner_context`   | `context`: the whole shared context without its `untrusted` part; `untrusted`: `{ label: "UNTRUSTED LEARNER-AUTHORED TEXT", warning, handling, items: [{ field, authoredBy: "learner", trusted: false, text }] }`, or absent. At most 64 KiB. |
+| `get_progress_summary`  | `goal`, `targetRole`, `plan`, `interviewDate`, `daysUntilInterview` (recomputed), `evidence` counts, `modules`, `activity`, `limitations`                                                          |
+| `get_priority_gaps`     | `confirmedWeakness` (needs practice, with counts), `missingEvidence` (missing dimensions, prerequisite gaps, starting points), `misconceptions` (`open`, `resolved`), `retentionRisk`, `conceptsOmitted` |
+| `get_due_reviews`       | `reviews` with `dueNow`, `overdueHours` or `dueInHours` recomputed from `dueAt`; `countsAtGeneration` (not recomputed); `conceptChecks`                                                           |
+| `get_concept_evidence`  | `found`; when found, `concept` (state, reason, counts, missing dimensions), its `misconceptions`, `prerequisiteGaps`, `nextActions`. Only concepts in the shared context are known.              |
+| `get_daily_plan`        | The stored `plan` (activities with minutes and links), `planDay`, `stalePlan`, `durationsAreEstimates`                                                                                           |
+| `get_recent_activity`   | `activity`: recent study days and minutes, labelled as recorded by the Academy                                                                                                                    |
+| `get_project_progress`  | `projects` with stages, `selfReported: true` (project stages are the learner's own ticks), `omitted`                                                                                              |
+
+Real `get_due_reviews` excerpt (fixture context, local stack):
+
+```json
+{
+  "status": "ok",
+  "note": "Recomputed from the stored due times at evaluatedAt. Only the soonest reviews are in the shared context; countsAtGeneration are as of generatedAt and are not recomputed. Reviews are done in the Academy (Today).",
+  "reviews": [
+    { "itemId": "kafka-isr-basics", "dueAt": "2026-12-12T16:49:52.186Z", "dueNow": true, "overdueHours": 2 },
+    { "itemId": "db-index-001", "dueAt": "2026-12-12T21:49:52.186Z", "dueNow": false, "dueInHours": 3 }
+  ],
+  "dueNowAmongListed": 1,
+  "countsAtGeneration": { "overdue": 1, "today": 2, "nextDays": [2, 1, 0, 3, 0, 0, 1] },
+  "conceptChecks": [
+    { "conceptId": "idempotency", "title": "Idempotent consumers", "nextCheckDueAt": "2026-12-12T17:49:52.186Z", "dueNow": true, "url": "http://host.docker.internal:54390/#/concepts/idempotency" }
+  ],
+  "links": { "today": "http://host.docker.internal:54390/#/plan", "flashcards": "http://host.docker.internal:54390/#/flashcards" }
+}
+```
+
+Real error for a malformed concept id:
+
+```json
+{ "error": { "code": "invalid-input", "message": "conceptId: A concept id is lowercase kebab-case, for example kafka-isr." } }
+```
 
 ## Measured locally
 
@@ -236,3 +390,19 @@ its text copy.
 | `get_coaching_guide`                                                          | 13,865 B            | 7 ms     |
 | Full site, first search after start (fetches and parses the 774 KB catalogue) | 20.6 KB on the wire | 436 ms   |
 | Full site, later searches and resources                                       | 5–37 KB on the wire | 12–25 ms |
+
+Private tools (P8.1.2, `tests/cloud/coachTools.test.ts`, fixture context of about 9 KB, warm isolate, each
+call making two Data API requests in parallel):
+
+| Call                                     | Result size | Time     |
+| ---------------------------------------- | ----------- | -------- |
+| `get_learner_context` (with background)  | 15,594 B    | 12 ms    |
+| `get_progress_summary`                   | 4,844 B     | 10 ms    |
+| `get_priority_gaps`                      | 8,126 B     | 9 ms     |
+| `get_due_reviews`                        | 3,924 B     | 10 ms    |
+| `get_concept_evidence`                   | 4,410 B     | 10 ms    |
+| `get_daily_plan`                         | 3,392 B     | 10 ms    |
+| `get_recent_activity`                    | 3,790 B     | 10 ms    |
+| `get_project_progress`                   | 2,746 B     | 10 ms    |
+| `get_progress_summary`, stale            | 5,154 B     | 10 ms    |
+| any private tool, `sharing-off`          | 1,442 B     | 9–10 ms  |

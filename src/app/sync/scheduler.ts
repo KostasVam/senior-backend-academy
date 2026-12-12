@@ -8,6 +8,7 @@
  */
 import { currentAdapter, reloadFromStorage, useApp, writesSettled } from '@/app/store'
 import { authClient, storedSession } from './auth'
+import { afterSyncOutcome } from './coachHook'
 import { syncOnce, type SyncOutcome } from './engine'
 import { supabaseRemote } from './remote'
 import { setSyncStatus } from './status'
@@ -177,6 +178,9 @@ async function report(outcome: SyncOutcome): Promise<void> {
         message: undefined,
       })
       if (pending) schedule(DEBOUNCE_MS)
+      // P8.1.2: coach sharing follows a successful sync; it never affects the sync itself.
+      const profile = currentAdapter().profile
+      if (profile) afterSyncOutcome(outcome, { profile, pending, lastSyncAt: sync.meta?.lastSyncAt })
       return
     }
     case 'conflicts':

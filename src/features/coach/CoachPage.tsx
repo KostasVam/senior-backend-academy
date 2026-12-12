@@ -21,6 +21,7 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { APP_VERSION } from '@/app/version'
+import { ConnectorSharing } from './ConnectorSharing'
 
 /** The background text the learner may write about themselves (the settings schema allows up to 1000). */
 const MAX_BACKGROUND = 1000
@@ -252,7 +253,8 @@ export function CoachPage() {
           </p>
           <p>
             <strong>The Academy never sends anything to an AI service by itself.</strong> The summary is built in this
-            browser and leaves it only when you download or copy it.
+            browser and leaves it only when you download or copy it, or, if you turn on sharing below, when it is
+            stored with your synced account for an AI client that you connect yourself.
           </p>
           <p>
             What the AI makes of the summary does not change your scores or mastery here. Only your own answers in the
@@ -412,6 +414,8 @@ export function CoachPage() {
           </div>
         </div>
       </Card>
+
+      <ConnectorSharing />
 
       <Card>
         <CardHeader

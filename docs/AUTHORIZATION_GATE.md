@@ -160,11 +160,69 @@ and metadata. That is a read of the same user, recorded as a residual risk.
 - The OAuth server is beta. Behaviour may change; the facts above must be checked again before P8.1.5.
 - No human security review.
 
+## P8.1.2 results (private coaching tools, local stack)
+
+Date: 2026-12-12. Local stack only, from a scratch copy of `supabase/`; nothing applied to production. Not committed.
+
+The function reads with the learner's own OAuth token against the same project's Data API: **pending owner approval**
+(decision 2 below), isolated in `supabase/functions/academy-mcp/learner.ts`.
+
+| Requirement                                                                     | Result | Test                                                                             |
+| ------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------- |
+| User A shares and every private tool returns A's context, fresh, with full URLs | Pass   | `tests/cloud/coachTools.test.ts` "user A shares…"                                |
+| User B's token never sees A's context                                           | Pass   | "user B's token never sees A's context"                                          |
+| No user id accepted; a forged `userId` is `invalid-input`                       | Pass   | "takes no user id…"; `tests/unit/mcpPrivateTools.test.ts` strict schemas         |
+| A full tool sweep changes nothing (progress, backups, operations, projection)   | Pass   | "tool calls cannot mutate anything…"                                             |
+| A stale flag appears after a newer sync without a new projection                | Pass   | "a stale flag appears…" (`behindCloud`, cloud revision 2 against revision 1)    |
+| Non-allowlisted client 401, non-allowlisted user 403, first-party session 401   | Pass   | "refuses a non-allowlisted client…"; the database also answers `client_not_allowed` |
+| After sharing off: every tool `sharing-off`, `coach_status` returns `[]`        | Pass   | "after A turns sharing off…"                                                     |
+| No token sent to the curriculum site; `no-store`                                | Pass   | "never sent a token to the curriculum site…"                                     |
+| Freshness cases, missing projection, oversized projection, untrusted labels, caps, full URLs | Pass | `tests/unit/mcpPrivateTools.test.ts` (26 tests)                  |
+| Push only when sharing is on after a successful sync; delete on off, also after a failed push; 256 KiB guard; failures never reach sync; bounded retries | Pass | `tests/integration/coachShare.test.tsx`, `coachShareHook.test.ts` |
+| Review fix: a push after sharing off is refused (`sharing_off`), also from a second session of the same user still sharing locally; allowed again after `enable_coach_sharing`; a lower revision is refused (`stale_context_revision`); an OAuth client cannot switch sharing on; a stale consent is refused and a failed switch-on is never replayed; a push older than the floor is refused | Pass | pgTAP `supabase/tests/database/coach_sharing.test.sql` (42); `coachShare.test.tsx` "a failed switch-on reverts the toggle…"; `coachTools.test.ts` "a push after sharing off is refused…" |
+| Review fix: the full rows of A and B (progress with `size_bytes` and `last_op_id`, backups, operations, projection) are unchanged across a full tool sweep | Pass | "tool calls cannot mutate anything…" |
+| Review fix: no note, answer, story, design or project text, leadership draft, postmortem, e-mail or account id in the pushed payload; only the contract's top-level keys | Pass | `coachShare.test.tsx` "data minimization" |
+
+Measured locally (warm isolate, fixture context of about 9 KB, two Data API calls per tool): results of 2.7 to 15.6 KB,
+9 to 12 ms per call; `sharing-off` results 1.4 KB. Details in `docs/MCP_TOOLS.md`.
+
+Design decisions to note:
+
+- `coach_status()` returns no row when there is no projection, so "sharing off" and "never shared" are
+  indistinguishable to the function; both answer `sharing-off`. A stored but unreadable context answers `no-context`.
+- `SUPABASE_URL` must be the token issuer's origin. Locally the edge runtime sees `http://kong:8000` while the issuer is
+  `http://127.0.0.1:54321`, so exactly that pairing is accepted (gateway host `kong` or `host.docker.internal`, issuer
+  `127.0.0.1` or `localhost`, both http, issuer at the configured API port); a hosted project must match exactly.
+- Sharing is the account's state in the database (`public.coach_sharing`, migration `20261213000000_coach_sharing.sql`,
+  added after the review; the committed gate migration is unchanged). A missing row means off. `reset_progress`
+  switches sharing off; `delete_cloud_data` and account deletion remove the row. A device whose push is refused with
+  `sharing_off` switches its own setting off and says so.
+- Switching on is never deferred (second review): `enable_coach_sharing(p_consent_at)` is called once when the
+  learner turns sharing on; if it fails, the toggle is reverted and the learner is told to try again while online.
+  The database also refuses a consent given before the last switch-off (`stale_consent`, with one minute of clock
+  skew allowed), so a delayed or replayed switch-on cannot undo a switch-off made on another device. A device clock
+  more than a minute behind can make a genuine new consent look stale; the learner then sees the message and tries
+  again.
+- Switching on records the learner's current cloud revision as a floor; a push from an older revision (sent before
+  a switch-off and delivered after switching on again) is refused with `stale_context_revision`. A lost push of the
+  same revision as the floor can still land after switching on again; it describes the same synced state that
+  sharing now covers.
+- Turning cloud sync off or signing out does not delete the shared summary; it stays until sharing is switched off
+  (or the cloud data or account is deleted). Deleting on sign-out was not added: it would need a request with the
+  session being signed out, and failing silently there would mislead. The consent text and `PRIVACY.md` say so.
+- Every push and deletion is bound to its profile: before each request the open profile and the signed-in user
+  must still be that account. Just before building, the sync state is read again, so unsynced changes are never
+  labelled with an older revision.
+- The Academy pushes the compact `weekly` context after a successful sync with nothing pending, debounced 2 s, at most
+  once per revision per 15 minutes, retried twice (10 s, 60 s) on network or server errors only, and refused locally
+  above 256 KiB measured as the database measures it (`jsonb` text).
+
 ## Decisions for the owner
 
 1. **Audience via the hook.** Enabling `private.coach_access_token_hook` in production, and putting the Claude client
    with the production resource URL into `private.coach_allowed_clients`.
-2. **Token use against the Data API** of the same project, before P8.1.2 (residual above).
+2. **Token use against the Data API** of the same project (residual above). P8.1.2 is built on it and marked pending
+   this approval; refusing it means replacing `learner.ts` before production.
 3. **`GET /auth/v1/user`** readable by the client.
 4. **Revocation lag** of up to one hour.
 

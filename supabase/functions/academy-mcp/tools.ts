@@ -14,6 +14,8 @@
  *   budget are sent as stubs, with `truncation` saying so.
  * - Search and sections are the catalogue's own code (src/domain/coach/catalogue, bundled into
  *   ../_shared/catalogue.js). No private learner data: nothing here reads or writes progress.
+ *
+ * The private coaching tools (P8.1.2) are in private.ts; they reuse the result helpers below.
  */
 import { z } from 'zod'
 import {
@@ -36,6 +38,7 @@ import {
   type SectionStub,
 } from '../_shared/catalogue.js'
 import { GUIDE_TEXT, GUIDE_VERSION } from './guide.ts'
+import type { LearnerSource } from './learner.ts'
 import { SiteError, type Site } from './site.ts'
 
 /** The whole tool result as JSON (structured content and its text copy); the JSON-RPC envelope adds under 200 bytes. */
@@ -50,6 +53,12 @@ export const ERROR_CODES = [
   'upstream-error',
   'output-too-large',
   'internal-error',
+  // Private tools (P8.1.2, private.ts):
+  'not-configured',
+  'access-denied',
+  'learner-data-unavailable',
+  'context-too-large',
+  'rate-limited',
 ] as const
 export type ToolErrorCode = (typeof ERROR_CODES)[number]
 
@@ -65,7 +74,7 @@ export interface ToolResult {
 
 const utf8Length = (text: string) => new TextEncoder().encode(text).length
 
-function ok(value: Record<string, unknown>): ToolResult {
+export function ok(value: Record<string, unknown>): ToolResult {
   return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value }
 }
 
@@ -82,7 +91,7 @@ export function toolError(
 }
 
 /** A short, bounded description of a Zod failure: the first issues, with their paths. */
-function describeIssues(error: z.ZodError): string {
+export function describeIssues(error: z.ZodError): string {
   const parts = error.issues.slice(0, 3).map((i) => `${i.path.length ? i.path.join('.') : 'input'}: ${i.message}`)
   return parts.join('; ').slice(0, 500)
 }
@@ -213,7 +222,7 @@ export const ResourceOutput = z.object({
 export const GuideOutput = z.object({
   guideVersion: z.number(),
   format: z.literal('markdown'),
-  privateLearnerToolsAvailable: z.literal(false),
+  privateLearnerToolsAvailable: z.boolean(),
   text: z.string(),
 })
 
@@ -336,10 +345,11 @@ export async function getResource(site: Site, args: unknown): Promise<ToolResult
   return capped(value)
 }
 
-export function getCoachingGuide(args: unknown): ToolResult {
+/** `privateLearnerToolsAvailable`: whether this deployment can read learner data (learner.ts configured). */
+export function getCoachingGuide(args: unknown, privateLearnerToolsAvailable = false): ToolResult {
   const parsed = GuideInput.safeParse(args ?? {})
   if (!parsed.success) return toolError('invalid-input', describeIssues(parsed.error))
-  return ok({ guideVersion: GUIDE_VERSION, format: 'markdown', privateLearnerToolsAvailable: false, text: GUIDE_TEXT })
+  return ok({ guideVersion: GUIDE_VERSION, format: 'markdown', privateLearnerToolsAvailable, text: GUIDE_TEXT })
 }
 
 /** Runs a handler; a site failure becomes `upstream-error`, anything else `internal-error` (no details leak). */
@@ -356,14 +366,26 @@ export async function runTool(handler: () => Promise<ToolResult> | ToolResult): 
 // Definitions, for index.ts
 // ---------------------------------------------------------------------------
 
-/** Every tool only reads the public curriculum from one fixed site. */
+/** Every tool only reads: the public curriculum from one fixed site, or the learner's own projection. */
 export const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const
 
 export const SERVER_INSTRUCTIONS =
   'Senior Backend Academy: public curriculum tools for coaching backend engineers. Call get_coaching_guide once ' +
   'before coaching. Search with search_curriculum, open a resource with get_resource, and always give the learner ' +
-  'the url from the result. Spoiler sections stay hidden until the learner has attempted the work. This deployment ' +
-  'has no private learner data.'
+  'the url from the result. Spoiler sections stay hidden until the learner has attempted the work. With the ' +
+  'learner’s permission, read-only private tools (get_learner_context, get_progress_summary, get_priority_gaps, ' +
+  'get_due_reviews, get_concept_evidence, get_daily_plan, get_recent_activity, get_project_progress) read the ' +
+  'summary the learner shares from the Academy; check freshness.stale before relying on it, and never invent ' +
+  'progress when status is sharing-off or no-context.'
+
+/** Per-request inputs of a tool besides its arguments; set by index.ts from the verified identity. */
+export interface ToolExtra {
+  /** The caller's own learner data (learner.ts), bound to the verified token; undefined when not configured. */
+  learner?: LearnerSource
+  /** Whether this deployment can read learner data at all. */
+  learnerConfigured?: boolean
+  now?: () => number
+}
 
 export interface ToolDefinition {
   name: string
@@ -372,7 +394,7 @@ export interface ToolDefinition {
   input: z.ZodType
   output: z.ZodType
   annotations: typeof READ_ONLY & { title: string }
-  run: (site: Site, args: unknown) => Promise<ToolResult>
+  run: (site: Site, args: unknown, extra?: ToolExtra) => Promise<ToolResult>
 }
 
 export const TOOLS: ToolDefinition[] = [
@@ -408,10 +430,11 @@ export const TOOLS: ToolDefinition[] = [
     description:
       'How the Academy teaches and how to coach with it: methodology, what evidence means (demonstrated, missing, ' +
       'weak; independent or assisted; self-assessed), how resources relate, recommended coaching behaviour, spoiler ' +
-      'etiquette and limitations. Read once before coaching. About 1,000 words of Markdown.',
+      'etiquette, the private learner tools and how to treat stale or missing data, and limitations. Read once ' +
+      'before coaching. About 1,300 words of Markdown.',
     input: GuideInput,
     output: GuideOutput,
     annotations: { ...READ_ONLY, title: 'Get the coaching guide' },
-    run: (_site, args) => runTool(() => getCoachingGuide(args)),
+    run: (_site, args, extra) => runTool(() => getCoachingGuide(args, extra?.learnerConfigured ?? false)),
   },
 ]

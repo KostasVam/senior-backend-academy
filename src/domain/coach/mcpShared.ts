@@ -1,7 +1,8 @@
 /**
  * The part of the curriculum catalogue (src/domain/coach/catalogue) that the MCP Edge Function
  * (supabase/functions/academy-mcp, Part 8.1, P8.1.0) runs: search, section bounds, the version
- * check and the published file layout. `npm run mcp:shared` bundles this module into
+ * check and the published file layout. Since P8.1.2 also the coach context contract
+ * (src/domain/coach/schema.ts), which the private tools use to validate a stored projection. `npm run mcp:shared` bundles this module into
  * supabase/functions/_shared/catalogue.js, a self-contained ES module for Deno, so the function
  * reuses this code instead of copying it. The bundle holds no content: the function fetches the
  * published catalogue and section files at run time.
@@ -36,4 +37,6 @@ export type {
 } from './catalogue/sections'
 export { COACH_DIR, sectionsPath } from './catalogue/emit'
 export { DIFFICULTIES } from '@/domain/content/schema'
+export { COACH_FORMAT, COACH_SCHEMA_VERSION, CoachContextSchema, UNTRUSTED_WARNING } from './schema'
+export type { CoachContext } from './schema'
 export { RELEVANCE } from '@/domain/content/knowledge'

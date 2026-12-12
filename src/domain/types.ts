@@ -514,6 +514,8 @@ export interface CoachSettings {
   shareWithConnector?: boolean
   /** When that consent was given (ISO). */
   consentAt?: string
+  /** The shared context includes the background text (in `untrusted`). Off unless the learner ticks it. */
+  shareBackground?: boolean
   /** The learner's specialization, in their own words or as a specialization id. */
   specialization?: string
   /** The learner's background, in their own words. Shared only when the learner opts in, and always marked untrusted. */

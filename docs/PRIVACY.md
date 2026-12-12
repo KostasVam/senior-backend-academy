@@ -39,8 +39,26 @@ from other sites.
 - The connection is encrypted (HTTPS). Your progress is **not end-to-end encrypted**: do not put
   secrets or personal information in notes.
 
-**What is not done with it.** Your data is not sold, shared, used for advertising, or sent to any
-AI service.
+**What is not done with it.** Your data is not sold, shared or used for advertising. It is not
+sent to any AI service unless you turn on sharing with your AI connector (below).
+
+**Sharing with your AI connector (optional, off by default).** On the Coach page, with cloud sync
+on, you can turn on "Share with my AI connector". Then:
+- after each sync, this device stores a compact coach summary with your synced account: goal,
+  plan, per-concept evidence and states, misconceptions, due reviews, recent activity and project
+  stages. Your background text is included only if you also tick "Share my background text too".
+- Notes, answers, stories, design and project text, incident drafts, your e-mail address, account
+  ids and tokens are never in it.
+- An AI client that you connect yourself, with your own sign-in and approval, can read that
+  summary, and only yours. It cannot change anything in the Academy.
+- **The AI provider processes what its client reads and may keep it under its own terms.** The
+  Academy cannot recall it from the provider.
+- Turning sharing off on any of your devices deletes the stored summary at once and switches
+  sharing off for your account, so no device shares again until you turn it on again.
+- Turning cloud sync off or signing out does **not** delete the summary: it stays stored until
+  you turn sharing off, delete your cloud data or delete your account.
+- Revoking the connector's access is separate. Turning sharing on, and the time you agreed, are
+  kept per device.
 
 **Your control.** In Settings you can, at any time:
 - turn sync off;
@@ -57,7 +75,8 @@ available.
 - Cloud progress is kept until you reset or delete it, or until the operator deletes the
   project.
 - Backups are pruned after 30 days or beyond 7 versions.
-- Deleting the account deletes its progress, backups and operation records.
+- Deleting the account deletes its progress, backups and operation records, and any shared coach
+  summary.
 
 ## The site itself
 

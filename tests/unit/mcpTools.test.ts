@@ -307,7 +307,7 @@ describe('the site', () => {
 })
 
 describe('get_coaching_guide', () => {
-  it('is compact, static, and says private learner tools are not available', () => {
+  it('is compact and static, and by default says private learner tools are not available', () => {
     const r = getCoachingGuide({})
     const v = data(r)
     expect(v.text).toBe(GUIDE_TEXT)
@@ -319,7 +319,7 @@ describe('get_coaching_guide', () => {
       /Self-assessed/,
       /Test Out/,
       /Spoiler etiquette/,
-      /no private learner tools/,
+      /Private learner tools/,
     ])
       expect(GUIDE_TEXT).toMatch(topic)
     expect(errorCode(getCoachingGuide({ extra: 1 }))).toBe('invalid-input')

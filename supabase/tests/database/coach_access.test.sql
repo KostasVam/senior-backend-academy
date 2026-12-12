@@ -80,6 +80,7 @@ set local role authenticated;
 select pg_temp.as_session('aaaaaaaa-0000-4000-8000-0000000000c1');
 select results_eq($$ select * from public.push_snapshot(0, 0, gen_random_uuid(), 5, pg_temp.env(1)) $$, $$ values (1::bigint, 1) $$, 'a session pushes');
 select results_eq($$ select * from public.push_snapshot(1, 1, gen_random_uuid(), 5, pg_temp.env(2)) $$, $$ values (2::bigint, 1) $$, 'a session pushes again (one backup)');
+select public.enable_coach_sharing(now()); -- 20261213000000: a push needs sharing on
 select lives_ok($$ select public.push_coach_context(pg_temp.ctx('a1'), 2, 'cv1', 1, now()) $$, 'a session pushes its projection');
 select lives_ok($$ select public.push_coach_context(pg_temp.ctx('a2'), 2, 'cv1', 1, now()) $$, 'and replaces it');
 select is((select payload -> 'recommendations' ->> 'tag' from public.get_coach_context()), 'a2', 'a session reads its own projection');
@@ -101,6 +102,7 @@ select throws_ok($$ select public.push_coach_context('[]', 2, 'cv1', 1, now()) $
 select throws_ok($$ select public.push_coach_context(pg_temp.ctx('x'), -1, 'cv1', 1, now()) $$, 'P0001', 'invalid_payload', 'a negative revision is refused');
 select is((select payload -> 'recommendations' ->> 'tag' from public.get_coach_context()), 'a2', 'refused projections changed nothing');
 select pg_temp.as_session('bbbbbbbb-0000-4000-8000-0000000000c2');
+select public.enable_coach_sharing(now()); -- 20261213000000: a push needs sharing on
 select lives_ok($$ select public.push_coach_context(pg_temp.ctx('b1'), 0, 'cv1', 1, now()) $$, 'B pushes its own projection');
 reset role;
 
@@ -223,10 +225,12 @@ select pg_temp.as_client('aaaaaaaa-0000-4000-8000-0000000000c1');
 select is((select count(*)::integer from public.coach_status()), 0, 'client: coach_status is empty while sharing is off');
 select pg_temp.as_session('aaaaaaaa-0000-4000-8000-0000000000c1');
 select is((select count(*)::integer from public.coach_status()), 1, 'session: coach_status still answers while sharing is off');
+select public.enable_coach_sharing(now()); -- 20261213000000: a push needs sharing on
 select lives_ok($$ select public.push_coach_context(pg_temp.ctx('a3'), 3, 'cv1', 1, now()) $$, 'A shares again');
 select lives_ok($$ select public.delete_cloud_data() $$, 'A deletes its cloud data');
 select is((select count(*)::integer from public.get_coach_context()), 0, 'delete_cloud_data deleted A''s projection');
 select pg_temp.as_session('bbbbbbbb-0000-4000-8000-0000000000c2');
+select public.enable_coach_sharing(now()); -- 20261213000000: a push needs sharing on
 select lives_ok($$ select public.push_coach_context(pg_temp.ctx('b2'), 0, 'cv1', 1, now()) $$, 'B shares again');
 select lives_ok($$ select public.delete_my_account() $$, 'B deletes its account');
 reset role;

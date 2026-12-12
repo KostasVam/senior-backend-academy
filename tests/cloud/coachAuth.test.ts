@@ -65,6 +65,9 @@ function context(tag: string) {
 }
 
 async function share(user: User, tag: string, revision: number) {
+  // As the Academy does: switch sharing on (20261213000000), then push.
+  const on = await user.client.rpc('enable_coach_sharing', { p_consent_at: new Date().toISOString() })
+  if (on.error) throw new Error(`enable_coach_sharing failed: ${on.error.code}`)
   const r = await user.client.rpc('push_coach_context', {
     p_payload: context(tag),
     p_snapshot_revision: revision,
