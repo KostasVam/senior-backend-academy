@@ -267,6 +267,10 @@ Measured with `npm run perf:startup` on a fresh local production build of the Pa
 - **Remaining work before 7B.** Owner decision 4: before 7B starts, inspect in full the resources behind 7B's competencies and gaps. Eight high-priority 7B gaps remain confirmed. Among them are thread-pool starvation, DNS and network diagnosis, and migration lock queueing as incidents. The thread-pool visualizer and the migration lesson are prerequisites for them.
 - **What 7B needs.** An approved specification. Nothing in 7D blocks 7B.
 
-## Release proposal
+## Release
+
+The owner accepted Part 7D and approved `v3.2.0`. The release commit sets version 3.2.0 in `package.json`, `package-lock.json` and Settings; the tag, CI runs and GitHub release are recorded below once published.
+
+## Release proposal (as made before approval)
 
 The proposal is `v3.2.0`: Part 7.0 and Part 7D, at the commit that carries this report once CI and deploy succeed. It is **not tagged**: tagging needs the owner's approval.
