@@ -1,7 +1,7 @@
 # Roadmap
 
-Stable baseline: `v3.1.0` (Part 6.1, 2026-12-11; tag at `10263dc`; `docs/PART6_1_REPORT.md`).
-Earlier baselines: `v3.0.0` (Part 6), `v2.0.0` (Part 5.1) and `v1.0.0`.
+Stable baseline: `v3.2.0` (Part 7.0 and Part 7D, 2026-12-12; tag at `e65c5e4`; `docs/PART7D_REPORT.md`).
+Earlier baselines: `v3.1.0` (Part 6.1), `v3.0.0` (Part 6), `v2.0.0` (Part 5.1) and `v1.0.0`.
 
 The phases below were proposals recorded at the close of Part 6. Part 6.1 has since been
 specified and implemented (see its section). **The others are not authorised.** Each needs its
@@ -22,9 +22,9 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
 | Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
-| Part 7B  | Advanced Production Incident scenarios                                  | Proposed (`docs/PART7B_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7B  | Advanced Production Incident scenarios                                  | Specified and in progress (`docs/PART7B_PLAN.md`)                                  |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
-| Part 7D  | Advanced Performance, Reliability and Architecture                      | Completed; awaiting owner acceptance (`docs/PART7D_REPORT.md`)                     |
+| Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 

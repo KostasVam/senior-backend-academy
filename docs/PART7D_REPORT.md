@@ -269,7 +269,15 @@ Measured with `npm run perf:startup` on a fresh local production build of the Pa
 
 ## Release
 
-The owner accepted Part 7D and approved `v3.2.0`. The release commit sets version 3.2.0 in `package.json`, `package-lock.json` and Settings; the tag, CI runs and GitHub release are recorded below once published.
+The owner accepted Part 7D at `1bfe300` and approved `v3.2.0`.
+
+- **Release commit:** `e65c5e4`, which sets version 3.2.0 in `package.json`, `package-lock.json` and Settings. The local checks were rerun on it: 1633 of 1633 tests, 0 exercise failures, 83 of 83 snippets, Playwright 91 passed and 6 skipped.
+- **CI on `main`:** run 48956212827. Check, cloud, all six project suites and deploy passed.
+- **Tag:** annotated `v3.2.0` at `e65c5e4`. Tag run 48959764584: check, cloud and all six project suites passed; deploy is skipped on tags by design.
+- **GitHub release:** https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.2.0. The notes repeat the limitations below unchanged.
+- **Live check:** Settings on the deployed site shows "Version 3.2.0", checked with Edge.
+
+The release does not resolve any limitation listed in this report.
 
 ## Release proposal (as made before approval)
 
