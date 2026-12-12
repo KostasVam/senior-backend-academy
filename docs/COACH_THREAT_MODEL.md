@@ -1,0 +1,148 @@
+# AI coach threat model (Part 8.0 and Part 8.1)
+
+Date: 2026-12-12.
+
+Scope: the manual coach export, the curriculum catalogue, and the planned `academy-mcp` Edge Function with its
+authorization, as described in `docs/COACH_ARCHITECTURE.md`. It extends `docs/SYNC_THREAT_MODEL.md`, whose threats and
+controls still apply.
+
+The model was written by a model in P8.0.0. No independent human security review has taken place.
+
+**Status words.** **Done** names the commit that holds the control and its test. **In progress** is being built and not
+committed. **Planned** does not exist yet. A planned mitigation protects nothing until its test passes.
+
+**The core gap today.** The migration `20261211000000_progress_sync.sql` grants `authenticated` direct DML on
+`progress`, `backups` and `sync_ops`, and EXECUTE on every RPC, including the SECURITY DEFINER `delete_my_account`.
+Nothing checks `client_id`. A Supabase OAuth 2.1 token has the role `authenticated` and `aud=authenticated`, so it would
+inherit all of this. The OAuth server is not enabled anywhere, so the gap is not reachable today. P8.1.1 must close it
+before the OAuth server is enabled, locally or in production.
+
+## Assets
+
+- **Learner records** in the cloud snapshot and backups: attempts, events, sessions, notes, stories, design and project
+  text, settings. Personal study data, including free text.
+- **The coach projection** (`coach_context`, planned): a minimized summary, and optionally learner-authored text marked
+  untrusted.
+- **Credentials:** first-party Supabase sessions; OAuth access and refresh tokens issued to Claude (planned); the PKCE
+  verifier.
+- **Account integrity:** the Auth user record and the ability to delete it.
+- **Integrity of learning state:** mastery, attempts, evidence, completion, retention and assessments must be changed
+  only by the learner's own study.
+- **Code Lab isolation:** learner code must reach neither the network nor tokens.
+- **The owner's quotas and money:** the free-tier quotas of the Supabase project; the owner pays for nothing.
+- **The learner's trust in advice:** a coach acting on stale or invented data misleads the learner.
+
+## Actors
+
+| Actor                           | Can do                                                                                             |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| The learner                     | Uses the Academy, syncs, exports, grants or revokes the connector                                  |
+| The owner of the deployment     | Administers the Supabase project, sets secrets and allowlists, approves production changes         |
+| Claude (the allowlisted client) | Calls the MCP endpoint from Anthropic's cloud with a token the learner granted                     |
+| An anonymous internet visitor   | Knows the public site URL, the Supabase URL and the publishable key, and possibly the MCP endpoint |
+| Another learner                 | Holds a valid session or OAuth token of their own                                                  |
+| A malicious connector or client | Tries to obtain a token, or impersonates Claude on a consent screen                                |
+| Content in the model's context  | Learner text, curriculum text or tool output that tries to steer the model                         |
+| A compromised dependency        | Code in the MCP SDK or its transitive packages                                                     |
+
+## Trust boundaries
+
+1. The learner's browser versus the Supabase API. The publishable key is public, so the API is assumed to be called
+   directly by anyone. (Existing.)
+2. First-party sessions (no `client_id`) versus third-party OAuth tokens (with `client_id`). The database must tell
+   them apart. (Planned, P8.1.1.)
+3. The MCP function versus the MCP client. Every argument is untrusted, including any user id or URL.
+4. The MCP function versus PostgREST. The function holds no service-role key and acts only with the caller's token.
+5. The model's context versus instructions. Learner text, curriculum text and tool output are data.
+6. The Code Lab runner versus the page. (Existing, `docs/SYNC_ARCHITECTURE.md` section 12.)
+7. One learner versus another.
+
+## Threats
+
+Abbreviations: S spoofing, T tampering, R repudiation, I information disclosure, D denial of service, E elevation of
+privilege.
+
+### Authorization and the database
+
+| #   | Threat                                                                                                                               | STRIDE | Mitigation                                                                                                                                                                                                                                                                        | Test that proves it                                                                                             | Status                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| A1  | Claude's token replayed directly to PostgREST to read `progress` or `backups`                                                        | I, E   | RESTRICTIVE policies `auth.jwt()->>'client_id' IS NULL` on every command of `progress`, `backups`, `sync_ops`. `coach_context` is the only table an OAuth token can SELECT, and only its own row.                                                                                 | pgTAP and `tests/cloud/coachAuth.test.ts` with a real OAuth token: direct reads return no rows                  | Planned (P8.1.1)                          |
+| A2  | Claude's token used to mutate data: insert, update, delete, `push_snapshot`, `restore_backup`, `reset_progress`, `delete_cloud_data` | T, E   | The same RESTRICTIVE policies, plus a `client_id IS NULL` guard at the start of every RPC. `coach_context` grants SELECT only to OAuth clients; `push_coach_context` refuses tokens with `client_id`.                                                                             | Real-token tests for every write path and every mutation RPC; the existing sync suites stay green with sessions | Planned (P8.1.1)                          |
+| A3  | `delete_my_account` (SECURITY DEFINER) reached with an OAuth token                                                                   | E      | A `client_id IS NULL` guard inside the function body, since a definer function bypasses RLS                                                                                                                                                                                       | Real-token test: the call fails and the account remains                                                         | Planned (P8.1.1)                          |
+| A4  | `/auth/v1/user` mutation (email, password, metadata) with an OAuth token                                                             | T, E   | Unknown whether Supabase Auth refuses it. If it is allowed, it is a **blocker**: private tools stop and the owner is told.                                                                                                                                                        | Real-token test against the local Auth API                                                                      | Planned (P8.1.1); open                    |
+| A5  | Cross-user read through a tool argument or a forged user id                                                                          | I, S   | No tool takes a user id. Identity is `auth.uid()` from the verified token; RLS on `coach_context` is `user_id = auth.uid()`. The function never accepts a user id from the client.                                                                                                | Two synthetic users: each token reads only its own projection; a supplied user id is ignored or rejected        | Planned (P8.1.1, P8.1.2)                  |
+| A6  | A visitor who knows only the MCP URL calls tools                                                                                     | I, D   | Every tool, public ones included, requires a valid token. An unauthenticated request gets 401 with RFC 9728 metadata. In P8.1.0 the function runs only locally, behind an unauthenticated-mode guard, and is never deployed.                                                      | Protocol test for 401 and metadata; production check in P8.1.5                                                  | In progress (P8.1.0 guard); planned (401) |
+| A7  | A first-party session token presented to the MCP function                                                                            | E      | The function requires `client_id` in `MCP_ALLOWED_CLIENT_IDS`; a session has none                                                                                                                                                                                                 | Real-token test                                                                                                 | Planned (P8.1.1)                          |
+| A8  | A token from a non-allowlisted client or user, a wrong issuer, or an expired token                                                   | S, E   | JWKS signature check with asymmetric keys; `iss`, `exp`, `role`; client and user allowlists held as deployment secrets                                                                                                                                                            | Real-token tests for each case                                                                                  | Planned (P8.1.1)                          |
+| A9  | A token forwarded to a resource it was not issued for                                                                                | I, E   | The token is used only against the same project that issued it. Curriculum fetches to `ACADEMY_SITE_URL` carry no token. No other outbound request exists. Audience binding is attempted with a Custom Access Token Hook; if it is not possible, the deviation goes to the owner. | Test that site fetches carry no `Authorization` header; the audience experiment recorded in P8.1.1              | Planned (P8.1.1); open                    |
+| A10 | Unrestricted SQL or raw snapshot access through a tool                                                                               | I, T   | No tool runs SQL text or reads `progress`. Tools read only `coach_context` and `coach_status()`.                                                                                                                                                                                  | Code review of the tool list; A1 tests                                                                          | Planned (P8.1.2)                          |
+
+### Tokens and grants
+
+| #   | Threat                                          | STRIDE | Mitigation                                                                                                                                                                                          | Test that proves it                                                                | Status                   |
+| --- | ----------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------ |
+| T1  | A stolen OAuth access token                     | I      | What it can reach is limited by A1 to A3 to the learner's own projection and `coach_status()`. Lifetime is 3600 s. The learner can switch sharing off, which deletes the projection at once.        | A1 to A3 tests; a test that sharing off deletes the row                            | Planned (P8.1.1, P8.1.2) |
+| T2  | A revoked grant keeps working                   | I      | `revokeGrant` deletes refresh tokens. Access tokens stay valid until `exp`, at most 3600 s; this is documented, not hidden. Switching sharing off removes the data immediately.                     | Real-token test: refresh refused after revocation; access token behaviour recorded | Planned (P8.1.1)         |
+| T3  | A malicious connector or an impersonated client | S      | DCR off. One pre-registered client with the exact redirect `https://claude.ai/api/mcp/auth_callback`. The client allowlist in the function. The consent page names the client and what it receives. | Test that registration endpoints are disabled and an unknown client is refused     | Planned (P8.1.1)         |
+
+### Model context and content
+
+| #   | Threat                                                               | STRIDE | Mitigation                                                                                                                                                                                                                                                          | Test that proves it                                                                                        | Status                                                         |
+| --- | -------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| M1  | Prompt injection through learner text (background, specialization)   | T      | Opt-in only. Kept in `untrusted` with a fixed warning; in Markdown inside a fence longer than any backtick run. Background is at most 1,000 characters. The tools cannot write, so an injected instruction has nothing to change.                                   | `tests/unit/coachContext.test.ts`: absent without opt-in; warning and fencing present                      | Done for the export (`257d18a`); planned for tools (P8.1.2)    |
+| M2  | Prompt injection through curriculum text                             | T      | Content is authored in this repository and reviewed. Tool output is structured JSON. The tools are read-only.                                                                                                                                                       | None beyond content review; residual                                                                       | Partial; accepted residual                                     |
+| M3  | Prompt injection through tool output in general                      | T      | No tool can mutate anything (A2), so a manipulated model can at most give bad advice. `get_coaching_guide` and `COACHING_PROTOCOL.md` tell the model to treat tool output as data.                                                                                  | A2 tests                                                                                                   | Planned (P8.1.0, P8.1.2, P8.1.3)                               |
+| M4  | Spoiler leakage: the coach gives answers before the learner attempts | I      | Explicit per-kind `SPOILER_FIELDS`; spoiler sections returned as stubs unless one is requested by id; no item tags or diagnostic concepts in the catalogue; neutral choice labels. This is educational protection, not secrecy: the content is public.              | Planted-marker tests in `tests/unit/coachCatalogue.test.ts` (45,116 values, zero leaks); MCP tests planned | Done for catalogue and sections (`8ca8305`); tools in progress |
+| M5  | A stale context misleads the learner                                 | I      | Freshness metadata on every private response: snapshot and cloud revisions, `generatedAt`, `evaluatedAt`, curriculum versions, stale flags. Due reviews recomputed from `dueAt`. A past day's plan is flagged. The export already carries `isStale` and timestamps. | Contract tests for stale, missing and disabled projections; export freshness tests                         | Done for the export (`257d18a`); planned for tools (P8.1.2)    |
+| M6  | The AI fabricates progress, or claims to have recorded it            | T, R   | There is no write tool and no import path for coach output (the import rejects `sba-coach-context`). With no projection, tools return an explicit status and invent no profile. Only learner attempts change state.                                                 | `tests/unit/persistence.test.ts` (import rejects a coach file); missing-projection tests                   | Done for the import (`257d18a`); planned for tools (P8.1.2)    |
+| M7  | Excess data in the context                                           | I      | The builder never reads notes, stories, design or project text, leadership drafts, postmortems, answers, email or ids.                                                                                                                                              | Seeded-marker minimization test, every preset and detail (`257d18a`)                                       | Done (`257d18a`)                                               |
+
+### Function, infrastructure and browser
+
+| #   | Threat                                                | STRIDE | Mitigation                                                                                                                                                                                                                                                                                                                                     | Test that proves it                                                                                                    | Status                                             |
+| --- | ----------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| F1  | SSRF through a URL supplied by the client             | I, E   | No tool argument is a URL. Files are fetched only from `ACADEMY_SITE_URL` (a deployment setting), with paths built from validated ids (`ID_PATTERN`, `REF_PATTERN`) by `sectionsPath`.                                                                                                                                                         | Protocol tests: URL-like or traversal ids rejected; fetch target always the configured site                            | In progress (P8.1.0)                               |
+| F2  | Denial of service and cost                            | D      | Input and output size caps; search at most 25 results and 16 KB a page; sections at most 4,000 characters each and 16,000 per array; per-isolate token buckets per user and per client; catalogue cached per isolate. The project stays on the free plan and the owner does not upgrade, so excess use is an availability problem, not a bill. | Cap tests (`8ca8305` for search and sections); protocol cap tests; rate-limit tests                                    | Caps done (`8ca8305`); rest planned                |
+| F3  | Logging of snapshots, projections or tokens           | I      | The function logs no payload, token or `Authorization` header; errors are logged as codes.                                                                                                                                                                                                                                                     | Test that captures function logs during the suites and searches for token and payload markers                          | Planned (P8.1.1, P8.1.2)                           |
+| F4  | Private data cached in a CDN or proxy                 | I      | `Cache-Control: no-store` on every private response. Only public catalogue files are served from GitHub Pages; they hold no learner data.                                                                                                                                                                                                      | Header assertions in the protocol tests                                                                                | Planned (P8.1.2)                                   |
+| F5  | Code Lab exfiltration of tokens or coach context      | I      | The runner keeps `connect-src 'self'`; network and storage APIs are deleted in the worker; no token, snapshot or context is sent to the runner. The Academy page never calls the MCP endpoint, so no CSP change is needed and the CSP is not weakened.                                                                                         | Existing `tests/e2e/isolation.spec.ts` and `security.spec.ts`; a new probe that the runner cannot reach the MCP origin | Existing controls done; MCP probe planned (P8.1.4) |
+| F6  | Supply-chain risk in the MCP SDK and its dependencies | T, E   | Versions pinned after reading the docs; lockfile; few dependencies; the function holds no service-role key, so a compromised dependency can act only with the caller's token, which A1 to A3 restrict.                                                                                                                                         | Dependency review at pin time; A1 to A3 tests                                                                          | In progress (P8.1.0 pins); planned                 |
+| F7  | The shared bundle drifts from the tested domain code  | T      | `_shared/catalogue.js` is generated from `src/domain/coach/mcpShared.ts`; a CI drift check fails on a difference.                                                                                                                                                                                                                              | Drift check                                                                                                            | In progress (P8.1.0)                               |
+
+## Residual risks
+
+These remain even if every planned control passes.
+
+- **Access tokens outlive revocation** by up to 3600 s. Switching sharing off deletes the data at once, which limits the
+  effect.
+- **No RFC 8707 audience binding** unless the Custom Access Token Hook works. Without it, a token is bound only by the
+  allowlisted `client_id`, and RLS limits a replay to the learner's own projection.
+- **The OAuth server is beta.** Its behaviour may change. Facts are checked again at implementation time and before the
+  production gate.
+- **What Claude reads leaves the owner's control.** The AI provider stores and processes it under its own terms. The
+  consent page and `PRIVACY.md` must say so.
+- **Rate limiting is per isolate, not global.** Many isolates can multiply the allowance.
+- **Prompt injection cannot be prevented, only contained.** A manipulated model can give bad advice; it cannot change
+  data.
+- **Spoiler protection is educational.** The content and its answers are public.
+- **No end-to-end encryption, no protection against malicious same-origin script, no human security review,** as in the
+  sync threat model.
+
+## Blocker conditions
+
+Private tools (Path 3) stop, and the blocker is reported to the owner, if any of the following holds on the local
+stack. The manual export and the public curriculum tools stay available.
+
+1. An OAuth token can read `progress` or `backups`, directly or through an RPC.
+2. An OAuth token can insert, update or delete any row in any table, `coach_context` included, or can call any
+   mutation RPC.
+3. An OAuth token can call `delete_my_account` successfully.
+4. An OAuth token can change the user through `/auth/v1/user`.
+5. An OAuth token can read another user's projection.
+6. The function cannot verify signature, issuer, expiry, role, client and user without a service-role key.
+7. Refresh still works after `revokeGrant`.
+8. The existing sync suites fail with ordinary sessions after the migration.
+9. The owner rejects a documented deviation, such as the absence of audience binding or the use of the token against
+   the project's Data API.
+
+No production change is made in any case until the owner approves it after the P8.1.4 report.
