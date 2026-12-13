@@ -1,0 +1,72 @@
+{
+  "env": {
+    "target": "local production build, gzip static server",
+    "browser": "msedge 159.0.4402.55",
+    "runs": 5,
+    "at": "2026-12-13T18:20:03.459Z",
+    "node": "v24.14.0",
+    "platform": "win32"
+  },
+  "results": {
+    "first-activity": {
+      "title": "Part 8.2: guided Home with a plan and history to the first activity (desktop, unthrottled)",
+      "samples": [
+        {
+          "continueUsableMs": 815.8999999985099,
+          "firstActivityMs": 1245,
+          "openActivityMs": 429.1000000014901
+        },
+        {
+          "continueUsableMs": 813.5,
+          "firstActivityMs": 1163.5,
+          "openActivityMs": 350
+        },
+        {
+          "continueUsableMs": 893.6000000014901,
+          "firstActivityMs": 1294.5,
+          "openActivityMs": 400.8999999985099
+        },
+        {
+          "continueUsableMs": 785.3000000007451,
+          "firstActivityMs": 1191.8999999985099,
+          "openActivityMs": 406.5999999977648
+        },
+        {
+          "continueUsableMs": 785.5999999977648,
+          "firstActivityMs": 1172.8999999985099,
+          "openActivityMs": 387.30000000074506
+        }
+      ]
+    },
+    "first-activity-slow-mobile": {
+      "title": "Part 8.2: the same on a slow phone (390×844, 4× CPU, 1.6 Mbit/s, 150 ms)",
+      "samples": [
+        {
+          "continueUsableMs": 7497,
+          "firstActivityMs": 26015.400000002235,
+          "openActivityMs": 18518.400000002235
+        },
+        {
+          "continueUsableMs": 7540.39999999851,
+          "firstActivityMs": 25980.099999997765,
+          "openActivityMs": 18439.699999999255
+        },
+        {
+          "continueUsableMs": 7748.89999999851,
+          "firstActivityMs": 26210.5,
+          "openActivityMs": 18461.60000000149
+        },
+        {
+          "continueUsableMs": 7678.199999999255,
+          "firstActivityMs": 26101,
+          "openActivityMs": 18422.800000000745
+        },
+        {
+          "continueUsableMs": 7768.099999997765,
+          "firstActivityMs": 26071.89999999851,
+          "openActivityMs": 18303.800000000745
+        }
+      ]
+    }
+  }
+}

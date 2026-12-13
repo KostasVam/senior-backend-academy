@@ -14,7 +14,7 @@
  * It contains no personal data. Timings come from the browser's performance timeline,
  * including the "sba:" entries that the app records (src/domain/perf.ts).
  */
-import { createReadStream, existsSync, statSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { createServer as createHttpServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -270,6 +270,59 @@ async function measuredLoad(context: BrowserContext, base: string, c: Conditions
   return sample
 }
 
+/**
+ * Part 8.2: launch to first useful activity. The guided Home of a learner with a plan, from a cold
+ * start: when its Continue button can be used, and when the activity it opens is usable.
+ */
+async function firstActivity(context: BrowserContext, base: string, c: Conditions): Promise<Sample> {
+  const page = await context.newPage()
+  const cdp = await context.newCDPSession(page)
+  if (c.cpu) await cdp.send('Emulation.setCPUThrottlingRate', { rate: c.cpu })
+  if (c.network) {
+    await cdp.send('Network.enable')
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: c.network.latency, downloadThroughput: (c.network.down * 1024 * 1024) / 8, uploadThroughput: (c.network.up * 1024 * 1024) / 8 })
+  }
+  await page.addInitScript(`localStorage.setItem('sba-nav-mode', 'guided')`)
+  await page.goto(`${base}#/`, { waitUntil: 'commit' })
+  // Functions, not strings: the site's CSP forbids evaluating strings in the page.
+  type Doc = { querySelectorAll(s: string): ArrayLike<{ textContent: string | null; click(): void }>; querySelector(s: string): { textContent: string | null; querySelector(s: string): unknown } | null }
+  const continueAt = (await (
+    await page.waitForFunction(
+      () => {
+        const w = (globalThis as unknown as { document: Doc; performance: { now(): number } })
+        const a = Array.from(w.document.querySelectorAll('main a')).find((x) => /^(Start|Continue|Resume)$/.test((x.textContent ?? '').trim()))
+        return a ? w.performance.now() : 0
+      },
+      undefined,
+      { timeout: 180_000, polling: 50 },
+    )
+  ).jsonValue()) as number
+  const label = await page.evaluate(() => {
+    const w = globalThis as unknown as { document: Doc }
+    const a = Array.from(w.document.querySelectorAll('main a')).find((x) => /^(Start|Continue|Resume)$/.test((x.textContent ?? '').trim()))!
+    a.click()
+    return (a.textContent ?? '').trim()
+  })
+  const activityAt = (await (
+    await page.waitForFunction(
+      () => {
+        const w = globalThis as unknown as { document: Doc; location: { hash: string }; performance: { now(): number } }
+        const h = w.location.hash
+        if (h === '#/' || h.startsWith('#/plan')) return 0
+        const main = w.document.querySelector('main')
+        if (!main || !main.querySelector('h1') || main.querySelector('[data-loading]') || /^Loading/.test(main.textContent ?? '')) return 0
+        return w.performance.now()
+      },
+      undefined,
+      { timeout: 180_000, polling: 'raf' },
+    )
+  ).jsonValue()) as number
+  const sample: Sample = { continueUsableMs: continueAt, firstActivityMs: activityAt, openActivityMs: activityAt - continueAt }
+  process.stderr.write(`  Continue button: ${label}; activity: ${(await page.evaluate('location.hash')) as string}\n`)
+  await page.close()
+  return sample
+}
+
 // --- scenarios ----------------------------------------------------------------
 
 const MOBILE = { width: 390, height: 844 }
@@ -302,7 +355,7 @@ async function installOffline(context: BrowserContext, base: string): Promise<vo
 interface Scenario {
   id: string
   title: string
-  run(browser: Browser, base: string, history: string): Promise<Sample>
+  run(browser: Browser, base: string, history: string, historyWithPlan: string): Promise<Sample>
 }
 
 const fresh = (browser: Browser, c: Conditions, sw: 'allow' | 'block' = 'block') =>
@@ -401,6 +454,33 @@ const SCENARIOS: Scenario[] = [
       }
     },
   },
+  {
+    id: 'first-activity',
+    title: 'Part 8.2: guided Home with a plan and history to the first activity (desktop, unthrottled)',
+    async run(browser, base, _history, historyWithPlan) {
+      const ctx = await fresh(browser, {})
+      try {
+        await seedHistory(ctx, base, historyWithPlan)
+        return await firstActivity(ctx, base, {})
+      } finally {
+        await ctx.close()
+      }
+    },
+  },
+  {
+    id: 'first-activity-slow-mobile',
+    title: 'Part 8.2: the same on a slow phone (390×844, 4× CPU, 1.6 Mbit/s, 150 ms)',
+    async run(browser, base, _history, historyWithPlan) {
+      const c: Conditions = { viewport: MOBILE, mobile: true, cpu: 4, network: SLOW_4G }
+      const ctx = await fresh(browser, c)
+      try {
+        await seedHistory(ctx, base, historyWithPlan)
+        return await firstActivity(ctx, base, c)
+      } finally {
+        await ctx.close()
+      }
+    },
+  },
 ]
 
 // --- statistics and output ------------------------------------------------------
@@ -436,6 +516,9 @@ const ROWS: [string, string, (v: number) => string][] = [
   ['openProjectMs', 'Then open a project page (ms)', (v) => v.toFixed(0)],
   ['heapStudyMiB', 'JS heap after opening them, with all content loaded (MiB)', (v) => v.toFixed(1)],
   ['totalJsTransfer', 'JS transferred in total by then (KiB)', (v) => (v / 1024).toFixed(0)],
+  ['continueUsableMs', 'Part 8.2: Home Continue button usable (ms)', (v) => v.toFixed(0)],
+  ['openActivityMs', 'Part 8.2: then its activity usable (ms after the click)', (v) => v.toFixed(0)],
+  ['firstActivityMs', 'Part 8.2: launch to first useful activity (ms)', (v) => v.toFixed(0)],
 ]
 
 async function main() {
@@ -447,14 +530,20 @@ async function main() {
     ;({ server, url: base } = await serve(root))
   }
   const history = await syntheticHistory()
+  // The same history with the default study plan (Part 8.2's first-activity scenarios).
+  const withPlan = JSON.parse(readFileSync(history, 'utf8'))
+  withPlan.data.settings.plan = { minutes: 30, daysPerWeek: 5, priorities: [], foundations: 'as-needed', preferred: [], balance: 'balanced' }
+  const historyWithPlan = history.replace(/\.json$/, '-plan.json')
+  writeFileSync(historyWithPlan, JSON.stringify(withPlan))
   const browser = await chromium.launch(CHANNEL ? { channel: CHANNEL } : {})
   const results: Record<string, { title: string; samples: Sample[] }> = {}
   try {
     for (const s of SCENARIOS.filter((x) => !ONLY || ONLY.includes(x.id))) {
       const samples: Sample[] = []
       for (let i = 0; i < RUNS; i++) {
-        samples.push(await s.run(browser, base, history))
-        process.stderr.write(`${s.id} ${i + 1}/${RUNS}: usable at ${samples.at(-1)!.ready!.toFixed(0)} ms\n`)
+        samples.push(await s.run(browser, base, history, historyWithPlan))
+        const last = samples.at(-1)!
+        process.stderr.write(`${s.id} ${i + 1}/${RUNS}: usable at ${(last.ready ?? last.firstActivityMs)!.toFixed(0)} ms\n`)
       }
       results[s.id] = { title: s.title, samples }
     }

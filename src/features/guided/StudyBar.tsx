@@ -39,8 +39,9 @@ export function StudyControls({ fromToday, fallback, exitNote }: StudyExit) {
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Study controls">
       <Button
         size="sm"
-        variant="ghost"
-        className="hidden lg:inline-flex"
+        // Pressed looks pressed: the layout it controls is not always in view.
+        variant={focus ? 'secondary' : 'ghost'}
+        className={focus ? 'hidden bg-accent-soft lg:inline-flex' : 'hidden lg:inline-flex'}
         aria-pressed={focus}
         onClick={() => setFocusLayout(!focus)}
         title="Hide or show the menu while you study; remembered on this device"

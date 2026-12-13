@@ -47,9 +47,22 @@ export function studyAfterMistake(
   knowledge: readonly Concept[],
   lessons: readonly LessonMeta[],
 ): NextStep[] {
-  return conceptsAssessing(itemId, knowledge)
-    .slice(0, 2)
-    .map((c) => explanationOf(c, lessons))
+  // Concepts explained in the same place share one link, named after all of them.
+  const byRoute = new Map<string, { step: NextStep; concepts: Concept[] }>()
+  for (const c of conceptsAssessing(itemId, knowledge)) {
+    const step = explanationOf(c, lessons)
+    const group = byRoute.get(step.route)
+    if (group) group.concepts.push(c)
+    else byRoute.set(step.route, { step, concepts: [c] })
+  }
+  return [...byRoute.values()].slice(0, 2).map(({ step, concepts }) =>
+    concepts.length === 1 || !step.title.startsWith(`${concepts[0]!.title}`)
+      ? step
+      : {
+          ...step,
+          title: `${concepts.map((c) => c.title).join(' and ')}${step.title.slice(concepts[0]!.title.length)}`,
+        },
+  )
 }
 
 const APPLICATION_KINDS = new Set(['exercise', 'design', 'incident'])

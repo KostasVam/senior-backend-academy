@@ -125,6 +125,13 @@ It includes:
   cannot use it. The page shows the endpoint, setup steps, and an "AI access and privacy" card
   to list and revoke the AI clients you authorized (`docs/INDEPENDENT_DEPLOYMENT.md` for your
   own deployment). No other client is tested.
+- **Guided menu (Part 8.2):** an optional short menu (Home, Learn, Practise, Assess, My Progress,
+  AI Coach) beside the full one, kept per device. The Home says what to continue; an optional
+  getting-started guide sets a plan for a new profile; lessons, sessions and exercises end with
+  next steps from declared relations and a way back to Today; a focus layout hides the menu while
+  you study; My Progress shows eight plain counts; search filters by concept, language, time and
+  intent; and "Copy for my Coach" prepares a request to paste into your own AI assistant
+  (`docs/GUIDED_LEARNING_ARCHITECTURE.md`).
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.

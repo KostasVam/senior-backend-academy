@@ -486,6 +486,21 @@ every route, and Guided does not become their default until they choose it.
   as given; counts never as a percentage) and `tests/integration/copyForCoach.test.tsx` (preview, copy, "copied" not
   "sent", no fetch).
 
+### 9.7 P8.2.7 as built
+
+- **Acceptance journeys**: `tests/e2e/journeys.spec.ts`. A–I, K, M, N and O pass locally. J (the Coach card with
+  sync and sharing on) and L (second device) need the local Supabase stack and are not part of this spec.
+- **Performance**: `measure-startup.ts` gains `first-activity` and `first-activity-slow-mobile`. The bounded
+  improvement from section 8 (start the full content as soon as the Home shows Continue) was measured and not kept.
+  It gave no total gain, and the Continue button became usable 0.8 s later on a slow phone.
+- **Screenshots**: `docs/part8-2/after/` (51 images).
+- **Documentation**: `docs/GUIDED_LEARNING_ARCHITECTURE.md`, `docs/PART8_2_REPORT.md`, README, HOW_TO_USE, ROADMAP
+  and BACKLOG.
+- **Fixes**:
+  - "Study why" no longer repeats a link when two concepts are explained in the same place.
+  - The Focus button looks pressed when it is on.
+- `v3.5.0` is proposed in the report and not tagged.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

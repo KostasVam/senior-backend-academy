@@ -18,6 +18,26 @@ Two things to keep in mind throughout:
 
 ## Orientation: where things are
 
+**Two menus.** Since Part 8.2 there is a short **guided menu** and the original **full menu**. You can
+switch between them at any time: "Explore everything" at the bottom of the guided menu, and "Guided menu"
+in the full one. The choice is kept on this device only. A device that used the Academy before keeps the
+full menu, with the guided menu offered once. Both menus reach the same pages at the same addresses.
+
+| Guided menu | What it holds |
+| --- | --- |
+| Home (`/`) | Continue (your unfinished work first, otherwise the next activity in today's plan), today's plan, your goal and the time you have |
+| Learn (`/learn`) | Lessons, Foundations, Concepts, Study modules, Knowledge paths, Specializations, Visualizers, Comparisons, "Find a topic" |
+| Practise (`/practise`) | Due reviews and weak spots, Code Lab, System Design Studio, Incident Lab, Projects, Skill drills, Flashcards |
+| Assess (`/assess`) | Test Out, Diagnostic, Mock interviews, Exam mode, Weakness trainer |
+| My Progress (`/progress`) | Eight counts from your record, then Dashboard, Analytics, Roadmap, Modules, Bookmarks, Story Bank |
+| AI Coach (`/coach`) | Export, connector setup and sharing |
+
+During a lesson or a session, the bar above it shows where you are and offers **Exit** (nothing is
+submitted), **Back to Today** (when Today started it) and, on a wide screen, **Focus**, which hides
+the menu until you turn it off.
+
+The full menu:
+
 | Navigation group | Pages (route) |
 | --- | --- |
 | (top) | Dashboard (`/`), Today (`/plan`) |
@@ -36,6 +56,9 @@ rest are places Today sends you to, or places you choose to visit.
 ## Answers to the common questions
 
 ### Where should a new learner start?
+
+With the guided menu, a new profile is offered **Get started** (`/get-started`): four short steps
+(goal, time, focus, how to start) that save a plan, all of them optional. Or follow these steps:
 
 1. Open **Diagnostic Assessment**. Choose 40 or 60 questions if you have the time: the 20-question
    version cannot cover 21 modules and reports at domain level only. Say how sure you were on each
@@ -282,6 +305,11 @@ device, starts from nothing unless you import an export.
   (`docs/CLAUDE_COACH_SETUP.md`, `docs/COACHING_PROTOCOL.md`). It is not yet verified end to
   end with Claude, and other clients are not tested. If the page says "not configured for this
   site", use the manual export.
+- **Copy for my Coach.** On the Home's AI Coach card, a concept page, the feedback after a wrong
+  answer, a question page and My Progress, a button prepares one request ("what should I study
+  next?", "explain this concept", "help me understand this mistake", "practise this as an
+  interview question", "review my week"). You see a preview, copy it, and paste it into your
+  assistant yourself. It carries the Academy link and id, never an answer you have not reached.
 
 ---
 
@@ -359,6 +387,7 @@ for Staff communication yet (`docs/BACKLOG.md`).
 
 | Look at | Ask |
 | --- | --- |
+| My Progress: the eight counts (and "Copy for my Coach: review my week" if you use an assistant) | Did "shown on my own" grow, or only "lessons studied"? |
 | Dashboard: "Recent mistakes", "Strongest and weakest" | Which mistakes repeat? Which tested module is weakest? |
 | Dashboard: "Confidence calibration" | Am I confident where I am wrong? |
 | Foundations: "Prerequisite gaps", "Due for review" | Is something underneath my weak areas? |

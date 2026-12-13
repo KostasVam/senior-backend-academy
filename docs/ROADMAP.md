@@ -29,7 +29,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
 | Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); released in `v3.4.0` |
 | Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance passed apart from B, G, 8e and the fresh-browser check (not run); closure in `docs/PART8_1_CLOSURE.md`; released in `v3.4.0` (2026-12-13) |
-| Part 8.2 | Guided Learning Experience                                              | Authorised 2026-12-13; P8.2.0 plan written (`docs/PART8_2_PLAN.md`), owner's decisions recorded; P8.2.1 next |
+| Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); `v3.5.0` proposed, awaiting the owner's approval |
 | Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
@@ -163,7 +163,7 @@ After the `v3.3.0` release the owner set this order:
 1. Part 8.0, Coach Context and Curriculum Discovery: authorised; done.
 2. Part 8.1, External AI Coach and Academy MCP Server: in production for the owner since 2026-12-13, with the
    closure fixes; release `v3.4.0` awaits the owner's approval.
-3. Part 8.2, Guided Learning Experience: planned.
+3. Part 8.2, Guided Learning Experience: built; `v3.5.0` awaits the owner's approval (`docs/PART8_2_REPORT.md`).
 4. Part 8.3, AI-assisted Study Plans: planned.
 5. Part 7A, Advanced System Designs: postponed.
 6. Part 7C, Staff Engineering Lab: postponed.
@@ -200,6 +200,26 @@ protocol, the spoiler modes and the learner's grant management.
   fresh-browser check: owner-operated, pending.
 - `v3.4.0` is proposed in `docs/PART8_1_CLOSURE.md`, not tagged.
 - The next objective is sustained use for learning, not more platform: Parts 8.2, 8.3, 7A and 7C are not started.
+
+## Part 8.2 — Guided Learning Experience
+
+**Purpose.** Make the Academy easy to follow day to day without removing anything: a short guided menu, a Home
+that says what to continue, continuity after every activity, focused study, plain progress counts, discovery
+by intent and a copyable handoff to the learner's own AI coach. Plan: `docs/PART8_2_PLAN.md`; architecture:
+`docs/GUIDED_LEARNING_ARCHITECTURE.md`; report: `docs/PART8_2_REPORT.md`.
+
+**Built.**
+
+- P8.2.1, guided menu and Home (`9925c74`);
+- P8.2.2, optional getting-started guide (`a60448a`);
+- P8.2.3, next steps, Back to Today and concept journeys (`2d6b5b3`);
+- P8.2.4, study bar, focus layout and lesson resume (`6daf288`);
+- P8.2.5, My Progress counts and discovery (`8858a7f`);
+- P8.2.6, Copy for my Coach (`2604c90`);
+- P8.2.7, acceptance journeys, performance, screenshots and documentation.
+
+**Not done.** The owner's own use of the guided menu on their data, which decides whether new devices start in it.
+Journeys J and L (sync and sharing) run only in the CI cloud job. `v3.5.0` is not tagged.
 
 ## Part 7A — Advanced System Design scenarios
 

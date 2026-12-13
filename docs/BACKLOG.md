@@ -47,7 +47,6 @@ selects it; this list does not schedule anything. Priorities are editorial judge
 | Real Windows high-contrast themes, real browser zoom and touch devices                                | Same; forced colours were only emulated                                   | High     | Real devices                                                   |
 | Ten cosmetic findings (U2, U4, U7, U8, U9, U11, U12, U14, U19, U22 in `docs/USABILITY_INSPECTION.md`) | Small reductions in friction                                              | Low      | None                                                           |
 | One wording pass over navigation labels and headings (sentence case, one name per page)               | Consistency (U19)                                                         | Low      | None                                                           |
-| A lighter first visit to Today than the eight-field setup                                             | Lowers the cost of starting a plan                                        | Medium   | Daily plan rules (`docs/ALGORITHMS.md`, section 16)            |
 | A study with learners                                                                                 | The inspection was by a model; only learners can show where they struggle | Medium   | Participants and consent; no tracking may be added to the site |
 
 ## Platform and performance
@@ -132,6 +131,16 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | Interview horizon wording: for an interview 10 calendar days away, `get_progress_summary` says 10 days and the daily plan says "About 11 days" (the plan counts to 09:00 on the interview day and rounds up); found by the coaching-quality pack | One consistent number for the learner | Low | Choosing one counting rule for both |
 | An independent human security review of the connector, the migrations and the consent page | Only models and automated tests reviewed them | Medium | A reviewer |
 
+## From Part 8.2 (guided learning)
+
+| Item | Educational value | Priority | Depends on |
+| --- | --- | --- | --- |
+| The owner uses the guided menu on their own data for a week, then decides whether new devices start in it | The gate in `docs/PART8_2_PLAN.md`, section 10; only real use shows whether it helps | High | The owner |
+| Load full content per module (see Platform and performance): on a slow phone a review started from Continue is usable about 26 s after launch, of which about 19 s waits for the whole content | The first activity of the day on a slow network | Medium | Content repository split |
+| Starting the full-content download as soon as the Home shows Continue was measured and not kept: no total gain (26.1 s both ways) and the Continue button 0.8 s later (`docs/perf/part8_2-first-activity-*.json`) | Recorded so the idea is not retried without a different loading design | Low | Per-module loading |
+| Return a lesson's practice step answered in another player (exercise, design, incident) to the lesson's next step | Continuity inside a lesson | Low | A return parameter on those players |
+| A study with learners of the guided flows | The journeys are automated checks, not evidence that the flows help people learn | Medium | Participants and consent; no tracking |
+
 ## Cloud sync (from Part 6.1)
 
 | Item                                                                                                                                                                                                 | Educational value                                                                  | Priority | Depends on                                                      |
@@ -156,6 +165,14 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | Project experiments on more than one machine and platform (macOS, other Linux distributions)                                                                                                                        | The quoted figures are one run on one machine                                    | Low      | Access to other platforms                                                                            |
 | Whether `foundations: include` should reserve a place in the daily plan (open since P6.6)                                                                                                                           | Foundation activities can be crowded out by new concepts                         | Low      | A planner decision (`docs/ALGORITHMS.md`, section 16)                                                |
 | Cloud and Kubernetes challenges, multi-language versions of projects, benchmark tooling                                                                                                                             | Deferred by the Part 6 specification                                             | Low      | Later specifications                                                                                 |
+
+## Resolved in Part 8.2
+
+- A lighter first visit than the eight-field Today setup: the optional getting-started guide (four steps).
+- The long navigation (`docs/PART8_2_PLAN.md`, section 3.1): an optional guided menu with six hubs beside the full menu.
+- U1 for the guided Home: its Start button starts the planned activity itself, through `/plan?start=`.
+- The last step of a lesson no longer ends without a next step, and an incident in progress opens from the Dashboard.
+- "g" followed by "g" in the jump keys.
 
 ## Resolved in Part 8.1 closure
 

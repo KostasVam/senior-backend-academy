@@ -46,10 +46,17 @@ describe('studyAfterMistake', () => {
     for (const q of content.questions) {
       const steps = studyAfterMistake(q.id, content.knowledge, content.lessons)
       expect(steps.length).toBeLessThanOrEqual(2)
+      expect(new Set(steps.map((s) => s.route)).size, q.id).toBe(steps.length)
       for (const s of steps) expect(resolves(s.route), `${q.id} → ${s.route}`).toBe(true)
       if (steps.length) linked += 1
     }
     expect(linked).toBeGreaterThan(0)
+  })
+
+  it('names every concept explained in the same place on one link', () => {
+    const steps = studyAfterMistake('collections-map-007', content.knowledge, content.lessons)
+    const shared = steps.find((s) => s.route.startsWith('/lessons/hash-tables-and-hashmap'))
+    expect(shared?.title).toMatch(/ and .*: study “/)
   })
 
   it('offers nothing for an item no concept assesses', () => {
@@ -69,6 +76,7 @@ describe('nextAfterLesson', () => {
             : content.incidentById.get(id)?.title,
       )
       expect(steps.length).toBeLessThanOrEqual(3)
+      expect(new Set(steps.map((s) => s.route)).size, lesson.id).toBe(steps.length)
       for (const s of steps) {
         expect(resolves(s.route), `${lesson.id} → ${s.route}`).toBe(true)
         expect(s.route).not.toBe(`/lessons/${lesson.id}`)
@@ -89,6 +97,7 @@ describe('nextAfterExercise', () => {
     for (const e of content.exercises) {
       const steps = nextAfterExercise(e.id, content.knowledge, exists, (id) => content.exerciseById.get(id)?.title)
       expect(steps.length).toBeLessThanOrEqual(3)
+      expect(new Set(steps.map((s) => s.route)).size, e.id).toBe(steps.length)
       for (const s of steps) {
         expect(resolves(s.route), `${e.id} → ${s.route}`).toBe(true)
         expect(s.route).not.toBe(`/code/${e.id}`)
