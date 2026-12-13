@@ -61,6 +61,7 @@ const Learn = page(() => import('@/features/guided/HubPages'), 'LearnPage')
 const Practise = page(() => import('@/features/guided/HubPages'), 'PractisePage')
 const Assess = page(() => import('@/features/guided/HubPages'), 'AssessPage')
 const Progress = page(() => import('@/features/guided/HubPages'), 'ProgressPage')
+const GetStarted = page(() => import('@/features/guided/GetStartedPage'), 'GetStartedPage')
 
 /** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
 const full = (element: ReactNode) => <WithContent>{element}</WithContent>
@@ -82,6 +83,7 @@ export const routes = [
           { path: 'practise', element: <Practise /> },
           { path: 'assess', element: <Assess /> },
           { path: 'progress', element: <Progress /> },
+          { path: 'get-started', element: <GetStarted /> },
           { path: 'diagnostic', element: <Diagnostic /> },
           { path: 'modules', element: <Modules /> },
           { path: 'modules/:moduleId', element: <ModuleDetail /> },

@@ -387,6 +387,24 @@ every route, and Guided does not become their default until they choose it.
   3.5 s alone at `main` too). Local Playwright had 5 to 8 timeout failures per full run, different tests each time,
   and 8 on `main` without these changes (machine load); every failed test passed when rerun alone.
 
+### 9.2 P8.2.2 as built
+
+- **Route** `/get-started` (Home hub): four steps (Goal with "Revisit fundamentals first", Time, Focus, How to start),
+  each with a default, Back, Next and "Skip this step"; "Close the guide" at every step. The step heading takes the
+  focus on each step.
+- **Offered** only from the guided Home of a new profile (`isNewProfile`: no attempts, events, sessions, item states,
+  designs, projects, stories and no plan) that has not closed the guide on this device (`sba-onboarding` in
+  `localStorage`). Anyone else's "Set up your plan" opens the Today page's form, as before. Settings links to the guide
+  while there is no plan.
+- **Saves** nothing until the last step, then only `settings.plan`, built from the existing plan fields
+  (`planFromChoices`: goal, minutes, days, priorities, `foundations: include` for fundamentals); no target role. It
+  never replaces a plan (`onboardingPatch`), including one synced in while the guide is open. "How to start" then
+  opens the diagnostic, the Assess hub (Test Out), the knowledge paths or the Home.
+- **Not changed**: the full menu's Dashboard, which stays as it is in Explore.
+- **Verification**: `tests/unit/onboarding.test.ts`, `tests/integration/onboarding.test.tsx`, and an axe pass
+  (`tests/e2e/accessibility.spec.ts`, light and dark) over the guided Home, hubs, guide and Dashboard with the guided
+  menu: no WCAG A or AA violations found. Automated checks are not a manual accessibility review.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

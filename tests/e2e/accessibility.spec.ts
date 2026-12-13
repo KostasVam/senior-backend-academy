@@ -124,3 +124,30 @@ for (const theme of ['light', 'dark'] as const) {
     expect(found).toEqual([])
   })
 }
+
+// Part 8.2: the guided menu, its Home, hubs and getting-started guide (the fixture has no plan).
+const GUIDED_ROUTES = ['/', '/learn', '/practise', '/assess', '/progress', '/get-started', '/dashboard']
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Accessibility: no WCAG A or AA violations with the guided menu (${theme} theme)`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.addInitScript((t) => {
+      localStorage.setItem('sba-theme', t)
+      localStorage.setItem('sba-nav-mode', 'guided')
+    }, theme)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadFixture(page)
+    const found: string[] = []
+    for (const route of GUIDED_ROUTES) {
+      await page.goto(`./#${route}`)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practise' })).toBeVisible()
+      const result = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      for (const v of result.violations)
+        found.push(`${route}: ${v.id} (${v.impact}) ${v.help} at ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    }
+    expect(found).toEqual([])
+  })
+}

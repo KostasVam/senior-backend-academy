@@ -107,7 +107,7 @@ describe('the guided Home', () => {
     expect(
       await screen.findByRole('heading', { name: 'Set up your plan (about a minute)' }, { timeout: 5000 }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Set up your plan' })).toHaveAttribute('href', '/plan')
+    expect(screen.getByRole('link', { name: 'Set up your plan' })).toHaveAttribute('href', '/get-started')
     expect(screen.getByRole('link', { name: 'Browse instead' })).toHaveAttribute('href', '/learn')
     expect(screen.queryByText(/%/)).not.toBeInTheDocument()
     expect(screen.queryByText(/streak/i)).not.toBeInTheDocument()

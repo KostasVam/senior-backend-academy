@@ -5,11 +5,13 @@
  */
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { useOnboardingClosed } from '@/app/onboardingFlag'
 import { updateSettings, useApp, useMeta } from '@/app/store'
 import { useSyncStatus } from '@/app/sync/status'
 import { GOAL_BY_ID } from '@/content/goals'
 import { now } from '@/domain/clock'
 import { unfinishedWork, type ContinueItem } from '@/domain/guided/continue'
+import { isNewProfile } from '@/domain/guided/onboarding'
 import { TODAY_GROUP, TODAY_GROUP_LABEL, TODAY_GROUP_ORDER } from '@/domain/guided/hubs'
 import { PLAN_KIND_LABEL } from '@/domain/plan/daily'
 import type { CoachSettings } from '@/domain/types'
@@ -26,6 +28,10 @@ function when(at: number, t: number): string {
 
 function ContinueCard({ unfinished, today }: { unfinished: ContinueItem[]; today: TodayPlan | undefined }) {
   const plan = useApp((s) => s.settings.plan)
+  // The guide is offered only to a new profile that has not closed it; anyone else gets the full form.
+  const isNew = useApp(isNewProfile)
+  const guideClosed = useOnboardingClosed()
+  const setup = isNew && !guideClosed ? '/get-started' : '/plan'
   const t = now()
   const first = unfinished[0]
   const next = today?.progress.next
@@ -73,7 +79,7 @@ function ContinueCard({ unfinished, today }: { unfinished: ContinueItem[]; today
           </p>
         </div>
         <span className="flex flex-wrap gap-2">
-          <ButtonLink variant="primary" to="/plan">
+          <ButtonLink variant="primary" to={setup}>
             Set up your plan
           </ButtonLink>
           <ButtonLink to="/learn">Browse instead</ButtonLink>

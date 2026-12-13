@@ -8,7 +8,7 @@ export type HubId = 'home' | 'learn' | 'practise' | 'assess' | 'progress' | 'coa
 
 /** Path prefixes of the pages each hub contains. The first match wins; order matters for `/`. */
 const HUB_PAGES: readonly (readonly [HubId, readonly string[]])[] = [
-  ['home', ['/home', '/plan']],
+  ['home', ['/home', '/plan', '/get-started']],
   [
     'learn',
     [

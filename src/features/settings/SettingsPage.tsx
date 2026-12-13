@@ -150,6 +150,29 @@ export function SettingsPage() {
               <span className="block text-[13px] text-muted">In topic practice with immediate feedback, write an answer from memory (or say you do not know) before the options of a choice question appear. Recall is recorded separately from the choice. Lesson recall steps always work this way.</span>
             </span>
           </label>
+          <p className="text-[13px] text-muted sm:col-span-2">
+            {settings.plan ? (
+              <>
+                Daily plan settings are on the{' '}
+                <Link to="/plan" className="text-accent underline">
+                  Today page
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                No daily plan yet.{' '}
+                <Link to="/get-started" className="text-accent underline">
+                  Open the getting-started guide
+                </Link>{' '}
+                (about a minute) or set one up on the{' '}
+                <Link to="/plan" className="text-accent underline">
+                  Today page
+                </Link>
+                .
+              </>
+            )}
+          </p>
         </div>
       </Card>
 
