@@ -25,6 +25,11 @@ interface Export {
   data: { attempts: { id: string }[]; itemState: { note?: string; updatedAt: number }[] } & Record<string, unknown>
 }
 const v5 = JSON.parse(readFileSync(new URL('../fixtures/exports/v5.json', import.meta.url), 'utf8')) as Export
+const sevenDay = JSON.parse(readFileSync(new URL('../fixtures/studyPlan/seven-day.json', import.meta.url), 'utf8')) as {
+  metadata: object
+  time: object
+  intent: { title: string }
+}
 const dir = configured ? mkdtempSync(join(tmpdir(), 'sba-sync-')) : ''
 
 /** Writes a variant of the golden export and returns its path. */
@@ -209,6 +214,44 @@ test.describe('cloud sync across devices', () => {
       await b.page.evaluate(() => [localStorage.getItem('sba-nav-mode'), localStorage.getItem('sba-focus')]),
     ).toEqual([null, null])
     expect(await a.page.evaluate(() => localStorage.getItem('sba-nav-mode'))).toBe('guided')
+    await b.page.goto('./#/settings')
+  })
+
+  // Part 8.3, scenario T: an adopted study plan is a shared setting (data version 6) and follows
+  // the learner; pausing it on the other device comes back too.
+  test('T: a study plan adopted on one device appears on the other, and a pause there comes back', async () => {
+    const d = new Date(Date.now() - 4 * 3_600_000)
+    d.setDate(d.getDate() + 1)
+    const pad = (v: number) => String(v).padStart(2, '0')
+    const proposal = {
+      ...sevenDay,
+      metadata: { ...sevenDay.metadata, createdAt: new Date().toISOString() },
+      time: { ...sevenDay.time, startDate: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` },
+    }
+    await a.page.goto('./#/study-plan')
+    await a.page.getByRole('textbox', { name: 'Proposal (JSON)' }).fill(JSON.stringify(proposal))
+    await a.page.getByRole('button', { name: 'Check proposal' }).click()
+    await a.page.getByRole('button', { name: /^Adopt/ }).click()
+    await expect(a.page.getByText(/^Plan adopted\./)).toBeVisible()
+    await a.page.goto('./#/settings')
+    await syncNow(a.page)
+    await expect(indicator(a.page)).toHaveText('Synced')
+
+    await syncNow(b.page)
+    await expect(indicator(b.page)).toHaveText('Synced')
+    await b.page.goto('./#/study-plan')
+    await expect(b.page.getByRole('heading', { name: sevenDay.intent.title })).toBeVisible()
+    await b.page.getByRole('button', { name: 'Pause plan' }).click()
+    await expect(b.page.getByRole('button', { name: 'Resume plan' })).toBeVisible()
+    await b.page.goto('./#/settings')
+    await syncNow(b.page)
+    await expect(indicator(b.page)).toHaveText('Synced')
+
+    await syncNow(a.page)
+    await expect(indicator(a.page)).toHaveText('Synced')
+    await a.page.goto('./#/study-plan')
+    await expect(a.page.getByRole('button', { name: 'Resume plan' })).toBeVisible()
+    await a.page.goto('./#/settings')
     await b.page.goto('./#/settings')
   })
 

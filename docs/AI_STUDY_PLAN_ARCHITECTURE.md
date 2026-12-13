@@ -37,7 +37,8 @@ An external AI coach proposes a study plan. The learner adopts it. The existing 
 
 ## Planner rules
 
-These rules are also recorded in ALGORITHMS §16.
+These rules are also recorded in ALGORITHMS §22. The code is `src/domain/studyPlan/progress.ts` and
+`studyPlanCandidates` in `src/domain/plan/daily.ts`.
 
 ### Candidates and tiers
 
@@ -60,9 +61,10 @@ These rules are also recorded in ALGORITHMS §16.
 - **What comes after them:** the planner's own new material and practice (5).
 - **The next open activity beyond the share** joins at **tier 5.5**, after the planner's own candidates. When
   time is left, the learner can get ahead. It is never required.
-- **Interview limits apply unchanged.** No new material when the interview is at most one day away. Within seven
-  days, only essential and expected material. Plan activities that introduce a concept follow the same rules,
-  because they are filtered with the planner's own `inGoalScope` and horizon checks.
+- **Interview limits.** The day before the interview, plan activities are listed only as extras, after the
+  rehearsal the planner puts first. Within three days, rehearsal (4) and the project block (4.5) still come before
+  plan activities. The plan's activities are otherwise not filtered by the goal's scope: the learner chose them.
+  (As implemented in P8.3.3; the planning text said they would be filtered with `inGoalScope`.)
 
 ### Packing
 
@@ -84,14 +86,16 @@ The share is computed as follows:
 - **Base share:** the open required minutes, divided by the study days left in the plan, today included.
 - **Cap:** the share is capped at 1.25 times the plan's average required minutes per study day, and at the budget.
 
-So a missed day is **not** piled onto tomorrow. If the plan falls behind, a note says so plainly: "N required
-activities may not fit before the plan ends; review the plan with your coach". Nothing is ever marked done, and
-the learner is never pushed to catch up.
+So a missed day is **not** piled onto tomorrow. If the plan falls behind, a note says so plainly: "The rest does
+not fit the days left at a steady pace. Nothing is piled onto one day: the plan continues where you left off, and
+you can shorten it on the Study plan page." Nothing is ever marked done, and the learner is never pushed to catch
+up.
 
 ### Keys and status
 
-- **Keys:** plan activities use `targetKey`, extended with `resource:<kind>:<id>` for exercises, designs,
-  incidents and visualizers. Skip, swap, postpone and mark-done are therefore the existing Today actions and
+- **Keys:** plan activities use their adopted key, which equals `targetKey` for the planner's own target kinds,
+  `resource:<kind>:<id>` for exercises, designs, incidents and visualizers, and `project:<project>/<stage>` for a
+  project stage. Skip, swap, postpone and mark-done are therefore the existing Today actions and
   events.
 - **Done since adoption** comes from the existing records (see the target table in the contract), or from a
   `plan-activity-completed` event for the activity's key.
@@ -101,13 +105,12 @@ the learner is never pushed to catch up.
 
 ### Labels
 
-- Each planned activity carries `source`:
-  - `planner`, the existing deterministic recommendation;
-  - `study-plan`, from the adopted proposal;
-  - `learner`, an activity the learner moved or edited before adopting.
-- The reason of a plan activity starts with "From your study plan:", followed by the coach's clipped `why`.
-- Notes give the pace ("on pace", "ahead", "N open; the plan continues where you left off"), and name
-  activities that no longer exist.
+- A plan activity has `kind: 'study-plan'` and `source: 'study-plan'`; the planner's own activities have no
+  `source`, so their output is unchanged. Edits made before adopting are part of the adopted plan.
+- The reason of a plan activity starts with "From your study plan:", its purpose, and the coach's clipped `why`.
+- One note gives the day and the progress ("Study plan “‹title›”, day d of D: x of y required activities done."),
+  followed by "The plan continues where you left off", the behind note, or "Everything required is done". Other
+  notes name a rest day, a plan that has not started or has ended, and activities that no longer exist.
 
 ## Adaptation
 
@@ -130,10 +133,11 @@ Adaptation follows from the rules above:
 - **Validated:** the preview shows its errors and warnings.
 - **Adopted:** `settings.studyPlan` is written with `status: 'active'`, and only on the learner's Adopt.
 - **Paused** and **resumed:** the planner ignores a paused plan.
-- **Completed:** when every required activity is done, or when the plan's last day has passed. The plan page
-  says so and offers the weekly review and Copy for my Coach.
-- **Replaced** or **removed:** the plan is cleared, and a one-line summary of it is kept as `previous`, so there
-  are never unbounded copies.
+- **Completed:** the learner closes the plan. When every required activity is done, or the plan's last day has
+  passed, Today and the plan page say so; the plan is never closed for the learner.
+- **Replaced:** a newly adopted plan takes its place, and a one-line summary of the old one is kept as `previous`,
+  so there are never unbounded copies.
+- **Removed:** the key is cleared after the learner confirms. The records stay as they are.
 
 There is at most one adopted plan at a time.
 
@@ -159,7 +163,7 @@ The owner approved this on 2026-12-13 (`PART8_3_PLAN.md` §2).
 | Import          | Replace takes the file's plan. Merge keeps the current settings, as it always has. A v5 file imports into v6 unchanged                                                                                                                                  |
 | Cross-device    | It is a shared setting: one atomic key in the three-way settings merge. Adopting, pausing, editing or removing on one device reaches the others at the next sync                                                                                        |
 | Conflict        | Different plan edits on two devices since the last sync give the existing `settings:shared` conflict. The learner keeps one version. Activity progress never conflicts, because it comes from events                                                    |
-| Deletion        | Remove clears the key, leaving only `previous`. A cloud reset or deletion removes it with the rest of the cloud data. A local reset clears the settings                                                                                                 |
+| Deletion        | Remove clears the key, `previous` included. A cloud reset or deletion removes it with the rest of the cloud data. A local reset clears the settings                                                                                                     |
 | Backup          | Cloud backups copy the envelope, so they include the plan. A restore takes the shared settings of the backup                                                                                                                                            |
 | Old clients     | v3.5.0 and earlier stop syncing with the existing "newer version" message until they update. They lose nothing                                                                                                                                          |
 | Migration       | `MIGRATIONS[5]` is the identity. The tests use golden v1–v6 exports, the IndexedDB upgrades, and the older-app refusal. All data is synthetic, and production records are never used                                                                    |
@@ -174,7 +178,8 @@ What the coach can see, through the existing connector and the existing export:
 
 - the day's plan activities that come from the plan, with their titles, the coach's clipped `why`, and their
   links;
-- one note: "Adopted study plan: ‹title›, day d of D, x of y required done (paused)".
+- one note: "Study plan “‹title›”, day d of D: x of y required activities done." and the pace sentence. A paused
+  plan adds nothing, so the coach sees no plan while it is paused.
 
 What it cannot see:
 

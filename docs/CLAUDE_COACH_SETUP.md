@@ -94,6 +94,20 @@ connectors can be switched on and off per conversation).
 Claude should name one objective, give one next action with a link, and offer at most one or two alternatives. Do the
 work in the Academy: only your own answers there change your progress.
 
+### A study plan from Claude (Part 8.3)
+
+1. In the Academy, open **Study plan** (from Today, the Home's goal card or the AI Coach page). Under "Ask your coach
+   for a plan", choose 7 or 14 days, optionally say what you want, and copy the request.
+2. Paste it into the Academy Project in Claude. Claude should read your context, look up every resource with
+   `search_curriculum` or `get_resource`, and answer with one JSON object (the format:
+   [AI_STUDY_PLAN_GUIDE.md](AI_STUDY_PLAN_GUIDE.md)).
+3. Copy Claude's JSON into the Study plan page and choose **Check proposal**. Read the preview, the warnings and
+   "Effect on Today", adjust what you want, and choose **Adopt this plan**, or Cancel.
+4. If it has errors, copy the repair report back to Claude and paste the corrected JSON again.
+
+Claude cannot adopt a plan, change it or see more of it than Today's plan activities and one line in your shared
+summary. Not yet observed with Claude: see "What this guide did not verify".
+
 ## 7. Troubleshooting
 
 | What you see                                              | Likely cause and what to do                                                                                                                                                                                                                                           |
@@ -172,3 +186,5 @@ Findings from this acceptance:
   recorded above.
 - Other Claude interfaces (desktop, mobile) and plans than the one in section 9.
 - ChatGPT or any other client. They are a stored preference only: use the manual export.
+- A real study-plan proposal written by Claude and adopted in the Academy (Part 8.3, owner acceptance X). The format
+  and the examples are tested in the Academy; whether Claude follows the request is not yet observed.
