@@ -224,8 +224,10 @@ from the evidence sections, which use only current revisions.
 - `schemaVersion` is independent of `DATA_VERSION`. The coach settings (`settings.coach`:
   `preferredClient`, `shareWithConnector`, `consentAt`, `specialization`, `background` up to
   1,000 characters) are an optional key of the non-strict `SettingsSchema`, so data version 5
-  stays valid: older exports import without it, and exports, imports and the cloud envelope
-  keep it. `DATA_VERSION` did not change.
+  stays valid: older exports import without it, and exports and imports keep it. `DATA_VERSION`
+  did not change for it. (Part 8.3 raised `DATA_VERSION` to 6 for the shared study plan; the coach
+  context schema stays at version 1, and `metadata.dataVersion` reports whatever the snapshot has.)
 - `settings.coach` is not a shared sync setting (`src/domain/sync/settings.ts`), so it stays a
-  device setting in merges. It still travels inside the snapshot in exports and in the cloud
-  envelope, like the other device settings.
+  device setting. It travels in exports, but **not** in the cloud envelope, which carries the shared
+  settings only (`src/app/sync/engine.ts`). Each device keeps its own client choice and sharing
+  consent. (Corrected in Part 8.3: this paragraph said earlier that it travels in the envelope.)

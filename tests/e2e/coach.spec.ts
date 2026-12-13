@@ -143,7 +143,16 @@ test.describe('sharing with a configured local stack', () => {
     if (!row) throw new Error('nothing was pulled from the cloud')
     const settings = row.payload.data.settings
     // The envelope carries the shared settings plus the defaults of device settings, nothing else.
-    const allowed = ['interviewDate', 'dailyReviewCap', 'activeTrackId', 'recallFirst', 'plan', 'theme', 'lastExportAt']
+    const allowed = [
+      'interviewDate',
+      'dailyReviewCap',
+      'activeTrackId',
+      'recallFirst',
+      'plan',
+      'studyPlan',
+      'theme',
+      'lastExportAt',
+    ]
     expect(Object.keys(settings).filter((k) => !allowed.includes(k))).toEqual([])
     const cloud = JSON.stringify(pulled.data)
     for (const local of ['sba-nav-mode', 'sba-focus', 'navMode']) expect(cloud).not.toContain(local)

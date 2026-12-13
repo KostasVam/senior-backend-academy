@@ -18,7 +18,7 @@ const goldenText = JSON.stringify(golden)
 describe('golden exports', () => {
   it('has a golden export for every data version up to the current one', () => {
     // When DATA_VERSION goes up, add tests/fixtures/exports/v<N>.json and a migration from N-1.
-    expect(DATA_VERSION).toBe(5)
+    expect(DATA_VERSION).toBe(6)
     for (let v = 1; v < DATA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function')
   })
 
@@ -301,7 +301,7 @@ describe('upgrading a structure version 2 browser database (data version 4)', ()
     expect(stored.dataVersion).toBe(4)
     expect(stored.projects).toEqual([])
     const migrated = migrateSnapshot(stored)
-    expect(migrated.dataVersion).toBe(5)
+    expect(migrated.dataVersion).toBe(DATA_VERSION)
     expect(migrated.attempts).toEqual(v4.attempts)
     const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
     expect([...migrated.designs].sort(byId)).toEqual([...v4.designs].sort(byId))
@@ -309,7 +309,7 @@ describe('upgrading a structure version 2 browser database (data version 4)', ()
     const v5 = parseImport(JSON.stringify(goldenV5)).snapshot
     await adapter.putProject(v5.projects[0]!)
     const after = await adapter.load()
-    expect(after.dataVersion).toBe(5)
+    expect(after.dataVersion).toBe(DATA_VERSION)
     expect(after.projects).toHaveLength(1)
     expect(after.events).toEqual(v4.events)
     adapter.close()
@@ -375,11 +375,11 @@ describe('coach settings (Part 8.0, optional in data version 5)', () => {
     }
   })
 
-  it('keeps coach settings through an export and import round trip, still at data version 5', () => {
+  it('keeps coach settings through an export and import round trip', () => {
     const base = parseImport(JSON.stringify(goldenV5)).snapshot
     const withCoach: Snapshot = { ...base, settings: { ...base.settings, coach } }
     const file = buildExport(withCoach, 'test', new Date('2026-12-08T00:00:00Z'))
-    expect(file.dataVersion).toBe(5)
+    expect(file.dataVersion).toBe(DATA_VERSION)
     const again = parseImport(JSON.stringify(file)).snapshot
     expect(again.settings.coach).toEqual(coach)
     expect(again).toEqual(withCoach)

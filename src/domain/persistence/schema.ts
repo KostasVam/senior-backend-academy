@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { ArchGraphSchema, DifficultySchema, ModuleIdSchema, REGISTER_CATEGORIES, REGISTER_KINDS } from '@/domain/content/schema'
 import { ACCEPTANCE_REPORTS, GROUP_KINDS, PROJECT_STAGE_STATUSES, WORKFLOW_STEP_KINDS } from '@/domain/types'
+import { MAX_STUDY_PLAN_BYTES, PURPOSES, WEEKDAYS } from '@/domain/studyPlan/constants'
 
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
 const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code', 'test-out'])
@@ -355,6 +356,75 @@ export const LearningEventSchema = z.object({
   minutes: z.number().int().positive().max(600).optional(),
 })
 
+const StudyTargetSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('lesson'), lessonId: z.string().max(80), segmentId: z.string().max(80).optional() }),
+  z.object({ kind: z.literal('primer'), id: z.string().max(161) }),
+  z.object({ kind: z.literal('practice'), itemIds: z.array(z.string().max(80)).min(1).max(10) }),
+  z.object({ kind: z.literal('test-out'), conceptIds: z.array(z.string().max(80)).min(1).max(3) }),
+  z.object({ kind: z.literal('concept'), conceptId: z.string().max(80) }),
+  z.object({ kind: z.literal('project'), projectId: z.string().max(80), stageId: z.string().max(80) }),
+  z.object({
+    kind: z.literal('resource'),
+    ref: z.object({ kind: z.enum(['exercise', 'design', 'incident', 'visualizer']), id: z.string().max(80) }),
+  }),
+  z.object({ kind: z.literal('reviews') }),
+])
+
+/**
+ * An adopted study plan (Part 8.3, docs/AI_STUDY_PLAN_ARCHITECTURE.md). Added in data version 6:
+ * a shared setting, so older builds must stop rather than drop it. Activity progress is not stored
+ * here; it comes from attempts and events.
+ */
+export const StudyPlanSchema = z
+  .object({
+    id: z.string().min(1).max(80),
+    proposalId: z.string().min(1).max(80),
+    status: z.enum(['active', 'paused', 'completed']),
+    adoptedAt: Timestamp,
+    pausedAt: Timestamp.optional(),
+    completedAt: Timestamp.optional(),
+    title: z.string().max(120),
+    objective: z.string().max(600),
+    goalId: z.string().max(60).optional(),
+    focusConcepts: z.array(z.string().max(80)).max(12),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    days: z.number().int().min(1).max(14),
+    studyDays: z.array(z.enum(WEEKDAYS)).min(1).max(7),
+    minutesPerDay: z.number().int().min(5).max(480),
+    curriculumVersion: z.string().max(80).optional(),
+    sourceRevision: z.number().int().min(0).optional(),
+    sourceGeneratedAt: z.string().max(40).optional(),
+    activities: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(40),
+          key: z.string().min(1).max(300),
+          target: StudyTargetSchema,
+          title: z.string().max(200),
+          minutes: z.number().int().min(1).max(240),
+          required: z.boolean(),
+          purpose: z.enum(PURPOSES),
+          prerequisites: z.array(z.string().max(40)).max(10),
+          conceptIds: z.array(z.string().max(80)).max(8),
+          why: z.string().max(200).optional(),
+          removed: z.boolean().optional(),
+        }),
+      )
+      .max(60),
+    previous: z
+      .object({
+        title: z.string().max(120),
+        adoptedAt: Timestamp,
+        endedAt: Timestamp,
+        done: z.number().int().min(0),
+        total: z.number().int().min(0),
+      })
+      .optional(),
+  })
+  .refine((p) => new TextEncoder().encode(JSON.stringify(p)).length <= MAX_STUDY_PLAN_BYTES, {
+    message: `a study plan is at most ${MAX_STUDY_PLAN_BYTES / 1024} KiB`,
+  })
+
 export const SettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
   interviewDate: z.string().optional(),
@@ -400,6 +470,8 @@ export const SettingsSchema = z.object({
       background: z.string().max(1000).optional(),
     })
     .optional(),
+  /** The adopted study plan (Part 8.3). Added in data version 6; a shared setting. */
+  studyPlan: StudyPlanSchema.optional(),
 })
 
 export const SnapshotSchema = z.object({

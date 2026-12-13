@@ -14,8 +14,9 @@ import v2 from '../fixtures/exports/v2.json'
 import v3 from '../fixtures/exports/v3.json'
 import v4 from '../fixtures/exports/v4.json'
 import v5 from '../fixtures/exports/v5.json'
+import v6 from '../fixtures/exports/v6.json'
 
-const GOLDEN = { 1: v1, 2: v2, 3: v3, 4: v4, 5: v5 } as const
+const GOLDEN = { 1: v1, 2: v2, 3: v3, 4: v4, 5: v5, 6: v6 } as const
 
 describe('golden exports after the start-up change', async () => {
   const content = await testContent()

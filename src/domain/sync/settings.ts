@@ -8,7 +8,16 @@
  */
 import type { Settings } from '@/domain/types'
 
-export const SHARED_SETTINGS = ['interviewDate', 'dailyReviewCap', 'activeTrackId', 'recallFirst', 'plan'] as const
+export const SHARED_SETTINGS = [
+  'interviewDate',
+  'dailyReviewCap',
+  'activeTrackId',
+  'recallFirst',
+  'plan',
+  // Part 8.3: the adopted study plan, one atomic value. Data version 6 keeps older builds from
+  // syncing (they would drop it), see docs/AI_STUDY_PLAN_ARCHITECTURE.md.
+  'studyPlan',
+] as const
 export const DEVICE_SETTINGS = ['theme', 'lastExportAt'] as const
 
 export type SharedSettings = Partial<Pick<Settings, (typeof SHARED_SETTINGS)[number]>>

@@ -1,4 +1,5 @@
 /** Records persisted on the learner's device. They hold raw facts only; every score is derived. */
+import type { AdoptedStudyPlan } from '@/domain/studyPlan/adopt'
 import type { ArchGraph, Difficulty, ModuleId, RegisterCategory, RegisterKind, SectionKey } from './content/schema'
 
 export type Confidence = 'knew' | 'uncertain' | 'guessed' | 'did-not-know'
@@ -505,6 +506,11 @@ export interface Settings {
    * sync settings, so it never syncs as a shared setting. Absent in data written before it.
    */
   coach?: CoachSettings
+  /**
+   * The adopted study plan (Part 8.3), from a proposal the learner reviewed and adopted. A shared
+   * setting, added in data version 6. Absent until a plan is adopted.
+   */
+  studyPlan?: AdoptedStudyPlan
 }
 
 /** Preferences for the coach context export (src/domain/coach). None of it is evidence. */

@@ -330,6 +330,13 @@ backups too.
 | `dailyReviewCap` | anything not listed: new settings start device-specific |
 | `activeTrackId` | the offline download choice (not a setting; it lives in the browser) |
 | `recallFirst` | Code Lab drafts (`localStorage`) |
+| `studyPlan`: the adopted study plan (Part 8.3, data version 6), one atomic value | `coach` (the AI client choice and sharing consent of this device) |
+
+**Data version 6 (Part 8.3).** Every persisted schema drops keys it does not know. An app version without
+`studyPlan` would therefore pull a snapshot that has one, drop it, and push the result, deleting the plan on every
+device with no conflict. With data version 6 such a build stops instead. It refuses the newer cloud copy
+(`newer-data`), and the server refuses its push (`data_version_downgrade`), until that device updates. The
+migration from 5 changes no data (`docs/AI_STUDY_PLAN_ARCHITECTURE.md`, "Persistence").
 
 **First sync of a pristine profile.** Without a common base, a shared setting that is missing on one side cannot be
 told apart from one that was never set, and settings have no tombstones. When this device's profile has no records

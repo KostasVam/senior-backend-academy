@@ -17,7 +17,7 @@ import type {
 } from '@/domain/types'
 
 /** Version of the persisted data shape. Bump it together with a migration in migrations.ts. */
-export const DATA_VERSION = 5
+export const DATA_VERSION = 6
 
 export interface Snapshot {
   dataVersion: number

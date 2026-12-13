@@ -32,6 +32,10 @@ export const MIGRATIONS: Record<number, Migration> = {
   // an optional confidence on design workspaces. Existing records are unchanged: attempts keep
   // the confidence they were saved with, and none is inferred.
   4: (snapshot) => ({ ...snapshot, projects: Array.isArray(snapshot.projects) ? snapshot.projects : [] }),
+  // 5 -> 6: an optional adopted study plan in the shared settings (Part 8.3). Nothing existing
+  // changes; the version marks data that older builds cannot read, so that they stop syncing
+  // instead of silently dropping the plan on every device.
+  5: (snapshot) => snapshot,
 }
 
 export class MigrationError extends Error {}

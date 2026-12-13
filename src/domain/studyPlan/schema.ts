@@ -8,6 +8,7 @@
  * text, never rendered as HTML or Markdown.
  */
 import { z } from 'zod'
+import { PURPOSES, WEEKDAYS } from './constants'
 
 export const PROPOSAL_FORMAT = 'sba-study-plan-proposal'
 export const PROPOSAL_SCHEMA_VERSION = 1
@@ -20,11 +21,7 @@ export const MAX_DAYS = 14
 export const PROPOSAL_REF_PATTERN = /^([a-z-]{1,20}):([a-z0-9][a-z0-9-]{0,79}(\/[a-z0-9][a-z0-9-]{0,79})?)$/
 export const PROPOSAL_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}(\/[a-z0-9][a-z0-9-]{0,79})?$/
 
-export const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
-export type Weekday = (typeof WEEKDAYS)[number]
-
-export const PURPOSES = ['learn', 'practise', 'retrieve', 'review', 'apply', 'assess', 'project'] as const
-export type Purpose = (typeof PURPOSES)[number]
+export { PURPOSES, WEEKDAYS, type Purpose, type Weekday } from './constants'
 
 /** The resource kinds a proposal may name with `ref`, and what each becomes in Today. */
 export const SUPPORTED_REF_KINDS = [
