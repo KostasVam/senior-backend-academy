@@ -448,6 +448,24 @@ every route, and Guided does not become their default until they choose it.
 - **Verification**: `tests/integration/focus.test.tsx` (resume, Exit and Back to Today, a session left unsubmitted,
   the focus layout only on its pages) and an axe test of the focus layout in both themes.
 
+### 9.5 P8.2.5 as built
+
+- **My Progress** (`progressCounts`, `src/domain/guided/progress.ts`; `ProgressCounts` on `/progress`): eight counts,
+  each with one sentence and a link to its detail view, above the existing "Detailed views". Every count comes from
+  an existing calculation: lesson events (as the coach context counts them), `conceptState` (shown on your own =
+  demonstrated, retained or due a review; retained; not yet assessed), `confidentMistakesByItem` (confirmed
+  misconceptions not resolved since), distinct exercise, design and incident attempts and self-reported projects,
+  `summarize().selfAssessedAttempts`, and due reviews as the Practise hub counts them. No percentage, no readiness
+  figure; studying is labelled effort.
+- **Discovery** on the existing `/search` and its one index (`src/app/search.ts`): new facets `concepts`,
+  `technologies` and `minutes` from declared content; filters Concept, Language or tool, Time (up to 10/20/30/60
+  minutes, only content with an estimate) and What for; "Group by what it is for" (Understand, Practise, Assess,
+  Troubleshoot, Design, Build, Pages). Filters alone now list what they select, so a concept or intent can be browsed
+  without typing. The command palette is unchanged (no filters: pages only). The Learn hub links "Find a topic".
+  Test Out, the diagnostic and mock interviews stay actions on their pages, so Assess lists those pages.
+- **Verification**: `tests/unit/discovery.test.ts`, `tests/integration/discovery.test.tsx`, and the search page in
+  the guided axe test.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

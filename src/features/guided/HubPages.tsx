@@ -8,6 +8,7 @@ import { now } from '@/domain/clock'
 import { isDue } from '@/domain/srs'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Card, PageHeader } from '@/ui/primitives'
+import { ProgressCounts } from './ProgressCounts'
 
 interface HubLink {
   to: string
@@ -44,15 +45,20 @@ function Hub({
   description,
   links,
   footer,
+  intro,
 }: {
   title: string
   description: string
   links: HubLink[]
   footer?: React.ReactNode
+  /** Shown before the links, which then get a "Detailed views" heading. */
+  intro?: React.ReactNode
 }) {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader title={title} description={description} />
+      {intro}
+      {intro && <h2 className="pt-2 text-sm font-semibold">Detailed views</h2>}
       <HubGrid links={links} />
       {footer}
     </div>
@@ -71,6 +77,13 @@ export function LearnPage() {
           icon: 'note',
           description:
             'A few connected concepts at a time, from explanation and worked examples to answering on your own.',
+        },
+        {
+          to: '/search?group=intent',
+          title: 'Find a topic',
+          icon: 'search',
+          description:
+            'Search everything by concept, module, language, time or level, grouped by what it is for: understand, practise, assess, troubleshoot, design or build.',
         },
         {
           to: '/foundations',
@@ -232,6 +245,7 @@ export function ProgressPage() {
     <Hub
       title="My Progress"
       description="Where you stand, from your own answers. Finished activities show effort; only independent answers show what you can do."
+      intro={<ProgressCounts />}
       links={[
         {
           to: '/dashboard',

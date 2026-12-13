@@ -126,7 +126,16 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 // Part 8.2: the guided menu, its Home, hubs and getting-started guide (the fixture has no plan).
-const GUIDED_ROUTES = ['/', '/learn', '/practise', '/assess', '/progress', '/get-started', '/dashboard']
+const GUIDED_ROUTES = [
+  '/',
+  '/learn',
+  '/practise',
+  '/assess',
+  '/progress',
+  '/get-started',
+  '/dashboard',
+  '/search?group=intent&practical=1',
+]
 
 for (const theme of ['light', 'dark'] as const) {
   test(`Accessibility: no WCAG A or AA violations with the guided menu (${theme} theme)`, async ({ page }) => {

@@ -12,6 +12,7 @@ import { CURRICULUM } from '@/content/curriculum'
 import type { ContentIndex, MetaIndex } from '@/content/repository'
 import { FOUNDATION_DOMAINS, type Concept } from '@/domain/content/knowledge'
 import { stripMarkdown } from '@/ui/stripMarkdown'
+import { hubFor } from '@/domain/guided/hubs'
 import { NAV, SECONDARY_NAV } from './nav'
 
 export const SEARCH_KINDS = [
@@ -58,6 +59,12 @@ export interface SearchFacets {
   review?: 'draft' | 'reviewed' | 'verified'
   /** Hands-on: Code Lab, design and incident work, or a concept assessed by any of them. */
   practical: boolean
+  /** Concepts the entry teaches or assesses, from declared relations. */
+  concepts: string[]
+  /** Languages and tools: a project's technologies, an exercise's language. */
+  technologies: string[]
+  /** The content's own estimate, where it has one. */
+  minutes?: number
 }
 
 export interface SearchEntry {
@@ -82,6 +89,55 @@ export interface SearchFilters {
   relevance?: string
   review?: 'draft' | 'reviewed' | 'verified'
   practical?: boolean
+  concept?: string
+  technology?: string
+  /** Entries with an estimate at or under this many minutes. */
+  maxMinutes?: number
+  intent?: SearchIntent
+}
+
+/**
+ * What a result is for (docs/PART8_2_PLAN.md, section 5.7): the same entries, grouped by the
+ * learner's intent. Pages count as Assess when they belong to the Assess hub.
+ */
+export const SEARCH_INTENTS = [
+  'understand',
+  'practise',
+  'assess',
+  'troubleshoot',
+  'design',
+  'build',
+  'navigate',
+] as const
+export type SearchIntent = (typeof SEARCH_INTENTS)[number]
+export const SEARCH_INTENT_LABEL: Record<SearchIntent, string> = {
+  understand: 'Understand',
+  practise: 'Practise',
+  assess: 'Assess',
+  troubleshoot: 'Troubleshoot',
+  design: 'Design',
+  build: 'Build',
+  navigate: 'Pages',
+}
+const INTENT_OF_KIND: Record<Exclude<SearchKind, 'page'>, SearchIntent> = {
+  term: 'understand',
+  concept: 'understand',
+  module: 'understand',
+  comparison: 'understand',
+  path: 'understand',
+  visualizer: 'understand',
+  lesson: 'understand',
+  primer: 'understand',
+  question: 'practise',
+  exercise: 'practise',
+  flashcard: 'practise',
+  incident: 'troubleshoot',
+  design: 'design',
+  project: 'build',
+}
+export function intentOf(e: Pick<SearchEntry, 'kind' | 'to'>): SearchIntent {
+  if (e.kind === 'page') return hubFor(e.to) === 'assess' ? 'assess' : 'navigate'
+  return INTENT_OF_KIND[e.kind]
 }
 
 const KIND_RANK: Record<SearchKind, number> = {
@@ -109,6 +165,8 @@ const noFacets = (extra: Partial<SearchFacets> = {}): SearchFacets => ({
   levels: [],
   relevance: [],
   practical: false,
+  concepts: [],
+  technologies: [],
   ...extra,
 })
 
@@ -120,6 +178,8 @@ function conceptFacets(c: Concept): SearchFacets {
     relevance: [...new Set(c.objectives.map((o) => o.relevance))],
     review: c.review.status,
     practical: c.assessments.some((a) => PRACTICAL.has(a.kind)),
+    concepts: [c.id],
+    technologies: [],
   }
 }
 
@@ -152,6 +212,7 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
     const cs = conceptsOfItem.get(id) ?? []
     return noFacets({
       domains: [...new Set(cs.map((c) => c.domain))],
+      concepts: cs.map((c) => c.id),
       modules: [module],
       levels: [
         ...new Set(
@@ -198,6 +259,7 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
             ),
           ],
           modules: t.modules,
+          concepts: t.concepts.filter((c) => content.knowledgeById.has(c)),
         }),
       },
       `${t.term} ${t.expansion} ${t.context} ${t.note ?? ''}`,
@@ -245,6 +307,7 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         exact: c.options.map((o) => o.label),
         facets: noFacets({
           domains: [...new Set(cs.map((x) => x.domain))],
+          concepts: cs.map((x) => x.id),
           modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
           review: c.review.status,
         }),
@@ -267,6 +330,7 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         to: `/paths/${p.id}`,
         facets: noFacets({
           domains: [...new Set(cs.map((x) => x.domain))],
+          concepts: cs.map((x) => x.id),
           modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
           review: p.review.status,
           practical: true,
@@ -287,8 +351,10 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         to: `/visualizers/${v.id}`,
         facets: noFacets({
           domains: [...new Set(cs.map((x) => x.domain))],
+          concepts: cs.map((x) => x.id),
           modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
           levels: [v.level],
+          minutes: v.minutes,
           review: v.review.status,
           practical: true,
         }),
@@ -308,8 +374,11 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         to: `/projects/${p.id}`,
         facets: noFacets({
           domains: [...new Set(cs.map((x) => x.domain))],
+          concepts: cs.map((x) => x.id),
           modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
           levels: [p.level],
+          technologies: p.technologies,
+          minutes: p.hours.min * 60,
           review: p.review.status,
           practical: true,
         }),
@@ -329,6 +398,8 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         to: `/lessons/${l.id}`,
         facets: noFacets({
           domains: [...new Set(cs.map((c) => c.domain))],
+          concepts: cs.map((c) => c.id),
+          minutes: l.minutes,
           modules: [...new Set(cs.flatMap((c) => c.modules.map((m) => m.module)))],
           levels: [l.level],
           relevance: [
@@ -388,6 +459,7 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         facets: {
           ...itemFacets(d.id, 'system-design', d.review.status, true),
           modules: ['system-design', ...d.relatedModules],
+          minutes: d.estimatedMinutes,
         },
       },
       `${d.summary} ${d.tags.join(' ')}`,
@@ -413,7 +485,11 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         title: e.title,
         subtitle: `Code Lab · ${e.kind === 'sql' ? 'SQL' : 'Python'}`,
         to: `/code/${e.id}`,
-        facets: itemFacets(e.id, e.module, undefined, true),
+        facets: {
+          ...itemFacets(e.id, e.module, undefined, true),
+          technologies: [e.kind === 'sql' ? 'SQL' : 'Python'],
+          minutes: e.estimatedMinutes,
+        },
       },
       `${e.tags.join(' ')} ${stripMarkdown(full?.exerciseById.get(e.id)?.prompt ?? '')}`,
     )
@@ -440,7 +516,16 @@ export function matchesFilters(e: SearchEntry, f: SearchFilters): boolean {
   if (f.relevance && !e.facets.relevance.includes(f.relevance)) return false
   if (f.review && e.facets.review !== f.review) return false
   if (f.practical && !e.facets.practical) return false
+  if (f.concept && !e.facets.concepts.includes(f.concept)) return false
+  if (f.technology && !e.facets.technologies.includes(f.technology)) return false
+  if (f.maxMinutes && (e.facets.minutes === undefined || e.facets.minutes > f.maxMinutes)) return false
+  if (f.intent && intentOf(e) !== f.intent) return false
   return true
+}
+
+/** Whether any filter narrows the results, so that browsing without words lists them. */
+export function hasFilters(f: SearchFilters): boolean {
+  return Object.values(f).some((v) => (v instanceof Set ? v.size > 0 : v !== undefined && v !== '' && v !== false))
 }
 
 export function search(
@@ -452,7 +537,15 @@ export function search(
   const q = query.trim().toLowerCase()
   const terms = q.split(/\s+/).filter(Boolean)
   const pool = index.filter((e) => matchesFilters(e, filters))
-  if (!terms.length) return pool.filter((e) => e.kind === 'page').slice(0, limit)
+  if (!terms.length) {
+    // Browsing by filters alone lists what they select, most fundamental kinds first.
+    if (hasFilters(filters))
+      return pool
+        .filter((e) => e.kind !== 'page' || filters.intent === 'assess')
+        .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.title.localeCompare(b.title))
+        .slice(0, limit)
+    return pool.filter((e) => e.kind === 'page').slice(0, limit)
+  }
   const scored: { entry: SearchEntry; score: number }[] = []
   for (const entry of pool) {
     let score = 0
