@@ -27,9 +27,9 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
-| Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); not yet released |
-| Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance mostly passed, B and G pending; closure in `docs/PART8_1_CLOSURE.md`; not yet released |
-| Part 8.2 | Guided Learning Experience                                              | Authorised 2026-12-13; P8.2.0 plan written (`docs/PART8_2_PLAN.md`), implementation waits for the owner's decisions |
+| Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); released in `v3.4.0` |
+| Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance passed apart from B, G, 8e and the fresh-browser check (not run); closure in `docs/PART8_1_CLOSURE.md`; released in `v3.4.0` (2026-12-13) |
+| Part 8.2 | Guided Learning Experience                                              | Authorised 2026-12-13; P8.2.0 plan written (`docs/PART8_2_PLAN.md`), owner's decisions recorded; P8.2.1 next |
 | Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups

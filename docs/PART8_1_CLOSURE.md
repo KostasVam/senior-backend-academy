@@ -115,4 +115,5 @@ record was written by any test.
 > with Claude web only; the OAuth server is a Supabase beta.
 
 The release commit would set the version to 3.4.0 (`package.json`, `package-lock.json`, `src/app/version.ts`), then
-an annotated tag `v3.4.0` and a GitHub release with these notes. **Not tagged; waiting for the owner's approval.**
+an annotated tag `v3.4.0` and a GitHub release with these notes. **Released 2026-12-13 with the owner's approval:**
+`0d141e2`, CI run 49121313544 (check, cloud, projects, deploy: success), tag `v3.4.0`.
