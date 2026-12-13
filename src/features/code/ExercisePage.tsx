@@ -15,6 +15,7 @@ import { ItemTools } from '@/ui/question/ItemTools'
 import { RichText } from '@/ui/RichText'
 import { useStopwatch } from '@/ui/useStopwatch'
 import { pythonEngine, sqlEngine, type EngineStatus } from './engine/client'
+import { ExerciseNext } from './ExerciseNext'
 
 const draftKey = (id: string, rev: number) => `sba:code:${id}:${rev}`
 const readDraft = (e: Exercise): string => {
@@ -292,6 +293,7 @@ function ExerciseRunner({ exercise }: { exercise: Exercise }) {
                   : 'This attempt is recorded as not solved. Read the solution, then come back in a few days and write it without looking.'}
               </Callout>
               <Solution exercise={exercise} />
+              <ExerciseNext exerciseId={exercise.id} />
               <Button onClick={restart}>Start again from the starter code</Button>
             </Card>
           )}

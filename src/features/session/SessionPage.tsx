@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useApp, useContent } from '@/app/store'
 import { now } from '@/domain/clock'
 import type { Question } from '@/domain/content/schema'
@@ -23,6 +23,7 @@ import { RecallGate, RecallRating } from '@/ui/question/RecallGate'
 import { draftAnswered, draftOf, finishSession, gradeNow, isRecallFirst, lessonContextOf, outcomeOf, patchDraft, rateRecall, responseOf, submitAll } from './engine'
 import { recordEvents, saveSession, toggleBookmark } from '@/app/store'
 import { newId } from '@/domain/clock'
+import { withFromToday } from '@/domain/guided/next'
 
 function Navigator({ session, questions, onJump }: { session: SessionRecord; questions: Question[]; onJump: (index: number) => void }) {
   return (
@@ -70,6 +71,9 @@ const SHORTCUTS: [string, string][] = [
 
 export function SessionPage() {
   const { id = '' } = useParams()
+  // Started from the daily plan: the report (or the lesson) keeps the way back to Today.
+  const fromToday = useSearchParams()[0].get('from') === 'today'
+  const back = (route: string) => (fromToday ? withFromToday(route) : route)
   const navigate = useNavigate()
   const content = useContent()
   const session = useApp((s) => s.sessions[id])
@@ -118,8 +122,8 @@ export function SessionPage() {
     if (s.config.feedback === 'delayed') submitAll(live()!, content)
     else finishSession(live()!)
     // A lesson practice session returns to its lesson instead of a one-question report.
-    if (lesson) navigate(`/lessons/${lesson.lessonId}?segment=${lesson.segmentId}`, { replace: true })
-    else navigate(`/session/${id}/report`, { replace: true })
+    if (lesson) navigate(back(`/lessons/${lesson.lessonId}?segment=${lesson.segmentId}`), { replace: true })
+    else navigate(back(`/session/${id}/report`), { replace: true })
   }
   const check = (revealed = false) => {
     const s = live()
@@ -199,7 +203,7 @@ export function SessionPage() {
       </EmptyState>
     )
   }
-  if (session.status !== 'active') return <Navigate to={lesson ? `/lessons/${lesson.lessonId}?segment=${lesson.segmentId}` : `/session/${id}/report`} replace />
+  if (session.status !== 'active') return <Navigate to={back(lesson ? `/lessons/${lesson.lessonId}?segment=${lesson.segmentId}` : `/session/${id}/report`)} replace />
   if (!question) {
     return (
       <EmptyState title="This question is no longer available" action={<Button onClick={finish}>End the session</Button>}>

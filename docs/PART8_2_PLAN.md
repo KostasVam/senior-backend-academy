@@ -405,6 +405,31 @@ every route, and Guided does not become their default until they choose it.
   (`tests/e2e/accessibility.spec.ts`, light and dark) over the guided Home, hubs, guide and Dashboard with the guided
   menu: no WCAG A or AA violations found. Automated checks are not a manual accessibility review.
 
+### 9.3 P8.2.3 as built
+
+- **Next steps** (`src/domain/guided/next.ts`), only from declared relations, never guessed:
+  - end of a lesson (`LessonEnd`, shown once the last step is done or skipped): up to two applications (exercises,
+    designs, incidents declared as assessments of the lesson's concepts) and a lesson that builds on them (its
+    concept lists a taught concept as a prerequisite); links to the concept pages; "No follow-up activity is linked to
+    this lesson yet" when there is none. This fixes the last step's dead end;
+  - after a wrong or partly wrong answer: "Study why", the lesson worked example or explanation (else the primer,
+    else the concept page) of up to two concepts that assess the question;
+  - after a Code Lab exercise: up to two other exercises on the same concepts, and the concept page;
+  - a visualizer with several check questions: "Answer all N in one session" (an ordinary practice session).
+- **Back to Today**: activities started from Today or the Home carry `from=today` (sessions, lessons, primers,
+  concept pages, Test Out); it survives a lesson's step changes and the end of a session, and the session report and
+  the end of a lesson then offer "Back to Today". Old links without it work as before.
+- **Journey** (`conceptJourney`, `src/domain/guided/journey.ts`), on each concept page under "What to do next":
+  prerequisites, explanation, worked example, guided practice, application, independent retrieval and the delayed
+  check, each Required, Recommended or Optional, with Done, Open or "Not due yet" from the learner's own record
+  (concept states, read and skipped segments, attempted items). Steps without a resource are omitted. It does not
+  reorder or replace the concept's suggested next step.
+- **Not done here**: the lesson practice step already has "Next step"; a practice step answered in another player
+  still returns to the same step (P8.2.4, focus and resume). Project, design and mock interview continuity keep
+  their existing links (design results and incident debriefs already link concepts).
+- **Verification**: `tests/unit/guidedNext.test.ts` (every question's, lesson's and exercise's next steps open
+  something that exists; journeys keep the order and invent no step) and `tests/integration/continuity.test.tsx`.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

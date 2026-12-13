@@ -23,6 +23,7 @@ import { useRunTarget } from '../concepts/useConceptActions'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { event, itemTitle } from './helpers'
 import { DiagramSegment, Explanation, WorkedExample } from './segments'
+import { LessonEnd } from './LessonEnd'
 import { startLessonPractice } from '../session/create'
 
 const ADVICE_TONE: Record<SegmentAdvice, Tone> = { recommended: 'accent', optional: 'neutral', checkpoint: 'warn' }
@@ -244,11 +245,13 @@ export function LessonPage() {
   )
 
   const requested = search.get('segment')
+  const fromToday = search.get('from') === 'today'
   const index = Math.max(0, lesson?.segments.findIndex((s) => s.id === requested) ?? 0)
   const go = (i: number) => {
     if (!lesson) return
     const target = lesson.segments[Math.max(0, Math.min(lesson.segments.length - 1, i))]!
-    setSearch({ segment: target.id }, { replace: true })
+    // `from=today` stays, so the end of the lesson still offers the way back to the plan.
+    setSearch(fromToday ? { segment: target.id, from: 'today' } : { segment: target.id }, { replace: true })
     setSkipping(false)
     setReason('')
     window.scrollTo?.({ top: 0 })
@@ -432,6 +435,9 @@ export function LessonPage() {
             )}
           </div>
         </div>
+        {index === lesson.segments.length - 1 && progress.done.has(segment.id) && (
+          <LessonEnd lesson={lesson} completed={progress.completed} fromToday={fromToday} />
+        )}
         {skipping && (
           <Callout tone="info" title="Skip this step" className="mt-3">
             <p>

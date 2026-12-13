@@ -7,6 +7,7 @@ import { Icon } from '../Icon'
 import { CONFIDENCE_LABEL, DIFFICULTY_LABEL, percent } from '../labels'
 import { Badge, Callout, Checkbox, Collapsible } from '../primitives'
 import { RichText } from '../RichText'
+import { StudyWhy } from './StudyWhy'
 
 const LEVEL_LABEL: Record<RubricCriterion['level'], string> = { must: 'Expected', senior: 'Senior signal', staff: 'Staff signal' }
 
@@ -200,6 +201,7 @@ export function Feedback({
   return (
     <div className={cn('space-y-4', className)}>
       {outcome && <OutcomeBanner outcome={outcome} />}
+      {outcome && !outcome.correct && <StudyWhy itemId={question.id} />}
 
       {question.interaction === 'open' && (
         <section className="space-y-3">

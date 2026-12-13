@@ -4,6 +4,7 @@ import { recordEvents, useApp, useMeta, useDerived } from '@/app/store'
 import { newId, now } from '@/domain/clock'
 import type { Concept } from '@/domain/content/knowledge'
 import { resourceRoute } from '@/domain/content/resources'
+import { withFromToday } from '@/domain/guided/next'
 import {
   conceptActions,
   type ConceptAction,
@@ -63,8 +64,13 @@ export function useConceptActions(concept: Concept | undefined): ConceptAction[]
 }
 
 /** Opens or starts what an action points to. Returns an error message to show, if any. */
-export function useRunTarget(): { run: (target: ConceptActionTarget, title: string) => void; error: string | null } {
-  const navigate = useNavigate()
+/** `from: 'today'` marks the activity as started from the daily plan, so its end offers the way back. */
+export function useRunTarget(from?: 'today'): {
+  run: (target: ConceptActionTarget, title: string) => void
+  error: string | null
+} {
+  const go = useNavigate()
+  const navigate = (route: string) => go(from ? withFromToday(route) : route)
   const [error, setError] = useState<string | null>(null)
   const run = (target: ConceptActionTarget, title: string) => {
     setError(null)

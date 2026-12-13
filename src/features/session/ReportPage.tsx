@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useApp, useContent } from '@/app/store'
 import { CURRICULUM, moduleDef, subtopicDef } from '@/content/curriculum'
 import type { Question } from '@/domain/content/schema'
@@ -21,6 +21,7 @@ const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-k
 
 export function ReportPage() {
   const { id = '' } = useParams()
+  const fromToday = useSearchParams()[0].get('from') === 'today'
   const content = useContent()
   const navigate = useNavigate()
   const session = useApp((s) => s.sessions[id])
@@ -101,6 +102,11 @@ export function ReportPage() {
               >
                 Take another diagnostic
               </Button>
+            )}
+            {fromToday && (
+              <ButtonLink variant={missed.length > 0 && session.mode !== 'diagnostic' ? 'secondary' : 'primary'} to="/plan">
+                Back to Today
+              </ButtonLink>
             )}
             <ButtonLink to="/">Dashboard</ButtonLink>
           </>

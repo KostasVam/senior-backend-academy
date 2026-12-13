@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useMeta } from '@/app/store'
 import type { Visualizer } from '@/domain/content/visualizer'
 import { SIMULATIONS, type AnySimDefinition } from '@/domain/sim/registry'
 import { applicationsFor, lessonsFor, pathsUsing, type ApplicationKind } from '@/domain/concepts/integration'
 import { RichText } from '@/ui/RichText'
 import { References } from '@/ui/question/Feedback'
-import { Badge, ButtonLink, Callout, Card, CardHeader, EmptyState, PageHeader } from '@/ui/primitives'
+import { Badge, Button, ButtonLink, Callout, Card, CardHeader, EmptyState, PageHeader } from '@/ui/primitives'
 import { ReviewLine } from '@/features/explorer/ComparisonPages'
+import { startCustomPractice } from '@/features/session/create'
 import { VisualizerPlayer } from './VisualizerPlayer'
 import { VIEWS, type AnyStateView } from './views'
 
@@ -193,6 +194,7 @@ export function VisualizerPage() {
         <p className="text-sm text-muted">
           These questions test the same idea without the simulation. Your answers to them are the evidence that counts.
         </p>
+        {checks.length > 1 && <CheckAll title={entry.title} ids={checks.map((q) => q.id)} />}
         <ul className="list-disc space-y-1 pl-5 text-sm">
           {checks.map((q) => (
             <li key={q.id}>
@@ -263,6 +265,31 @@ export function VisualizerPage() {
         <References references={entry.references} />
         <ReviewLine review={entry.review} />
       </Card>
+    </div>
+  )
+}
+
+/** All of a visualizer's check questions in one practice session (docs/PART8_2_PLAN.md, section 5.5). */
+function CheckAll({ title, ids }: { title: string; ids: string[] }) {
+  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <div>
+      <Button
+        variant="primary"
+        onClick={() => {
+          const r = startCustomPractice(`Check · ${title}`, ids)
+          if (r.ok) navigate(`/session/${r.session.id}`)
+          else setError(r.reason)
+        }}
+      >
+        Answer all {ids.length} in one session
+      </Button>
+      {error && (
+        <Callout tone="warn" className="mt-2">
+          {error}
+        </Callout>
+      )}
     </div>
   )
 }

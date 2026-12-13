@@ -40,6 +40,7 @@ import {
   useConceptState,
   useRunTarget,
 } from './useConceptActions'
+import { JourneyCard } from './JourneyCard'
 import { comparisonsOf, pathsThrough } from '@/domain/concepts/paths'
 import { visualizersOf } from '@/domain/concepts/integration'
 import { ConceptGraph } from './ConceptGraph'
@@ -237,6 +238,8 @@ export function ConceptPage() {
               <p className="p-4 text-sm text-muted">Nothing to suggest right now.</p>
             )}
           </Card>
+
+          <JourneyCard concept={concept} />
 
           <Card>
             <CardHeader
