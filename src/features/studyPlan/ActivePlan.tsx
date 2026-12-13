@@ -8,6 +8,7 @@ import { completePlan, pausePlan, removeActivity, resumePlan, type AdoptedStudyP
 import { WEEKDAYS } from '@/domain/studyPlan/constants'
 import { studyTargetRoute } from '@/domain/studyPlan/target'
 import { Badge, Button, ButtonLink, Callout, Card, CardHeader, Meter, type Tone } from '@/ui/primitives'
+import { PlanReviewCard } from './PlanReviewCard'
 import { usePlanDay, WEEKDAY_LABEL } from './shared'
 
 type RowState = 'done' | 'next' | 'open' | 'waiting' | 'removed' | 'missing' | 'reviews'
@@ -185,6 +186,8 @@ export function ActivePlan({ plan, onReplace }: { plan: AdoptedStudyPlan; onRepl
           })}
         </ol>
       </Card>
+
+      <PlanReviewCard plan={plan} />
 
       {plan.previous && (
         <p className="text-[13px] text-muted">

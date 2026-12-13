@@ -154,3 +154,33 @@ describe('Today with an adopted plan', () => {
     expect(screen.getByText(/Study plan “.+”, day 1 of 7/)).toBeInTheDocument()
   })
 })
+
+describe('the guided Home and the review', () => {
+  it('the goal card links to the study plan, and shows an adopted plan by its title', async () => {
+    const { resetNavModeCache, setNavMode } = await import('@/app/navMode')
+    resetNavModeCache()
+    setNavMode('guided')
+    const first = renderAt('/')
+    expect(
+      await screen.findByRole('link', { name: 'Import a plan from your coach' }, { timeout: 5000 }),
+    ).toHaveAttribute('href', '/study-plan')
+    first.unmount()
+    const user = userEvent.setup()
+    const page = renderAt('/study-plan')
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Proposal (JSON)' }, { timeout: 5000 }), {
+      target: { value: JSON.stringify(SEVEN_DAY_EXAMPLE) },
+    })
+    await user.click(screen.getByRole('button', { name: 'Check proposal' }))
+    await user.click(await screen.findByRole('button', { name: 'Adopt this plan' }))
+    expect(await screen.findByRole('heading', { name: 'Review so far' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copy the review for my coach' }))
+    const text = within(screen.getByRole('group', { name: 'Copy the review for my coach' })).getByRole('textbox')
+    expect((text as HTMLTextAreaElement).value).toMatch(/^Review of my study plan/)
+    page.unmount()
+    renderAt('/')
+    const open = await screen.findByRole('link', { name: 'Open' }, { timeout: 5000 })
+    expect(open).toHaveAttribute('href', '/study-plan')
+    expect(open.closest('dd')).toHaveTextContent(SEVEN_DAY_EXAMPLE.intent.title)
+    resetNavModeCache()
+  })
+})
