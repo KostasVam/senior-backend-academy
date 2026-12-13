@@ -42,6 +42,9 @@ export function parseImport(text: string): ImportPreview {
   // A coach context (src/domain/coach) is a summary for an AI assistant, not a backup.
   if (typeof json === 'object' && json !== null && (json as { format?: unknown }).format === 'sba-coach-context')
     throw new ImportError('This is an AI Coach summary, not a progress file. It cannot be imported: choose a file made with Export progress.')
+  // A study-plan proposal (Part 8.3, src/domain/studyPlan) is a recommendation, never progress.
+  if (typeof json === 'object' && json !== null && (json as { format?: unknown }).format === 'sba-study-plan-proposal')
+    throw new ImportError('This is a study-plan proposal from an AI coach, not a progress file. Open it on the Study plan page; nothing was imported.')
   const envelope = ExportFileSchema.safeParse(json)
   if (!envelope.success) throw new ImportError('This is not a Senior Backend Academy progress file.')
   let snapshot: Snapshot
