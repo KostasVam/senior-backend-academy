@@ -18,6 +18,8 @@ import { MAX_PROPOSAL_BYTES, PROPOSAL_ID_PATTERN, PROPOSAL_REF_PATTERN, type Pro
 import { validateProposal, validateProposalText, type ValidationContext } from '@/domain/studyPlan/validate'
 import { DEFAULT_PLAN_SETTINGS, DEFAULT_SETTINGS, type Attempt, type LearningEvent } from '@/domain/types'
 import goldenV5 from '../fixtures/exports/v5.json'
+import sevenDayJson from '../fixtures/studyPlan/seven-day.json'
+import fourteenDayJson from '../fixtures/studyPlan/fourteen-day.json'
 import { makeAttempt, testContent } from '../helpers'
 
 /** Sunday 13 December 2026, 10:00 local time: the examples start the next day. */
@@ -421,5 +423,12 @@ describe('adoption and repair', () => {
     expect(report).toMatch(/search_curriculum/)
     expect(report).not.toMatch(/rationale|revision 412/)
     expect(report.length).toBeLessThan(3000)
+  })
+})
+
+describe('the example files used outside the unit tests', () => {
+  it('equal the tested examples (the end-to-end tests and the guide read them)', () => {
+    expect(sevenDayJson).toEqual(SEVEN_DAY_EXAMPLE)
+    expect(fourteenDayJson).toEqual(FOURTEEN_DAY_EXAMPLE)
   })
 })

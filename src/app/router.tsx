@@ -56,6 +56,7 @@ const ProjectDetail = page(() => import('@/features/projects/ProjectPage'), 'Pro
 const Specializations = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationsPage')
 const SpecializationDetail = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationPage')
 const Coach = page(() => import('@/features/coach/CoachPage'), 'CoachPage')
+const StudyPlan = page(() => import('@/features/studyPlan/StudyPlanPage'), 'StudyPlanPage')
 const Home = page(() => import('@/features/guided/HomePage'), 'HomePage')
 const Learn = page(() => import('@/features/guided/HubPages'), 'LearnPage')
 const Practise = page(() => import('@/features/guided/HubPages'), 'PractisePage')
@@ -117,6 +118,7 @@ export const routes = [
           { path: 'concepts', element: <Concepts /> },
           { path: 'concepts/:id', element: full(<Concept />) },
           { path: 'plan', element: <Plan /> },
+          { path: 'study-plan', element: <StudyPlan /> },
           { path: 'foundations', element: <Foundations /> },
           { path: 'search', element: <Search /> },
           { path: 'compare', element: <Comparisons /> },

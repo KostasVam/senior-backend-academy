@@ -4,7 +4,7 @@
  * calendar day through the Academy's study day (local time, 04:00 rollover), as everywhere else.
  */
 import { studyDayStart } from '@/domain/srs'
-import { WEEKDAYS, type Weekday } from './schema'
+import { WEEKDAYS, type Weekday } from './constants'
 
 const DAY_MS = 86_400_000
 

@@ -94,6 +94,8 @@ const ROUTES = [
   '/specializations/staff-engineering',
   // Part 8: the AI coach export.
   '/coach',
+  // Part 8.3: the study-plan import page (no plan adopted in the fixture).
+  '/study-plan',
 ]
 
 async function loadFixture(page: Page) {

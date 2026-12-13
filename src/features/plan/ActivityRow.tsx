@@ -42,7 +42,11 @@ export function ActivityRow({
   const [reason, setReason] = useState('')
   const closed = status === 'done' || status === 'skipped' || status === 'postponed'
   const manual =
-    activity.target.kind === 'primer' || activity.target.kind === 'concept' || activity.target.kind === 'project'
+    activity.target.kind === 'primer' ||
+    activity.target.kind === 'concept' ||
+    activity.target.kind === 'project' ||
+    (activity.target.kind === 'resource' &&
+      (activity.target.ref.kind === 'visualizer' || activity.target.ref.kind === 'project'))
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">

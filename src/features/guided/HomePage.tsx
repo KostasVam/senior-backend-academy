@@ -231,6 +231,19 @@ function GoalCard() {
             </dd>
           </div>
         )}
+        <div className="sm:col-span-2">
+          <dt className="inline text-muted">Study plan: </dt>
+          <dd className="inline">
+            {settings.studyPlan && settings.studyPlan.status !== 'completed' ? (
+              <>
+                {settings.studyPlan.title}
+                {settings.studyPlan.status === 'paused' ? ' (paused)' : ''} · <Link to="/study-plan">Open</Link>
+              </>
+            ) : (
+              <Link to="/study-plan">Import a plan from your coach</Link>
+            )}
+          </dd>
+        </div>
       </dl>
       {editing && (
         <div id="home-goal-editor" className="border-t border-line">

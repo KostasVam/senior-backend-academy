@@ -6,7 +6,7 @@ import { now } from '@/domain/clock'
 import { activityStatus, planForDay } from '@/domain/plan/daily'
 import { studyDayStart } from '@/domain/srs'
 import { DEFAULT_PLAN_SETTINGS, type PlanSettings } from '@/domain/types'
-import { Button, Callout, Card, CardHeader, PageHeader } from '@/ui/primitives'
+import { Button, ButtonLink, Callout, Card, CardHeader, PageHeader } from '@/ui/primitives'
 import { ActivityRow, PlanActionsHelp } from './ActivityRow'
 import { useStartActivity } from './useStartActivity'
 import { PlanSettingsForm } from './PlanSettingsForm'
@@ -103,6 +103,9 @@ export function PlanPage() {
         actions={
           <>
             <Button onClick={() => setEditing((v) => !v)}>{editing ? 'Close settings' : 'Plan settings'}</Button>
+            <ButtonLink variant="ghost" to="/study-plan">
+              Study plan
+            </ButtonLink>
             <Button variant="ghost" onClick={() => updateSettings({ plan: { ...plan, paused: !plan.paused } })}>
               {plan.paused ? 'Resume plan' : 'Pause plan'}
             </Button>

@@ -9,6 +9,7 @@ import { CopyForAi } from '@/ui/CopyForAi'
 import { formatDateTime } from '@/ui/labels'
 import {
   Button,
+  ButtonLink,
   Callout,
   Card,
   CardHeader,
@@ -425,6 +426,18 @@ export function CoachPage() {
       </Card>
 
       <ConnectorSharing />
+
+      <Card>
+        <CardHeader
+          title="Study plans from your coach"
+          description="Ask your coach for a 7- or 14-day plan, then check, adjust and adopt it in the Academy. Nothing is adopted without you."
+          actions={
+            <ButtonLink size="sm" to="/study-plan">
+              Study plan
+            </ButtonLink>
+          }
+        />
+      </Card>
 
       <AiAccess />
 

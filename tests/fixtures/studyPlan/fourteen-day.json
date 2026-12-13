@@ -1,0 +1,190 @@
+{
+  "format": "sba-study-plan-proposal",
+  "schemaVersion": 1,
+  "metadata": {
+    "proposalId": "java-fundamentals-2026-12-14",
+    "createdAt": "2026-12-13T18:00:00Z",
+    "curriculumVersion": "194e9ce00f5b45ec",
+    "sourceContext": {
+      "revision": 412,
+      "generatedAt": "2026-12-13T17:55:00Z"
+    },
+    "reviewBy": "2026-12-21"
+  },
+  "intent": {
+    "title": "Java fundamentals, two weeks",
+    "objective": "Use exceptions, generics and streams deliberately, explain JVM memory and garbage collection, and show it on independent questions and one incident.",
+    "focusConcepts": ["java-generics", "java-streams", "java-exceptions", "jvm-memory-areas", "garbage-collection"],
+    "goalId": "java-backend",
+    "targetLevel": 2,
+    "rationale": "Week one covers the language, week two the runtime. Each lesson is followed by independent questions; a test-out closes each week.",
+    "assumptions": ["120 minutes on weekdays; weekends free."],
+    "uncertainties": ["Whether the learner already knows streams well: the first questions will show it."]
+  },
+  "time": {
+    "startDate": "2026-12-14",
+    "days": 14,
+    "studyDays": ["mon", "tue", "wed", "thu", "fri"],
+    "minutesPerDay": 120
+  },
+  "activities": [
+    {
+      "id": "b1",
+      "ref": "lesson:java-language-semantics",
+      "purpose": "learn",
+      "minutes": 60,
+      "order": 1,
+      "required": true
+    },
+    {
+      "id": "b2",
+      "questions": ["java-runtime-010", "java-lang-011"],
+      "purpose": "retrieve",
+      "minutes": 8,
+      "order": 2,
+      "required": true,
+      "prerequisites": ["b1"],
+      "conceptIds": ["java-primitives-and-boxing"]
+    },
+    {
+      "id": "b3",
+      "ref": "lesson:java-exceptions-generics-streams-records",
+      "purpose": "learn",
+      "minutes": 105,
+      "order": 3,
+      "required": true,
+      "prerequisites": ["b1"]
+    },
+    {
+      "id": "b4",
+      "questions": ["java-lang-002", "java-lang-007", "java-contracts-009"],
+      "purpose": "practise",
+      "minutes": 15,
+      "order": 4,
+      "required": true,
+      "prerequisites": ["b3"],
+      "conceptIds": ["java-generics", "java-exceptions"]
+    },
+    {
+      "id": "b5",
+      "questions": [
+        "collections-aggregation-003",
+        "collections-stream-002",
+        "collections-stream-003",
+        "collections-stream-006"
+      ],
+      "purpose": "practise",
+      "minutes": 20,
+      "order": 5,
+      "required": true,
+      "prerequisites": ["b3"],
+      "conceptIds": ["java-streams"]
+    },
+    {
+      "id": "b6",
+      "testOut": ["java-generics"],
+      "purpose": "assess",
+      "minutes": 8,
+      "order": 6,
+      "required": true,
+      "prerequisites": ["b4"],
+      "why": "Close week one with an independent check."
+    },
+    {
+      "id": "b7",
+      "ref": "primer:java-jvm/jvm-runtime",
+      "purpose": "learn",
+      "minutes": 10,
+      "order": 7,
+      "required": true
+    },
+    {
+      "id": "b8",
+      "ref": "lesson:processes-threads-and-jvm-memory",
+      "purpose": "learn",
+      "minutes": 40,
+      "order": 8,
+      "required": true,
+      "prerequisites": ["b7"]
+    },
+    {
+      "id": "b9",
+      "ref": "visualizer:process-memory",
+      "purpose": "apply",
+      "minutes": 10,
+      "order": 9,
+      "required": false,
+      "prerequisites": ["b8"],
+      "why": "Guided practice: see stack, heap and collection happen."
+    },
+    {
+      "id": "b10",
+      "ref": "primer:java-jvm/gc-diagnostics",
+      "purpose": "learn",
+      "minutes": 10,
+      "order": 10,
+      "required": true,
+      "prerequisites": ["b8"]
+    },
+    {
+      "id": "b11",
+      "questions": ["java-gc-001", "java-gc-005", "java-gc-006", "java-gc-011"],
+      "purpose": "practise",
+      "minutes": 10,
+      "order": 11,
+      "required": true,
+      "prerequisites": ["b10"],
+      "conceptIds": ["garbage-collection"]
+    },
+    {
+      "id": "b12",
+      "ref": "incident:incident-jvm-memory-leak",
+      "purpose": "apply",
+      "minutes": 60,
+      "order": 12,
+      "required": true,
+      "prerequisites": ["b11"],
+      "why": "Apply memory and GC knowledge to a production symptom."
+    },
+    {
+      "id": "b13",
+      "reviews": true,
+      "purpose": "review",
+      "minutes": 15,
+      "order": 13,
+      "required": true
+    },
+    {
+      "id": "b14",
+      "testOut": ["garbage-collection"],
+      "purpose": "assess",
+      "minutes": 8,
+      "order": 14,
+      "required": true,
+      "prerequisites": ["b11"]
+    },
+    {
+      "id": "b15",
+      "ref": "project:lru-cache/contract",
+      "purpose": "project",
+      "minutes": 45,
+      "order": 15,
+      "required": false
+    },
+    {
+      "id": "b16",
+      "ref": "project:lru-cache/core-structure",
+      "purpose": "project",
+      "minutes": 150,
+      "order": 16,
+      "required": false,
+      "prerequisites": ["b15"],
+      "why": "Only if time is left: the cache structure uses a HashMap and a linked list."
+    }
+  ],
+  "review": {
+    "checkpoints": ["End of week one: the generics test-out.", "End of week two: the incident and the GC test-out."],
+    "reconsiderIf": ["Reviews take more than half the time on most days."],
+    "staleAssumptions": ["The weekday time budget."]
+  }
+}

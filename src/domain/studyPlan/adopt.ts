@@ -172,3 +172,33 @@ export function move(p: Proposal, id: string, direction: -1 | 1): Proposal {
   ;[seq[i], seq[j]] = [seq[j]!, seq[i]!]
   return renumber(p, seq)
 }
+
+// ---- lifecycle after adoption ---------------------------------------------------------------
+
+/** Pausing keeps the plan and changes nothing in Today; nothing is counted as missed. */
+export function pausePlan(p: AdoptedStudyPlan, now: number): AdoptedStudyPlan {
+  return p.status === 'active' ? { ...p, status: 'paused', pausedAt: now } : p
+}
+
+export function resumePlan(p: AdoptedStudyPlan): AdoptedStudyPlan {
+  if (p.status !== 'paused') return p
+  const { pausedAt: _pausedAt, ...rest } = p
+  return { ...rest, status: 'active' }
+}
+
+/** The learner closes the plan; unfinished activities stay unfinished. */
+export function completePlan(p: AdoptedStudyPlan, now: number): AdoptedStudyPlan {
+  if (p.status === 'completed') return p
+  const { pausedAt: _pausedAt, ...rest } = p
+  return { ...rest, status: 'completed', completedAt: now }
+}
+
+/** Removes one activity after adoption; it stays listed as removed and is never suggested. */
+export function removeActivity(p: AdoptedStudyPlan, id: string): AdoptedStudyPlan {
+  return { ...p, activities: p.activities.map((a) => (a.id === id ? { ...a, removed: true } : a)) }
+}
+
+/** The one-line record of a plan that a new one replaces. */
+export function planSummary(p: AdoptedStudyPlan, endedAt: number, done: number, total: number): StudyPlanSummary {
+  return { title: p.title, adoptedAt: p.adoptedAt, endedAt, done, total }
+}
