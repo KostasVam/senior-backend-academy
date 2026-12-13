@@ -50,9 +50,21 @@ export function useTodayPlan(): TodayPlan | undefined {
             dailyReviewCap: settings.dailyReviewCap,
             dayStart,
             projects,
+            ...(settings.studyPlan ? { studyPlan: settings.studyPlan } : {}),
           })
         : undefined,
-    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart, projects],
+    [
+      content,
+      attempts,
+      events,
+      plan,
+      goal,
+      settings.interviewDate,
+      settings.dailyReviewCap,
+      dayStart,
+      projects,
+      settings.studyPlan,
+    ],
   )
   if (!daily) return undefined
   const today = {

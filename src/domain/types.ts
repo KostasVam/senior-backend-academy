@@ -540,6 +540,8 @@ export type PlanActivityKind =
   | 'rehearsal'
   /** The optional project block (Part 6, P6.12). Study activity, never evidence. */
   | 'project'
+  /** An activity of the adopted study plan (Part 8.3). Never in `preferred`; ordered by its own tier. */
+  | 'study-plan'
 
 /** What the daily plan works from. None of it describes the learner's level. */
 export interface PlanSettings {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { withFromToday } from '@/domain/guided/next'
 import type { PlanActivity } from '@/domain/plan/daily'
+import { resourceRoute } from '@/domain/content/resources'
 import { useRunTarget } from '../concepts/useConceptActions'
 import { startPractice, startWeakness } from '../session/create'
 
@@ -26,7 +27,12 @@ export function useStartActivity() {
       else setOwn(r.reason)
     } else if (t.kind === 'mock') navigate('/interviews')
     else if (t.kind === 'project') navigate(t.route)
-    else run(t, a.title)
+    else if (t.kind === 'resource') {
+      // A study-plan resource opens its own page, where its own player records any attempt.
+      const route = resourceRoute(t.ref)
+      if (route) navigate(withFromToday(route))
+      else setOwn('This activity can no longer be opened.')
+    } else run(t, a.title)
   }
   return { start, error: own ?? error }
 }

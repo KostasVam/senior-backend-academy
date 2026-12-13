@@ -688,3 +688,29 @@ the concepts a lesson has taught. It is not a measure of what the application ca
 - The card lists the limitations: the questions and their difficulty differ by phase, the
   learner chose what and when to study, prior experience, repeated exposure, self-assessment
   bias, and incomplete retention data.
+
+## 22. An adopted study plan in the daily plan (Part 8.3)
+
+`src/domain/studyPlan/progress.ts` and `studyPlanCandidates` in `src/domain/plan/daily.ts`. Design:
+`docs/AI_STUDY_PLAN_ARCHITECTURE.md`.
+
+- **Only an active plan changes anything.** Without a plan, or with a paused or completed one, `planForDay` returns
+  exactly what it returned before (tested over several days).
+- **Where the plan stands** is computed at the start of the study day, from records since adoption: an activity is
+  done when its own records show it (a completed lesson or segment, every listed question answered, a test-out
+  attempt, an attempt on the exercise, design or incident) or when the learner marked it done in Today
+  (`plan-activity-completed`). Primers, concepts, visualizers and project stages are marked done by the learner.
+  Nothing is stored and no record is added.
+- **Open activities**: not done, not removed, still in the content, with their prerequisite activities done;
+  required ones first, then optional ones, each in plan order.
+- **The day's share** of required work: the required minutes left divided by the study days left (today
+  included), capped at 1.25 times the plan's average study day and at the daily budget. A missed day is never piled
+  onto the next one: when the rest does not fit at that pace, a note says so and suggests shortening the plan.
+- **Tiers**: activities within the share enter at 4.7, after carried work (0), repair (1), urgent rehearsal (2),
+  due reviews (3), the project block (3.5) and near-interview rehearsal (4); the next activity enters at 5.5, after
+  the planner's own new material. The usual packing applies: the budget, `maxActivities`, one activity per concept.
+  A plan's `reviews` placeholder adds nothing: the planner's own review block covers it.
+- **The day before an interview** plan activities are listed only as extras.
+- **Rest days, days before the start and after the end** add nothing; a note says which. An ended plan stays until
+  the learner closes or replaces it.
+- Plan activities carry `kind: 'study-plan'`, `source: 'study-plan'` and a reason starting "From your study plan".

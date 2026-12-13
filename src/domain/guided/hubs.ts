@@ -41,7 +41,7 @@ export function hubFor(pathname: string): HubId | undefined {
   return HUB_PAGES.find(([, prefixes]) => prefixes.some((p) => within(pathname, p)))?.[0]
 }
 
-export type TodayGroup = 'repair' | 'reviews' | 'new' | 'practice' | 'assessment'
+export type TodayGroup = 'repair' | 'reviews' | 'plan' | 'new' | 'practice' | 'assessment'
 
 /** Today's plan on the Home, grouped by purpose. Every plan kind has exactly one group. */
 export const TODAY_GROUP: Record<PlanActivityKind, TodayGroup> = {
@@ -55,14 +55,16 @@ export const TODAY_GROUP: Record<PlanActivityKind, TodayGroup> = {
   project: 'practice',
   'delayed-check': 'assessment',
   rehearsal: 'assessment',
+  'study-plan': 'plan',
 }
 
 export const TODAY_GROUP_LABEL: Record<TodayGroup, string> = {
   repair: 'Misconception repair',
   reviews: 'Due reviews',
+  plan: 'From your study plan',
   new: 'New learning',
   practice: 'Practice and application',
   assessment: 'Independent assessment',
 }
 
-export const TODAY_GROUP_ORDER: readonly TodayGroup[] = ['repair', 'reviews', 'new', 'practice', 'assessment']
+export const TODAY_GROUP_ORDER: readonly TodayGroup[] = ['repair', 'reviews', 'plan', 'new', 'practice', 'assessment']

@@ -56,6 +56,8 @@ import { derive } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
 import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings, ProjectWorkspace } from '@/domain/types'
 import { projectBlock, type ProjectBlock, type ProjectStep } from '@/domain/projects/plan'
+import type { AdoptedActivity, AdoptedStudyPlan } from '@/domain/studyPlan/adopt'
+import { planDay, targetExists, type PlanDay } from '@/domain/studyPlan/progress'
 
 export type PlanTarget =
   | ConceptActionTarget
@@ -63,6 +65,9 @@ export type PlanTarget =
   | { kind: 'module'; module: ModuleId; subtopic?: string; count: number }
   | { kind: 'mock' }
   | { kind: 'project'; projectId: string; step: ProjectStep; route: string }
+  /** A resource started through its own page: from an adopted study plan only (Part 8.3). */
+  | { kind: 'resource'; ref: { kind: 'exercise' | 'design' | 'incident' | 'visualizer' | 'project'; id: string } }
+  /* A project stage from a study plan is a 'project' resource, id `<project>/<stage>`. */
 
 export interface PlanActivity {
   /** Stable for the same target, so actions on it can be recorded and matched later. */
@@ -75,6 +80,8 @@ export interface PlanActivity {
   /** Postponed from an earlier day. */
   carried?: boolean
   conceptId?: string
+  /** Set on activities that come from the adopted study plan; absent on the planner's own. */
+  source?: 'study-plan'
 }
 
 export interface DailyPlan {
@@ -98,6 +105,7 @@ export const PLAN_KIND_LABEL: Record<PlanActivityKind, string> = {
   'module-practice': 'Topic practice',
   rehearsal: 'Interview rehearsal',
   project: 'Project work',
+  'study-plan': 'From your study plan',
 }
 
 /** Time estimates in minutes. Rough, and shown as such. */
@@ -144,6 +152,8 @@ export interface PlanInput {
   project?: ProjectBlock & { minutes: number }
   /** The learner chose a project block, but that project is marked finished. */
   projectFinished?: boolean
+  /** The adopted study plan and where it stands today (Part 8.3); absent without one. */
+  studyPlan?: { plan: AdoptedStudyPlan; day: PlanDay }
 }
 
 const DAY = 24 * 3_600_000
@@ -173,6 +183,8 @@ export function targetKey(target: PlanTarget): string {
       return `concept:${target.conceptId}`
     case 'project':
       return `project:${target.projectId}`
+    case 'resource':
+      return target.ref.kind === 'project' ? `project:${target.ref.id}` : `resource:${target.ref.kind}:${target.ref.id}`
   }
 }
 
@@ -194,6 +206,10 @@ interface Candidate extends PlanActivity {
   splittable?: boolean
   /** Reviews shrink to fit. */
   divisible?: boolean
+  /** The tier of a study-plan activity: within the day's share, or one ahead of it. */
+  planTier?: number
+  /** Listed only in case there is time (a study-plan activity the day before the interview). */
+  extraOnly?: boolean
 }
 
 export function buildDailyPlan(input: PlanInput): DailyPlan {
@@ -206,6 +222,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
     const target: PlanTarget = { kind: 'project', projectId: p.projectId, step: p.step, route: p.route }
     candidates.push({ key: targetKey(target), kind: 'project', title: p.title, reason: p.reason, minutes: p.minutes, target, rank: 0, level: 0 })
   }
+  if (input.studyPlan) candidates.push(...studyPlanCandidates(input.studyPlan.day, horizon))
 
   // Plan actions recorded today, and work postponed on earlier days.
   const today = input.events.filter((e) => e.at >= dayStart && e.at < dayStart + DAY && e.activity)
@@ -236,7 +253,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
     if ((c.conceptId && concepts.has(c.conceptId)) || keys.has(c.key)) continue
     keys.add(c.key)
     let minutes = c.minutes
-    if (activities.length < limit) {
+    if (activities.length < limit && !c.extraOnly) {
       if (minutes > left && c.divisible && left >= MINUTES.minReviews) minutes = left
       if (minutes > left && c.splittable && left >= MINUTES.minLesson) minutes = left
       if (minutes <= left) {
@@ -280,6 +297,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
   if (input.project && horizon !== undefined && horizon <= 3)
     notes.push('The interview is close, so the project block comes after repair, reviews and rehearsal.')
   if (input.projectFinished) notes.push('The project chosen for your project block is marked finished. Choose another one in the plan settings, or turn the block off.')
+  if (input.studyPlan) notes.push(...studyPlanNotes(input.studyPlan, horizon))
   if (extra.length) notes.push('More is listed below in case you have time. None of it is required.')
   return { budget, activities, extra, ...(horizon !== undefined ? { horizonDays: horizon } : {}), notes }
 }
@@ -288,6 +306,7 @@ function finish(c: Candidate, minutes: number): PlanActivity {
   const out: PlanActivity = { key: c.key, kind: c.kind, title: c.title, reason: c.reason, minutes, target: c.target }
   if (c.carried) out.carried = true
   if (c.conceptId) out.conceptId = c.conceptId
+  if (c.planTier !== undefined) out.source = 'study-plan'
   if (c.target.kind === 'reviews' && minutes < c.minutes) {
     const count = Math.max(1, Math.floor(minutes / MINUTES.perReview))
     out.target = { kind: 'reviews', count }
@@ -303,6 +322,7 @@ function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: num
   const preferred = new Set(settings.preferred)
   const tier = (c: Candidate): number => {
     if (c.carried) return 0
+    if (c.planTier !== undefined) return c.planTier
     if (c.kind === 'repair') return 1
     if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 1) return 2
     if (c.kind === 'reviews') return 3
@@ -588,6 +608,11 @@ export function activityStatus(
       // Project work happens in the learner's environment: recording progress on the project
       // today shows it started; the learner marks it done.
       return today.events.some((e) => e.projectId === t.projectId) ? 'started' : 'todo'
+    case 'resource':
+      // An exercise, design or incident leaves an attempt; a visualizer or a project stage does
+      // not, so the learner marks it done.
+      if (t.ref.kind === 'visualizer' || t.ref.kind === 'project') return 'todo'
+      return attempted([t.ref.id]).length ? 'done' : 'todo'
     case 'primer':
     case 'concept':
       // Opening a page is not detected and gives no credit; the learner marks it done.
@@ -636,6 +661,8 @@ export function planForDay(input: {
   dayStart: number
   /** The learner's project workspaces, for the optional project block. */
   projects?: Readonly<Record<string, ProjectWorkspace>>
+  /** The adopted study plan (Part 8.3). Only an active one changes the day; without one nothing changes. */
+  studyPlan?: AdoptedStudyPlan
 }): DailyPlan {
   const before = input.attempts.filter((a) => a.answeredAt < input.dayStart)
   const base = derive(input.content, before, input.interviewDate, input.dayStart)
@@ -659,7 +686,124 @@ export function planForDay(input: {
     mastery: base.mastery,
     dayStart: input.dayStart,
     ...projectInput(input.content, base.conceptEvidence, input.settings, input.projects),
+    ...(input.studyPlan?.status === 'active'
+      ? {
+          studyPlan: {
+            plan: input.studyPlan,
+            day: planDay(input.studyPlan, { attempts: input.attempts, events: input.events }, input.dayStart, {
+              budget: input.settings.minutes,
+              exists: (a) => targetExists(a.target, input.content),
+              conceptsById: input.content.knowledgeById,
+            }),
+          },
+        }
+      : {}),
   })
+}
+
+/** The tier of the plan's activities that fit the day's share; one more comes after the planner's own new material. */
+export const STUDY_PLAN_TIER = 4.7
+export const STUDY_PLAN_NEXT_TIER = 5.5
+
+const PURPOSE_REASON: Record<AdoptedActivity['purpose'], string> = {
+  learn: 'new material',
+  practise: 'practice',
+  retrieve: 'retrieval practice',
+  review: 'a review',
+  apply: 'applying what you learned',
+  assess: 'a check of what you know',
+  project: 'project work',
+}
+
+function planTarget(a: AdoptedActivity): PlanTarget | undefined {
+  const t = a.target
+  switch (t.kind) {
+    case 'project':
+      return { kind: 'resource', ref: { kind: 'project', id: `${t.projectId}/${t.stageId}` } }
+    case 'reviews':
+      // The planner's own review block covers it; a plan never adds a second one.
+      return undefined
+    default:
+      return t
+  }
+}
+
+/**
+ * The adopted plan's candidates for today (docs/AI_STUDY_PLAN_ARCHITECTURE.md, "Planner rules"):
+ * the next open activities, in plan order and required first, up to the day's share at tier 4.7,
+ * and one more at tier 5.5. Repair, due reviews, carried work, interview rehearsal and the project
+ * block keep their places before them. Missed days are never piled onto today: the share is capped.
+ */
+function studyPlanCandidates(day: PlanDay, horizon: number | undefined): Candidate[] {
+  if (day.state !== 'study-day') return []
+  const out: Candidate[] = []
+  let used = 0
+  for (const a of day.open) {
+    const target = planTarget(a)
+    if (!target) continue
+    const urgent = horizon !== undefined && horizon <= 1
+    const within = urgent ? false : out.length === 0 ? day.share > 0 : used + a.minutes <= day.share
+    const why = a.why ? ` ${a.why}` : ''
+    out.push({
+      key: a.key,
+      kind: 'study-plan',
+      title: a.title,
+      reason: `From your study plan: ${PURPOSE_REASON[a.purpose]}${a.required ? '' : ', optional'}.${why}`,
+      minutes: a.minutes,
+      target,
+      ...(a.conceptIds[0] ? { conceptId: a.conceptIds[0] } : {}),
+      rank: 0,
+      level: 0,
+      ...(target.kind === 'lesson' && !target.segmentId ? { splittable: true } : {}),
+      planTier: within ? STUDY_PLAN_TIER : STUDY_PLAN_NEXT_TIER,
+      ...(urgent ? { extraOnly: true } : {}),
+    })
+    if (!within) break
+    used += a.minutes
+  }
+  return out
+}
+
+function studyPlanNotes(sp: NonNullable<PlanInput['studyPlan']>, horizon: number | undefined): string[] {
+  const { plan, day } = sp
+  const title = `“${plan.title}”`
+  const count = `${day.requiredDone} of ${day.requiredTotal} required ${day.requiredTotal === 1 ? 'activity' : 'activities'} done`
+  const notes: string[] = []
+  switch (day.state) {
+    case 'not-started':
+      notes.push(`Your study plan ${title} starts on ${day.startDate}. Until then, today is the Academy’s own plan.`)
+      break
+    case 'ended':
+      notes.push(
+        `Your study plan ${title} ended on ${day.endDate}, with ${count}. Close or replace it on the Study plan page; nothing is carried over.`,
+      )
+      break
+    case 'rest-day':
+      notes.push(`Study plan ${title}: not a study day. It continues on the next one; nothing was missed.`)
+      break
+    case 'study-day': {
+      const left = day.requiredTotal - day.requiredDone
+      notes.push(
+        `Study plan ${title}, day ${day.day} of ${day.days}: ${count}.` +
+          (left === 0
+            ? ' Everything required is done; what is left is optional.'
+            : day.behind
+              ? ' The rest does not fit the days left at a steady pace. Nothing is piled onto one day: the plan continues where you left off, and you can shorten it on the Study plan page.'
+              : ' The plan continues where you left off.'),
+      )
+      if (horizon !== undefined && horizon <= 1)
+        notes.push('The interview is close, so the study plan’s activities are listed only in case you have time.')
+      break
+    }
+    case 'paused':
+    case 'completed':
+      break
+  }
+  if (day.missing.length)
+    notes.push(
+      `${day.missing.length} ${day.missing.length === 1 ? 'activity' : 'activities'} of your study plan no longer ${day.missing.length === 1 ? 'exists' : 'exist'} in the Academy and ${day.missing.length === 1 ? 'is' : 'are'} left out.`,
+    )
+  return notes
 }
 
 function projectInput(

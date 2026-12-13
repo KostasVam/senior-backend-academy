@@ -38,9 +38,21 @@ export function PlanPage() {
             dailyReviewCap: settings.dailyReviewCap,
             dayStart,
             projects,
+            ...(settings.studyPlan ? { studyPlan: settings.studyPlan } : {}),
           })
         : undefined,
-    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart, projects],
+    [
+      content,
+      attempts,
+      events,
+      plan,
+      goal,
+      settings.interviewDate,
+      settings.dailyReviewCap,
+      dayStart,
+      projects,
+      settings.studyPlan,
+    ],
   )
   const today = {
     attempts: attempts.filter((a) => a.answeredAt >= dayStart),

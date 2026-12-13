@@ -291,11 +291,14 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       }
       case 'project':
         return content.projectById.has(t.projectId) ? link({ kind: 'project', id: t.projectId }) : undefined
+      case 'resource':
+        // A study-plan activity (Part 8.3): checked against the content before it was planned.
+        return link(t.ref)
       default:
         return undefined
     }
   }
-  const targetOut = (t: PlanTarget): CoachTarget => {
+  const targetOut = (t: PlanTarget): CoachTarget | undefined => {
     switch (t.kind) {
       case 'lesson':
         return { kind: t.kind, ids: [t.lessonId] }
@@ -315,8 +318,12 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         return { kind: t.kind }
       case 'project':
         return { kind: t.kind, ids: [t.projectId] }
+      case 'resource':
+        // Named by its link; the contract has no target kind for it.
+        return undefined
     }
   }
+  const withTarget = (t: CoachTarget | undefined) => (t ? { target: t } : {})
   // The daily plan's estimates (MINUTES), applied to a concept suggestion.
   const actionMinutes = (t: ConceptActionTarget): number => {
     switch (t.kind) {
@@ -341,7 +348,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       title: a.title,
       reason: a.reason,
       minutes: actionMinutes(a.target),
-      ...(l ? { link: l } : { target: targetOut(a.target) }),
+      ...(l ? { link: l } : withTarget(targetOut(a.target))),
     }
   }
   const pickActions = (
@@ -411,7 +418,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       minutes: a.minutes,
       ...(a.conceptId ? { conceptId: a.conceptId } : {}),
       ...(a.carried ? { carried: true } : {}),
-      ...(l ? { link: l } : { target: targetOut(a.target) }),
+      ...(l ? { link: l } : withTarget(targetOut(a.target))),
     }
   }
   let today: CoachContext['recommendations']['today']
@@ -434,6 +441,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       dailyReviewCap: settings.dailyReviewCap,
       dayStart: studyDayStart(now),
       projects: Object.fromEntries(snapshot.projects.map((p) => [p.id, p])),
+      ...(settings.studyPlan ? { studyPlan: settings.studyPlan } : {}),
     })
     today = {
       available: true,
