@@ -22,6 +22,11 @@ export const issuerUrl = () => `${stack().url}/auth/v1`
 export interface OAuthClient {
   clientId: string
   clientSecret: string
+  /**
+   * How the client authenticates at the token endpoint. Production acceptance found that Claude's web
+   * custom connector, with a pre-registered confidential client, sends `client_secret_post`.
+   */
+  authMethod: 'client_secret_basic' | 'client_secret_post'
 }
 
 export interface OAuthTokens {
@@ -32,15 +37,18 @@ export interface OAuthTokens {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** A pre-registered confidential client (client_secret_basic) that must also use PKCE. */
-export async function registerClient(name: string): Promise<OAuthClient> {
+export async function registerClient(
+  name: string,
+  authMethod: OAuthClient['authMethod'] = 'client_secret_basic',
+): Promise<OAuthClient> {
   const created = await admin().auth.admin.oauth.createClient({
     client_name: name,
     redirect_uris: [CLAUDE_CALLBACK, LOCAL_CALLBACK],
-    token_endpoint_auth_method: 'client_secret_basic',
+    token_endpoint_auth_method: authMethod,
   })
   if (created.error || !created.data?.client_secret)
     throw new Error(`client registration failed: ${created.error?.code}`)
-  return { clientId: created.data.client_id, clientSecret: created.data.client_secret }
+  return { clientId: created.data.client_id, clientSecret: created.data.client_secret, authMethod }
 }
 
 function dbContainer(): string {
@@ -73,11 +81,22 @@ export function allowClient(clientId: string, resource: string = resourceUrl()) 
 
 const basic = (c: OAuthClient) => `Basic ${Buffer.from(`${c.clientId}:${c.clientSecret}`).toString('base64')}`
 
-export async function tokenRequest(client: OAuthClient, form: Record<string, string>) {
+/** `as` overrides the client's registered method, to test a mismatch. */
+export async function tokenRequest(
+  client: OAuthClient,
+  form: Record<string, string>,
+  as: OAuthClient['authMethod'] = client.authMethod,
+) {
+  const post = as === 'client_secret_post'
   const response = await fetch(`${issuerUrl()}/oauth/token`, {
     method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: basic(client) },
-    body: new URLSearchParams(form),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      ...(post ? {} : { authorization: basic(client) }),
+    },
+    body: new URLSearchParams(
+      post ? { ...form, client_id: client.clientId, client_secret: client.clientSecret } : form,
+    ),
   })
   const body = (await response.json()) as Record<string, unknown>
   return { status: response.status, body }

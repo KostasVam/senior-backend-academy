@@ -173,6 +173,10 @@ const { data } = await admin.auth.admin.oauth.createClient({
 })
 ```
 
+For Claude in production use `client_secret_post`: the Claude web custom connector sent it in the owner's acceptance
+(2026-12-13), and a `client_secret_basic` client was refused at the token exchange. The local suite tests both
+(`tests/cloud/coachAuth.test.ts`, (j)).
+
 ```sql
 -- As postgres (local: docker exec supabase_db_senior-backend-academy psql -U postgres)
 insert into private.coach_allowed_clients (client_id, resource, note)

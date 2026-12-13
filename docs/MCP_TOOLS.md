@@ -27,7 +27,7 @@ Setup and limits are in [MCP_SETUP.md](MCP_SETUP.md), and the catalogue behind t
   | Code               | Meaning                                                                                             |
   | ------------------ | --------------------------------------------------------------------------------------------------- |
   | `invalid-input`    | The arguments break the schema: an unknown key, out of bounds, a malformed ref, id or version       |
-  | `empty-query`      | A search with no text and no filter, or a question search without text or a module                  |
+  | `empty-query`      | A search with no text and no filter, or a question search without text, a module or a concept        |
   | `not-found`        | An unknown ref, concept or section in this curriculum version (`ref` names it)                      |
   | `invalid-cursor`   | A cursor from another query, or a malformed one                                                     |
   | `version-mismatch` | `expectedCurriculumVersion`, or a cursor, is from another curriculum version (`expected`, `actual`) |
@@ -88,7 +88,7 @@ described in CURRICULUM_CATALOGUE.md.
 | `cursor`                                 | `nextCursor` from the previous page of the same query (at most 40 characters)                                                                                           |
 | `expectedCurriculumVersion`              | 16 hexadecimal digits                                                                                                                                                   |
 
-The query needs text or at least one filter. Questions are listed only with text or a module filter. Without
+The query needs text or at least one filter. Questions are listed only with text, a module filter or a concept filter. Without
 `kinds`, such a query leaves questions out and sets `questionsExcluded: true`.
 
 The output is `{ curriculumVersion, results, nextCursor?, total, totalCapped, truncated, questionsExcluded? }`.
@@ -137,7 +137,7 @@ Errors from the test run:
 
 ```json
 { "error": { "code": "invalid-input", "message": "limit: Too big: expected number to be <=25" } }
-{ "error": { "code": "empty-query", "message": "Searching questions needs query text or a module filter." } }
+{ "error": { "code": "empty-query", "message": "Searching questions needs query text, a module filter or a concept filter." } }
 ```
 
 ## `get_resource`

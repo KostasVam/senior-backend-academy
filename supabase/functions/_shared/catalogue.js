@@ -818,7 +818,8 @@ new Map(RELEVANCE.map((r, i) => [r, i]))
  *   questions; then by title in code-unit order, then by ref, so results are deterministic.
  * - Bounded: at most MAX_LIMIT results and MAX_PAGE_BYTES of JSON per page, cursor pagination
  *   over at most MAX_MATCHES matches. A query with neither text nor a filter is rejected: it
- *   would list the whole question bank.
+ *   would list the whole question bank. Questions are listed for query text, a module filter or a
+ *   concept filter: each of these narrows the bank to one topic.
  *
  * Pure TypeScript with no Node or DOM API. docs/CURRICULUM_CATALOGUE.md is the contract.
  */
@@ -986,9 +987,9 @@ function searchCatalogue(catalogue, query) {
   )
   if (!terms.length && !filtered)
     return fail('empty-query', 'Give query text or at least one filter; the whole catalogue is not listed.')
-  const questionsAllowed = terms.length > 0 || Boolean(query.modules?.length)
+  const questionsAllowed = terms.length > 0 || Boolean(query.modules?.length) || Boolean(query.concept)
   if (!questionsAllowed && query.kinds?.includes('question'))
-    return fail('empty-query', 'Searching questions needs query text or a module filter.')
+    return fail('empty-query', 'Searching questions needs query text, a module filter or a concept filter.')
   const questionsExcluded = !questionsAllowed && !query.kinds?.length
   const { list, byRef } = indexOf(catalogue)
   const conceptEntry = (id) => byRef.get(`concept:${id}`)

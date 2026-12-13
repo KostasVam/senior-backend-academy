@@ -5,25 +5,14 @@
  * request by itself. It never claims that a client is connected: the Academy cannot know.
  */
 import { useEffect } from 'react'
-import { updateSettings, useApp } from '@/app/store'
+import { useApp } from '@/app/store'
 import { loadCoachShare, useCoachShare } from '@/app/coach/shareStatus'
 import { useSyncStatus } from '@/app/sync/status'
 import { now } from '@/domain/clock'
-import type { CoachSettings } from '@/domain/types'
 import { formatDateTime } from '@/ui/labels'
 import { Button, Card, CardHeader, Checkbox } from '@/ui/primitives'
 import { mcpEndpoint } from './connection'
-
-function setCoach(
-  current: CoachSettings | undefined,
-  patch: { [K in keyof CoachSettings]?: CoachSettings[K] | undefined },
-) {
-  const next: Record<string, unknown> = { ...current, ...patch }
-  for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key]
-  updateSettings({ coach: Object.keys(next).length ? (next as CoachSettings) : undefined })
-}
-
-const loadSharer = () => import('@/app/coach/share').then((m) => m.coachSharer())
+import { loadSharer, setCoach } from './sharing'
 
 /**
  * `connectorConfigured`: the deployment has a connector endpoint (`VITE_MCP_URL`). Until it does, the

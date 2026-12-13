@@ -341,7 +341,7 @@ describe('catalogue search', () => {
     const many = page(catalogue, { q: 'e', kinds: ['question'] })
     expect(many.total).toBeLessThanOrEqual(500)
     expect(many.totalCapped).toBe(true)
-    // Questions need query text or a module filter: a broad filter cannot page through the bank.
+    // Questions need query text, a module or a concept filter: a broad filter cannot page through the bank.
     for (const q of [{ kinds: ['question'] }, { kinds: ['question'], difficulty: 'advanced' }] as CatalogueQuery[]) {
       const r = searchCatalogue(catalogue, q)
       expect('error' in r && r.error.code, JSON.stringify(q)).toBe('empty-query')
@@ -350,6 +350,53 @@ describe('catalogue search', () => {
     expect(broad.questionsExcluded).toBe(true)
     expect(broad.results.some((r) => r.kind === 'question')).toBe(false)
     expect(page(catalogue, { q: 'kafka' }).questionsExcluded).toBeUndefined()
+  })
+
+  it('lists the questions of one concept without query text (production acceptance finding)', async () => {
+    const { catalogue } = await setup()
+    // A concept that has questions, from the catalogue itself.
+    const concept = catalogue.entries.find((e) => e.kind === 'question' && e.concepts?.length)!.concepts![0]!
+    const onlyConcept = page(catalogue, { concept, kinds: ['question'] })
+    expect(onlyConcept.results.length).toBeGreaterThan(0)
+    expect(onlyConcept.results.every((r) => r.kind === 'question' && r.concepts?.includes(concept))).toBe(true)
+    expect(onlyConcept.questionsExcluded).toBeUndefined()
+    // Without kinds, the concept filter also lists its questions (and the concept and other material).
+    const anyKind = page(catalogue, { concept, limit: 25 })
+    expect(anyKind.questionsExcluded).toBeUndefined()
+    expect(anyKind.results.every((r) => r.ref === `concept:${concept}` || r.concepts?.includes(concept))).toBe(true)
+    // Combined with kind and difficulty filters: every filter still applies.
+    const difficulty = onlyConcept.results[0]!.difficulty!
+    const combined = page(catalogue, { concept, kinds: ['question'], difficulty })
+    expect(combined.results.length).toBeGreaterThan(0)
+    expect(combined.results.every((r) => r.difficulty === difficulty && r.concepts?.includes(concept))).toBe(true)
+    // Combined with query text: the text narrows the concept's resources further.
+    const word = onlyConcept.results[0]!.title.split(/\s+/).find((w) => w.length > 3)!.toLowerCase()
+    const withText = page(catalogue, { concept, kinds: ['question'], q: word })
+    expect(withText.results.length).toBeGreaterThan(0)
+    expect(withText.results.length).toBeLessThanOrEqual(onlyConcept.total)
+    expect(withText.results.every((r) => r.concepts?.includes(concept))).toBe(true)
+    // An unknown concept is not found, with or without kinds.
+    for (const q of [{ concept: 'no-such-concept', kinds: ['question'] }, { concept: 'no-such-concept' }] as CatalogueQuery[]) {
+      const r = searchCatalogue(catalogue, q)
+      expect('error' in r && r.error.code, JSON.stringify(q)).toBe('not-found')
+    }
+    // Still refused: an unrestricted search, and a question search narrowed only by a broad filter.
+    for (const q of [{}, { kinds: ['question'] }, { kinds: ['question'], difficulty: 'advanced' }, { kinds: ['question'], level: 3 }] as CatalogueQuery[]) {
+      const r = searchCatalogue(catalogue, q)
+      expect('error' in r && r.error.code, JSON.stringify(q)).toBe('empty-query')
+    }
+    // Pagination and the bounds hold: at most 25 a page, within the byte budget, pages do not overlap.
+    const first = page(catalogue, { concept, limit: 2 })
+    expect(first.results.length).toBeLessThanOrEqual(2)
+    expect(page(catalogue, { concept, limit: 999 }).results.length).toBeLessThanOrEqual(MAX_LIMIT)
+    expect(new TextEncoder().encode(JSON.stringify(anyKind.results)).length).toBeLessThanOrEqual(MAX_PAGE_BYTES)
+    if (first.nextCursor) {
+      const second = page(catalogue, { concept, limit: 2, cursor: first.nextCursor })
+      expect(second.results.map((r) => r.ref)).not.toContain(first.results[0]!.ref)
+    }
+    // Spoiler protection is unchanged: no result carries an answer, explanation, hint or solution.
+    for (const r of [...onlyConcept.results, ...anyKind.results])
+      expect(Object.keys(r).filter((k) => /answer|explanation|hint|solution|debrief|rubric/i.test(k)), r.ref).toEqual([])
   })
 
   it('reports unknown or removed refs and concepts as not found', async () => {

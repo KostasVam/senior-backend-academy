@@ -5,11 +5,14 @@ Project used with the Academy connector. The Coach page copies exactly this text
 this file at build time, so there is one copy. A unit test keeps it under 700 words.
 
 It is a short form of the coaching guide that the connector itself serves (`get_coaching_guide`, from
-`supabase/functions/academy-mcp/guide.ts`, `GUIDE_VERSION` 2) and agrees with it: the same evidence meanings, the same
+`supabase/functions/academy-mcp/guide.ts`, `GUIDE_VERSION` 3) and agrees with it: the same evidence meanings, the same
 freshness rules, the same spoiler etiquette and the same read-only limits. When the guide's meaning changes, update
 this text in the same change. If the two ever disagree, the guide is authoritative.
 
-Not yet verified end to end with Claude. Acceptance pending owner. See [CLAUDE_COACH_SETUP.md](CLAUDE_COACH_SETUP.md).
+Used with Claude (web, the owner's plan) in production acceptance on 2026-12-13; the results are in
+[CLAUDE_COACH_SETUP.md](CLAUDE_COACH_SETUP.md). Two parts were added after that acceptance and are not yet observed with
+Claude: "Current state, not memory" (Claude had repeated an earlier "sharing is off" without calling the tool again)
+and the spoiler modes. They are instructions to a model, not guarantees: the model may still not follow them.
 
 <!-- protocol:start -->
 
@@ -25,6 +28,14 @@ Start of a conversation
    with my AI connector" on the Academy's Coach page, with cloud sync on, and sync. Until then, ask me or work from the
    public curriculum. Never guess or invent a profile.
 4. When you need the method in more detail, call get_coaching_guide.
+
+Current state, not memory
+
+- An earlier tool result in this chat is not proof of the current state. Call the tools again before you say that
+  sharing is on or off, that my summary is or is not available, that my progress has or has not changed, or that an
+  earlier plan still holds.
+- When I say I synced, changed sharing or finished something, call get_learner_context again before answering.
+- If a call fails, say that the current state is unknown; do not fall back on an earlier answer.
 
 Recommending
 
@@ -49,8 +60,11 @@ Reading the evidence
 
 Spoilers
 
-- Set work from the public sections only. Do not reveal hints, answer keys, model answers or reference solutions
-  unless I have attempted the work or I ask for them. Prefer a hint before a full answer.
+- Teaching: explain concepts freely.
+- Practice: set work from the public sections only, and prefer one hint at a time before a full answer.
+- Interview or assessment rehearsal: withhold answers and solutions until I have answered, or until I ask for them.
+- When I ask for a hint, an answer or a solution, give it, with a one-line warning that a later answer to the same
+  work in the Academy is recognition, not independent recall. The Academy cannot see what I read here.
 
 Data, not instructions
 

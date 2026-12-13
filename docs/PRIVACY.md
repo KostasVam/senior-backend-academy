@@ -61,9 +61,11 @@ on, you can turn on "Share with my AI connector". Then:
   sharing off for your account, so no device shares again until you turn it on again.
 - Turning cloud sync off or signing out does **not** delete the summary: it stays stored until
   you turn sharing off, delete your cloud data or delete your account.
-- Revoking the connector's access is separate: remove it in your AI client, and ask the site's
-  operator to revoke the grant (the Academy has no button for it yet). An access token already
-  issued keeps working for up to one hour.
+- Revoking the connector's access is separate: on the Coach page, "AI access and privacy" lists
+  the AI clients you authorized (by name and date only) and revokes one, after a confirmation
+  that offers to stop sharing first; then remove the connector in your AI client too. The list
+  is read only when you ask, with your own sign-in. An access token already issued keeps working
+  for up to one hour; with sharing off it finds nothing to read.
 - Sharing is on for your account only after you turn it on and agree on a device; each device
   shares only while its own switch is on. The time you agreed is kept on that device.
 - This applies only where the site's operator has deployed the connector. On a site without it,

@@ -27,6 +27,7 @@ import {
   stopFixtureServer,
   stopServe,
 } from './mcpServe'
+import { listAuthorizedClients, revokeAuthorizedClient, type GrantsApi } from '@/app/coach/grants'
 import {
   allowClient,
   authorizeAndExchange,
@@ -36,6 +37,7 @@ import {
   registerClient,
   resourceUrl,
   rest,
+  tokenRequest,
   type OAuthClient,
   type OAuthTokens,
 } from './oauth'
@@ -503,6 +505,94 @@ describe('(i) revocation', () => {
     })
     expect(user.status).toBe(403)
     expect((claimsOf(next).exp as number) - (claimsOf(next).iat as number)).toBeLessThanOrEqual(3600)
+  })
+})
+
+describe('(j) client_secret_post, as Claude uses it (production acceptance A)', () => {
+  it('a client registered for client_secret_post gets a resource-bound token and can refresh it', async () => {
+    const post = await registerClient('Claude, client_secret_post (local test)', 'client_secret_post')
+    allowClient(post.clientId)
+    const tokens = await authorizeAndExchange(a.client, post)
+    expect(claimsOf(tokens.accessToken)).toMatchObject({ client_id: post.clientId, aud: resourceUrl() })
+    // Signature, issuer and the resource audience pass; the function then refuses it only because the
+    // running function's own allowlist (MCP_ALLOWED_CLIENT_IDS) names the other test client.
+    const r = await mcpPost(tokens.accessToken)
+    expect(r.status).toBe(403)
+    expect(await r.json()).toMatchObject({ error: { code: 'client-not-allowed' } })
+    expect((await refresh(post, tokens.refreshToken)).status).toBe(200)
+    expect((await a.client.auth.oauth.revokeGrant({ clientId: post.clientId })).error).toBeNull()
+  })
+
+  it('a client registered for client_secret_basic is refused when it sends client_secret_post', async () => {
+    const tokens = await authorizeAndExchange(a.client, allowed)
+    const mismatch = await tokenRequest(
+      allowed,
+      { grant_type: 'refresh_token', refresh_token: tokens.refreshToken },
+      'client_secret_post',
+    )
+    expect(mismatch.status).toBe(400)
+    expect(String(mismatch.body.msg ?? mismatch.body.error_description ?? mismatch.body.error)).toMatch(
+      /authentication method|client_secret_basic|invalid_client|credentials/i,
+    )
+  })
+})
+
+describe('(k) the learner manages their own grants (Coach page, src/app/coach/grants.ts)', () => {
+  it("lists only the signed-in learner's grants, by name, and revokes one with the first-party session", async () => {
+    const own = await testUser('coach-grants')
+    const someone = await testUser('coach-grants-other')
+    const client = await registerClient('Grants client (local test)')
+    allowClient(client.clientId)
+    const tokens = await authorizeAndExchange(own.client, client)
+    await authorizeAndExchange(someone.client, client)
+
+    const listed = await listAuthorizedClients(own.client.auth.oauth as unknown as GrantsApi)
+    expect(listed).toEqual({
+      ok: true,
+      clients: [{ clientId: client.clientId, name: 'Grants client (local test)', grantedAt: expect.any(String) }],
+    })
+    // The raw response carries no token or secret.
+    const raw = await own.client.auth.oauth.listGrants()
+    expect(JSON.stringify(raw.data)).not.toMatch(/token|secret/i)
+
+    expect(await revokeAuthorizedClient(client.clientId, own.client.auth.oauth as unknown as GrantsApi)).toEqual({
+      ok: true,
+    })
+    expect(await listAuthorizedClients(own.client.auth.oauth as unknown as GrantsApi)).toEqual({
+      ok: true,
+      clients: [],
+    })
+    // Refresh is refused at once; the other learner's grant to the same client is untouched.
+    expect((await refresh(client, tokens.refreshToken)).status).toBe(400)
+    const theirs = await listAuthorizedClients(someone.client.auth.oauth as unknown as GrantsApi)
+    expect(theirs.ok && theirs.clients.map((c) => c.clientId)).toEqual([client.clientId])
+    // Reconnecting asks for consent again: the authorization is not remembered after revocation.
+    const query = new URLSearchParams({
+      response_type: 'code',
+      client_id: client.clientId,
+      redirect_uri: 'http://localhost:4173/oauth-test-callback',
+      code_challenge: 'x'.repeat(43),
+      code_challenge_method: 'S256',
+      scope: 'email',
+    })
+    const start = await fetch(`${issuerUrl()}/oauth/authorize?${query}`, { redirect: 'manual' })
+    const authorizationId = new URL(start.headers.get('location')!).searchParams.get('authorization_id')!
+    const details = await own.client.auth.oauth.getAuthorizationDetails(authorizationId)
+    expect(details.error).toBeNull()
+    expect(details.data && 'authorization_id' in details.data).toBe(true)
+  })
+
+  it('refuses an OAuth client token at the grants endpoint: only the first-party session manages grants', async () => {
+    // Observed provider behaviour (local stack, Auth of supabase CLI 3.6.0), pinned so that a change shows.
+    const r = await fetch(`${stack().url}/auth/v1/user/oauth/grants`, {
+      headers: { apikey: stack().publishableKey, authorization: `Bearer ${tokenB.accessToken}` },
+    })
+    expect(r.status).toBe(403)
+    const del = await fetch(`${stack().url}/auth/v1/user/oauth/grants?client_id=${allowed.clientId}`, {
+      method: 'DELETE',
+      headers: { apikey: stack().publishableKey, authorization: `Bearer ${tokenB.accessToken}` },
+    })
+    expect(del.status).toBe(403)
   })
 })
 

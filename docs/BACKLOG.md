@@ -119,15 +119,15 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 
 | Item | Value | Priority | Depends on |
 | --- | --- | --- | --- |
-| Production change set for the connector (`docs/PRODUCTION_CHANGE_SET_8_1.md`) and Claude acceptance A to J, both owner-operated | Makes the connector available; the only test with Claude itself | High | The owner's approval and four decisions (P8.1.5) |
+| Claude acceptance B (consent page content) and G (revocation), the delayed mobile sync check and the fresh-browser check (`docs/CLAUDE_COACH_SETUP.md`, section 9) | The remaining production evidence | High | The owner |
+| The coach summary lists no attempted question ids (data minimization), so the coach cannot tell whether a given question was attempted (found in acceptance H) | The coach could avoid offering a seen question | Low | Kept as a limitation by the owner; the projection is not to be widened for it |
+| The coach follows the protocol's re-query and spoiler rules only as far as the model complies; acceptance showed one stale "sharing is off" before the rule existed | Reliable current-state answers | Low | Observing the new rules in use |
 | Neutral incident ids: some ids and routes name the cause (for example `incident-hibernate-n-plus-one`), visible in the catalogue, in tool results and in the app's URLs | Keeps the diagnosis open for a learner who reads the link first | Medium | A migration of saved attempts and sessions to new ids |
 | Catalogue size: `coach/catalogue.json` is 128,663 bytes gzip (level 6) against an aim of about 100 KB; the function fetches it once per isolate and version | Faster first search after a cold start | Low | A slimmer search index or per-kind files |
 | A global rate limit for `academy-mcp`: limits are per isolate (120 requests a minute per user and client, 60 private calls, 600 per address before authorization), so many isolates multiply them | Bounds use of the free-plan quota | Medium | Shared state, for example a database counter, at some cost per call |
-| A "revoke the connector's grant" button in the Academy (`auth.oauth.revokeGrant`); today only the owner can revoke a grant, in Supabase | The learner can revoke without the owner | Medium | The OAuth server in production |
-| Spoiler stubs show each withheld section's title and length, and any client can ask for one with `includeSpoilers`; the protection depends on the coach following the etiquette (acceptance H) | Fewer accidental spoilers | Low | A decision on whether to gate spoilers by the learner's own attempts |
+| Spoiler stubs show each withheld section's title and length, and any client can ask for one with `includeSpoilers`; the protection depends on the coach following the etiquette. The owner chose (Part 8.1 closure) to honour explicit requests with a warning | Fewer accidental spoilers | Low | — (decided) |
 | The 503 check in `tests/cloud/mcp.test.ts` skips when an earlier test file's `functions serve` still answers (it skipped in P8.1.4 too); the 503 is unit-tested | A deterministic integration check | Low | Stopping or isolating the serve between test files |
 | `supabase link` writes `supabase/.temp/` with the hosted project's service versions, and `supabase start` from the main checkout then failed; every local run in Part 8 used a scratch `--workdir` copy without `.temp` | A local stack that starts from the checkout | Medium | A documented reset of the pins, or a script that runs the stack from a clean workdir |
-| The CI cloud job runs the configured `security`, `isolation` and `sync` e2e specs, not `consent.spec.ts` and `coach.spec.ts`, whose configured tests run only locally | The consent page and sharing flows in CI | Medium | CI time |
 | Formatting: Prettier writes were denied on some files during the Part 8 packages, and in P8.1.4 `prettier --check` reported 106 of the 174 text files changed since `v3.3.0` as not formatted; Prettier was run on new files only, and CI does not check formatting | Consistent formatting | Low | Running `prettier --write` on them, as a commit of its own |
 | Interview horizon wording: for an interview 10 calendar days away, `get_progress_summary` says 10 days and the daily plan says "About 11 days" (the plan counts to 09:00 on the interview day and rounds up); found by the coaching-quality pack | One consistent number for the learner | Low | Choosing one counting rule for both |
 | An independent human security review of the connector, the migrations and the consent page | Only models and automated tests reviewed them | Medium | A reviewer |
@@ -156,6 +156,12 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | Project experiments on more than one machine and platform (macOS, other Linux distributions)                                                                                                                        | The quoted figures are one run on one machine                                    | Low      | Access to other platforms                                                                            |
 | Whether `foundations: include` should reserve a place in the daily plan (open since P6.6)                                                                                                                           | Foundation activities can be crowded out by new concepts                         | Low      | A planner decision (`docs/ALGORITHMS.md`, section 16)                                                |
 | Cloud and Kubernetes challenges, multi-language versions of projects, benchmark tooling                                                                                                                             | Deferred by the Part 6 specification                                             | Low      | Later specifications                                                                                 |
+
+## Resolved in Part 8.1 closure
+
+- The learner can list and revoke the AI clients they authorized (Coach page, "AI access and privacy").
+- A concept filter alone now lists that concept's questions in `search_curriculum`.
+- The CI cloud job runs `consent.spec.ts` and `coach.spec.ts` (since `0725612`).
 
 ## Resolved in Part 7B
 

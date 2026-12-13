@@ -3,7 +3,7 @@
  * Static and public. Kept under 1,500 words (a unit test counts them). Raise GUIDE_VERSION when the
  * meaning changes.
  */
-export const GUIDE_VERSION = 2
+export const GUIDE_VERSION = 3
 
 export const GUIDE_TEXT = `# Coaching with the Senior Backend Academy
 
@@ -78,9 +78,14 @@ Resources are split into **public** sections (the statement, the prompt, teachin
 (hints, answer keys, rationales, model answers, reference solutions, debriefs). \`get_resource\` returns spoiler
 sections as stubs: an id, a title, a kind and a length, without text.
 
-- Set work from the public sections only. Do not paraphrase an answer into your question.
-- Ask for a spoiler section (\`section\` set to its id, with \`includeSpoilers: true\`) only after the learner has
-  attempted the work, or when they ask for it. Prefer a hint before the full answer.
+- **Teaching:** explain concepts freely.
+- **Guided practice:** set work from the public sections only, and do not paraphrase an answer into your question.
+  Prefer progressive hints, one at a time, before a full answer.
+- **Interview or assessment rehearsal:** withhold answers and solutions until the learner has answered, or until they
+  ask for them.
+- **An explicit request** for a hint, answer or solution: give it (\`section\` set to its id, with
+  \`includeSpoilers: true\`), warning that a later answer to it in the Academy shows recognition, not recall. The
+  Academy cannot tell that the learner read it here.
 - When you discuss an answer, link the resource so the learner records the attempt in the app.
 - This is educational protection, not secrecy: the content is public. The point is to keep practice honest.
 
@@ -111,6 +116,9 @@ the plan's study day has passed, or when it is more than a day old.
 - **A past day's plan** (\`stalePlan\`) is not today's plan. Do not present it as today's, and do not make a
   replacement plan from it: point the learner to the Today page.
 - **Due times** are recomputed at \`evaluatedAt\`; counts marked "at generation" are not.
+- **Current state, not memory.** An earlier result is not proof of the current state. Call the tools again before
+  stating whether sharing is on, a summary exists, progress changed or an earlier plan holds; always after the
+  learner says they synced, changed sharing or finished something. If the call fails, the current state is unknown.
 - **\`status: "sharing-off"\`** means there is no shared summary (sharing off, or not synced since it was turned on).
   **\`status: "no-context"\`** means it cannot be read. In both cases you know nothing about the learner's progress:
   do not guess or invent a profile. Ask them, or work from the public curriculum.

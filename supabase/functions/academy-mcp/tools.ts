@@ -169,7 +169,7 @@ export const ResourceInput = z
       .boolean()
       .default(false)
       .describe(
-        'With section naming one spoiler section: return its text. Only after the learner has attempted the work.',
+        'With section naming one spoiler section: return its text. After the learner has attempted the work, or when they ask for it.',
       ),
     expectedCurriculumVersion: VERSION.optional(),
   })
@@ -322,7 +322,7 @@ export async function getResource(site: Site, args: unknown): Promise<ToolResult
       'includeSpoilers applies only together with section naming one spoiler section; all spoilers are stubs.'
   if (section !== undefined && !includeSpoilers && bounded.spoiler.length && !bounded.public.length)
     value.notice =
-      'That is a spoiler section: pass includeSpoilers: true to read it, once the learner has attempted the work.'
+      'That is a spoiler section: pass includeSpoilers: true to read it, once the learner has attempted the work or asked for it.'
 
   // Over the budget: later public sections become stubs to fetch by id, as boundSections does at its own limit.
   const shortened: string[] = []
@@ -371,8 +371,8 @@ export const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const
 
 export const SERVER_INSTRUCTIONS =
   'Senior Backend Academy: public curriculum tools for coaching backend engineers. Call get_coaching_guide once ' +
-  'before coaching. Search with search_curriculum, open a resource with get_resource, and always give the learner ' +
-  'the url from the result. Spoiler sections stay hidden until the learner has attempted the work. With the ' +
+  'before coaching, and call the private tools again before stating the learner’s current state. Search with search_curriculum, open a resource with get_resource, and always give the learner ' +
+  'the url from the result. Spoiler sections stay hidden until the learner has attempted the work or asks for them. With the ' +
   'learner’s permission, read-only private tools (get_learner_context, get_progress_summary, get_priority_gaps, ' +
   'get_due_reviews, get_concept_evidence, get_daily_plan, get_recent_activity, get_project_progress) read the ' +
   'summary the learner shares from the Academy; check freshness.stale before relying on it, and never invent ' +
@@ -404,7 +404,7 @@ export const TOOLS: ToolDefinition[] = [
     description:
       'Keyword search over the Academy curriculum catalogue (concepts, lessons, primers, questions, exercises, ' +
       'designs, incidents, projects, visualizers, paths, specializations). Give q and/or filters; listing questions ' +
-      'needs q or modules. Returns at most 25 entries per page (default 10) with nextCursor, each with ref, title, ' +
+      'needs q, modules or concept. Returns at most 25 entries per page (default 10) with nextCursor, each with ref, title, ' +
       'summary, concepts, difficulty, minutes and a url to open it in the app. Never returns answers.',
     input: SearchInput,
     output: SearchOutput,
@@ -417,7 +417,7 @@ export const TOOLS: ToolDefinition[] = [
     description:
       'The sections of one resource by ref (from search_curriculum): public sections (statement, prompt, teaching) ' +
       'with text, spoiler sections (hints, answers, solutions) as stubs. Spoiler text only with section set to one ' +
-      'spoiler section id and includeSpoilers: true, after the learner has attempted the work. Sections are cut at ' +
+      'spoiler section id and includeSpoilers: true, after the learner has attempted the work or asked for it. Sections are cut at ' +
       '4,000 characters; continue with section and offset. Includes the url to open the resource in the app.',
     input: ResourceInput,
     output: ResourceOutput,

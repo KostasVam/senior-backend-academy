@@ -232,3 +232,19 @@ carry `client_id`; the consent URL built from the production Site URL (GitHub Pa
 allowlist); Claude's own-client flow with the exact callback `https://claude.ai/api/mcp/auth_callback`, including which
 token endpoint auth method Claude uses (the tests use `client_secret_basic`) and whether Claude accepts discovery through
 `resource_metadata` at `<function>/oauth-protected-resource`.
+
+**Hosted results (production acceptance, 2026-12-13; owner-reported, not part of the local verdict above):** the
+project's tokens carried `client_id`, the hook bound `aud`, and the function accepted them; Claude accepted discovery
+through `resource_metadata`; the Claude web custom connector sent **`client_secret_post`** to the token endpoint, and
+a client registered as `client_secret_basic` was refused there (400). The local suite now also registers a
+`client_secret_post` client and pins the mismatch refusal (`tests/cloud/coachAuth.test.ts`, (j)).
+
+**Grant management (Part 8.1 closure, local, real OAuth sessions, `tests/cloud/coachAuth.test.ts`, (k)):** the
+learner's own first-party session lists its grants (`GET /auth/v1/user/oauth/grants`) and revokes one (`DELETE`,
+`?client_id=`); another user's grants are neither listed nor affected; refresh is refused at once after revocation, and
+the next authorization shows the consent page again. An OAuth client's own token gets **403** at both calls, so an AI
+client cannot manage grants. The server returns each client as `{ id, name }`, not the `{ client_id, client_name }`
+that supabase-js 2.120 declares; the Academy reads both. No new privilege, function, key or migration was added for it.
+
+Production cross-account isolation remains untested: public registration is disabled and was not enabled to test it.
+It is covered locally.

@@ -77,7 +77,8 @@ coach context builder, the coach context export and curriculum discovery. Part 8
   review status.
 - Search: keyword, filters (kind, module, technology, difficulty, level, relevance, concept prerequisites and
   relations), default 10 and at most 25 results, 16 KB a page, stable cursors bound to the query and version.
-  Questions need text or a module filter, so the question bank cannot be listed wholesale.
+  Questions need text or a module filter, so the question bank cannot be listed wholesale. (Part 8.1 closure: a
+  concept filter is now enough too.)
 - Sections: an explicit per-kind `SPOILER_FIELDS` list; spoilers come back as stubs unless one is asked for by id.
   No authored tags, no diagnostic concepts on diagnostic questions, only neutral fields on incidents and designs.
 - `coach/` is excluded from the service-worker precache and from the start-up chunk.

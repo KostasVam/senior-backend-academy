@@ -37,7 +37,7 @@ import { createSite, parseSiteUrl, type Site } from './site.ts'
 import { ALL_TOOLS } from './private.ts'
 import { advertised, SERVER_INSTRUCTIONS } from './tools.ts'
 
-const SERVER_VERSION = '0.2.0'
+const SERVER_VERSION = '0.3.0'
 
 const env = (name: string) => Deno.env.get(name)
 const siteUrl = parseSiteUrl(env('ACADEMY_SITE_URL'))

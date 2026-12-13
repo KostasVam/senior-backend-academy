@@ -133,12 +133,19 @@ describe('search_curriculum', () => {
       expect(errorCode(await searchCurriculum(site, args)), JSON.stringify(args)).toBe('invalid-input')
   })
 
-  it('needs query text or a filter, and text or a module for questions', async () => {
+  it('needs query text or a filter, and text, a module or a concept for questions', async () => {
     const { site } = fixtureSite()
     expect(errorCode(await searchCurriculum(site, {}))).toBe('empty-query')
     expect(errorCode(await searchCurriculum(site, { kinds: ['question'] }))).toBe('empty-query')
+    expect(errorCode(await searchCurriculum(site, { kinds: ['question'], level: 3 }))).toBe('empty-query')
     const byModule = data(await searchCurriculum(site, { kinds: ['question'], modules: ['leadership'] }))
     expect(byModule.results.length).toBeGreaterThan(0)
+    // The production acceptance finding: a concept filter alone lists that concept's questions.
+    const concept = (byModule.results as { concepts?: string[] }[]).find((r) => r.concepts?.length)!.concepts![0]!
+    const byConcept = await searchCurriculum(site, { concept, kinds: ['question'], limit: 25 })
+    expect(byConcept.isError, JSON.stringify(data(byConcept))).toBeUndefined()
+    expect(data(byConcept).results.length).toBeGreaterThan(0)
+    expect(errorCode(await searchCurriculum(site, { concept: 'no-such-concept', kinds: ['question'] }))).toBe('not-found')
     const byDifficulty = data(await searchCurriculum(site, { difficulty: 'advanced' }))
     expect(byDifficulty.questionsExcluded).toBe(true)
   })

@@ -24,8 +24,15 @@ tag was created.
 - **P8.1.4.** The full regression passed. The coaching-quality pack (10 scenarios) passed, and the rollback script was
   rehearsed. The production change set and the independent deployment guide are written. Performance is unchanged
   within noise.
-- **Not done.** Production (P8.1.5) and Claude acceptance A to J are pending the owner, and no human has reviewed
-  anything.
+- **Not done (when this report was written).** Production (P8.1.5) and Claude acceptance A to J were pending the
+  owner, and no human has reviewed anything.
+
+> **Update, 2026-12-13.** The owner applied the production change set (steps 1 to 8) and ran Claude acceptance:
+> A, C, D, E, F, I and J pass, H passes with a corrected criterion, B and G are pending. The Part 8.1 closure fixes
+> (concept-only search, re-query rules in the protocol, spoiler modes, the learner's grant management, the
+> `client_secret_post` finding) are in [PART8_1_CLOSURE.md](PART8_1_CLOSURE.md); results in
+> [CLAUDE_COACH_SETUP.md, section 9](CLAUDE_COACH_SETUP.md#9-production-acceptance-results). The sections below
+> describe the state at P8.1.4 and are kept as written.
 
 ## Commits
 
@@ -248,6 +255,10 @@ There is also a fifth input: the allowlists (client id and user ids).
 - **Intermittent tests:** see `docs/PART8_0_REPORT.md`. None failed in the P8.1.4 runs.
 - **Catalogue size and cause-revealing incident ids:** see `docs/PART8_0_REPORT.md`.
 - **Model reviews are not human reviews.** No human has reviewed Part 8.1.
+- **Production cross-account isolation is untested:** public registration is disabled and was not enabled to test
+  it; it is covered by the local tests.
+- **OAuth token expiry and revocation:** an access token stays valid until it expires (up to an hour) after its grant
+  is revoked; turning sharing off is what removes the data at once.
 
 ## Not done
 

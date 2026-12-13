@@ -28,7 +28,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
 | Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); not yet released |
-| Part 8.1 | External AI Coach and Academy MCP Server                                | Implemented and verified locally (P8.1.0 to P8.1.4; `docs/PART8_1_REPORT.md`); production changes and Claude acceptance pending owner approval (`docs/PRODUCTION_CHANGE_SET_8_1.md`) |
+| Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance mostly passed, B and G pending; closure in `docs/PART8_1_CLOSURE.md`; not yet released |
 | Part 8.2 | Guided Learning Experience                                              | Planned; not authorised                                                            |
 | Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
@@ -161,8 +161,8 @@ Plan: `docs/PART7_0_PLAN.md`.
 After the `v3.3.0` release the owner set this order:
 
 1. Part 8.0, Coach Context and Curriculum Discovery: authorised; done.
-2. Part 8.1, External AI Coach and Academy MCP Server: authorised up to P8.1.4; implemented and verified
-   locally; production pending the owner's approval.
+2. Part 8.1, External AI Coach and Academy MCP Server: in production for the owner since 2026-12-13, with the
+   closure fixes; release `v3.4.0` awaits the owner's approval.
 3. Part 8.2, Guided Learning Experience: planned.
 4. Part 8.3, AI-assisted Study Plans: planned.
 5. Part 7A, Advanced System Designs: postponed.
@@ -181,7 +181,7 @@ sanitized summary of the learner's progress and a read-only connector to the rea
 - The coach context builder and the export on the Coach page (`257d18a`).
 - The curriculum catalogue (1,499 entries), bounded search and spoiler-separated sections (`8ca8305`).
 
-**Part 8.1: implemented and verified locally; production pending.** `docs/PART8_1_REPORT.md`.
+**Part 8.1: in production for the owner; closure in progress.** `docs/PART8_1_REPORT.md`, `docs/PART8_1_CLOSURE.md`.
 
 - P8.1.0 to P8.1.3 are committed (`36e7b9c`, `dd620dc`, `be2f267`, `a6e5c60`): the `academy-mcp` Edge Function
   with 11 read-only tools, the authorization gate (verdict PASS on the local stack), opt-in sharing, and the
@@ -189,13 +189,17 @@ sanitized summary of the learner's progress and a read-only connector to the rea
 - P8.1.4 ran the full regression, the coaching-quality pack and the performance comparison, and wrote the production
   change set (`docs/PRODUCTION_CHANGE_SET_8_1.md`), `docs/INDEPENDENT_DEPLOYMENT.md` and a tested rollback script.
 
+**Production (2026-12-13).** The owner applied the change set (`docs/PRODUCTION_CHANGE_SET_8_1.md`, steps 1 to 8)
+and ran Claude acceptance with Claude web: A (after switching the client to `client_secret_post`), C, D, E, F, I and J
+pass; H passes with the corrected criterion. The closure adds the concept-only search fix, re-query rules in the
+protocol, the spoiler modes and the learner's grant management.
+
 **Not done.**
 
-- No production change: the two migrations, the OAuth server, the token hook, the client, the function and
-  `VITE_MCP_URL` all wait for the owner's approval (P8.1.5), with four owner decisions first.
-- Claude acceptance A to J: owner-operated, not run.
-- The production cloud sync acceptance checklist beyond the first sign-in and upload: owner-operated, pending.
-- `v3.4.0` is proposed in `docs/PART8_1_REPORT.md`, not tagged.
+- Acceptance B (consent page content) and G (revocation), the delayed mobile sync check (step 8e) and the
+  fresh-browser check: owner-operated, pending.
+- `v3.4.0` is proposed in `docs/PART8_1_CLOSURE.md`, not tagged.
+- The next objective is sustained use for learning, not more platform: Parts 8.2, 8.3, 7A and 7C are not started.
 
 ## Part 7A — Advanced System Design scenarios
 

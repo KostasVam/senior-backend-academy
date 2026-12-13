@@ -124,8 +124,10 @@ Register one client, for example through the dashboard's OAuth apps page or the 
 
 - name: as you want it shown on the consent page;
 - redirect URI, exactly: `https://claude.ai/api/mcp/auth_callback`;
-- token endpoint authentication: the local tests used a confidential client with `client_secret_basic`. Which method
-  Claude uses with "your own OAuth client" has not been tested.
+- token endpoint authentication: **`client_secret_post`**. In the owner's acceptance (2026-12-13), the Claude web
+  custom connector with a pre-registered confidential client sent `client_secret_post`, and a client registered as
+  `client_secret_basic` failed at the token exchange after Allow. Other Claude clients or later versions may differ:
+  Auth's log for `/oauth/token` names the method a failed exchange used.
 
 The client secret is shown once. Keep it in a password manager and give it to the learner privately; never commit it
 or paste it into a chat. Then put the client on the database allowlist (SQL editor, as `postgres`):

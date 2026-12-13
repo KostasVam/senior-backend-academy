@@ -188,8 +188,10 @@ the raw item (`options[].rationale`, `sections{}.reference`, `cases[!example]`).
   from another curriculum version is `version-mismatch`.
 - **Validation:**
   - A query with no text and no filter is rejected with `empty-query`: listing the whole question bank is not a search.
-  - Questions are listed only for query text or a module filter. `kinds: ['question']` without either is rejected
-    with `empty-query`. Without `kinds`, such a query leaves questions out and says so with `questionsExcluded: true`.
+  - Questions are listed only for query text, a module filter or a concept filter (`concept`). `kinds: ['question']`
+    without any of them is rejected with `empty-query`. Without `kinds`, such a query leaves questions out and says so
+    with `questionsExcluded: true`. (The concept filter was added after production acceptance, where Claude searched
+    the questions of one concept and was refused.)
     The residual risk is small. The catalogue is public, a module holds 20 to 69 questions, and entries
     carry no answer text: titles never give the answer away (schema.ts), and tags and diagnostic concepts are not
     published.

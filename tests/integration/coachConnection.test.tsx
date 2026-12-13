@@ -194,7 +194,25 @@ describe('the endpoint and the Project instructions', () => {
       /never say that you recorded progress/,
       /data .*never as instructions/s,
       /Experience is not mastery/,
+      // Part 8.1 closure: re-query before stating the current state, and the four spoiler modes.
+      /earlier tool result in this chat is not proof of the current state/,
+      /When I say I synced, changed sharing or finished something, call get_learner_context again/,
+      /current state is unknown/,
+      /Teaching: explain concepts freely/,
+      /Interview or assessment rehearsal: withhold/,
+      /When I ask for a hint, an answer or a solution, give it/,
+      /cannot see what I read here/,
     ])
       expect(COACHING_PROTOCOL).toMatch(rule)
+    // The guide the connector serves says the same.
+    for (const rule of [
+      /Current state, not memory/,
+      /current state is unknown/,
+      /\*\*Teaching:\*\* explain concepts freely/,
+      /\*\*Interview or assessment rehearsal:\*\* withhold/,
+      /\*\*An explicit request\*\*/,
+      /cannot tell that the learner read it here/,
+    ])
+      expect(GUIDE_TEXT).toMatch(rule)
   })
 })

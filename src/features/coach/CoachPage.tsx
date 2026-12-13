@@ -21,6 +21,7 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { APP_VERSION } from '@/app/version'
+import { AiAccess } from './AiAccess'
 import { ConnectionSetup } from './ConnectionSetup'
 import { ConnectorSharing } from './ConnectorSharing'
 
@@ -424,6 +425,8 @@ export function CoachPage() {
       </Card>
 
       <ConnectorSharing />
+
+      <AiAccess />
 
       <Card>
         <CardHeader
