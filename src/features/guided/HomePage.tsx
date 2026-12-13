@@ -20,6 +20,9 @@ import { Badge, Button, ButtonLink, Card, CardHeader, Collapsible, PageHeader } 
 import { ActivityRow, PlanActionsHelp } from '../plan/ActivityRow'
 import { PlanSettingsForm } from '../plan/PlanSettingsForm'
 import { useTodayPlan, type TodayPlan } from '../plan/useTodayProgress'
+import { nextStepPrompt } from '@/domain/guided/handoff'
+import { academyLink } from '@/ui/academyLink'
+import { CopyForCoach } from '@/ui/CopyForCoach'
 
 function when(at: number, t: number): string {
   const days = Math.floor((t - at) / 86_400_000)
@@ -253,6 +256,8 @@ function CoachCard() {
   const coach = useApp((s) => s.settings.coach)
   const sync = useSyncStatus()
   const client = coach?.preferredClient
+  const plan = useApp((s) => s.settings.plan)
+  const goal = plan?.goalId ? GOAL_BY_ID.get(plan.goalId)?.title : undefined
   if (!client || client === 'manual') return null
   const syncState = !sync.available
     ? 'not available on this site'
@@ -290,6 +295,17 @@ function CoachCard() {
         This page cannot see your AI client. Ask your coach in your own client; the Coach page has the setup and an
         export to paste instead.
       </p>
+      <div className="border-t border-line px-4 py-3">
+        <CopyForCoach
+          label="Copy for my Coach: what should I study next?"
+          build={() =>
+            nextStepPrompt(academyLink, {
+              ...(plan ? { minutes: plan.minutes } : {}),
+              ...(goal ? { goal } : {}),
+            })
+          }
+        />
+      </div>
     </Card>
   )
 }

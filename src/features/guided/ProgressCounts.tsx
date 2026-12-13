@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useApp, useDerived, useMeta } from '@/app/store'
 import { conceptState } from '@/domain/concepts/states'
+import { weekPrompt } from '@/domain/guided/handoff'
 import { progressCounts } from '@/domain/guided/progress'
+import { academyLink } from '@/ui/academyLink'
+import { CopyForCoach } from '@/ui/CopyForCoach'
 import { Card } from '@/ui/primitives'
 import { useConceptContext } from '../concepts/useConceptActions'
 
@@ -117,6 +120,9 @@ export function ProgressCounts() {
       <p className="mt-3 text-[13px] text-muted">
         Counts, not a score: there is no readiness percentage, and finished activities are never counted as mastery.
       </p>
+      <div className="mt-3">
+        <CopyForCoach label="Copy for my Coach: review my week" build={() => weekPrompt(c, academyLink)} />
+      </div>
     </section>
   )
 }

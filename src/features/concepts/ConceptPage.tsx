@@ -41,6 +41,9 @@ import {
   useRunTarget,
 } from './useConceptActions'
 import { JourneyCard } from './JourneyCard'
+import { conceptPrompt } from '@/domain/guided/handoff'
+import { academyLink } from '@/ui/academyLink'
+import { CopyForCoach } from '@/ui/CopyForCoach'
 import { comparisonsOf, pathsThrough } from '@/domain/concepts/paths'
 import { visualizersOf } from '@/domain/concepts/integration'
 import { ConceptGraph } from './ConceptGraph'
@@ -240,6 +243,10 @@ export function ConceptPage() {
           </Card>
 
           <JourneyCard concept={concept} />
+          <CopyForCoach
+            label="Copy for my Coach: explain this concept"
+            build={() => conceptPrompt(concept, academyLink)}
+          />
 
           <Card>
             <CardHeader

@@ -8,6 +8,9 @@ import { CONFIDENCE_LABEL, DIFFICULTY_LABEL, percent } from '../labels'
 import { Badge, Callout, Checkbox, Collapsible } from '../primitives'
 import { RichText } from '../RichText'
 import { StudyWhy } from './StudyWhy'
+import { mistakePrompt } from '@/domain/guided/handoff'
+import { academyLink } from '../academyLink'
+import { CopyForCoach } from '../CopyForCoach'
 
 const LEVEL_LABEL: Record<RubricCriterion['level'], string> = { must: 'Expected', senior: 'Senior signal', staff: 'Staff signal' }
 
@@ -202,6 +205,12 @@ export function Feedback({
     <div className={cn('space-y-4', className)}>
       {outcome && <OutcomeBanner outcome={outcome} />}
       {outcome && !outcome.correct && <StudyWhy itemId={question.id} />}
+      {outcome && !outcome.correct && (
+        <CopyForCoach
+          label="Copy for my Coach: help me understand this mistake"
+          build={() => mistakePrompt(question, academyLink)}
+        />
+      )}
 
       {question.interaction === 'open' && (
         <section className="space-y-3">

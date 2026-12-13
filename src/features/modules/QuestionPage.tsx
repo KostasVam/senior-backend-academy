@@ -11,6 +11,9 @@ import { RichText } from '@/ui/RichText'
 import { Exhibits } from '@/ui/exhibits/Exhibit'
 import { now } from '@/domain/clock'
 import { startCustomPractice } from '../session/create'
+import { interviewPrompt } from '@/domain/guided/handoff'
+import { academyLink } from '@/ui/academyLink'
+import { CopyForCoach } from '@/ui/CopyForCoach'
 
 /** A single question: read it, answer it on its own, see its history and review the explanation. */
 export function QuestionPage() {
@@ -53,6 +56,12 @@ export function QuestionPage() {
             Answer this question
           </Button>
           <ItemTools itemId={question.id} />
+        </div>
+        <div className="mt-3">
+          <CopyForCoach
+            label="Copy for my Coach: practise this as an interview question"
+            build={() => interviewPrompt(question, academyLink)}
+          />
         </div>
       </Card>
 

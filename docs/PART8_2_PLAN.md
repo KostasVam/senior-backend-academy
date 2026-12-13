@@ -466,6 +466,26 @@ every route, and Guided does not become their default until they choose it.
 - **Verification**: `tests/unit/discovery.test.ts`, `tests/integration/discovery.test.tsx`, and the search page in
   the guided axe test.
 
+### 9.6 P8.2.6 as built
+
+- **Copy for my Coach** (`src/ui/CopyForCoach.tsx`, requests in `src/domain/guided/handoff.ts`): a button opens a
+  preview of the request; Copy puts it on the clipboard and says "Copied. Paste it into Claude; nothing has been sent"
+  (the chosen client's name, else "your AI assistant"). If copying is blocked, the text stays selectable. No provider
+  deep links, no network request.
+- **Where**: the Home's AI Coach card ("what should I study next?", with the plan's minutes and goal; shown only to a
+  learner who chose a client, as before), the concept page ("explain this concept": title, id, summary, objectives),
+  wrong-answer feedback ("help me understand this mistake": the prompt and the explanation already on screen), the
+  question page ("practise this as an interview question": the prompt only, no options, explanation or model answer)
+  and My Progress ("review my week": the eight counts, labelled as counts over the whole record).
+- Every request carries the Academy id and its link (built from this site's own address), and asks the assistant
+  to use only links from the message or the connector.
+- `COACHING_PROTOCOL.md`: Today is on the Home page, and places are named by the menu (Home, Learn, Practise, Assess,
+  My Progress, AI Coach). The evidence and spoiler rules, and the connector's guide, are unchanged. A Project that
+  already has the earlier text keeps working; pasting the new text is optional.
+- **Verification**: `tests/unit/handoff.test.ts` (no answer in an interview request for 200 questions; links only
+  as given; counts never as a percentage) and `tests/integration/copyForCoach.test.tsx` (preview, copy, "copied" not
+  "sent", no fetch).
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided
