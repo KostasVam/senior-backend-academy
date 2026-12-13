@@ -227,10 +227,11 @@ learners are never sent through the guide, and their plans are never overwritten
   cloud job.
 - B, G, 8e and the fresh-browser check from Part 8.1, which are still owner-operated.
 
-## Proposed release: `v3.5.0` (not tagged)
+## Release: `v3.5.0`
 
-The proposed title is **"v3.5.0 — Guided learning"**. The release notes would be the Summary above, plus these
-lines:
+The owner approved the release on 2026-12-13. **"v3.5.0 — Guided learning"** is the annotated tag on the release
+commit `c29756d`, whose CI passed in every job, including deploy. The GitHub release notes are the Summary above,
+plus these lines:
 
 - New pages: `/home`, `/learn`, `/practise`, `/assess`, `/progress` and `/get-started`.
 - Existing devices keep the full menu, and the guided menu is offered once.
@@ -238,9 +239,5 @@ lines:
 - Known limits: a review started from Continue on a slow phone waits for the whole content, and the
   practice-step return described in Limitations.
 
-Tagging waits for the owner's approval. The release steps are the same as for `v3.4.0`:
-
-1. bump the version in `package.json`, `package-lock.json` and `src/app/version.ts`;
-2. CI green;
-3. create the annotated tag;
-4. publish the GitHub release.
+The steps were the same as for `v3.4.0`: the version bump in `package.json`, `package-lock.json` and
+`src/app/version.ts`, CI green, the annotated tag, then the GitHub release.

@@ -499,7 +499,7 @@ every route, and Guided does not become their default until they choose it.
 - **Fixes**:
   - "Study why" no longer repeats a link when two concepts are explained in the same place.
   - The Focus button looks pressed when it is on.
-- `v3.5.0` is proposed in the report and not tagged.
+- `v3.5.0` was proposed in the report and, after the owner's approval, released on 2026-12-13.
 
 ## 10. Owner decisions before P8.2.1
 
