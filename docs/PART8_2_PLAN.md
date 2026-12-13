@@ -374,6 +374,14 @@ every route, and Guided does not become their default until they choose it.
 5. **Feedback:** no in-app feedback mechanism (proposed; the owner reports friction directly, and nothing about the
    learner is collected), or a local-only notes box.
 
+### Owner's answers (2026-12-13)
+
+1. Existing devices keep the full menu; Guided is offered ("Try guided"). New devices start in Guided.
+2. Labels: Home, Learn, Practise, Assess, My Progress, AI Coach.
+3. Continue: unfinished work from the last 7 days first, then Today's next activity.
+4. Release `v3.4.0` first: the remaining Part 8.1 checks and the release come before P8.2.1.
+5. Not asked; the proposal stands (no in-app feedback mechanism) unless the owner says otherwise.
+
 ## 11. Out of scope
 
 Part 8.3, 7A and 7C; new question banks or projects; new mastery or scoring algorithms; a second planner;
