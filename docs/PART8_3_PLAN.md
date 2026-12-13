@@ -7,6 +7,9 @@ own priorities, and it never records evidence the learner did not produce.
 
 > The AI proposes. The learner approves. The Academy validates, schedules and records learning evidence.
 
+**Status (2026-12-14).** Built in P8.3.0–P8.3.7; the results are in [PART8_3_REPORT.md](PART8_3_REPORT.md). `v3.6.0`
+is proposed and waits for the owner's approval.
+
 The design documents are:
 
 - [AI_STUDY_PLAN_CONTRACT.md](AI_STUDY_PLAN_CONTRACT.md), the proposal format;

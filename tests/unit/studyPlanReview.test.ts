@@ -91,6 +91,31 @@ describe('the plan review', () => {
     expect(review([wrong, right], []).misconceptions).toEqual([])
   })
 
+  it('names a prerequisite gap only with evidence against it, and sets the estimate beside the measured time', () => {
+    expect(review([], []).prerequisiteGaps).toEqual([])
+    const focus = plan.focusConcepts.map((id) => content.knowledgeById.get(id)!).find((c) => c.prerequisites?.length)
+    const pre = focus && content.knowledgeById.get(focus.prerequisites![0]!)
+    expect(pre?.assessments.length).toBeGreaterThan(0)
+    const wrong = pre!.assessments.slice(0, 4).flatMap((m, i) =>
+      [0, 1].map((k) =>
+        makeAttempt({
+          id: `g${i}-${k}`,
+          itemId: m.id,
+          answeredAt: at(14, 9 + i) + k * 60_000,
+          confidence: 'uncertain',
+          grading: { kind: 'auto', raw: 0, correct: false },
+        }),
+      ),
+    )
+    const r = review(wrong, [])
+    expect(r.prerequisiteGaps.map((g) => g.id)).toEqual([pre!.id])
+    expect(planReviewText(plan, r)).toContain('Prerequisites with evidence against them:')
+    const a1 = plan.activities.find((a) => a.id === 'a1')!
+    const done = review([], [{ id: 'd', type: 'plan-activity-completed', at: at(14), activity: a1.key }])
+    expect(done.estimatedDoneMinutes).toBe(a1.minutes)
+    expect(planReviewText(plan, done)).toContain(`The plan estimated ${a1.minutes} minutes for the activities done.`)
+  })
+
   it('adds no record: the inputs are not changed', () => {
     const attempts: Attempt[] = []
     const events: LearningEvent[] = []

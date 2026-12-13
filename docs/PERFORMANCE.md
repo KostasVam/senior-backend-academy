@@ -146,6 +146,53 @@ files come from the HTTP cache, and it never delays the first page. The engines 
 Not done: an option to store only part of the content for offline use. Every build is about
 4 MiB compressed, so a partial download was not worth a second caching scheme.
 
+## Part 8.3: study plans, and a proposal for loading one item's content
+
+Measured on 2026-12-14 with the local production build, as for Part 8.2 (`docs/perf/part8_3-after-local.md`,
+raw samples in `part8_3-after-local.json`; before: `part8_2-after-local.md`). Medians of five runs.
+
+| Metric                                          | Part 8.2     | Part 8.3     |
+| ----------------------------------------------- | ------------ | ------------ |
+| JS transferred before the dashboard (KiB, gzip) | 631          | 634          |
+| JS before the dashboard, uncompressed (KiB)     | 2,167        | 2,176        |
+| Requests before the dashboard                   | 103          | 103          |
+| Dashboard usable, cold, empty (ms)              | 595          | 617          |
+| Dashboard usable, slow mobile (ms)              | 6,773        | 6,695        |
+| Home Continue usable, slow mobile (ms)          | 6,923        | 6,951        |
+| Launch to first activity, slow mobile (ms)      | 26,132       | 26,238       |
+
+- Start-up grew by 3 KiB compressed: the adopted plan's schema in the persisted settings and the planner's plan
+  rules, which must run wherever Today is built. Times are within the run-to-run range.
+- The Study plan page is its own chunk (`StudyPlanPage-*.js`, about 41 KiB uncompressed), loaded only when the page
+  is opened; the proposal schema and validator are in it (an end-to-end test checks that Today does not load it).
+- Checking a 60-activity proposal (9.7 KiB) takes about 3 ms, and the learner's facts for it about 13 ms with a
+  history of 2,400 answers; planning a day takes about 21 ms with or without an adopted plan
+  (`tests/unit/studyPlanPerf.test.ts`, which prints the numbers and bounds them generously).
+
+### The full-content bottleneck, and a bounded proposal
+
+**What happens.** Every page that shows an item's body (a question, a lesson, a session) waits for `loadContent()`,
+which imports every content file: 94 question files (7.1 MiB of source, 77 KiB on average), 70 lesson files and the
+rest, about 3.4 MiB compressed. On the slow-mobile profile that is the 17 s between the dashboard and the first
+question, and 19 of the 26 s from launch to the first activity started from Continue.
+
+**Proposal (not built; needs its own approval).** Load the file that holds the item, not all of them:
+
+1. At build time, the content-metadata plugin (`vite.config.ts`, `virtual:content-meta`) already reads every item;
+   it would also emit a map from item id to its source file (`questions`, `lessons`, `designs`, `incidents`,
+   `exercises`, `primers`).
+2. A new `loadItems(kind, ids)` in `src/content/repository.ts` imports only those files through the same
+   `import.meta.glob` loaders, so the chunks stay the ones the build already makes.
+3. The question page, the session player and the lesson page use it when the full content is not yet in; the full
+   load keeps running in idle time as now, so every other page is unchanged.
+4. Tests: an item opened through `loadItems` equals the same item from `loadContent`; the start-up budget is
+   unchanged; `perf:startup` adds "first question from Continue" on slow mobile.
+
+**Expected effect.** One chunk of roughly 15-60 KiB compressed instead of about 3.4 MiB before the first item, so on
+the slow-mobile profile the first question should follow the dashboard in a few seconds rather than 17. Risks: a
+session that mixes many modules loads several chunks; an id moved between files needs the map rebuilt (it is
+generated, so it cannot drift). Recorded in `docs/BACKLOG.md`.
+
 ## Results: deployed site
 
 https://kostasvam.github.io/senior-backend-academy/, measured from the same machine over a home

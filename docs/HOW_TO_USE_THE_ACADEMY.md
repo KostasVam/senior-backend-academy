@@ -311,6 +311,30 @@ device, starts from nothing unless you import an export.
   interview question", "review my week"). You see a preview, copy it, and paste it into your
   assistant yourself. It carries the Academy link and id, never an answer you have not reached.
 
+### Can my AI coach plan my next week or two? (Study plan, `/study-plan`)
+
+Yes, as a proposal you check and adopt yourself (Part 8.3):
+
+1. Open **Study plan** (from Today, the Home's goal card or the AI Coach page). Choose 7 or 14
+   days and copy the request for your coach.
+2. Paste it into your AI assistant. With the Academy connector it reads your summary and looks up
+   real resources; without it, give it your coach summary from the AI Coach page. It answers with
+   one JSON object (`docs/AI_STUDY_PLAN_GUIDE.md`).
+3. Paste the answer into the Study plan page and choose **Check proposal**. The Academy checks
+   every resource against its own content and explains what to watch for: missing prerequisites
+   ("not yet shown", never "weak"), estimates far from its own, too little room for due reviews,
+   an old summary. You see what Today would look like with and without the plan.
+4. Adjust it (start date, minutes, study days, required or optional, order within
+   prerequisites) and choose **Adopt this plan**, or Cancel. If it has errors, copy the repair
+   report back to your coach.
+
+Once adopted, Today takes a share of the plan on each study day, after your repair work, due
+reviews and interview practice; a missed day is never piled onto the next. Do the work in the
+Academy as usual: the plan adds no evidence and records nothing by itself. The plan page shows
+where it stands, a review to copy to your coach, and Pause, Close, Remove or Import a new plan.
+With cloud sync the plan follows you to your other devices (data version 6: update the Academy on
+every device you sync).
+
 ---
 
 ## Workflows

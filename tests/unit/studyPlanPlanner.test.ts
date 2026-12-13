@@ -5,7 +5,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
 import type { ContentIndex } from '@/content/repository'
-import { activityStatus, planForDay, STUDY_PLAN_TIER, targetKey, type DailyPlan } from '@/domain/plan/daily'
+import {
+  activityStatus,
+  maxActivities,
+  planForDay,
+  STUDY_PLAN_TIER,
+  targetKey,
+  type DailyPlan,
+} from '@/domain/plan/daily'
 import { studyDayStart } from '@/domain/srs'
 import { adoptProposal, type AdoptedStudyPlan } from '@/domain/studyPlan/adopt'
 import { dayNumber, studyDate } from '@/domain/studyPlan/dates'
@@ -350,4 +357,100 @@ describe('the coach sees the plan only through the existing contract', () => {
       new TextEncoder().encode(json).length - new TextEncoder().encode(coachContextToJson(without)).length,
     ).toBeLessThan(2_000)
   })
+})
+
+describe('synthetic histories (brief §27): the day stays coherent and deterministic with a plan', () => {
+  const qs = () =>
+    content.questions.filter((q) => q.module === 'java-jvm' || q.module === 'collections-streams').slice(0, 40)
+  const old = (n: number, over: Partial<Attempt> = {}) =>
+    qs()
+      .slice(0, n)
+      .map((q, i) =>
+        makeAttempt({ id: `o${i}`, itemId: q.id, answeredAt: at(13) - 40 * 86_400_000 + i * 60_000, ...over }),
+      )
+  const histories: [
+    string,
+    () => {
+      attempts?: Attempt[]
+      events?: LearningEvent[]
+      day?: number
+      settings?: Partial<PlanSettings>
+      goal?: string
+    },
+  ][] = [
+    ['no assessment evidence', () => ({})],
+    ['strong evidence with overdue reviews', () => ({ attempts: old(30) })],
+    [
+      'confident misconceptions',
+      () => ({
+        attempts: ['collections-map-001', 'java-contracts-005'].map((itemId, i) =>
+          makeAttempt({
+            id: `m${i}`,
+            itemId,
+            answeredAt: at(13, 18 + i),
+            confidence: 'knew',
+            grading: { kind: 'auto', raw: 0, correct: false },
+          }),
+        ),
+      }),
+    ],
+    [
+      'incomplete lessons',
+      () => ({
+        events: [
+          {
+            id: 's1',
+            type: 'segment-completed',
+            at: at(12),
+            lessonId: 'hash-tables-and-hashmap',
+            segmentId: content.lessonById.get('hash-tables-and-hashmap')!.segments[0]!.id,
+          },
+        ],
+      }),
+    ],
+    [
+      'mixed independent and assisted practice',
+      () => ({
+        attempts: [
+          ...old(6),
+          ...old(6, { hintsUsed: 1 }).map((a, i) => ({ ...a, id: `h${i}`, answeredAt: a.answeredAt + 86_400_000 })),
+        ],
+      }),
+    ],
+    ['pending project work', () => ({ settings: { project: { projectId: 'lru-cache', minutes: 20 } } })],
+    ['limited study time', () => ({ settings: { minutes: 15 } })],
+    ['interview preparation', () => ({ goal: 'interview-3-days' })],
+    ['repeated missed study days', () => ({ day: 18 })],
+    ['a plan that conflicts with required reviews', () => ({ attempts: old(40), settings: { minutes: 30 } })],
+  ]
+
+  it('when due reviews fill a short day, they stay and the plan waits (no plan activity is forced in)', () => {
+    const p = plan({ studyPlan: adopt(), attempts: old(40), settings: { minutes: 30 } })
+    expect(p.activities[0]!.kind).toBe('reviews')
+    expect(fromPlan(p)).toEqual([])
+    expect(p.extra.some((a) => a.source === 'study-plan')).toBe(true)
+  })
+
+  for (const [name, make] of histories) {
+    it(name, () => {
+      const studyPlan = adopt()
+      const h = make()
+      const input = { ...h, studyPlan }
+      const p = plan(input)
+      const budget = h.settings?.minutes ?? 60
+      expect(p.activities.reduce((sum, a) => sum + a.minutes, 0)).toBeLessThanOrEqual(budget)
+      expect(p.activities.length).toBeLessThanOrEqual(maxActivities(budget) + (h.settings?.project ? 1 : 0))
+      const concepts = p.activities.flatMap((a) => (a.conceptId ? [a.conceptId] : []))
+      expect(new Set(concepts).size).toBe(concepts.length)
+      // Repair, due reviews, moved work and the project block are never behind a plan activity.
+      const firstPlan = p.activities.findIndex((a) => a.source === 'study-plan')
+      if (firstPlan >= 0)
+        p.activities.forEach((a, i) => {
+          if (a.carried || a.kind === 'repair' || a.kind === 'reviews' || a.kind === 'project')
+            expect(i).toBeLessThan(firstPlan)
+        })
+      expect(plan(input)).toEqual(p)
+      expect(plan({ ...h, studyPlan: { ...studyPlan, status: 'paused' } })).toEqual(plan(h))
+    })
+  }
 })

@@ -75,6 +75,26 @@ describe('study plan import', () => {
     expect(adopted.studyDays).not.toContain('fri')
   })
 
+  it('works offline and for a local-only learner: no request is needed to check or adopt (scenarios Q and R)', async () => {
+    const original = globalThis.fetch
+    const requests: string[] = []
+    globalThis.fetch = ((input: RequestInfo | URL) => {
+      requests.push(String(input))
+      return Promise.reject(new TypeError('offline'))
+    }) as typeof fetch
+    try {
+      const user = userEvent.setup()
+      await paste(user, SEVEN_DAY_EXAMPLE)
+      await screen.findByRole('heading', { name: SEVEN_DAY_EXAMPLE.intent.title })
+      await user.click(screen.getByRole('button', { name: 'Adopt this plan' }))
+      expect(useApp.getState().settings.studyPlan?.status).toBe('active')
+      // The only request is the optional curriculum version check, which failed harmlessly.
+      expect(requests.every((r) => r.endsWith('coach/version.json'))).toBe(true)
+    } finally {
+      globalThis.fetch = original
+    }
+  })
+
   it('cancelling writes nothing (scenario H)', async () => {
     const user = userEvent.setup()
     const before = structuredClone({ settings: useApp.getState().settings, events: useApp.getState().events })

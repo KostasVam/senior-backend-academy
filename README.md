@@ -132,6 +132,12 @@ It includes:
   you study; My Progress shows eight plain counts; search filters by concept, language, time and
   intent; and "Copy for my Coach" prepares a request to paste into your own AI assistant
   (`docs/GUIDED_LEARNING_ARCHITECTURE.md`).
+- **Study plans from your AI coach (Part 8.3, `/study-plan`):** ask your own AI assistant for a 7-
+  or 14-day plan, paste its JSON, and the Academy checks it against its content and your records,
+  shows the effect on Today, lets you adjust it, and adopts it only when you choose. Today then
+  takes a bounded share of it each study day after repair, reviews and interview practice. A plan
+  adds no evidence; nothing is sent to any AI service (`docs/AI_STUDY_PLAN_GUIDE.md`,
+  `docs/AI_STUDY_PLAN_ARCHITECTURE.md`).
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.

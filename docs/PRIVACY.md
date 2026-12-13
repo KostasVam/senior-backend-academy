@@ -28,6 +28,9 @@ law. The same summary appears in the app under **Settings → Cloud sync** befor
 - Then your progress, as listed above, is stored in the Supabase project of whoever runs this
   copy of the site. Up to 7 earlier versions are kept for up to 30 days.
 - Your theme and your last-export date stay on the device.
+- An adopted study plan (Part 8.3) is one of the synced settings: its title, objective, dates and
+  activities, without your coach's reasoning, which is shown before adoption and not stored. A
+  proposal you only check or cancel is never stored or uploaded.
 
 **What is never uploaded:** your GitHub repositories, any code outside the Academy, or anything
 from other sites.

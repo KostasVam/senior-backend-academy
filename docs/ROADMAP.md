@@ -30,7 +30,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); released in `v3.4.0` |
 | Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance passed apart from B, G, 8e and the fresh-browser check (not run); closure in `docs/PART8_1_CLOSURE.md`; released in `v3.4.0` (2026-12-13) |
 | Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); released in `v3.5.0` (2026-12-13) |
-| Part 8.3 | AI-assisted Study Plans                                                 | Authorised 2026-12-13; in progress (`docs/PART8_3_PLAN.md`)                        |
+| Part 8.3 | AI-assisted Study Plans                                                 | Built 2026-12-14 (P8.3.0–P8.3.7; `docs/PART8_3_REPORT.md`); `v3.6.0` proposed, not tagged |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -164,7 +164,7 @@ After the `v3.3.0` release the owner set this order:
 2. Part 8.1, External AI Coach and Academy MCP Server: in production for the owner since 2026-12-13, with the
    closure fixes; released in `v3.4.0`.
 3. Part 8.2, Guided Learning Experience: done; released in `v3.5.0` (`docs/PART8_2_REPORT.md`).
-4. Part 8.3, AI-assisted Study Plans: in progress; `DATA_VERSION` 6 approved for the adopted plan (`docs/PART8_3_PLAN.md`).
+4. Part 8.3, AI-assisted Study Plans: built; `DATA_VERSION` 6 for the adopted plan; `v3.6.0` proposed for the owner's approval (`docs/PART8_3_REPORT.md`).
 5. Part 7A, Advanced System Designs: postponed.
 6. Part 7C, Staff Engineering Lab: postponed.
 
@@ -200,7 +200,7 @@ protocol, the spoiler modes and the learner's grant management.
   fresh-browser check: owner-operated, pending.
 - Released in `v3.4.0` (2026-12-13).
 - The next objective is sustained use for learning, not more platform. Since then, Part 8.2 was released
-  (`v3.5.0`) and Part 8.3 is in progress; 7A and 7C are not started.
+  (`v3.5.0`) and Part 8.3 was built (`v3.6.0` proposed); 7A and 7C are not started.
 
 ## Part 8.2 — Guided Learning Experience
 
@@ -221,7 +221,30 @@ by intent and a copyable handoff to the learner's own AI coach. Plan: `docs/PART
 - release `v3.5.0` (`c29756d`), approved by the owner on 2026-12-13.
 
 **Not done.** The owner's own use of the guided menu on their data, which decides whether new devices start in it.
-Journeys J and L (sync and sharing) run only in the CI cloud job.
+Journeys J and L (sync and sharing) were added and run on the local stack after the release (P8.3.0); both pass.
+
+## Part 8.3 — AI-assisted Study Plans
+
+**Purpose.** Let the learner's own AI coach propose a 7- or 14-day plan that the Academy checks against its content
+and records, the learner adjusts and adopts, and Today follows within its own priorities. The Academy stays the only
+source of evidence; nothing is sent to an AI service. Plan: `docs/PART8_3_PLAN.md`; contract:
+`docs/AI_STUDY_PLAN_CONTRACT.md`; architecture: `docs/AI_STUDY_PLAN_ARCHITECTURE.md`; guide for coaches:
+`docs/AI_STUDY_PLAN_GUIDE.md`; report: `docs/PART8_3_REPORT.md`.
+
+**Built.**
+
+- P8.3.0, Part 8.2 checks after the release, Journeys J and L, the plans (`765dbf9`);
+- P8.3.1, the proposal contract, validation and educational warnings (`0453a3f`);
+- P8.3.4, data version 6 for the adopted plan, owner-approved (`d2f286f`);
+- P8.3.3, the adopted plan in the daily plan (`d3bb913`);
+- P8.3.2, the Study plan page (`fbed955`);
+- P8.3.5, the guide for coaches and the cross-device test (`4fce73f`);
+- P8.3.6, the plan review with a copy for the coach (`8697c8e`);
+- P8.3.7, regression, performance and documentation.
+
+**Not done.** Owner acceptance X (a real Claude proposal adopted), the production cross-device check, and coaching
+guide version 4 (prepared in `docs/PRODUCTION_CHANGE_SET_8_3.md`, not deployed). `v3.6.0` waits for the owner's
+approval.
 
 ## Part 7A — Advanced System Design scenarios
 

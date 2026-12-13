@@ -32,6 +32,13 @@ export interface PlanReview {
   skipped: number
   postponed: number
   focus: { id: string; title: string; state: ConceptState }[]
+  /**
+   * Prerequisites of the focus concepts with evidence against them ("needs practice"). A prerequisite
+   * with no evidence is not listed: missing evidence is not a gap.
+   */
+  prerequisiteGaps: { id: string; title: string; of: string }[]
+  /** The plan's own estimate for the activities done, to set beside the measured time. */
+  estimatedDoneMinutes: number
   /** Items answered wrong with full confidence since adoption, not yet answered right since. */
   misconceptions: { itemId: string; title: string }[]
   /** Answers given since adoption. */
@@ -72,12 +79,23 @@ export function planReview(input: {
     now,
   )
   const ctx = { events: input.events, lessons: content.lessons, now }
+  const stateOf = (id: string) => {
+    const concept = content.knowledgeById.get(id)
+    return concept && conceptState(concept, derived.conceptEvidence.get(id), ctx).state
+  }
   const focus = plan.focusConcepts.flatMap((id) => {
     const concept = content.knowledgeById.get(id)
-    return concept
-      ? [{ id, title: concept.title, state: conceptState(concept, derived.conceptEvidence.get(id), ctx).state }]
-      : []
+    const state = stateOf(id)
+    return concept && state ? [{ id, title: concept.title, state }] : []
   })
+  const seen = new Set<string>()
+  const prerequisiteGaps = focus.flatMap((f) =>
+    (content.knowledgeById.get(f.id)?.prerequisites ?? []).flatMap((p) => {
+      if (seen.has(p) || stateOf(p) !== 'needs-practice') return []
+      seen.add(p)
+      return [{ id: p, title: content.knowledgeById.get(p)!.title, of: f.title }]
+    }),
+  )
   const misconceptions = confidentMistakesByItem(attempts, now)
     .filter((m) => !m.resolvedSince)
     .map((m) => ({ itemId: m.itemId, title: content.questionById.get(m.itemId)?.title ?? m.itemId }))
@@ -96,6 +114,8 @@ export function planReview(input: {
     skipped: window.filter((e) => e.type === 'plan-activity-skipped').length,
     postponed: window.filter((e) => e.type === 'plan-activity-postponed').length,
     focus,
+    prerequisiteGaps,
+    estimatedDoneMinutes: present.filter((a) => day.done.has(a.id)).reduce((s, a) => s + a.minutes, 0),
     misconceptions,
     answers: attempts.length,
     ...(timed.length ? { measuredMinutes: Math.floor(timed.reduce((s, a) => s + a.activeMs, 0) / 60_000) } : {}),
@@ -122,6 +142,12 @@ export function planReviewText(plan: AdoptedStudyPlan, r: PlanReview): string {
     ...(r.focus.length
       ? r.focus.map((f) => `- ${f.title} (${f.id}): ${CONCEPT_STATE_LABEL[f.state]}`)
       : ['- none named']),
+    ...(r.prerequisiteGaps.length
+      ? [
+          'Prerequisites with evidence against them:',
+          ...r.prerequisiteGaps.map((g) => `- ${g.title} (${g.id}), needed for ${g.of}`),
+        ]
+      : []),
     ...(r.misconceptions.length
       ? [
           'Answered wrong with full confidence since adopting, not yet answered right again:',
@@ -132,7 +158,8 @@ export function planReviewText(plan: AdoptedStudyPlan, r: PlanReview): string {
     `Answers since adopting: ${r.answers}. ` +
       (r.measuredMinutes !== undefined
         ? `Measured active time on them: about ${r.measuredMinutes} minutes. Reading, projects and other study are not measured.`
-        : 'No time was measured.'),
+        : 'No time was measured.') +
+      ` The plan estimated ${r.estimatedDoneMinutes} minutes for the activities done.`,
     '"Not assessed" means no evidence yet, not a weakness. Finishing activities is effort, not evidence.',
     'Please suggest whether to keep, adjust or replace the plan. If you propose a new one, use the same format.',
   ].join('\n')

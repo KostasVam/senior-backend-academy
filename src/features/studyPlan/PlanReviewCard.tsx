@@ -47,6 +47,7 @@ export function PlanReviewCard({ plan }: { plan: AdoptedStudyPlan }) {
             Measured time:{' '}
             {review.measuredMinutes !== undefined ? `about ${review.measuredMinutes} min on answers` : 'not measured'}
           </li>
+          <li>Plan estimate for what is done: {review.estimatedDoneMinutes} min</li>
         </ul>
         {review.focus.length > 0 && (
           <div>
@@ -59,6 +60,18 @@ export function PlanReviewCard({ plan }: { plan: AdoptedStudyPlan }) {
               ))}
             </ul>
             <p className="mt-1 text-[13px] text-muted">“Not assessed” means no evidence yet, not a weakness.</p>
+          </div>
+        )}
+        {review.prerequisiteGaps.length > 0 && (
+          <div>
+            <p className="font-medium">Prerequisites with evidence against them</p>
+            <ul className="mt-1 list-disc pl-5">
+              {review.prerequisiteGaps.map((g) => (
+                <li key={g.id}>
+                  {g.title} <span className="text-muted">(for {g.of})</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {review.misconceptions.length > 0 && (

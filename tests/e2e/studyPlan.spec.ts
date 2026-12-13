@@ -52,11 +52,13 @@ for (const [name, viewport] of [
 
     await page.goto('./#/plan')
     await page.getByRole('button', { name: 'Use these settings' }).click()
-    await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
+    // The set-up view has the same heading; wait for the plan itself.
+    await expect(page.getByRole('button', { name: 'Plan settings' })).toBeVisible()
     expect(chunks, 'the study-plan page is not loaded with Today').toEqual([])
 
     await page.getByRole('link', { name: 'Study plan' }).click()
-    await expect(page.getByRole('heading', { name: 'Study plan', level: 1 })).toBeVisible()
+    // The page's code is loaded now, on first use; under a parallel test run that took over 5 s once.
+    await expect(page.getByRole('heading', { name: 'Study plan', level: 1 })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('textbox', { name: 'Proposal (JSON)' }).fill(JSON.stringify(proposal()))
     await page.getByRole('button', { name: 'Check proposal' }).click()
     await expect(page.getByRole('heading', { name: SEVEN_DAY_EXAMPLE.intent.title })).toBeVisible()
