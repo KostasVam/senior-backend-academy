@@ -362,6 +362,31 @@ worse, and the one the bounded improvement in section 8 targets.
 Each package is an independently buildable commit with a green CI. The owner is studying daily: each deploy keeps
 every route, and Guided does not become their default until they choose it.
 
+### 9.1 P8.2.1 as built
+
+- **Menu choice** (`src/app/navMode.ts`): `localStorage` keys `sba-nav-mode` and `sba-guided-offer`, never synced or
+  exported. Until the owner has tried Guided on their own data (the gate above), the default is the full menu **on
+  every device**, new ones included, with a one-time offer ("Try the guided menu" / "Keep the full menu"). Guided
+  becomes the default for new devices only after that, in a later package.
+- **Guided menu**: Home, Learn, Practise, Assess, My Progress, AI Coach, plus Settings and "Explore everything"; the
+  full menu gains "Guided menu". A hub is highlighted on every page it contains (`hubFor`, `src/domain/guided/hubs.ts`).
+- **Routes added**: `/home`, `/dashboard`, `/learn`, `/practise`, `/assess`, `/progress`. `/` shows the Home in Guided
+  and the Dashboard otherwise. No route removed or renamed.
+- **Home**: Continue learning (`unfinishedWork`, `src/domain/guided/continue.ts`: active sessions, started lessons
+  resumed at their first unfinished step, unrevealed design workspaces and project stages in progress, from the last
+  7 days; then today's next activity; then plan setup or browsing), Today's learning grouped by purpose with the same
+  rows and actions as the Today page, Your goal with the Today page's form (inline, not a dialog), the AI Coach card
+  for learners who chose a client, and Details linking to the Dashboard and My Progress.
+- **Fixes**: in-progress incident runs (and design, code and flashcard sessions) link to their own player
+  (`sessionRoute`); "g then g" opens the visualizers; the Settings shortcut list is generated from the navigation.
+- **Known limit**: a lesson whose checkpoint is answered in another player (an exercise, design or incident) can be
+  offered as unfinished when it is complete, because start-up content has no segment items; the lesson page itself
+  shows the true state.
+- **Verification**: `npm run check` (1,920 tests, including `tests/unit/guided.test.ts` and
+  `tests/integration/guidedNav.test.tsx`). The route smoke test now waits up to 15 s for a project detail page (about
+  3.5 s alone at `main` too). Local Playwright had 5 to 8 timeout failures per full run, different tests each time,
+  and 8 on `main` without these changes (machine load); every failed test passed when rerun alone.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

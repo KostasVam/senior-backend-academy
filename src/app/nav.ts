@@ -1,3 +1,4 @@
+import type { HubId } from '@/domain/guided/hubs'
 import type { IconName } from '@/ui/Icon'
 
 export interface NavEntry {
@@ -83,4 +84,21 @@ export const SECONDARY_NAV: NavEntry[] = [
   { to: '/coverage', label: 'Content coverage', icon: 'table' },
   { to: '/analytics/scoring', label: 'How scores work', icon: 'help' },
   { to: '/search', label: 'Search with filters', icon: 'search' },
+]
+
+/**
+ * The guided navigation (docs/PART8_2_PLAN.md, section 5.1): the same pages, grouped by what the
+ * learner wants to do. Each hub page links to the existing pages; every route above stays.
+ */
+export interface GuidedEntry extends NavEntry {
+  hub: HubId
+}
+
+export const GUIDED_NAV: GuidedEntry[] = [
+  { hub: 'home', to: '/', label: 'Home', icon: 'dashboard' },
+  { hub: 'learn', to: '/learn', label: 'Learn', icon: 'note' },
+  { hub: 'practise', to: '/practise', label: 'Practise', icon: 'code' },
+  { hub: 'assess', to: '/assess', label: 'Assess', icon: 'exam' },
+  { hub: 'progress', to: '/progress', label: 'My Progress', icon: 'analytics' },
+  { hub: 'coach', to: '/coach', label: 'AI Coach', icon: 'info' },
 ]

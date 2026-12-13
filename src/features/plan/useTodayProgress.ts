@@ -2,11 +2,31 @@ import { useMemo } from 'react'
 import { useApp, useMeta } from '@/app/store'
 import { GOAL_BY_ID } from '@/content/goals'
 import { now } from '@/domain/clock'
-import { planForDay, planProgress, type PlanProgress } from '@/domain/plan/daily'
+import {
+  activityStatus,
+  planForDay,
+  planProgress,
+  type ActivityStatus,
+  type DailyPlan,
+  type PlanActivity,
+  type PlanProgress,
+} from '@/domain/plan/daily'
 import { studyDayStart } from '@/domain/srs'
 
 /** Where today's plan stands, or undefined when there is no plan or it is paused. */
 export function useTodayProgress(): PlanProgress | undefined {
+  return useTodayPlan()?.progress
+}
+
+export interface TodayPlan {
+  daily: DailyPlan
+  progress: PlanProgress
+  /** Each planned activity's status today. */
+  status: (activity: PlanActivity) => ActivityStatus
+}
+
+/** Today's plan as the Today page builds it, or undefined when there is no plan or it is paused. */
+export function useTodayPlan(): TodayPlan | undefined {
   const content = useMeta()
   const settings = useApp((s) => s.settings)
   const attempts = useApp((s) => s.attempts)
@@ -39,5 +59,9 @@ export function useTodayProgress(): PlanProgress | undefined {
     attempts: attempts.filter((a) => a.answeredAt >= dayStart),
     events: events.filter((e) => e.at >= dayStart),
   }
-  return planProgress(daily, today, content.knowledgeById)
+  return {
+    daily,
+    progress: planProgress(daily, today, content.knowledgeById),
+    status: (activity) => activityStatus(activity, today, content.knowledgeById),
+  }
 }

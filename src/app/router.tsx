@@ -2,6 +2,7 @@ import { lazy, type ComponentType, type ReactNode } from 'react'
 import { createHashRouter } from 'react-router'
 import { NotFound, RouteError } from './RouteFallbacks'
 import { Shell } from './Shell'
+import { Start } from './StartPage'
 import { WithContent } from './WithContent'
 
 /** Each page is its own chunk, loaded on first visit. */
@@ -55,6 +56,11 @@ const ProjectDetail = page(() => import('@/features/projects/ProjectPage'), 'Pro
 const Specializations = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationsPage')
 const SpecializationDetail = page(() => import('@/features/specializations/SpecializationPages'), 'SpecializationPage')
 const Coach = page(() => import('@/features/coach/CoachPage'), 'CoachPage')
+const Home = page(() => import('@/features/guided/HomePage'), 'HomePage')
+const Learn = page(() => import('@/features/guided/HubPages'), 'LearnPage')
+const Practise = page(() => import('@/features/guided/HubPages'), 'PractisePage')
+const Assess = page(() => import('@/features/guided/HubPages'), 'AssessPage')
+const Progress = page(() => import('@/features/guided/HubPages'), 'ProgressPage')
 
 /** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
 const full = (element: ReactNode) => <WithContent>{element}</WithContent>
@@ -69,7 +75,13 @@ export const routes = [
         // An error inside a page is shown inside the shell, so the navigation stays usable.
         errorElement: <RouteError />,
         children: [
-          { index: true, element: <Dashboard /> },
+          { index: true, element: <Start /> },
+          { path: 'home', element: <Home /> },
+          { path: 'dashboard', element: <Dashboard /> },
+          { path: 'learn', element: <Learn /> },
+          { path: 'practise', element: <Practise /> },
+          { path: 'assess', element: <Assess /> },
+          { path: 'progress', element: <Progress /> },
           { path: 'diagnostic', element: <Diagnostic /> },
           { path: 'modules', element: <Modules /> },
           { path: 'modules/:moduleId', element: <ModuleDetail /> },

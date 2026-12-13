@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { hubFor } from '@/domain/guided/hubs'
 import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { SyncIndicator } from '@/features/sync/SyncIndicator'
@@ -7,7 +8,8 @@ import { Button, Kbd } from '@/ui/primitives'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { startBackgroundWork } from './background'
 import { CommandPalette } from './CommandPalette'
-import { NAV, NAV_GROUPS, SECONDARY_NAV, type NavEntry } from './nav'
+import { GUIDED_NAV, NAV, NAV_GROUPS, SECONDARY_NAV, type GuidedEntry, type NavEntry } from './nav'
+import { closeGuidedOffer, setNavMode, useGuidedOfferClosed, useNavMode } from './navMode'
 import { syncTitleWithHeading } from './pageTitle'
 import { updateSettings, useApp } from './store'
 
@@ -20,12 +22,48 @@ function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => voi
       // aria-keyshortcuts cannot express a two-key sequence, so the keys go in the description.
       {...(entry.key && { title: `Shortcut: G then ${entry.key.toUpperCase()}` })}
       className={({ isActive }) =>
-        cn('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium', isActive ? 'bg-accent-soft text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')
+        cn(NAV_ITEM, isActive ? NAV_ACTIVE : NAV_IDLE)
       }
     >
       <Icon name={entry.icon} />
       <span className="truncate">{entry.label}</span>
     </NavLink>
+  )
+}
+
+const NAV_ITEM = 'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium'
+const NAV_ACTIVE = 'bg-accent-soft text-fg'
+const NAV_IDLE = 'text-muted hover:bg-surface-2 hover:text-fg'
+
+/** A guided hub: highlighted on its own page and on every page it contains. */
+function GuidedItem({ entry, current, onNavigate }: { entry: GuidedEntry; current: boolean; onNavigate: () => void }) {
+  return (
+    <Link to={entry.to} onClick={onNavigate} aria-current={current ? 'page' : undefined} className={cn(NAV_ITEM, current ? NAV_ACTIVE : NAV_IDLE)}>
+      <Icon name={entry.icon} />
+      <span className="truncate">{entry.label}</span>
+    </Link>
+  )
+}
+
+/** The one-time offer of the guided menu. Nothing changes until the learner chooses. */
+function GuidedOffer() {
+  const mode = useNavMode()
+  const closed = useGuidedOfferClosed()
+  if (mode === 'guided' || closed) return null
+  return (
+    <section aria-label="Guided menu" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-accent-soft px-4 py-2 text-[13px]">
+      <p className="min-w-0 flex-1">
+        <strong>A simpler menu is available:</strong> Home, Learn, Practise, Assess, My Progress and AI Coach. The same pages and progress; you can switch back at any time.
+      </p>
+      <span className="flex gap-2">
+        <Button size="sm" variant="primary" onClick={() => setNavMode('guided')}>
+          Try the guided menu
+        </Button>
+        <Button size="sm" variant="ghost" onClick={closeGuidedOffer}>
+          Keep the full menu
+        </Button>
+      </span>
+    </section>
   )
 }
 
@@ -100,7 +138,6 @@ export function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!pendingG.current || Date.now() - pendingG.current > 1200 || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.key.toLowerCase() === 'g') return
       const target = [...NAV, ...SECONDARY_NAV].find((n) => n.key === e.key.toLowerCase())
       pendingG.current = 0
       if (target) {
@@ -112,6 +149,34 @@ export function Shell() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [navigate])
+
+  const mode = useNavMode()
+  const hub = hubFor(location.pathname)
+  const closeMenu = () => setMenuOpen(false)
+
+  const guidedNav = (
+    <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
+      <ul className="space-y-0.5">
+        {GUIDED_NAV.map((entry) => (
+          <li key={entry.to}>
+            <GuidedItem entry={entry} current={hub === entry.hub} onNavigate={closeMenu} />
+          </li>
+        ))}
+      </ul>
+      <ul className="mt-4 space-y-0.5 border-t border-line pt-3">
+        <li>
+          <NavItem entry={NAV.find((n) => n.to === '/settings')!} onNavigate={closeMenu} />
+        </li>
+        <li>
+          <button type="button" onClick={() => setNavMode('explore')} className={cn(NAV_ITEM, NAV_IDLE, 'w-full')}>
+            <Icon name="layers" />
+            <span className="truncate">Explore everything</span>
+          </button>
+        </li>
+      </ul>
+      <p className="mt-2 px-2.5 text-xs text-muted">Shows the full menu of every page. The same pages and progress either way.</p>
+    </nav>
+  )
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -128,7 +193,7 @@ export function Shell() {
         <span className="flex-1 text-left">Search</span>
         <Kbd>Ctrl K</Kbd>
       </button>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
+      {mode === 'guided' ? guidedNav : <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
         {NAV_GROUPS.map((group) => (
           <div key={group.id} className={group.title ? 'mt-4' : undefined}>
             {group.title && (
@@ -152,10 +217,16 @@ export function Shell() {
               <NavItem entry={entry} onNavigate={() => setMenuOpen(false)} />
             </li>
           ))}
+          <li>
+            <button type="button" onClick={() => setNavMode('guided')} className={cn(NAV_ITEM, NAV_IDLE, 'w-full')}>
+              <Icon name="layers" />
+              <span className="truncate">Guided menu</span>
+            </button>
+          </li>
         </ul>
         {/* A fade at the bottom shows that the list continues below the fold (Settings, More). */}
         <div aria-hidden="true" className="pointer-events-none sticky bottom-0 -mb-3 h-8 bg-linear-to-t from-surface to-transparent" />
-      </nav>
+      </nav>}
       <div className="flex flex-wrap items-center gap-1 border-t border-line px-3 py-2">
         <ThemeToggle />
         <SyncIndicator />
@@ -190,6 +261,7 @@ export function Shell() {
 
       <div className="min-w-0">
         <StorageBanner />
+        <GuidedOffer />
         <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
             <Outlet />

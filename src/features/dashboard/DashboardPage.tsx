@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useApp, useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, moduleDef } from '@/content/curriculum'
 import { weeklyTrend } from '@/domain/analytics/selectors'
+import { sessionRoute } from '@/domain/guided/continue'
 import { now } from '@/domain/clock'
 import { mark } from '@/domain/perf'
 import { PLAN_KIND_LABEL } from '@/domain/plan/daily'
@@ -149,7 +150,7 @@ export function DashboardPage() {
           <ul className="mt-1 space-y-1">
             {active.slice(0, 3).map((s) => (
               <li key={s.id}>
-                <Link className="underline" to={s.mode === 'mock' ? `/interviews/${s.id}` : `/session/${s.id}`}>
+                <Link className="underline" to={sessionRoute(s)}>
                   {s.title}
                 </Link>{' '}
                 <span className="text-muted">

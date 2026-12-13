@@ -31,7 +31,10 @@ describe('route smoke test', () => {
 
   it.each(['/modules/kafka', '/lab/design-url-shortener', '/incidents/incident-redis-cache-stampede', '/question/concurrency-jmm-001', '/projects/lru-cache', '/specializations/space-telemetry'])('%s renders a detail page', async (to) => {
     renderAt(to)
-    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
+    // A project page loads its specification on demand: about 3.5 s in jsdom on its own, more when the suite runs in
+    // parallel. The page must still render; only the wait is longer.
+    const timeout = to.startsWith('/projects/') ? 15_000 : 5000
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout })).toBeInTheDocument()
     expect(screen.queryByText(/Something went wrong on this page|This page could not be loaded/)).not.toBeInTheDocument()
   })
 

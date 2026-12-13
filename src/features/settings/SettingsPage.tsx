@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { APP_VERSION } from '@/app/version'
+import { NAV, SECONDARY_NAV } from '@/app/nav'
 import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useMeta } from '@/app/store'
 import { now } from '@/domain/clock'
 import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPreview } from '@/domain/persistence/exportImport'
@@ -10,6 +11,12 @@ import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented,
 import { useSyncStatus } from '@/app/sync/status'
 import { CloudSyncCard } from '@/features/sync/CloudSyncCard'
 import { OfflineCard } from './OfflineCard'
+
+/** Every "g then a letter" shortcut, from the navigation itself so the list cannot drift. */
+const JUMP_KEYS = [...NAV, ...SECONDARY_NAV]
+  .filter((n) => n.key)
+  .map((n) => `${n.key} ${n.label}`)
+  .join(', ')
 
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
@@ -246,7 +253,7 @@ export function SettingsPage() {
             Version {APP_VERSION} · {content.questions.length} questions · {content.designs.length} design scenarios · {content.incidents.length} incidents · {content.concepts.length} flashcard concepts
           </p>
           <p className="text-muted">
-            Keyboard: <kbd>Ctrl K</kbd> or <kbd>/</kbd> to search; <kbd>g</kbd> then a letter to jump (d dashboard, a diagnostic, r roadmap, m modules, l lab, c code lab, i incidents, v interviews, y stories, e exam, w trainer, k drills, f flashcards, b bookmarks, n analytics, s settings, t track); <kbd>?</kbd> in a session for its shortcuts.
+            Keyboard: <kbd>Ctrl K</kbd> or <kbd>/</kbd> to search; <kbd>g</kbd> then a letter to jump ({JUMP_KEYS}); <kbd>?</kbd> in a session for its shortcuts.
           </p>
         </div>
       </Card>
