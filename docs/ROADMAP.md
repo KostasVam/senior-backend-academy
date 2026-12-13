@@ -29,7 +29,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
 | Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); not yet released |
 | Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance mostly passed, B and G pending; closure in `docs/PART8_1_CLOSURE.md`; not yet released |
-| Part 8.2 | Guided Learning Experience                                              | Planned; not authorised                                                            |
+| Part 8.2 | Guided Learning Experience                                              | Authorised 2026-12-13; P8.2.0 plan written (`docs/PART8_2_PLAN.md`), implementation waits for the owner's decisions |
 | Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
