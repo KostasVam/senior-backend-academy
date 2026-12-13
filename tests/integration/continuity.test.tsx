@@ -24,8 +24,8 @@ describe('the end of a lesson', () => {
     const user = userEvent.setup()
     const { router } = renderAt(`/lessons/${lesson.id}?segment=${last.id}&from=today`)
     await user.click(await screen.findByRole('button', { name: 'Done' }, { timeout: 5000 }))
-    expect(await screen.findByRole('heading', { name: 'End of the lesson' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/plan')
+    const panel = (await screen.findByRole('heading', { name: 'End of the lesson' })).parentElement!
+    expect(within(panel).getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/plan')
     expect(router.state.location.search).toContain('from=today')
   })
 

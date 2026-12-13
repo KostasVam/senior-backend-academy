@@ -151,3 +151,23 @@ for (const theme of ['light', 'dark'] as const) {
     expect(found).toEqual([])
   })
 }
+
+// Part 8.2 (P8.2.4): the focus layout of a lesson, with the menu hidden and a slim bar instead.
+for (const theme of ['light', 'dark'] as const) {
+  test(`Accessibility: no WCAG A or AA violations in the focus layout (${theme} theme)`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.addInitScript((t) => {
+      localStorage.setItem('sba-theme', t)
+      localStorage.setItem('sba-focus', 'on')
+    }, theme)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadFixture(page)
+    await page.goto('./#/lessons/hash-tables-and-hashmap?from=today')
+    await expect(page.getByRole('button', { name: 'Show menu' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Study controls' })).toBeVisible()
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(result.violations.map((v) => `${v.id} (${v.impact}) ${v.help}`)).toEqual([])
+  })
+}

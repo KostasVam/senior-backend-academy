@@ -430,6 +430,24 @@ every route, and Guided does not become their default until they choose it.
 - **Verification**: `tests/unit/guidedNext.test.ts` (every question's, lesson's and exercise's next steps open
   something that exists; journeys keep the order and invent no step) and `tests/integration/continuity.test.tsx`.
 
+### 9.4 P8.2.4 as built
+
+- **Study bar** (`src/features/guided/StudyBar.tsx`) above every lesson, and its controls in the session header:
+  where the learner is ("Step 3 of 7 · about 12 min left", "Question 4 of 10"), **Exit**, **Back to Today** (only
+  when Today started the activity) and **Focus** (wide screens). Exit only navigates: to Today when Today started it,
+  else back in the tab's history, else to the lesson list (lessons), the lesson step (lesson practice) or the
+  Dashboard (sessions). Nothing is submitted: a session stays active and appears under Continue; lesson steps marked
+  done stay done.
+- **Focus layout** (`src/app/focusLayout.ts`, `sba-focus` in localStorage, never synced or exported): on lessons and
+  open sessions it hides the sidebar on wide screens and shows a slim bar with "Show menu", sync status, theme and
+  search. The skip link and keyboard shortcuts are unchanged; narrow screens already keep the menu behind a button.
+- **Lesson resume**: a lesson opened without a step resumes at its first step not yet done or skipped (from the
+  learner's events), a finished lesson at its last step; an explicit `?segment=` is always honoured.
+- **Not changed**: the existing protections against losing work stay as they are (session answers, code drafts and
+  workspaces already persist as they are typed); no confirm-on-leave prompt was added.
+- **Verification**: `tests/integration/focus.test.tsx` (resume, Exit and Back to Today, a session left unsubmitted,
+  the focus layout only on its pages) and an axe test of the focus layout in both themes.
+
 ## 10. Owner decisions before P8.2.1
 
 1. **Default for existing devices:** keep the full menu until the learner opts in (proposed), or switch to Guided

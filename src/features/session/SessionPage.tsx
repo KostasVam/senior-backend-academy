@@ -24,6 +24,7 @@ import { draftAnswered, draftOf, finishSession, gradeNow, isRecallFirst, lessonC
 import { recordEvents, saveSession, toggleBookmark } from '@/app/store'
 import { newId } from '@/domain/clock'
 import { withFromToday } from '@/domain/guided/next'
+import { StudyControls } from '../guided/StudyBar'
 
 function Navigator({ session, questions, onJump }: { session: SessionRecord; questions: Question[]; onJump: (index: number) => void }) {
   return (
@@ -244,6 +245,11 @@ export function SessionPage() {
           <Button size="sm" variant="ghost" icon="help" onClick={() => setShowKeys((v) => !v)} aria-expanded={showKeys}>
             Shortcuts
           </Button>
+          <StudyControls
+            fromToday={fromToday}
+            fallback={lesson ? `/lessons/${lesson.lessonId}?segment=${lesson.segmentId}` : '/'}
+            exitNote="Nothing is submitted: your answers so far are kept and the session stays open to resume."
+          />
         </div>
       </header>
 

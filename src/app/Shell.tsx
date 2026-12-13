@@ -8,6 +8,7 @@ import { Button, Kbd } from '@/ui/primitives'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { startBackgroundWork } from './background'
 import { CommandPalette } from './CommandPalette'
+import { isFocusPage, setFocusLayout, useFocusLayout } from './focusLayout'
 import { GUIDED_NAV, NAV, NAV_GROUPS, SECONDARY_NAV, type GuidedEntry, type NavEntry } from './nav'
 import { closeGuidedOffer, setNavMode, useGuidedOfferClosed, useNavMode } from './navMode'
 import { syncTitleWithHeading } from './pageTitle'
@@ -106,6 +107,7 @@ export function Shell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const location = useLocation()
+  const focusPref = useFocusLayout()
   const navigate = useNavigate()
   const main = useRef<HTMLElement>(null)
   const pendingG = useRef(0)
@@ -234,12 +236,28 @@ export function Shell() {
     </div>
   )
 
+  // The focus layout hides the sidebar on wide screens during a lesson or a session; search, theme
+  // and sync stay in a slim bar (narrow screens already keep the menu behind a button).
+  const focused = focusPref && isFocusPage(location.pathname)
+
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div className={cn('min-h-dvh', !focused && 'lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]')}>
       <a href="#main" onClick={(e) => (e.preventDefault(), main.current?.focus())} className="sr-only z-50 rounded bg-accent px-3 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">{sidebar}</aside>
+      {focused ? (
+        <div className="sticky top-0 z-30 hidden h-12 items-center gap-2 border-b border-line bg-surface px-4 lg:flex">
+          <Button variant="ghost" size="sm" icon="menu" onClick={() => setFocusLayout(false)}>
+            Show menu
+          </Button>
+          <span className="flex-1 truncate text-sm font-semibold">Senior Backend Academy</span>
+          <SyncIndicator />
+          <ThemeToggle />
+          <Button variant="ghost" size="sm" icon="search" aria-label="Search" onClick={() => setSearchOpen(true)} />
+        </div>
+      ) : (
+        <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">{sidebar}</aside>
+      )}
 
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 lg:hidden">
         <Button variant="ghost" size="sm" icon="menu" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} />

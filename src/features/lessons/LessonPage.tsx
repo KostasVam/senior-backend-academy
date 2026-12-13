@@ -24,6 +24,7 @@ import { useHotkeys } from '@/ui/useHotkeys'
 import { event, itemTitle } from './helpers'
 import { DiagramSegment, Explanation, WorkedExample } from './segments'
 import { LessonEnd } from './LessonEnd'
+import { StudyBar } from '../guided/StudyBar'
 import { startLessonPractice } from '../session/create'
 
 const ADVICE_TONE: Record<SegmentAdvice, Tone> = { recommended: 'accent', optional: 'neutral', checkpoint: 'warn' }
@@ -246,7 +247,10 @@ export function LessonPage() {
 
   const requested = search.get('segment')
   const fromToday = search.get('from') === 'today'
-  const index = Math.max(0, lesson?.segments.findIndex((s) => s.id === requested) ?? 0)
+  // Opened without a step, a started lesson resumes at its first step not yet done (from events).
+  const resumeAt = lesson && progress?.started ? lesson.segments.findIndex((s) => !progress.done.has(s.id)) : 0
+  const asked = requested ? (lesson?.segments.findIndex((s) => s.id === requested) ?? -1) : -1
+  const index = asked >= 0 ? asked : resumeAt >= 0 ? resumeAt : Math.max(0, (lesson?.segments.length ?? 1) - 1)
   const go = (i: number) => {
     if (!lesson) return
     const target = lesson.segments[Math.max(0, Math.min(lesson.segments.length - 1, i))]!
@@ -290,181 +294,191 @@ export function LessonPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside aria-label="Lesson outline" className="order-2 lg:order-1">
-        <Card className="p-3">
-          <p className="text-xs text-muted">Lesson</p>
-          <h1 className="text-base font-semibold leading-snug">{lesson.title}</h1>
-          <p className="mt-1 text-xs text-muted">
-            Level {lesson.level}: {LEVEL_LABEL[lesson.level]} · about {plan.estimatedMinutes} of {lesson.minutes}{' '}
-            minutes for the recommended steps
-            {progress.started && <>, about {left} left</>}
-          </p>
-          <div className="mt-2">
-            <ItemTools itemId={lesson.id} compact />
-          </div>
-          <nav aria-label="Lesson steps" className="mt-2">
-            <ol className="space-y-1">
-              {plan.segments.map((p, i) => (
-                <li key={p.segment.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(i)}
-                    aria-current={i === index ? 'step' : undefined}
-                    className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-[13px] ${i === index ? 'bg-accent-soft font-medium' : 'hover:bg-surface-2'}`}
-                  >
-                    <span aria-hidden className="w-4 text-center">
-                      {progress.done.has(p.segment.id) ? '✓' : i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{p.segment.title}</span>
-                    {p.advice !== 'recommended' && (
-                      <span className="text-[11px] text-muted">{p.advice === 'checkpoint' ? '◆' : 'opt.'}</span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <p className="mt-3 text-[12px] text-muted">
-            {progress.completed
-              ? 'Every checkpoint has been answered. Completing a lesson is study activity; your answers are the evidence.'
-              : `${progress.checkpointsAttempted.length} of ${lesson.completion.attempt.length} checkpoints answered.`}
-          </p>
-          <details open className="mt-3 text-[13px]">
-            <summary className="cursor-pointer">
-              <h2 className="inline text-xs font-medium text-muted">Objectives ({lesson.objectives.length})</h2>
-            </summary>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
-              {lesson.objectives.map((o) => {
-                const obj = content.knowledgeById.get(o.concept)?.objectives.find((x) => x.id === o.objective)
-                return <li key={`${o.concept}:${o.objective}`}>{obj?.text ?? o.objective}</li>
-              })}
-            </ul>
-          </details>
-          {plan.prerequisites.length > 0 && (
-            <div className="mt-3 text-[13px]">
-              <h2 className="text-xs font-medium text-muted">Builds on</h2>
-              <ul className="mt-1 space-y-0.5">
-                {plan.prerequisites.map((p) => (
-                  <li key={p.conceptId}>
-                    <Link to={`/concepts/${p.conceptId}`} className="hover:underline">
-                      {p.title}
-                    </Link>
-                    <span className="text-xs text-muted">
-                      {' '}
-                      (
-                      {p.status === 'demonstrated'
-                        ? 'shown'
-                        : p.status === 'no-evidence'
-                          ? 'not assessed'
-                          : 'not yet shown'}
-                      )
-                    </span>
+    <div className="mx-auto max-w-5xl">
+      <StudyBar
+        where={
+          <>
+            Step {index + 1} of {lesson.segments.length}
+            {progress.started && <> · about {left} min left</>}
+          </>
+        }
+        fromToday={fromToday}
+        fallback="/lessons"
+        exitNote="Steps you marked done are kept; you resume where you left off."
+      />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside aria-label="Lesson outline" className="order-2 lg:order-1">
+          <Card className="p-3">
+            <p className="text-xs text-muted">Lesson</p>
+            <h1 className="text-base font-semibold leading-snug">{lesson.title}</h1>
+            <p className="mt-1 text-xs text-muted">
+              Level {lesson.level}: {LEVEL_LABEL[lesson.level]} · about {plan.estimatedMinutes} of {lesson.minutes}{' '}
+              minutes for the recommended steps
+              {progress.started && <>, about {left} left</>}
+            </p>
+            <div className="mt-2">
+              <ItemTools itemId={lesson.id} compact />
+            </div>
+            <nav aria-label="Lesson steps" className="mt-2">
+              <ol className="space-y-1">
+                {plan.segments.map((p, i) => (
+                  <li key={p.segment.id}>
+                    <button
+                      type="button"
+                      onClick={() => go(i)}
+                      aria-current={i === index ? 'step' : undefined}
+                      className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-[13px] ${i === index ? 'bg-accent-soft font-medium' : 'hover:bg-surface-2'}`}
+                    >
+                      <span aria-hidden className="w-4 text-center">
+                        {progress.done.has(p.segment.id) ? '✓' : i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{p.segment.title}</span>
+                      {p.advice !== 'recommended' && (
+                        <span className="text-[11px] text-muted">{p.advice === 'checkpoint' ? '◆' : 'opt.'}</span>
+                      )}
+                    </button>
                   </li>
                 ))}
-              </ul>
-            </div>
-          )}
-          {readings.length > 0 && (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-xs font-medium text-muted">
-                Reference reading ({readings.length})
+              </ol>
+            </nav>
+            <p className="mt-3 text-[12px] text-muted">
+              {progress.completed
+                ? 'Every checkpoint has been answered. Completing a lesson is study activity; your answers are the evidence.'
+                : `${progress.checkpointsAttempted.length} of ${lesson.completion.attempt.length} checkpoints answered.`}
+            </p>
+            <details open className="mt-3 text-[13px]">
+              <summary className="cursor-pointer">
+                <h2 className="inline text-xs font-medium text-muted">Objectives ({lesson.objectives.length})</h2>
               </summary>
-              <div className="mt-2">
-                <References references={readings} />
-              </div>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                {lesson.objectives.map((o) => {
+                  const obj = content.knowledgeById.get(o.concept)?.objectives.find((x) => x.id === o.objective)
+                  return <li key={`${o.concept}:${o.objective}`}>{obj?.text ?? o.objective}</li>
+                })}
+              </ul>
             </details>
-          )}
-        </Card>
-      </aside>
-
-      <div className="order-1 min-w-0 lg:order-2">
-        {/* On narrow screens the outline, with the title, follows the step; name the lesson above it.
-            Screen readers already met the title as the page heading, so this line is hidden from them. */}
-        <p aria-hidden="true" className="mb-2 truncate text-sm font-semibold lg:hidden">
-          {lesson.title}
-        </p>
-        <Card className="p-4 sm:p-6">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Badge>{TYPE_LABEL[segment.type]}</Badge>
-            <Badge tone={ADVICE_TONE[planned.advice]}>{ADVICE_LABEL[planned.advice]}</Badge>
-            <span className="text-xs text-muted">
-              Step {index + 1} of {lesson.segments.length}
-            </span>
-          </div>
-          <h2 className="text-lg font-semibold tracking-tight">{segment.title}</h2>
-          <p className="mt-1 text-[13px] text-muted">{planned.reason}</p>
-          {index === 0 && (
-            <div className="mt-4 rounded-md bg-surface-2 p-3 text-sm">
-              <p>
-                {plan.objectivesDemonstrated} of the lesson’s {plan.objectivesTotal} objectives already shown in your
-                independent answers.
-              </p>
-              {plan.objectivesDemonstrated < plan.objectivesTotal && (
+            {plan.prerequisites.length > 0 && (
+              <div className="mt-3 text-[13px]">
+                <h2 className="text-xs font-medium text-muted">Builds on</h2>
+                <ul className="mt-1 space-y-0.5">
+                  {plan.prerequisites.map((p) => (
+                    <li key={p.conceptId}>
+                      <Link to={`/concepts/${p.conceptId}`} className="hover:underline">
+                        {p.title}
+                      </Link>
+                      <span className="text-xs text-muted">
+                        {' '}
+                        (
+                        {p.status === 'demonstrated'
+                          ? 'shown'
+                          : p.status === 'no-evidence'
+                            ? 'not assessed'
+                            : 'not yet shown'}
+                        )
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {readings.length > 0 && (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-xs font-medium text-muted">
+                  Reference reading ({readings.length})
+                </summary>
                 <div className="mt-2">
-                  <TestOutButton
-                    conceptIds={[...new Set(lesson.objectives.map((o) => o.concept))]}
-                    label="Already know this? Test out"
-                  />
+                  <References references={readings} />
                 </div>
+              </details>
+            )}
+          </Card>
+        </aside>
+
+        <div className="order-1 min-w-0 lg:order-2">
+          {/* On narrow screens the outline, with the title, follows the step; name the lesson above it.
+            Screen readers already met the title as the page heading, so this line is hidden from them. */}
+          <p aria-hidden="true" className="mb-2 truncate text-sm font-semibold lg:hidden">
+            {lesson.title}
+          </p>
+          <Card className="p-4 sm:p-6">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Badge>{TYPE_LABEL[segment.type]}</Badge>
+              <Badge tone={ADVICE_TONE[planned.advice]}>{ADVICE_LABEL[planned.advice]}</Badge>
+            </div>
+            <h2 className="text-lg font-semibold tracking-tight">{segment.title}</h2>
+            <p className="mt-1 text-[13px] text-muted">{planned.reason}</p>
+            {index === 0 && (
+              <div className="mt-4 rounded-md bg-surface-2 p-3 text-sm">
+                <p>
+                  {plan.objectivesDemonstrated} of the lesson’s {plan.objectivesTotal} objectives already shown in your
+                  independent answers.
+                </p>
+                {plan.objectivesDemonstrated < plan.objectivesTotal && (
+                  <div className="mt-2">
+                    <TestOutButton
+                      conceptIds={[...new Set(lesson.objectives.map((o) => o.concept))]}
+                      label="Already know this? Test out"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="mt-4">
+              <SegmentBody lesson={lesson} planned={planned} attempts={attempts} startedAt={progress.startedAt} />
+            </div>
+          </Card>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <Button disabled={index === 0} onClick={() => go(index - 1)}>
+              Previous
+            </Button>
+            <div className="flex flex-wrap gap-2">
+              {!skipping && (
+                <Button variant="ghost" onClick={() => setSkipping(true)}>
+                  Skip this step
+                </Button>
+              )}
+              {!isPractice && (
+                <Button variant="primary" onClick={markDone}>
+                  {index === lesson.segments.length - 1 ? 'Done' : 'Done, next step'}
+                </Button>
+              )}
+              {isPractice && index < lesson.segments.length - 1 && (
+                <Button onClick={() => go(index + 1)}>Next step</Button>
               )}
             </div>
+          </div>
+          {index === lesson.segments.length - 1 && progress.done.has(segment.id) && (
+            <LessonEnd lesson={lesson} completed={progress.completed} fromToday={fromToday} />
           )}
-          <div className="mt-4">
-            <SegmentBody lesson={lesson} planned={planned} attempts={attempts} startedAt={progress.startedAt} />
-          </div>
-        </Card>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <Button disabled={index === 0} onClick={() => go(index - 1)}>
-            Previous
-          </Button>
-          <div className="flex flex-wrap gap-2">
-            {!skipping && (
-              <Button variant="ghost" onClick={() => setSkipping(true)}>
-                Skip this step
-              </Button>
-            )}
-            {!isPractice && (
-              <Button variant="primary" onClick={markDone}>
-                {index === lesson.segments.length - 1 ? 'Done' : 'Done, next step'}
-              </Button>
-            )}
-            {isPractice && index < lesson.segments.length - 1 && (
-              <Button onClick={() => go(index + 1)}>Next step</Button>
-            )}
-          </div>
+          {skipping && (
+            <Callout tone="info" title="Skip this step" className="mt-3">
+              <p>
+                A skip is recorded as a skip. It is never counted as knowing the material, and you can come back at any
+                time.
+              </p>
+              <Textarea
+                className="mt-2"
+                placeholder="Why? (optional, for your own record)"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                aria-label="Reason for skipping"
+              />
+              <div className="mt-2 flex gap-2">
+                <Button variant="primary" onClick={skip}>
+                  Skip
+                </Button>
+                <Button onClick={() => setSkipping(false)}>Cancel</Button>
+              </div>
+            </Callout>
+          )}
+          <p className="mt-4 text-xs text-muted">
+            Reading and skipping are recorded as study activity, never as evidence.{' '}
+            <Link to="/lessons" className="underline">
+              All lessons
+            </Link>
+          </p>
         </div>
-        {index === lesson.segments.length - 1 && progress.done.has(segment.id) && (
-          <LessonEnd lesson={lesson} completed={progress.completed} fromToday={fromToday} />
-        )}
-        {skipping && (
-          <Callout tone="info" title="Skip this step" className="mt-3">
-            <p>
-              A skip is recorded as a skip. It is never counted as knowing the material, and you can come back at any
-              time.
-            </p>
-            <Textarea
-              className="mt-2"
-              placeholder="Why? (optional, for your own record)"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              aria-label="Reason for skipping"
-            />
-            <div className="mt-2 flex gap-2">
-              <Button variant="primary" onClick={skip}>
-                Skip
-              </Button>
-              <Button onClick={() => setSkipping(false)}>Cancel</Button>
-            </div>
-          </Callout>
-        )}
-        <p className="mt-4 text-xs text-muted">
-          Reading and skipping are recorded as study activity, never as evidence.{' '}
-          <Link to="/lessons" className="underline">
-            All lessons
-          </Link>
-        </p>
       </div>
     </div>
   )
