@@ -182,6 +182,36 @@ test.describe('cloud sync across devices', () => {
     await expect(indicator(a.page)).toHaveText('Synced')
   })
 
+  // Part 8.2, Journey L: the plan is a shared setting and follows the learner; the menu choice and
+  // the focus layout are preferences of one device and never travel.
+  test('Journey L: a plan set on one device reaches the other; the menu and focus choices stay on their device', async () => {
+    await a.page.evaluate(() => {
+      localStorage.setItem('sba-nav-mode', 'guided')
+      localStorage.setItem('sba-focus', '1')
+    })
+    await a.page.goto('./#/plan')
+    await a.page.getByRole('radiogroup', { name: 'Minutes on a study day' }).getByRole('radio', { name: '45' }).click()
+    await a.page.getByRole('button', { name: 'Use these settings' }).click()
+    await expect(a.page.getByRole('button', { name: 'Use these settings' })).toHaveCount(0)
+    await a.page.goto('./#/settings')
+    await syncNow(a.page)
+    await expect(indicator(a.page)).toHaveText('Synced')
+
+    await syncNow(b.page)
+    await expect(indicator(b.page)).toHaveText('Synced')
+    await b.page.goto('./#/plan')
+    await expect(b.page.getByRole('button', { name: 'Use these settings' })).toHaveCount(0)
+    await b.page.getByRole('button', { name: 'Plan settings' }).click()
+    await expect(
+      b.page.getByRole('radiogroup', { name: 'Minutes on a study day' }).getByRole('radio', { name: '45' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(
+      await b.page.evaluate(() => [localStorage.getItem('sba-nav-mode'), localStorage.getItem('sba-focus')]),
+    ).toEqual([null, null])
+    expect(await a.page.evaluate(() => localStorage.getItem('sba-nav-mode'))).toBe('guided')
+    await b.page.goto('./#/settings')
+  })
+
   test('F: after a reset on one device, the other stops instead of restoring the history', async () => {
     await a.page.getByText('Reset or delete cloud data').click()
     await a.page.getByLabel('Type RESET to confirm').fill('RESET')

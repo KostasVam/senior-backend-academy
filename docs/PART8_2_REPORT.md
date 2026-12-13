@@ -223,8 +223,8 @@ learners are never sent through the guide, and their plans are never overwritten
 ## Not done
 
 - The owner's use of the guided menu on their own data.
-- Journey J, end to end: the Home's Coach card with sync and sharing on (local stack). Journey L outside the CI
-  cloud job.
+- Journey J and Journey L were not run before the tag. They were added and run after the release; see "After the
+  release" below.
 - B, G, 8e and the fresh-browser check from Part 8.1, which are still owner-operated.
 
 ## Release: `v3.5.0`
@@ -241,3 +241,39 @@ plus these lines:
 
 The steps were the same as for `v3.4.0`: the version bump in `package.json`, `package-lock.json` and
 `src/app/version.ts`, CI green, the annotated tag, then the GitHub release.
+
+## After the release (P8.3.0, 2026-12-13)
+
+The Part 8.3 brief asked for these checks before the `v3.5.0` tag. The owner had already approved the release, and
+the tag existed, so they ran afterwards. The tag was not moved. No check found a defect, so no `v3.5.1` is needed.
+
+**Journey J** is a new test in `tests/e2e/coach.spec.ts`. On the local Supabase stack, it signs in, turns sync on,
+chooses Claude and turns sharing on. It then checks the guided Home:
+
+- Continue is shown;
+- the Coach card reads "Cloud sync: on" and "Sharing with the connector: on (this device)";
+- the page never says "connected";
+- axe finds no WCAG A or AA violation.
+
+The pulled cloud envelope holds shared settings and device-setting defaults only, and neither it nor the shared
+coach context contains the menu or focus choice. The device keeps its own choice after the sync. Result: pass.
+
+**Journey L** is a new test in `tests/e2e/sync.spec.ts`, using the existing two-device harness. A plan set on
+device A (45 minutes) reaches device B. B's `sba-nav-mode` and `sba-focus` stay unset, while A keeps "guided".
+Result: pass.
+
+**Data compatibility.** The golden exports v1–v5 and the IndexedDB upgrades pass in `npm run check`.
+
+| Check                                                                                                 | Result                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npx supabase test db` (local stack, scratch `--workdir`)                                             | 3 files, 206 tests, pass                                                                                               |
+| `npm run test:cloud` (local stack)                                                                    | 6 files, 63 passed, 1 skipped                                                                                          |
+| Configured e2e: security, isolation (Chromium and Firefox), sync, consent, coach (local build)        | 38 passed, 1 skipped (the test for a build without cloud)                                                              |
+| `npx playwright test` (default build)                                                                 | 120 passed, 12 skipped (the tests that need a local stack, which ran in the configured run)                            |
+| `content:exercises`, `content:snippets -- --no-skip`, `content:report -- --check`, `content:projects` | 42 exercises, 83 snippets, 0 failures; README up to date; 6 projects, 0 problems                                       |
+| `audit:competencies -- --check`                                                                       | 0 errors                                                                                                               |
+| Six project artifact suites (CI on the `v3.5.0` tag, run 49161113470)                                 | All six built and tested, starter and reference. The `projects` job took 39.5 minutes of its 45-minute limit (BACKLOG) |
+
+Part 8.1 acceptance checks B (the consent page content) and G (revocation), the delayed mobile sync check (8e) and
+the fresh-browser check are still the owner's to run. They are not reported as passed. No production OAuth setting
+was changed for them.

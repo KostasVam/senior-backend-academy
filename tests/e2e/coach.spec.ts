@@ -85,6 +85,77 @@ test.describe('sharing with a configured local stack', () => {
     await expect(page.getByTestId('coach-share-status')).toContainText('Not sharing from this device.')
     await expect.poll(async () => (await stored()).length, { timeout: 30_000 }).toBe(0)
   })
+
+  // Part 8.2, Journey J: the guided Home with sign-in, sync and sharing on.
+  test('Journey J: the guided Home with sync and sharing on states both, never claims a connection, and keeps the menu choice on the device', async ({
+    page,
+  }) => {
+    const stack = readLocalStack()
+    if (process.env.VITE_SUPABASE_URL !== stack.url) throw new Error('The build is not configured for the local stack.')
+    const admin = createClient(stack.url, stack.secretKey, { auth: { persistSession: false } })
+    const email = `e2e-journey-j-${crypto.randomUUID()}@example.test`
+    const password = `pw-${crypto.randomUUID()}`
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
+    if (created.error) throw created.error
+    const id = created.data.user.id
+    const learner: SupabaseClient = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false } })
+    const { data, error } = await learner.auth.signInWithPassword({ email, password })
+    if (error || !data.session) throw error ?? new Error('no session')
+
+    await page.goto('./')
+    await page.evaluate(
+      ({ id, session }) => {
+        localStorage.setItem('sba-auth', JSON.stringify(session))
+        localStorage.setItem('sba-profile', JSON.stringify({ active: id, accounts: [{ id, label: 'e2e learner' }] }))
+        localStorage.setItem('sba-nav-mode', 'guided')
+        localStorage.setItem('sba-focus', '1')
+      },
+      { id, session: data.session },
+    )
+
+    await page.goto('./#/settings')
+    await page.getByRole('button', { name: 'Upload and turn on sync' }).click()
+    await expect(page.locator('aside [role="status"]')).toHaveText('Synced')
+
+    await page.goto('./#/coach')
+    await page.getByRole('radio', { name: 'Claude', exact: true }).check()
+    const box = page.getByRole('checkbox', { name: toggle })
+    await box.check()
+    await expect(page.getByTestId('coach-share-status')).toContainText('Last shared from this device', {
+      timeout: 30_000,
+    })
+
+    await page.goto('./#/home')
+    await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
+    await expect(page.getByText('Continue learning', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Cloud sync:/).locator('..')).toContainText('on')
+    await expect(page.getByText(/^Sharing with the connector:/).locator('..')).toContainText('on (this device)')
+    await expect(page.getByText('This page cannot see your AI client.', { exact: false })).toBeVisible()
+    expect(await page.getByRole('main').innerText()).not.toMatch(/\bconnected\b/i)
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(axe.violations.map((v) => v.id)).toEqual([])
+
+    // What reached the cloud: shared settings only, never the device's menu or focus choice.
+    const pulled = await learner.rpc('pull_snapshot')
+    const row = (pulled.data as { payload: { data: { settings: Record<string, unknown> } } }[] | null)?.[0]
+    if (!row) throw new Error('nothing was pulled from the cloud')
+    const settings = row.payload.data.settings
+    // The envelope carries the shared settings plus the defaults of device settings, nothing else.
+    const allowed = ['interviewDate', 'dailyReviewCap', 'activeTrackId', 'recallFirst', 'plan', 'theme', 'lastExportAt']
+    expect(Object.keys(settings).filter((k) => !allowed.includes(k))).toEqual([])
+    const cloud = JSON.stringify(pulled.data)
+    for (const local of ['sba-nav-mode', 'sba-focus', 'navMode']) expect(cloud).not.toContain(local)
+    const shared = JSON.stringify((await learner.rpc('get_coach_context')).data)
+    for (const local of ['sba-nav-mode', 'sba-focus', 'navMode']) expect(shared).not.toContain(local)
+    // The device keeps its own choice after the sync.
+    expect(await page.evaluate(() => localStorage.getItem('sba-nav-mode'))).toBe('guided')
+
+    await page.goto('./#/coach')
+    await box.uncheck()
+    await expect(page.getByTestId('coach-share-status')).toContainText('Not sharing from this device.')
+  })
 })
 
 for (const theme of ['light', 'dark'] as const) {

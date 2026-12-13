@@ -140,6 +140,7 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | Starting the full-content download as soon as the Home shows Continue was measured and not kept: no total gain (26.1 s both ways) and the Continue button 0.8 s later (`docs/perf/part8_2-first-activity-*.json`) | Recorded so the idea is not retried without a different loading design | Low | Per-module loading |
 | Return a lesson's practice step answered in another player (exercise, design, incident) to the lesson's next step | Continuity inside a lesson | Low | A return parameter on those players |
 | A study with learners of the guided flows | The journeys are automated checks, not evidence that the flows help people learn | Medium | Participants and consent; no tracking |
+| The CI `projects` job on a release tag took 39.5 of its 45 minutes for the six project suites (`v3.5.0`, run 49161113470) | A release run that does not time out as projects grow | Medium | Splitting the job per project, or caching the toolchains' dependencies |
 
 ## Cloud sync (from Part 6.1)
 

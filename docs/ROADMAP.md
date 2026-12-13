@@ -30,7 +30,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); released in `v3.4.0` |
 | Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance passed apart from B, G, 8e and the fresh-browser check (not run); closure in `docs/PART8_1_CLOSURE.md`; released in `v3.4.0` (2026-12-13) |
 | Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); released in `v3.5.0` (2026-12-13) |
-| Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
+| Part 8.3 | AI-assisted Study Plans                                                 | Authorised 2026-12-13; in progress (`docs/PART8_3_PLAN.md`)                        |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -164,7 +164,7 @@ After the `v3.3.0` release the owner set this order:
 2. Part 8.1, External AI Coach and Academy MCP Server: in production for the owner since 2026-12-13, with the
    closure fixes; released in `v3.4.0`.
 3. Part 8.2, Guided Learning Experience: done; released in `v3.5.0` (`docs/PART8_2_REPORT.md`).
-4. Part 8.3, AI-assisted Study Plans: planned.
+4. Part 8.3, AI-assisted Study Plans: in progress; `DATA_VERSION` 6 approved for the adopted plan (`docs/PART8_3_PLAN.md`).
 5. Part 7A, Advanced System Designs: postponed.
 6. Part 7C, Staff Engineering Lab: postponed.
 
@@ -199,7 +199,8 @@ protocol, the spoiler modes and the learner's grant management.
 - Acceptance B (consent page content) and G (revocation), the delayed mobile sync check (step 8e) and the
   fresh-browser check: owner-operated, pending.
 - Released in `v3.4.0` (2026-12-13).
-- The next objective is sustained use for learning, not more platform: Parts 8.2, 8.3, 7A and 7C are not started.
+- The next objective is sustained use for learning, not more platform. Since then, Part 8.2 was released
+  (`v3.5.0`) and Part 8.3 is in progress; 7A and 7C are not started.
 
 ## Part 8.2 — Guided Learning Experience
 
