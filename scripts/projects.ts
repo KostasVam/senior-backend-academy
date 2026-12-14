@@ -510,4 +510,7 @@ if (total > LIMITS.allArchives) {
   failures++
 }
 console.log(`${specs.length} project(s), ${(total / 1024).toFixed(1)} KiB of archives, ${failures} problem(s).`)
+// CI: the exit code is written before exiting. Node has been seen to hang after this point (main thread in a futex
+// wait, no child process left), and the CI step then reads the result from this file; see ci.yml.
+if (process.env.SBA_EXIT_FILE) writeFileSync(process.env.SBA_EXIT_FILE, `${failures ? 1 : 0}\n`)
 process.exit(failures ? 1 : 0)

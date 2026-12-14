@@ -41,7 +41,9 @@ def deployed():
 def describe(ns: str) -> str:
     pods = cluster.kubectl('get', 'pods', '-n', ns, '-o', 'wide', check=False).text
     events = '\n'.join(f"{e.get('reason')}: {e.get('message')}" for e in k8s.events(ns)[-25:])
-    return f'{pods}\n{events}'
+    logs = cluster.kubectl('logs', '-n', ns, '-l', 'app.kubernetes.io/name=ferry', '--all-containers', '--prefix',
+                           '--tail=20', check=False).text
+    return f'{pods}\n{events}\n{logs}'
 
 
 def in_cluster(ns: str, url: str) -> tuple[int, str]:

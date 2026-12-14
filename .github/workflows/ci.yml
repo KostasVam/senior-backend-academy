@@ -274,15 +274,30 @@ jobs:
       - name: Verify lab ${{ matrix.lab }} (writes its record, not committed)
         if: steps.changed.outputs.run == 'true'
         timeout-minutes: 55
-        # If the run is still going after 45 minutes, the process tree is printed once, so a hang leaves evidence.
+        # Node has hung after its last line (main thread in a futex wait, no child process left). The runner writes its
+        # exit code to SBA_EXIT_FILE just before exiting; if the process is still there 3 minutes later, its threads are
+        # printed, it is stopped and the written code is the result. Without that file, a hang stays a failure.
+        env:
+          SBA_EXIT_FILE: ${{ runner.temp }}/lab-exit-code
         run: |
           npm run content:projects -- --run --only-infrastructure --lab ${{ matrix.lab }} &
           run=$!
-          ( sleep 2700; echo "still running after 45 minutes:"; ps -eo pid,ppid,stat,wchan:32,etime,args --forest ) &
-          watcher=$!
-          rc=0; wait "$run" || rc=$?
-          kill "$watcher" 2>/dev/null || true
-          exit "$rc"
+          waited=0
+          while kill -0 "$run" 2>/dev/null; do
+            sleep 10
+            if [ -f "$SBA_EXIT_FILE" ]; then waited=$((waited + 10)); fi
+            if [ "$waited" -ge 180 ]; then
+              echo "the runner wrote its result $(cat "$SBA_EXIT_FILE") but did not exit within 3 minutes:"
+              for pid in $(pgrep -f 'node scripts/projects.ts'); do
+                for task in /proc/"$pid"/task/*; do echo "  thread $(cat "$task/comm") waiting in $(cat "$task/wchan")"; done
+              done
+              pkill -TERM -f 'node scripts/projects.ts' || true
+              break
+            fi
+          done
+          wait "$run" 2>/dev/null || true
+          if [ ! -f "$SBA_EXIT_FILE" ]; then echo "the runner wrote no result"; exit 1; fi
+          exit "$(cat "$SBA_EXIT_FILE")"
       # The learner's cleanup, then the record of what is still there: the listing below shows whether it worked.
       - name: Clean up the lab (lab.py down, then cluster down)
         if: always() && steps.changed.outputs.run == 'true'
