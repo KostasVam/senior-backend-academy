@@ -187,6 +187,8 @@ describe('the endpoint and the Project instructions', () => {
       'no-context',
       'untrusted',
       'Test Out',
+      // Part 8.3: the protocol's study-plan block and guide version 4 name the same format.
+      'sba-study-plan-proposal',
     ])
       expect(GUIDE_TEXT, name).toContain(name)
     for (const rule of [

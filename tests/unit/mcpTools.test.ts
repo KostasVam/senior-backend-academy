@@ -319,7 +319,8 @@ describe('get_coaching_guide', () => {
     const v = data(r)
     expect(v.text).toBe(GUIDE_TEXT)
     expect(v.privateLearnerToolsAvailable).toBe(false)
-    expect(GUIDE_TEXT.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1500)
+    expect(GUIDE_TEXT.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1600)
+    expect(v.guideVersion).toBe(4)
     for (const topic of [
       /Missing evidence is not weakness/,
       /Independent vs assisted/,
@@ -327,6 +328,8 @@ describe('get_coaching_guide', () => {
       /Test Out/,
       /Spoiler etiquette/,
       /Private learner tools/,
+      /## Study-plan proposals/,
+      /sba-study-plan-proposal/,
     ])
       expect(GUIDE_TEXT).toMatch(topic)
     expect(errorCode(getCoachingGuide({ extra: 1 }))).toBe('invalid-input')

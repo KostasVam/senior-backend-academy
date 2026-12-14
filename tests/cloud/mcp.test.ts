@@ -15,6 +15,7 @@ import type { Server } from 'node:http'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { testUser } from './helpers'
+import { GUIDE_VERSION } from '../../supabase/functions/academy-mcp/guide.ts'
 import { endpoint, serveFunction, SITE_URL, startFixtureServer, stopFixtureServer, stopServe } from './mcpServe'
 import { allowClient, authorizeAndExchange, registerClient } from './oauth'
 
@@ -185,6 +186,8 @@ describe('academy-mcp over Streamable HTTP', () => {
     const guide = await timedCall(client, 'get_coaching_guide', 'get_coaching_guide', {})
     // The local serve has SUPABASE_URL and the anon key, so learner data access is configured (P8.1.2).
     expect(guide.structuredContent.privateLearnerToolsAvailable).toBe(true)
+    // The served function is the one in this checkout (guide version 4, Part 7A.0).
+    expect(guide.structuredContent.guideVersion).toBe(GUIDE_VERSION)
     await client.close()
   })
 
