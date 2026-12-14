@@ -19,7 +19,7 @@ import {
   switchMode,
   type Stage,
 } from '@/domain/studio/stages'
-import { DECISION_RUBRIC, GENERAL_JUDGMENT } from '@/domain/studio/decisions'
+import { DECISION_RUBRIC, earlierSelfAssessment, GENERAL_JUDGMENT } from '@/domain/studio/decisions'
 import type { Attempt, DesignWorkspace, InjectionAnalysis, InjectionWork, StudioWork } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { emptyGraph } from '@/ui/arch'
@@ -941,6 +941,7 @@ function ResultsView({
   const score = scoreLab(scenario, ws)
   const studio = studioOf(ws)
   const judgment = scenario.studio?.judgment ?? GENERAL_JUDGMENT
+  const earlier = earlierSelfAssessment(scenario, ws.selfAssessment, studio.decisions)
   const judgmentTicked = judgment.filter((c) => ws.selfAssessment[`judgment:${c.id}`]).length
   const assessor = studio.assessor ?? 'self'
   const liveDecisions = studio.decisions.filter((d) => d.status !== 'superseded')
@@ -1069,6 +1070,36 @@ function ResultsView({
           />
         </div>
       </Card>
+
+      {earlier && (
+        <Card className="p-5">
+          <h2 className="text-base font-semibold">Your earlier self-assessment</h2>
+          <p className="mt-1 text-[13px] text-muted">
+            This scenario now has criteria written for it. Before that, you ticked these general criteria. They are
+            kept as you left them and shown here for reference; they cannot be changed.
+          </p>
+          {earlier.judgment.length > 0 && (
+            <>
+              <h3 className="mt-3 text-sm font-semibold">General judgment criteria you ticked</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-[14px]">
+                {earlier.judgment.map((c) => (
+                  <li key={c.id}>{c.text}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {earlier.records.map(({ record, criteria }) => (
+            <section key={record.id} className="mt-3">
+              <h3 className="text-sm font-semibold">{record.title}: decision criteria you ticked</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-[14px]">
+                {criteria.map((c) => (
+                  <li key={c.id}>{c.text}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </Card>
+      )}
 
       <Card className="p-5">
         <h2 className="text-base font-semibold">Decisions</h2>

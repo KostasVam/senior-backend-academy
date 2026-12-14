@@ -227,12 +227,48 @@ export default defineKnowledge([
       { kind: 'flashcard', id: 'concept-kafka-partition-count-and-keys' },
     ],
     assessments: [
-      { kind: 'question', id: 'sysdesign-modeling-001', objective: 'hot-skew', dimensions: ['application', 'mechanism'] },
-      { kind: 'question', id: 'kafka-consumers-004', objective: 'hot-limits', dimensions: ['mechanism', 'troubleshooting'] },
-      { kind: 'question', id: 'kafka-consumers-008', objective: 'hot-diagnose', dimensions: ['troubleshooting', 'application'] },
-      { kind: 'incident', id: 'incident-kafka-hot-partition', objective: 'hot-diagnose', dimensions: ['recognition', 'troubleshooting'] },
-      { kind: 'question', id: 'kafka-operations-002', objective: 'hot-mitigate', dimensions: ['mechanism', 'application', 'communication'] },
-      { kind: 'question', id: 'distsys-scaling-006', objective: 'hot-mitigate', dimensions: ['application', 'transfer', 'communication'] },
+      {
+        kind: 'design',
+        id: 'design-rate-limiter',
+        objective: 'hot-skew',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-001',
+        objective: 'hot-skew',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-consumers-004',
+        objective: 'hot-limits',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-consumers-008',
+        objective: 'hot-diagnose',
+        dimensions: ['troubleshooting', 'application'],
+      },
+      {
+        kind: 'incident',
+        id: 'incident-kafka-hot-partition',
+        objective: 'hot-diagnose',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-operations-002',
+        objective: 'hot-mitigate',
+        dimensions: ['mechanism', 'application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-scaling-006',
+        objective: 'hot-mitigate',
+        dimensions: ['application', 'transfer', 'communication'],
+      },
     ],
     readings: [
       {
@@ -241,7 +277,8 @@ export default defineKnowledge([
         kind: 'official',
       },
       {
-        title: 'Apache Kafka documentation: design (producer partitioning by key; one consumer per partition in a group)',
+        title:
+          'Apache Kafka documentation: design (producer partitioning by key; one consumer per partition in a group)',
         url: 'https://kafka.apache.org/42/design/design/',
         kind: 'official',
       },
@@ -281,12 +318,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '700b790f5d523144',
+      fingerprint: 'b450e021724b2cda',
       limitations:
-        "Reviewed earlier (2026-12-08); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+        "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
     },
   },
   {
@@ -670,7 +707,13 @@ export default defineKnowledge([
   {
     id: 'circuit-breakers',
     title: 'Circuit breakers',
-    aliases: ['circuit breaker', 'fail fast', 'closed open half-open', 'Resilience4j circuit breaker', 'Hystrix-style breaker'],
+    aliases: [
+      'circuit breaker',
+      'fail fast',
+      'closed open half-open',
+      'Resilience4j circuit breaker',
+      'Hystrix-style breaker',
+    ],
     domain: 'distributed-systems',
     summary:
       'A circuit breaker watches the outcomes of calls to one dependency and, once failures or slow calls pass a threshold, rejects calls immediately instead of making them. It then lets a few trial calls through (half-open) to detect recovery, so a failing dependency stops consuming caller resources.',
@@ -713,16 +756,49 @@ export default defineKnowledge([
       { kind: 'incident', id: 'incident-retry-storm-cascade' },
     ],
     assessments: [
-      { kind: 'question', id: 'distsys-resilience-006', objective: 'cb-states', dimensions: ['mechanism', 'troubleshooting'] },
-      { kind: 'question', id: 'distsys-resilience-014', objective: 'cb-config', dimensions: ['application', 'troubleshooting'] },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-006',
+        objective: 'cb-states',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-014',
+        objective: 'cb-config',
+        dimensions: ['application', 'troubleshooting'],
+      },
       { kind: 'question', id: 'spring-web-003', objective: 'cb-composition', dimensions: ['recognition', 'mechanism'] },
-      { kind: 'question', id: 'patterns-creational-010', objective: 'cb-composition', dimensions: ['application', 'communication'] },
-      { kind: 'question', id: 'distsys-resilience-001', objective: 'cb-scope', dimensions: ['recognition', 'application'] },
-      { kind: 'question', id: 'rabbitmq-reliability-007', objective: 'cb-scope', dimensions: ['transfer', 'communication'] },
+      {
+        kind: 'question',
+        id: 'patterns-creational-010',
+        objective: 'cb-composition',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-001',
+        objective: 'cb-scope',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'rabbitmq-reliability-007',
+        objective: 'cb-scope',
+        dimensions: ['transfer', 'communication'],
+      },
     ],
     readings: [
-      { title: 'Martin Fowler: CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html', kind: 'article' },
-      { title: 'Resilience4j documentation: CircuitBreaker', url: 'https://resilience4j.readme.io/docs/circuitbreaker', kind: 'official' },
+      {
+        title: 'Martin Fowler: CircuitBreaker',
+        url: 'https://martinfowler.com/bliki/CircuitBreaker.html',
+        kind: 'article',
+      },
+      {
+        title: 'Resilience4j documentation: CircuitBreaker',
+        url: 'https://resilience4j.readme.io/docs/circuitbreaker',
+        kind: 'official',
+      },
     ],
     versions: [
       {
@@ -731,12 +807,29 @@ export default defineKnowledge([
         note: 'Defaults listed there: sliding window COUNT_BASED of 100 calls, failureRateThreshold 50, slowCallRateThreshold 100, slowCallDurationThreshold 60 s, minimumNumberOfCalls 100, waitDurationInOpenState 60 s, permittedNumberOfCallsInHalfOpenState 10. Other libraries differ.',
       },
     ],
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references', 'versions'], fingerprint: 'cd00376ad438629f', limitations: 'Second-model docs review; no human expert review. Remapping of distsys-resilience-014 to cb-config and spring-web-003 to cb-composition reviewed. Resilience4j defaults checked against its documentation page only; other libraries and versions not checked.' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['claims', 'references', 'versions'],
+      fingerprint: 'cd00376ad438629f',
+      limitations:
+        'Second-model docs review; no human expert review. Remapping of distsys-resilience-014 to cb-config and spring-web-003 to cb-composition reviewed. Resilience4j defaults checked against its documentation page only; other libraries and versions not checked.',
+    },
   },
   {
     id: 'cascading-failure',
     title: 'Cascading failures and overload',
-    aliases: ['cascading failure', 'retry storm', 'metastable failure', 'overload', 'load shedding', 'backpressure', 'bulkhead'],
+    aliases: [
+      'cascading failure',
+      'retry storm',
+      'metastable failure',
+      'overload',
+      'load shedding',
+      'backpressure',
+      'bulkhead',
+    ],
     domain: 'distributed-systems',
     summary:
       'A cascading failure is a failure that grows through positive feedback: one component slowing or failing raises the load or resource use of others until they fail too. Typical drivers are resource exhaustion, retry amplification, growing queues and recovery surges; bounded queues, shedding, backpressure and bulkheads break the loop.',
@@ -750,7 +843,7 @@ export default defineKnowledge([
       {
         id: 'cf-resources',
         level: 2,
-        text: 'Explain how a slow or failed dependency exhausts threads, connections or memory in its callers, and size the effect with Little\'s law (concurrency = arrival rate x time in system).',
+        text: "Explain how a slow or failed dependency exhausts threads, connections or memory in its callers, and size the effect with Little's law (concurrency = arrival rate x time in system).",
         relevance: 'essential',
       },
       {
@@ -779,16 +872,56 @@ export default defineKnowledge([
       { kind: 'incident', id: 'incident-retry-storm-cascade' },
     ],
     assessments: [
-      { kind: 'question', id: 'distsys-resilience-007', objective: 'cf-resources', dimensions: ['application', 'mechanism'] },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-007',
+        objective: 'cf-resources',
+        dimensions: ['application', 'mechanism'],
+      },
       { kind: 'question', id: 'sysdesign-estimation-006', objective: 'cf-resources', dimensions: ['application'] },
-      { kind: 'question', id: 'kafka-producers-007', objective: 'cf-resources', dimensions: ['recognition', 'troubleshooting'] },
-      { kind: 'incident', id: 'incident-hikari-pool-exhaustion', objective: 'cf-resources', dimensions: ['troubleshooting'] },
-      { kind: 'question', id: 'distsys-resilience-002', objective: 'cf-amplification', dimensions: ['application', 'mechanism'] },
-      { kind: 'question', id: 'distsys-resilience-003', objective: 'cf-amplification', dimensions: ['mechanism', 'troubleshooting'] },
+      {
+        kind: 'question',
+        id: 'kafka-producers-007',
+        objective: 'cf-resources',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
+      {
+        kind: 'incident',
+        id: 'incident-hikari-pool-exhaustion',
+        objective: 'cf-resources',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-002',
+        objective: 'cf-amplification',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-003',
+        objective: 'cf-amplification',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
       { kind: 'question', id: 'distsys-resilience-001', objective: 'cf-load-control', dimensions: ['recognition'] },
-      { kind: 'question', id: 'concurrency-executors-002', objective: 'cf-load-control', dimensions: ['application', 'communication'] },
-      { kind: 'question', id: 'distsys-resilience-008', objective: 'cf-load-control', dimensions: ['application', 'transfer', 'communication'] },
-      { kind: 'incident', id: 'incident-retry-storm-cascade', objective: 'cf-recovery', dimensions: ['recognition', 'troubleshooting'] },
+      {
+        kind: 'question',
+        id: 'concurrency-executors-002',
+        objective: 'cf-load-control',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-008',
+        objective: 'cf-load-control',
+        dimensions: ['application', 'transfer', 'communication'],
+      },
+      {
+        kind: 'incident',
+        id: 'incident-retry-storm-cascade',
+        objective: 'cf-recovery',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
     ],
     readings: [
       {
@@ -813,7 +946,16 @@ export default defineKnowledge([
         kind: 'paper',
       },
     ],
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references'], fingerprint: '487b82cf291236cc', limitations: 'Second-model docs review; no human expert review. The metastable-failure paper was only confirmed to exist, its body text was not read; item mappings judged from item text.' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      fingerprint: '487b82cf291236cc',
+      limitations:
+        'Second-model docs review; no human expert review. The metastable-failure paper was only confirmed to exist, its body text was not read; item mappings judged from item text.',
+    },
   },
   {
     id: 'message-queue',
@@ -1431,6 +1573,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-payment-processing',
+        objective: 'dg-exactly-once-effect',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'kafka-delivery-004',
         objective: 'dg-definitions',
@@ -1542,12 +1690,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '2bf93deef6559df0',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: "exactly-once is not achievable for delivery alone" is a simplified model, not Kafka text.',
-      fingerprint: 'e4c60a1b75b8cdeb',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
     },
   },
   {
@@ -1792,6 +1940,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-payment-processing',
+        objective: 'outbox-mechanism',
+        dimensions: ['application', 'communication'],
+      },
+      {
         kind: 'question',
         id: 'arch-tactical-005',
         objective: 'outbox-problem',
@@ -1849,18 +2003,27 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '552a4210534cf8d3',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: outbox cleanup.',
-      fingerprint: 'b13ad16e6bb6a006',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
     },
   },
   {
     id: 'schema-evolution',
     title: 'Schema evolution of events: compatibility, meaning and replay',
-    aliases: ['schema compatibility', 'backward compatibility', 'forward compatibility', 'schema registry', 'Avro schema resolution', 'event replay', 'change data capture', 'CDC'],
+    aliases: [
+      'schema compatibility',
+      'backward compatibility',
+      'forward compatibility',
+      'schema registry',
+      'Avro schema resolution',
+      'event replay',
+      'change data capture',
+      'CDC',
+    ],
     domain: 'distributed-systems',
     summary:
       'Events outlive the code that wrote them: a log is read by consumers deployed at other times and replayed years later. Schema evolution keeps old and new readers able to decode old and new events, and keeps the meaning of each field stable, which no schema check can verify.',
@@ -1895,16 +2058,47 @@ export default defineKnowledge([
     related: ['transactional-outbox', 'idempotency', 'append-only-log'],
     resources: [{ kind: 'primer', id: 'kafka/ecosystem-operations' }],
     assessments: [
-      { kind: 'question', id: 'kafka-operations-001', objective: 'se-compat-modes', dimensions: ['mechanism', 'application'] },
-      { kind: 'question', id: 'kafka-operations-009', objective: 'se-semantic', dimensions: ['troubleshooting', 'communication', 'application'] },
-      { kind: 'incident', id: 'incident-event-schema-semantic-break', objective: 'se-semantic', dimensions: ['recognition', 'troubleshooting'] },
+      {
+        kind: 'question',
+        id: 'kafka-operations-001',
+        objective: 'se-compat-modes',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-operations-009',
+        objective: 'se-semantic',
+        dimensions: ['troubleshooting', 'communication', 'application'],
+      },
+      {
+        kind: 'incident',
+        id: 'incident-event-schema-semantic-break',
+        objective: 'se-semantic',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
       { kind: 'question', id: 'kafka-operations-005', objective: 'se-cdc', dimensions: ['recognition'] },
     ],
     readings: [
-      { title: 'Apache Avro 1.12.0 Specification: Schema Resolution', url: 'https://avro.apache.org/docs/1.12.0/specification/#schema-resolution', kind: 'spec' },
-      { title: 'Confluent documentation: Schema Evolution and Compatibility for Schema Registry', url: 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html', kind: 'official' },
-      { title: 'Apache Kafka 4.2 documentation: Basic Kafka Operations (managing consumer groups)', url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/', kind: 'official' },
-      { title: 'Designing Data-Intensive Applications (Martin Kleppmann)', kind: 'book', locator: 'Chapter 4, Encoding and Evolution' },
+      {
+        title: 'Apache Avro 1.12.0 Specification: Schema Resolution',
+        url: 'https://avro.apache.org/docs/1.12.0/specification/#schema-resolution',
+        kind: 'spec',
+      },
+      {
+        title: 'Confluent documentation: Schema Evolution and Compatibility for Schema Registry',
+        url: 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html',
+        kind: 'official',
+      },
+      {
+        title: 'Apache Kafka 4.2 documentation: Basic Kafka Operations (managing consumer groups)',
+        url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/',
+        kind: 'official',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Martin Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 4, Encoding and Evolution',
+      },
     ],
     review: {
       status: 'reviewed',
@@ -2359,6 +2553,12 @@ export default defineKnowledge([
     resources: [],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-idempotency-service',
+        objective: 'rep-failover',
+        dimensions: ['transfer', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'infra-delivery-004',
         objective: 'rep-model',
@@ -2446,12 +2646,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'e3b855c0173ac130',
+      fingerprint: '8c0b0d9a65987d8a',
       limitations:
-        "Reviewed earlier (2026-12-11); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
     },
   },
   {
@@ -2613,7 +2813,7 @@ export default defineKnowledge([
       {
         id: 'co-fencing',
         level: 3,
-        text: 'Enforce a fencing token at the protected resource, explain why renewing a lease or checking ownership before a write cannot stop a paused owner\'s late write, and name the side effects that need idempotency keys.',
+        text: "Enforce a fencing token at the protected resource, explain why renewing a lease or checking ownership before a write cannot stop a paused owner's late write, and name the side effects that need idempotency keys.",
         relevance: 'advanced',
       },
     ],
@@ -2627,6 +2827,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-job-scheduler',
+        objective: 'co-fencing',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'distsys-consensus-004',
         objective: 'co-quorum',
@@ -2638,8 +2844,18 @@ export default defineKnowledge([
         objective: 'co-clocks',
         dimensions: ['troubleshooting'],
       },
-      { kind: 'exercise', id: 'exercise-py-vector-clocks', objective: 'co-vector-clocks', dimensions: ['application', 'mechanism'] },
-      { kind: 'question', id: 'distsys-consensus-009', objective: 'co-vector-clocks', dimensions: ['mechanism', 'communication'] },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-vector-clocks',
+        objective: 'co-vector-clocks',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-009',
+        objective: 'co-vector-clocks',
+        dimensions: ['mechanism', 'communication'],
+      },
       {
         kind: 'question',
         id: 'distsys-consensus-007',
@@ -2658,9 +2874,24 @@ export default defineKnowledge([
         objective: 'co-leader',
         dimensions: ['mechanism', 'application'],
       },
-      { kind: 'exercise', id: 'exercise-py-lease-fencing', objective: 'co-fencing', dimensions: ['application', 'mechanism'] },
-      { kind: 'question', id: 'distsys-consensus-010', objective: 'co-fencing', dimensions: ['transfer', 'troubleshooting', 'communication'] },
-      { kind: 'incident', id: 'incident-lease-expiry-stale-writer', objective: 'co-fencing', dimensions: ['recognition', 'troubleshooting'] },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-lease-fencing',
+        objective: 'co-fencing',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-010',
+        objective: 'co-fencing',
+        dimensions: ['transfer', 'troubleshooting', 'communication'],
+      },
+      {
+        kind: 'incident',
+        id: 'incident-lease-expiry-stale-writer',
+        objective: 'co-fencing',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
     ],
     readings: [
       {
@@ -2688,18 +2919,26 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '04d66c312f267dd4',
+      fingerprint: 'b8ad2410c7907269',
       limitations:
-        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
     },
   },
   {
     id: 'rate-limiting',
     title: 'Rate limiting',
-    aliases: ['token bucket', 'leaky bucket', 'fixed window', 'sliding window', 'sliding log', 'throttling', '429 Too Many Requests'],
+    aliases: [
+      'token bucket',
+      'leaky bucket',
+      'fixed window',
+      'sliding window',
+      'sliding log',
+      'throttling',
+      '429 Too Many Requests',
+    ],
     domain: 'distributed-systems',
     summary:
       'A rate limiter admits a set amount of work per client or scope over time and rejects or delays the rest. Fixed windows, sliding logs, sliding-window counters and token buckets differ in how they treat bursts and window edges. A limit shared by several instances needs atomic updates, expiry, an agreed clock and an explicit choice for when its store is down.',
@@ -2802,7 +3041,20 @@ export default defineKnowledge([
   {
     id: 'capacity-and-headroom',
     title: 'Capacity, headroom and cost per unit of work',
-    aliases: ['capacity planning', 'headroom', 'utilisation target', 'N+1', 'N+2', 'zone reserve', 'M/M/1', 'M/M/c', 'Kingman', 'cost per request', 'unit cost', 'rightsizing'],
+    aliases: [
+      'capacity planning',
+      'headroom',
+      'utilisation target',
+      'N+1',
+      'N+2',
+      'zone reserve',
+      'M/M/1',
+      'M/M/c',
+      'Kingman',
+      'cost per request',
+      'unit cost',
+      'rightsizing',
+    ],
     domain: 'distributed-systems',
     summary:
       'Capacity planning sizes a service for its forecast peak with headroom: for queueing delay, which grows steeply as utilisation nears 100%, and for losing an instance or a zone. Queueing models give the shape of that curve under stated assumptions, not exact latencies. The headroom has a price, visible as cost per request, tenant or GB.',
@@ -2821,7 +3073,7 @@ export default defineKnowledge([
       {
         id: 'ch-headroom',
         level: 2,
-        text: 'Size a fleet for a forecast peak with a utilisation target and N+1 or failure-domain headroom, working back from the degraded state, and size thread or connection limits with Little\'s law.',
+        text: "Size a fleet for a forecast peak with a utilisation target and N+1 or failure-domain headroom, working back from the degraded state, and size thread or connection limits with Little's law.",
         relevance: 'essential',
       },
       {
@@ -2835,13 +3087,28 @@ export default defineKnowledge([
     related: ['cascading-failure', 'rate-limiting'],
     resources: [{ kind: 'primer', id: 'system-design/requirements-estimation' }],
     assessments: [
-      { kind: 'question', id: 'sysdesign-scaling-007', objective: 'ch-queueing', dimensions: ['recognition', 'mechanism'] },
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-007',
+        objective: 'ch-queueing',
+        dimensions: ['recognition', 'mechanism'],
+      },
       { kind: 'question', id: 'sysdesign-estimation-006', objective: 'ch-headroom', dimensions: ['application'] },
       { kind: 'question', id: 'sysdesign-estimation-003', objective: 'ch-headroom', dimensions: ['application'] },
       { kind: 'question', id: 'sre-targets-005', objective: 'ch-headroom', dimensions: ['application', 'transfer'] },
       { kind: 'question', id: 'sysdesign-estimation-014', objective: 'ch-cost', dimensions: ['application'] },
-      { kind: 'question', id: 'sysdesign-estimation-015', objective: 'ch-cost', dimensions: ['application', 'transfer', 'communication'] },
-      { kind: 'question', id: 'sysdesign-estimation-016', objective: 'ch-queueing', dimensions: ['mechanism', 'application', 'communication'] },
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-015',
+        objective: 'ch-cost',
+        dimensions: ['application', 'transfer', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-016',
+        objective: 'ch-queueing',
+        dimensions: ['mechanism', 'application', 'communication'],
+      },
     ],
     readings: [
       {
@@ -2868,7 +3135,8 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little\'s law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.',
+      limitations:
+        "An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little's law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.",
       fingerprint: 'eff4219c75c9749c',
     },
   },

@@ -98,8 +98,8 @@
    }
   },
   "designs": {
-   "standard": 12,
-   "studio": 4
+   "standard": 8,
+   "studio": 8
   },
   "incidents": {
    "lab": 16
@@ -1887,12 +1887,13 @@
    "kind": "design",
    "title": "Shared idempotency for retried requests and redelivered messages",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "studio",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "idempotency"
+    "idempotency",
+    "replication"
    ]
   },
   {
@@ -1911,12 +1912,13 @@
    "kind": "design",
    "title": "Distributed job scheduler",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "studio",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "authentication-and-authorization"
+    "authentication-and-authorization",
+    "coordination-basics"
    ]
   },
   {
@@ -1960,22 +1962,26 @@
    "kind": "design",
    "title": "Payment processing for a marketplace",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "studio",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "delivery-guarantees",
+    "transactional-outbox"
+   ]
   },
   {
    "ref": "design:design-rate-limiter",
    "kind": "design",
    "title": "Distributed rate limiter",
    "difficulty": "intermediate",
-   "format": "standard",
+   "format": "studio",
    "grading": "blended",
-   "review": "verified/docs",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
+    "hot-partitions",
     "rate-limiting"
    ]
   },

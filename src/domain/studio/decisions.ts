@@ -4,7 +4,7 @@
  * initial and the revised decision both stay visible. Nothing here grades a record: quality is
  * judged against scenario considerations by the learner or an interviewer.
  */
-import type { RubricCriterion } from '@/domain/content/schema'
+import type { RubricCriterion, SystemDesignScenario } from '@/domain/content/schema'
 import type { DecisionRecord, DesignWorkspace, StudioWork } from '@/domain/types'
 
 export const DECISION_FIELDS = [
@@ -197,3 +197,29 @@ export const GENERAL_JUDGMENT: readonly RubricCriterion[] = [
     level: 'staff',
   },
 ]
+
+/**
+ * Self-assessment a learner made against the general criteria before the scenario gained its own
+ * (Part 7A enrichment). The ticks stay in the workspace under `judgment:<general id>` and
+ * `adr:<record id>:<criterion id>`, but an enriched scenario shows its own criteria instead, so this
+ * returns them for read-only display. Nothing is migrated or rewritten.
+ */
+export interface EarlierSelfAssessment {
+  judgment: RubricCriterion[]
+  records: { record: DecisionRecord; criteria: RubricCriterion[] }[]
+}
+
+export function earlierSelfAssessment(
+  scenario: SystemDesignScenario,
+  ticked: Record<string, boolean>,
+  records: readonly DecisionRecord[],
+): EarlierSelfAssessment | undefined {
+  if (!scenario.studio) return undefined
+  const own = new Set(scenario.studio.judgment.map((c) => c.id))
+  const judgment = GENERAL_JUDGMENT.filter((c) => !own.has(c.id) && ticked[`judgment:${c.id}`])
+  const withTicks = records.flatMap((record) => {
+    const criteria = DECISION_RUBRIC.filter((c) => ticked[`adr:${record.id}:${c.id}`])
+    return criteria.length ? [{ record, criteria }] : []
+  })
+  return judgment.length || withTicks.length ? { judgment, records: withTicks } : undefined
+}

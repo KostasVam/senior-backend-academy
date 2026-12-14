@@ -1,0 +1,2798 @@
+{
+  "design-bank-transfer": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "three-cases",
+        "hold",
+        "available",
+        "states",
+        "idempotent"
+      ],
+      "nonFunctional": [
+        "conservation",
+        "strong-debit",
+        "limbo-visible",
+        "decoupled-availability"
+      ],
+      "workload": [
+        "low-contention",
+        "cross-shard-common",
+        "pending-population"
+      ],
+      "capacity": [
+        "method",
+        "cross-shard-share",
+        "pending-count",
+        "avoid-premature-sharding"
+      ],
+      "api": [
+        "client-key",
+        "status-codes",
+        "end-to-end-id",
+        "available-exposed"
+      ],
+      "dataModel": [
+        "atomic-check",
+        "compare",
+        "lock-order",
+        "hold-model",
+        "state-machines",
+        "isolation-detail",
+        "bookings"
+      ],
+      "architecture": [
+        "local-tx",
+        "hold-plus-outbox",
+        "async-clearing",
+        "confirmation-path",
+        "followup"
+      ],
+      "technology": [
+        "acid-core",
+        "saga-why",
+        "two-pc-tradeoff",
+        "durable-queue"
+      ],
+      "scaling": [
+        "delay-sharding",
+        "shard-key",
+        "hot-accounts",
+        "pending-scale"
+      ],
+      "consistency": [
+        "hold-first",
+        "forward-only",
+        "idempotent-steps",
+        "timeout-not-rejection",
+        "return-is-new"
+      ],
+      "failure": [
+        "where-is-money",
+        "retry-capture",
+        "no-timer-release",
+        "sweeper",
+        "failover"
+      ],
+      "security": [
+        "ownership",
+        "limits",
+        "network-integrity",
+        "dual-control"
+      ],
+      "monitoring": [
+        "age-by-state",
+        "transit-zero",
+        "concurrency-signals",
+        "recon"
+      ],
+      "cost": [
+        "boundary-cost",
+        "build-order",
+        "distributed-db"
+      ]
+    },
+    "givens": [
+      "Transfers per day",
+      "Peak factor over the daily average",
+      "Shards, if sharded",
+      "Average time from external submission to confirmation"
+    ],
+    "capacitySteps": [
+      [
+        "peak-rate",
+        463
+      ],
+      [
+        "cross-shard-share",
+        93.75
+      ],
+      [
+        "cross-shard-rate",
+        347
+      ],
+      [
+        "pending-holds",
+        166667
+      ]
+    ],
+    "checks": [
+      "system-of-record",
+      "service-store",
+      "clearing-connected",
+      "no-client-store",
+      "durable-handoff",
+      "background-worker",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "duplicate-requests-and-confirmations": [
+        "client-key",
+        "inbox",
+        "guarded",
+        "conflict",
+        "return-booking"
+      ],
+      "partition-clearing-and-standby": [
+        "replication-choice",
+        "no-split-brain",
+        "holds-safe",
+        "same-identifier",
+        "no-timer-release",
+        "quorum"
+      ],
+      "primary-crash-on-salary-day": [
+        "groups",
+        "key-resolves",
+        "outbox-survives",
+        "async-loss",
+        "recovery-load"
+      ],
+      "clearing-slow": [
+        "initiation-isolated",
+        "bounded-submission",
+        "unknown-outcome",
+        "hold-lifetime",
+        "cutoff"
+      ]
+    },
+    "statements": [
+      "send-money",
+      "no-double-spend",
+      "no-debit-to-nobody",
+      "overdraft-race",
+      "clearing-async",
+      "volume-assumption",
+      "confirmation-time-assumption",
+      "sharding-case"
+    ],
+    "decisions": {
+      "overdraft-prevention": [
+        "atomic-check-reasoned",
+        "contention-behaviour",
+        "lock-ordering",
+        "isolation-behaviour"
+      ],
+      "transaction-boundary": [
+        "boundary-cost-weighed",
+        "capacity-grounded",
+        "visible-state-acceptable",
+        "protocol-limits"
+      ],
+      "saga-ordering": [
+        "order-justified",
+        "point-of-no-return",
+        "step-idempotency"
+      ],
+      "instruction-handoff": [
+        "atomic-with-hold",
+        "duplicates-handled",
+        "handoff-simplicity"
+      ]
+    },
+    "judgment": [
+      "justified-boundaries",
+      "money-state-explained",
+      "uncertainty-not-failure",
+      "invariants-enforced",
+      "proportionate-design",
+      "operability"
+    ]
+  },
+  "design-double-entry-ledger": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "balanced",
+        "immutable",
+        "idempotent",
+        "point-in-time",
+        "constraints",
+        "boundary"
+      ],
+      "nonFunctional": [
+        "invariants-listed",
+        "strong-writes",
+        "stale-reads-ok",
+        "retention-tamper",
+        "continuous-verification"
+      ],
+      "workload": [
+        "skew",
+        "read-kinds",
+        "append-only-growth"
+      ],
+      "capacity": [
+        "method",
+        "lock-ceiling",
+        "conclusion"
+      ],
+      "api": [
+        "lines-in-request",
+        "business-key",
+        "mismatch",
+        "rejections",
+        "position"
+      ],
+      "dataModel": [
+        "entries-lines",
+        "balance-decision",
+        "same-transaction",
+        "db-enforced",
+        "lock-order",
+        "as-of",
+        "two-times"
+      ],
+      "architecture": [
+        "single-tx",
+        "sync-standby",
+        "decision-reads",
+        "change-stream",
+        "integrity"
+      ],
+      "technology": [
+        "transactions",
+        "isolation",
+        "partitioning",
+        "alternatives"
+      ],
+      "scaling": [
+        "ceiling",
+        "unconstrained",
+        "constrained",
+        "invariants-kept",
+        "read-scaling",
+        "shard-cost"
+      ],
+      "consistency": [
+        "write-guarantee",
+        "unique-key-in-tx",
+        "permanent-key",
+        "replica-semantics",
+        "no-check-then-act"
+      ],
+      "failure": [
+        "retry-same-key",
+        "failover-no-loss",
+        "reversal-repair",
+        "bounded-waits",
+        "journal-is-truth"
+      ],
+      "security": [
+        "authz",
+        "manual",
+        "db-privileges",
+        "tamper-evident",
+        "erasure-tension"
+      ],
+      "monitoring": [
+        "financial-checks",
+        "lock-metrics",
+        "replica-lag",
+        "stream-completeness"
+      ],
+      "cost": [
+        "retention-cost",
+        "mvp",
+        "when-to-shard"
+      ]
+    },
+    "givens": [
+      "Journal entries per day",
+      "Peak factor over the daily average",
+      "Lines per entry",
+      "Row sizes",
+      "Time a posting holds a balance row lock"
+    ],
+    "capacitySteps": [
+      [
+        "peak-entries",
+        1157
+      ],
+      [
+        "storage-year",
+        3.3
+      ],
+      [
+        "hot-row-ceiling",
+        500
+      ],
+      [
+        "sub-accounts",
+        5
+      ]
+    ],
+    "checks": [
+      "system-of-record",
+      "writer-connected",
+      "store-redundant",
+      "no-client-store",
+      "read-scaling",
+      "change-stream",
+      "integrity-worker",
+      "observed"
+    ],
+    "injections": {
+      "duplicate-postings": [
+        "unique-in-tx",
+        "concurrent",
+        "never-expires",
+        "mismatch",
+        "business-derived",
+        "rejections-policy"
+      ],
+      "stale-replicas": [
+        "payout-risk",
+        "conditional-post",
+        "read-your-writes",
+        "report-cutoff",
+        "lag-routing"
+      ],
+      "promotion-spike": [
+        "chain",
+        "fee-no-lock",
+        "campaign-serialized",
+        "containment",
+        "costs"
+      ],
+      "amount-column-change": [
+        "expand-contract",
+        "mixed-versions",
+        "no-rewrite",
+        "verify-totals",
+        "currency-exponent",
+        "immutability-nuance",
+        "stream-compat"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-event-driven-ecommerce": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "flows",
+        "data-needs",
+        "extensibility",
+        "rebuild"
+      ],
+      "nonFunctional": [
+        "at-least-once",
+        "ordering-scope",
+        "isolation",
+        "compatibility"
+      ],
+      "workload": [
+        "consumer-bound",
+        "bursts",
+        "heterogeneous"
+      ],
+      "capacity": [
+        "partitions",
+        "replay-cost"
+      ],
+      "api": [
+        "sync-rule",
+        "envelope",
+        "style-choice",
+        "version"
+      ],
+      "dataModel": [
+        "topic-per-aggregate",
+        "outbox",
+        "inbox",
+        "compaction",
+        "minimal-copy"
+      ],
+      "architecture": [
+        "few-sync",
+        "groups",
+        "local-copy",
+        "dlq",
+        "stock-tradeoff"
+      ],
+      "technology": [
+        "broker-choice",
+        "compat-mode",
+        "ci-check",
+        "eos-scope",
+        "durability"
+      ],
+      "scaling": [
+        "partition-ceiling",
+        "repartition",
+        "consumer-speed",
+        "hot-key"
+      ],
+      "consistency": [
+        "dual-write",
+        "cross-order",
+        "retry-order",
+        "authority"
+      ],
+      "failure": [
+        "redelivery",
+        "poison",
+        "dlq-order",
+        "dlq-ops",
+        "rebuild"
+      ],
+      "security": [
+        "acl",
+        "minimise",
+        "erasure",
+        "tooling"
+      ],
+      "monitoring": [
+        "lag-time",
+        "dlq-alert",
+        "trace",
+        "divergence"
+      ],
+      "cost": [
+        "team-cost",
+        "less-events",
+        "platform-cost"
+      ]
+    },
+    "givens": [
+      "Peak event rate, all topics",
+      "Average event rate",
+      "Average event size",
+      "Retention and replication",
+      "Order events at peak / on average",
+      "Slowest consumer of order events",
+      "Partitions chosen for the order events topic",
+      "Replay throughput of a batching projector"
+    ],
+    "capacitySteps": [
+      [
+        "broker-storage",
+        3.27
+      ],
+      [
+        "min-partitions",
+        3
+      ],
+      [
+        "catch-up",
+        10
+      ],
+      [
+        "replay",
+        32.4
+      ]
+    ],
+    "checks": [
+      "broker-connected",
+      "client-path",
+      "no-direct-access",
+      "no-external-publish",
+      "own-data",
+      "edge-tier",
+      "broker-redundant",
+      "observed"
+    ],
+    "injections": {
+      "inventory-lag": [
+        "diagnosis",
+        "no-scale",
+        "fix-handler",
+        "authority",
+        "regression-guard"
+      ],
+      "email-twice": [
+        "outcome",
+        "not-transactional",
+        "idempotency-key",
+        "choose-mode",
+        "eos"
+      ],
+      "breaking-schema": [
+        "silent-worse",
+        "log-persists",
+        "expand-contract",
+        "enforcement",
+        "fail-loud"
+      ],
+      "zone-cut": [
+        "both-sides",
+        "no-loss",
+        "redelivery",
+        "db-split",
+        "readiness"
+      ]
+    },
+    "statements": [
+      "six-services",
+      "redesign-integration",
+      "integration-scope",
+      "peak-load",
+      "catalog-bursts",
+      "retention-slow-consumer"
+    ],
+    "decisions": {
+      "publication-mechanism": [
+        "pub-dual-write",
+        "pub-relay",
+        "pub-ordering"
+      ],
+      "checkout-coordination": [
+        "coord-tradeoff",
+        "coord-compensation",
+        "coord-fit"
+      ],
+      "partition-key-ordering": [
+        "key-aggregate",
+        "key-capacity",
+        "key-hot"
+      ],
+      "idempotency-strategy": [
+        "idem-mechanism",
+        "idem-window",
+        "idem-retry"
+      ]
+    },
+    "judgment": [
+      "j-coupling-justified",
+      "j-atomic-boundaries",
+      "j-consumer-correctness",
+      "j-user-visible",
+      "j-operability"
+    ]
+  },
+  "design-financial-reconciliation": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "match-types",
+        "breaks",
+        "reruns",
+        "four-eyes",
+        "scope"
+      ],
+      "nonFunctional": [
+        "completeness",
+        "determinism",
+        "priority",
+        "retention",
+        "money"
+      ],
+      "workload": [
+        "two-shapes",
+        "skew",
+        "human-cost"
+      ],
+      "capacity": [
+        "window",
+        "no-all-pairs",
+        "people"
+      ],
+      "api": [
+        "file-identity",
+        "run-inputs",
+        "optimistic",
+        "approval"
+      ],
+      "dataModel": [
+        "immutable",
+        "unique-match",
+        "line-identity",
+        "supersede",
+        "versioned-rules"
+      ],
+      "architecture": [
+        "raw-first",
+        "atomic-file",
+        "partitioned-work",
+        "completeness-gate",
+        "single-human-path"
+      ],
+      "technology": [
+        "constraints-store",
+        "worm",
+        "streaming-parse",
+        "rules-data",
+        "buy"
+      ],
+      "scaling": [
+        "blocking",
+        "funnel",
+        "hot-account",
+        "subset-sum"
+      ],
+      "consistency": [
+        "idempotent-rerun",
+        "void-rematch",
+        "manual-wins",
+        "pending-vs-break",
+        "scope-lock"
+      ],
+      "failure": [
+        "quarantine",
+        "absence",
+        "rule-rollback",
+        "late-not-wrong",
+        "archive-recovery"
+      ],
+      "security": [
+        "authenticity",
+        "sod",
+        "rules-control",
+        "tamper-evidence"
+      ],
+      "monitoring": [
+        "match-rate",
+        "value-age",
+        "self-check",
+        "arrivals",
+        "balance"
+      ],
+      "cost": [
+        "people-cost",
+        "tiering",
+        "simpler"
+      ]
+    },
+    "givens": [
+      "Records per day, each side (ledger and external)",
+      "Intraday feed peak-to-average ratio",
+      "Daily batch window after the last file arrives",
+      "Throughput of one matching worker",
+      "Simple comparisons a single core performs",
+      "Records left unmatched by automatic rules",
+      "Unmatched records that resolve automatically the next day (timing)"
+    ],
+    "capacitySteps": [
+      [
+        "intraday-peak",
+        2000
+      ],
+      [
+        "batch-throughput",
+        6000
+      ],
+      [
+        "all-pairs",
+        216
+      ],
+      [
+        "manual-breaks",
+        8640
+      ]
+    ],
+    "checks": [
+      "external-to-store",
+      "ops-path",
+      "no-direct-load",
+      "no-direct-ops",
+      "raw-archive",
+      "background-matching",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "file-resent": [
+        "two-levels",
+        "checksum-limit",
+        "supersede",
+        "manual-kept",
+        "both-kept"
+      ],
+      "stale-replica": [
+        "constraints-hold",
+        "sign-off",
+        "read-routing",
+        "lag-cause",
+        "as-of"
+      ],
+      "backlog-flood": [
+        "db-first",
+        "buffer",
+        "priority",
+        "no-false-breaks",
+        "communicate"
+      ],
+      "matched-not-acked": [
+        "walkthrough",
+        "constraints",
+        "determinism",
+        "reverse",
+        "scope-lock"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-fraud-detection": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "decision-contract",
+        "rules-and-model",
+        "sync-async-split",
+        "feedback",
+        "scope"
+      ],
+      "nonFunctional": [
+        "latency",
+        "degrade",
+        "freshness",
+        "both-errors",
+        "audit"
+      ],
+      "workload": [
+        "read-write",
+        "skew",
+        "labels"
+      ],
+      "capacity": [
+        "budget",
+        "sizing",
+        "conclusion"
+      ],
+      "api": [
+        "contract",
+        "idempotent",
+        "timeout-owner",
+        "versions"
+      ],
+      "dataModel": [
+        "windows",
+        "alternatives",
+        "decision-record",
+        "separate-stores",
+        "skew"
+      ],
+      "architecture": [
+        "short-path",
+        "feature-updates",
+        "async-consumers",
+        "feedback-loop",
+        "freshness-gap"
+      ],
+      "technology": [
+        "justify",
+        "replay",
+        "model-serving",
+        "eos-limits"
+      ],
+      "scaling": [
+        "bottleneck",
+        "hot-key",
+        "shed",
+        "partitions",
+        "budget-discipline"
+      ],
+      "consistency": [
+        "approximate",
+        "tiered-fail",
+        "business-owned",
+        "missing-not-zero",
+        "exact-elsewhere"
+      ],
+      "failure": [
+        "slow-model",
+        "silent-stale",
+        "rebuild",
+        "safe-release",
+        "caller-fallback"
+      ],
+      "security": [
+        "tokens",
+        "no-leak",
+        "change-control",
+        "pii",
+        "poisoning"
+      ],
+      "monitoring": [
+        "fallback-rate",
+        "freshness",
+        "proxies",
+        "delayed",
+        "per-rule"
+      ],
+      "cost": [
+        "simpler",
+        "human-cost",
+        "buy",
+        "incremental"
+      ]
+    },
+    "givens": [
+      "Transaction rate",
+      "Decision budget at the caller (p99)",
+      "Network and serialisation between caller and decision service",
+      "Feature fetch, one pipelined read",
+      "Rule evaluation",
+      "Reserve for pauses and jitter",
+      "Entities looked up per transaction",
+      "Entities with live feature state",
+      "Decision record size",
+      "Model-serving capacity per instance",
+      "Target utilisation of model serving at peak"
+    ],
+    "capacitySteps": [
+      [
+        "model-budget",
+        50
+      ],
+      [
+        "feature-reads",
+        20000
+      ],
+      [
+        "feature-memory",
+        48
+      ],
+      [
+        "decision-log",
+        259.2
+      ],
+      [
+        "model-instances",
+        21
+      ]
+    ],
+    "checks": [
+      "online-features",
+      "events-published",
+      "async-consumers",
+      "no-direct-store",
+      "decision-record",
+      "store-redundant",
+      "labels-in",
+      "observed"
+    ],
+    "injections": {
+      "model-slow": [
+        "deadline",
+        "tiered",
+        "rescore",
+        "canary",
+        "drop-late"
+      ],
+      "feature-store-down": [
+        "timeout",
+        "missing-not-zero",
+        "replay",
+        "warm-up"
+      ],
+      "stream-lag": [
+        "silent",
+        "freshness-metric",
+        "hot-partition",
+        "in-path-counters",
+        "skip-trade"
+      ],
+      "ten-x": [
+        "model-first",
+        "shed-by-tier",
+        "hot-merchant",
+        "pre-scale",
+        "attack-or-sale"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-idempotency-service": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "replay",
+        "concurrent",
+        "mismatch",
+        "retryable",
+        "consumers"
+      ],
+      "nonFunctional": [
+        "fail-closed",
+        "availability",
+        "durability",
+        "retention"
+      ],
+      "workload": [
+        "miss-path",
+        "timing",
+        "incident"
+      ],
+      "capacity": [
+        "volume",
+        "small-records",
+        "central-load"
+      ],
+      "api": [
+        "key-scope",
+        "fingerprint",
+        "statuses",
+        "stored-outcomes",
+        "tx-interface"
+      ],
+      "dataModel": [
+        "unique-claim",
+        "concurrent",
+        "states",
+        "inbox",
+        "expiry"
+      ],
+      "architecture": [
+        "placement",
+        "dependency",
+        "both-paths",
+        "cache-role"
+      ],
+      "technology": [
+        "properties",
+        "kv",
+        "redis-limits",
+        "fingerprint"
+      ],
+      "scaling": [
+        "cost",
+        "churn",
+        "same-shard"
+      ],
+      "consistency": [
+        "crash-points",
+        "atomic-claim",
+        "boundaries",
+        "downstream"
+      ],
+      "failure": [
+        "rollback",
+        "lost-response",
+        "resume",
+        "takeover"
+      ],
+      "security": [
+        "scope",
+        "auth-first",
+        "stored-data",
+        "fingerprint-scope"
+      ],
+      "monitoring": [
+        "rates",
+        "stuck",
+        "retention-health",
+        "independent"
+      ],
+      "cost": [
+        "compare",
+        "not-needed",
+        "storage"
+      ]
+    },
+    "givens": [
+      "Mutating requests, average",
+      "Mutating requests, peak",
+      "Share of requests that are retries",
+      "Record retention",
+      "Record without response body",
+      "Average stored response body",
+      "Central-service variant"
+    ],
+    "capacitySteps": [
+      [
+        "records",
+        172.8
+      ],
+      [
+        "full-bodies",
+        345.6
+      ],
+      [
+        "references",
+        34.6
+      ],
+      [
+        "central-calls",
+        10000
+      ],
+      [
+        "duplicates",
+        2.59
+      ]
+    ],
+    "checks": [
+      "durable-store",
+      "service-db",
+      "store-behind-service",
+      "no-direct-store",
+      "service-redundant",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "redis-outage": [
+        "library-safe",
+        "fail-closed",
+        "best-effort",
+        "lost-keys",
+        "move-authority"
+      ],
+      "two-regions": [
+        "cause",
+        "domain",
+        "options",
+        "choice",
+        "compensate"
+      ],
+      "ledger-duplicates": [
+        "inbox-tx",
+        "business-key",
+        "kafka-limits",
+        "retention",
+        "reconcile"
+      ],
+      "replica-lookup": [
+        "miss",
+        "rule",
+        "race",
+        "conflict-path",
+        "kv"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-interest-accrual-engine": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "formula-inputs",
+        "conventions",
+        "accrue-vs-capitalize",
+        "corrections",
+        "explain",
+        "same-calc"
+      ],
+      "nonFunctional": [
+        "determinism",
+        "reproducibility",
+        "rounding-policy",
+        "window-headroom",
+        "missed-equals-double",
+        "control-totals"
+      ],
+      "workload": [
+        "cliff",
+        "io-bound",
+        "ledger-stress",
+        "corrections-same-mechanism"
+      ],
+      "capacity": [
+        "throughput",
+        "headroom",
+        "storage",
+        "rounding-drift"
+      ],
+      "api": [
+        "known-at",
+        "explain-endpoint",
+        "run-identity",
+        "posting-key",
+        "decimal-strings"
+      ],
+      "dataModel": [
+        "bitemporal",
+        "record-inputs",
+        "pure-function",
+        "rounding-stated",
+        "operation-order",
+        "revisions",
+        "run-pinning",
+        "day-count-difference"
+      ],
+      "architecture": [
+        "partitioned",
+        "one-transaction",
+        "outbox-posting",
+        "pinned-inputs",
+        "shared-library",
+        "recon-gate"
+      ],
+      "technology": [
+        "decimal",
+        "checkpoint-with-results",
+        "immutable-inputs",
+        "old-versions-runnable",
+        "ambient-context"
+      ],
+      "scaling": [
+        "linear-until",
+        "ledger-hot",
+        "small-partitions",
+        "count-skipped",
+        "separate-pools"
+      ],
+      "consistency": [
+        "three-dedupes",
+        "determinism-needed",
+        "snapshot-run",
+        "batch-on-demand",
+        "fencing"
+      ],
+      "failure": [
+        "resume",
+        "zombie",
+        "ledger-down",
+        "bad-input-stops",
+        "totals-gate",
+        "fix-forward"
+      ],
+      "security": [
+        "rate-control",
+        "privileged-runs",
+        "code-governance",
+        "append-only",
+        "manifests"
+      ],
+      "monitoring": [
+        "projection",
+        "count-total",
+        "amount-total",
+        "sanity",
+        "adjustments"
+      ],
+      "cost": [
+        "elastic",
+        "storage-justified",
+        "small-scale",
+        "ledger-volume"
+      ]
+    },
+    "givens": [
+      "Accounts",
+      "Batch window after cut-off",
+      "Sustained throughput of one worker",
+      "Size of one accrual record",
+      "Sample account"
+    ],
+    "capacitySteps": [
+      [
+        "required-rate",
+        2222
+      ],
+      [
+        "workers",
+        12
+      ],
+      [
+        "storage-year",
+        1.1
+      ],
+      [
+        "daily-interest",
+        29.79
+      ],
+      [
+        "rounding-drift",
+        182.5
+      ]
+    ],
+    "checks": [
+      "result-store",
+      "batch-workers",
+      "workers-persist",
+      "ledger-connected",
+      "no-client-store",
+      "workers-parallel",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "calc-version-rollout": [
+        "pin-version",
+        "effective-dated-code",
+        "policy-change",
+        "replay-test",
+        "repair-by-revision",
+        "same-resolution"
+      ],
+      "posted-before-checkpoint": [
+        "depends-on",
+        "commit-then-post",
+        "fencing",
+        "key-mismatch",
+        "at-most-once-risk"
+      ],
+      "double-run-and-redelivery": [
+        "run-unique",
+        "record-key",
+        "per-entry-keys",
+        "idempotent-recalc",
+        "control-total"
+      ],
+      "portfolio-tenfold": [
+        "numbers",
+        "shared-limits",
+        "engine-writes",
+        "ledger-relief",
+        "policy-owners",
+        "keep-controls"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-job-scheduler": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "schedules",
+        "retries",
+        "policies",
+        "scope"
+      ],
+      "nonFunctional": [
+        "timeliness",
+        "guarantee",
+        "preference",
+        "isolation"
+      ],
+      "workload": [
+        "bursty",
+        "writes",
+        "cold"
+      ],
+      "capacity": [
+        "burst",
+        "concurrency",
+        "store-pressure"
+      ],
+      "api": [
+        "schedule",
+        "run-id",
+        "outcomes",
+        "long-running"
+      ],
+      "dataModel": [
+        "due-index",
+        "claim",
+        "run-key",
+        "next-only",
+        "lease-fields"
+      ],
+      "architecture": [
+        "separate",
+        "no-loss-handoff",
+        "lease",
+        "multi-scheduler"
+      ],
+      "technology": [
+        "store",
+        "queue",
+        "broker-delay",
+        "churn"
+      ],
+      "scaling": [
+        "bottleneck",
+        "burst",
+        "shard",
+        "tenant-limit"
+      ],
+      "consistency": [
+        "no-exactly-once",
+        "idempotent-handler",
+        "fencing",
+        "at-most-once",
+        "clock"
+      ],
+      "failure": [
+        "scheduler-crash",
+        "worker-crash",
+        "misfire",
+        "timeout-ambiguity"
+      ],
+      "security": [
+        "ssrf",
+        "auth-invocation",
+        "quotas",
+        "payload"
+      ],
+      "monitoring": [
+        "delay",
+        "overdue",
+        "canary",
+        "duplicates"
+      ],
+      "cost": [
+        "burst-cost",
+        "simpler",
+        "buy"
+      ]
+    },
+    "givens": [
+      "Runs per day",
+      "Jobs due at exactly 00:00 UTC",
+      "Average handler call",
+      "Concurrent calls per dispatch worker",
+      "Lease heartbeat interval",
+      "Run history"
+    ],
+    "capacitySteps": [
+      [
+        "average",
+        1157
+      ],
+      [
+        "burst",
+        6667
+      ],
+      [
+        "workers",
+        267
+      ],
+      [
+        "heartbeats",
+        1333
+      ],
+      [
+        "history",
+        900
+      ]
+    ],
+    "checks": [
+      "job-store",
+      "scheduler-store",
+      "api-in-front",
+      "no-direct-store",
+      "workers-redundant",
+      "store-redundant",
+      "handoff-buffer",
+      "observed"
+    ],
+    "injections": {
+      "store-failover": [
+        "late-not-dup",
+        "in-flight",
+        "backlog",
+        "lost-writes"
+      ],
+      "two-owners": [
+        "lease-limits",
+        "store-check",
+        "record-then-publish",
+        "layers",
+        "self-fence"
+      ],
+      "slow-handler": [
+        "coupling",
+        "bulkhead",
+        "breaker",
+        "policies",
+        "async"
+      ],
+      "ran-not-recorded": [
+        "impossible",
+        "handler-dedupe",
+        "stable-id",
+        "downstream-key",
+        "at-most-once"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-monolith-migration": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "continuity",
+        "outcome",
+        "reversible",
+        "resting-state",
+        "scope",
+        "parity"
+      ],
+      "nonFunctional": [
+        "single-writer",
+        "no-big-bang",
+        "rollback-time",
+        "audit",
+        "operability",
+        "calendar"
+      ],
+      "workload": [
+        "asymmetry",
+        "hidden-coupling",
+        "evidence",
+        "cross-tx"
+      ],
+      "capacity": [
+        "net-rate",
+        "freeze",
+        "conclusion",
+        "availability"
+      ],
+      "api": [
+        "routing",
+        "events",
+        "acl",
+        "thin-facade",
+        "consumer-driven"
+      ],
+      "dataModel": [
+        "ownership",
+        "stages",
+        "projection",
+        "no-cross-joins",
+        "contract-phase"
+      ],
+      "architecture": [
+        "facade",
+        "log-based",
+        "batch-works",
+        "two-directions",
+        "guarded-sync",
+        "stage"
+      ],
+      "technology": [
+        "cdc-why",
+        "alternatives",
+        "reuse",
+        "toggles",
+        "contracts",
+        "enforce"
+      ],
+      "scaling": [
+        "criteria",
+        "order",
+        "finish",
+        "wip",
+        "ownership"
+      ],
+      "consistency": [
+        "one-writer",
+        "cutover",
+        "saga",
+        "no-bidirectional",
+        "staleness",
+        "enforced-readonly"
+      ],
+      "failure": [
+        "staged-rollback",
+        "sync-failure",
+        "point-of-no-return",
+        "bulkhead",
+        "stall"
+      ],
+      "security": [
+        "identity",
+        "copies",
+        "privileges",
+        "audit",
+        "routing-control"
+      ],
+      "monitoring": [
+        "compare",
+        "lag",
+        "reconcile",
+        "business-metrics",
+        "outcome",
+        "debt"
+      ],
+      "cost": [
+        "hidden",
+        "not-extract",
+        "halfway",
+        "cheaper-fixes",
+        "stop"
+      ]
+    },
+    "givens": [
+      "Origination data to copy",
+      "Initial snapshot throughput (read, translate, write)",
+      "Peak change rate on origination tables",
+      "Rate at which the consumer applies changes",
+      "Connector outage to recover from",
+      "Replication lag when the cut-over freeze starts",
+      "Availability of the monolith request path on its own",
+      "Availability of the new service as seen from the monolith",
+      "Length of a month"
+    ],
+    "capacitySteps": [
+      [
+        "snapshot",
+        100
+      ],
+      [
+        "catch-up",
+        10
+      ],
+      [
+        "freeze-drain",
+        11.25
+      ],
+      [
+        "serial-availability",
+        86
+      ]
+    ],
+    "checks": [
+      "legacy-present",
+      "routing-control",
+      "no-client-db",
+      "log-based-sync",
+      "own-data",
+      "batch-visible",
+      "entry-redundant",
+      "observed"
+    ],
+    "injections": {
+      "captured-table-changed": [
+        "contract",
+        "stop-not-skip",
+        "replay",
+        "expand-contract",
+        "events-not-tables"
+      ],
+      "cdc-lag": [
+        "two-problems",
+        "version-check",
+        "heartbeat",
+        "fallback-read",
+        "reduce",
+        "ownership"
+      ],
+      "approval-delivered-twice": [
+        "at-least-once",
+        "unique-key",
+        "inbox",
+        "disbursement",
+        "reconcile",
+        "correcting-entries"
+      ],
+      "new-service-slow": [
+        "mechanism",
+        "protect",
+        "async-read",
+        "not-a-rollback",
+        "read-toggle"
+      ]
+    },
+    "statements": [
+      "incremental-live",
+      "plan-undo",
+      "delivery-pain",
+      "failed-rewrite",
+      "load-assumption",
+      "data-assumption",
+      "batch-assumption"
+    ],
+    "decisions": {
+      "strangler-vs-rewrite": [
+        "strangler-risk",
+        "strangler-history",
+        "strangler-resting"
+      ],
+      "modular-vs-extract": [
+        "modular-criteria",
+        "modular-pipeline",
+        "modular-stop"
+      ],
+      "shared-vs-own-data": [
+        "data-stages",
+        "data-staleness",
+        "data-batch"
+      ],
+      "dual-write-vs-cdc": [
+        "sync-atomicity",
+        "sync-idempotent",
+        "sync-contract"
+      ]
+    },
+    "judgment": [
+      "j-sequencing",
+      "j-outcome",
+      "j-hidden-coupling",
+      "j-failure-honesty",
+      "j-justified-end-state"
+    ]
+  },
+  "design-notification-platform": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "submit",
+        "rules",
+        "expiry",
+        "feedback"
+      ],
+      "nonFunctional": [
+        "classes",
+        "accept",
+        "semantics",
+        "isolation"
+      ],
+      "workload": [
+        "two-streams",
+        "provider-bound",
+        "fanout"
+      ],
+      "capacity": [
+        "rates",
+        "drain",
+        "lanes"
+      ],
+      "api": [
+        "async",
+        "idempotency",
+        "template",
+        "suppressed"
+      ],
+      "dataModel": [
+        "user-data",
+        "attempt",
+        "templates",
+        "key"
+      ],
+      "architecture": [
+        "stages",
+        "lanes",
+        "deferred",
+        "feedback"
+      ],
+      "technology": [
+        "broker",
+        "alt",
+        "stores",
+        "token-hygiene"
+      ],
+      "scaling": [
+        "partitions",
+        "provider-limit",
+        "campaign",
+        "downstream"
+      ],
+      "consistency": [
+        "at-least-once",
+        "send-once",
+        "pref-time",
+        "delivered"
+      ],
+      "failure": [
+        "provider",
+        "poison",
+        "backpressure",
+        "fail-direction"
+      ],
+      "security": [
+        "category",
+        "content",
+        "pumping",
+        "pii"
+      ],
+      "monitoring": [
+        "lane-sli",
+        "provider",
+        "end-to-end",
+        "funnel"
+      ],
+      "cost": [
+        "sms",
+        "second-provider",
+        "justify"
+      ]
+    },
+    "givens": [
+      "Notifications per day",
+      "Push campaign",
+      "Throughput of one push worker",
+      "SMS provider contract",
+      "SMS campaign",
+      "Idempotency key entry",
+      "Delivery log"
+    ],
+    "capacitySteps": [
+      [
+        "average",
+        2315
+      ],
+      [
+        "campaign-rate",
+        11111
+      ],
+      [
+        "push-workers",
+        23
+      ],
+      [
+        "sms-drain",
+        41.7
+      ],
+      [
+        "dedupe",
+        20
+      ],
+      [
+        "log",
+        7.2
+      ]
+    ],
+    "checks": [
+      "buffer",
+      "consumers",
+      "providers",
+      "state-store",
+      "no-direct-store",
+      "two-providers",
+      "workers-redundant",
+      "observed"
+    ],
+    "injections": {
+      "bulk-push-lag": [
+        "rebalance",
+        "partitions",
+        "decouple",
+        "lane",
+        "lag-time"
+      ],
+      "sms-provider-degraded": [
+        "shared-workers",
+        "breaker",
+        "prioritise",
+        "unknown",
+        "resume"
+      ],
+      "everyone-sends": [
+        "constraint",
+        "admission",
+        "critical",
+        "pacing",
+        "expire"
+      ],
+      "sent-not-committed": [
+        "semantics",
+        "attempt-state",
+        "gap",
+        "by-category",
+        "provider-key"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-order-management": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "lifecycle",
+        "partial",
+        "actors",
+        "scope"
+      ],
+      "nonFunctional": [
+        "invariants",
+        "durability",
+        "degraded",
+        "freshness"
+      ],
+      "workload": [
+        "coordination",
+        "long-lived",
+        "unordered"
+      ],
+      "capacity": [
+        "method",
+        "conclusion"
+      ],
+      "api": [
+        "idempotency-key",
+        "async-ack",
+        "cancel-request",
+        "message-ids"
+      ],
+      "dataModel": [
+        "states",
+        "single-writer",
+        "line-level",
+        "optimistic",
+        "history"
+      ],
+      "architecture": [
+        "coordination-choice",
+        "outbox",
+        "compensation",
+        "read-model",
+        "step-order"
+      ],
+      "technology": [
+        "db-justified",
+        "broker-tradeoff",
+        "relay",
+        "eos-limits"
+      ],
+      "scaling": [
+        "bottleneck",
+        "partition-key",
+        "data-growth",
+        "shard-cost"
+      ],
+      "consistency": [
+        "no-isolation",
+        "cancel-race",
+        "pivot",
+        "late-reply"
+      ],
+      "failure": [
+        "unknown-outcome",
+        "resume",
+        "deadlines",
+        "stuck",
+        "compensation-retry"
+      ],
+      "security": [
+        "ownership-check",
+        "pci",
+        "webhooks",
+        "privileged"
+      ],
+      "monitoring": [
+        "age-in-state",
+        "pipeline-lag",
+        "reconciliation",
+        "tracing"
+      ],
+      "cost": [
+        "simpler",
+        "ops-cost",
+        "engine-tradeoff"
+      ]
+    },
+    "givens": [
+      "Orders on an average day",
+      "Peak-to-average ratio during a sale",
+      "Events published per order within its first minute",
+      "Events published per order over its whole life",
+      "Average event size",
+      "Kafka retention and replication",
+      "Stored size per order (header, lines, transition history)"
+    ],
+    "capacitySteps": [
+      [
+        "peak-orders",
+        200
+      ],
+      [
+        "peak-events",
+        1000
+      ],
+      [
+        "kafka-storage",
+        435
+      ],
+      [
+        "order-storage",
+        3.8
+      ]
+    ],
+    "checks": [
+      "order-store",
+      "client-path",
+      "no-direct-store",
+      "no-external-to-db",
+      "edge-tier",
+      "async-backbone",
+      "provider-behind-service",
+      "store-redundant"
+    ],
+    "injections": {
+      "slow-payment": [
+        "stock-held",
+        "isolation",
+        "unknown",
+        "late-success",
+        "poll-interval"
+      ],
+      "reserve-twice": [
+        "at-least-once",
+        "dedupe-in-tx",
+        "reply-outbox",
+        "commit-first"
+      ],
+      "history-lag": [
+        "read-your-writes",
+        "isolation",
+        "root-cause",
+        "lag-time"
+      ],
+      "new-status": [
+        "forward",
+        "expand-contract",
+        "tolerant-reader",
+        "in-flight",
+        "flag"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-payment-processing": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "operations",
+        "idempotent",
+        "async-outcomes",
+        "reconcile",
+        "scope"
+      ],
+      "nonFunctional": [
+        "no-double",
+        "durability",
+        "split-paths",
+        "money-type",
+        "prefer-unknown"
+      ],
+      "workload": [
+        "not-throughput",
+        "in-flight",
+        "webhook-bursts"
+      ],
+      "capacity": [
+        "method",
+        "littles-law",
+        "conclusion"
+      ],
+      "api": [
+        "key-header",
+        "key-semantics",
+        "processing",
+        "webhook-endpoint",
+        "decline"
+      ],
+      "dataModel": [
+        "state-machine",
+        "intent-first",
+        "unknown-state",
+        "constraints",
+        "history",
+        "operation-level"
+      ],
+      "architecture": [
+        "token-flow",
+        "persist-around-call",
+        "outbox",
+        "inbox",
+        "recovery"
+      ],
+      "technology": [
+        "relational",
+        "ordering-key",
+        "relay-choice",
+        "bulkheads"
+      ],
+      "scaling": [
+        "provider-limits",
+        "partitioning",
+        "shard-boundary",
+        "queue-deferrable"
+      ],
+      "consistency": [
+        "no-distributed-tx",
+        "stable-key",
+        "query-then-reconcile",
+        "webhook-order",
+        "effect-not-delivery"
+      ],
+      "failure": [
+        "crash-windows",
+        "slow-provider",
+        "outbox-buffer",
+        "no-failover-of-operation"
+      ],
+      "security": [
+        "pci-scope",
+        "webhook-auth",
+        "refund-controls",
+        "key-scope",
+        "verify-by-fetch"
+      ],
+      "monitoring": [
+        "stuck",
+        "provider-health",
+        "approval-rate",
+        "lags",
+        "recon-breaks"
+      ],
+      "cost": [
+        "simpler",
+        "second-provider",
+        "error-cost"
+      ]
+    },
+    "givens": [
+      "Payments per day",
+      "Peak factor over the daily average",
+      "Average provider response time",
+      "Timeout on a provider call",
+      "Stored per payment",
+      "Mutating API calls per payment"
+    ],
+    "capacitySteps": [
+      [
+        "peak-rate",
+        116
+      ],
+      [
+        "in-flight-normal",
+        93
+      ],
+      [
+        "in-flight-degraded",
+        1160
+      ],
+      [
+        "storage-year",
+        2.92
+      ],
+      [
+        "idempotency-store",
+        1.8
+      ]
+    ],
+    "checks": [
+      "system-of-record",
+      "service-owns-store",
+      "provider-integrated",
+      "no-client-store",
+      "background-repair",
+      "events-via-relay",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "duplicate-webhooks-and-events": [
+        "inbox-unique",
+        "conditional",
+        "consumer-dedupe",
+        "out-of-order",
+        "ack-duplicates"
+      ],
+      "provider-slow": [
+        "bulkhead",
+        "no-tx-across-call",
+        "unknown-not-failed",
+        "query-first",
+        "void-orphans",
+        "route-new-only"
+      ],
+      "primary-lost": [
+        "no-call-without-intent",
+        "retry-same-key",
+        "pending-resolved",
+        "sync-replication",
+        "fencing"
+      ],
+      "captured-not-recorded": [
+        "state-described",
+        "attach-to-operation",
+        "stable-provider-key",
+        "sweeper",
+        "general-pattern"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-rate-limiter": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "keys",
+        "response",
+        "dynamic",
+        "scope"
+      ],
+      "nonFunctional": [
+        "latency",
+        "accuracy",
+        "availability"
+      ],
+      "workload": [
+        "write-heavy",
+        "skew"
+      ],
+      "capacity": [
+        "method",
+        "conclusion"
+      ],
+      "api": [
+        "status",
+        "single-call",
+        "headers"
+      ],
+      "dataModel": [
+        "algorithm",
+        "alternatives",
+        "atomic",
+        "ttl"
+      ],
+      "architecture": [
+        "edge",
+        "shared-state",
+        "rules-path"
+      ],
+      "technology": [
+        "justify",
+        "script",
+        "cluster-keys"
+      ],
+      "scaling": [
+        "bottleneck",
+        "sharding",
+        "hot-key"
+      ],
+      "consistency": [
+        "approximate",
+        "fail-mode",
+        "degraded"
+      ],
+      "failure": [
+        "slow-store",
+        "failover",
+        "clock"
+      ],
+      "security": [
+        "identity",
+        "cardinality",
+        "admin"
+      ],
+      "monitoring": [
+        "rejections",
+        "fail-open-alert",
+        "store-health"
+      ],
+      "cost": [
+        "simpler",
+        "ops"
+      ]
+    },
+    "givens": [
+      "Peak request rate",
+      "Rules evaluated per request",
+      "Live bucket entries at any time",
+      "Memory per bucket entry",
+      "Network payload per bucket operation"
+    ],
+    "capacitySteps": [
+      [
+        "ops",
+        40000
+      ],
+      [
+        "memory",
+        120
+      ],
+      [
+        "bandwidth",
+        96
+      ]
+    ],
+    "checks": [
+      "shared-store",
+      "enforcement-connected",
+      "edge-enforcement",
+      "no-direct-store",
+      "gateway-redundant",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "redis-down": [
+        "timeout",
+        "per-rule",
+        "local",
+        "alert"
+      ],
+      "ten-x": [
+        "store-first",
+        "hot-key",
+        "leasing"
+      ],
+      "partition": [
+        "both-sides",
+        "over-limit",
+        "split-brain"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-ticket-booking": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "hold",
+        "waiting-room",
+        "limits",
+        "scope"
+      ],
+      "nonFunctional": [
+        "invariant",
+        "advisory",
+        "fairness",
+        "protect-core"
+      ],
+      "workload": [
+        "spike-shape",
+        "contention",
+        "most-fail"
+      ],
+      "capacity": [
+        "two-loads",
+        "admission-bound",
+        "tightest"
+      ],
+      "api": [
+        "tokens",
+        "all-or-nothing",
+        "idempotent",
+        "server-expiry",
+        "async-payment"
+      ],
+      "dataModel": [
+        "arbiter",
+        "atomic-multi",
+        "lazy-expiry",
+        "pay-race",
+        "db-clock"
+      ],
+      "architecture": [
+        "boundary",
+        "truth",
+        "edge",
+        "off-path",
+        "feedback"
+      ],
+      "technology": [
+        "store",
+        "lock-limits",
+        "cache-role",
+        "build-buy"
+      ],
+      "scaling": [
+        "what-scales",
+        "pre-scale",
+        "read-cache",
+        "contention",
+        "shard-event"
+      ],
+      "consistency": [
+        "cp",
+        "sync-repl",
+        "stale-ok",
+        "intent"
+      ],
+      "failure": [
+        "pay-crash",
+        "sweeper",
+        "tokens-offline",
+        "extend-holds",
+        "retries"
+      ],
+      "security": [
+        "bypass",
+        "hoarding",
+        "bots",
+        "fair-draw"
+      ],
+      "monitoring": [
+        "admission-inputs",
+        "invariant",
+        "funnel",
+        "replication"
+      ],
+      "cost": [
+        "bounded-core",
+        "simpler",
+        "rehearsal",
+        "sync-cost"
+      ]
+    },
+    "givens": [
+      "People in the waiting room at the start",
+      "Seats on sale",
+      "Waiting-room status poll interval",
+      "Admission rate",
+      "Requests per admitted user to the booking core",
+      "Admitted users who complete a purchase",
+      "Seats per purchase"
+    ],
+    "capacitySteps": [
+      [
+        "poll-load",
+        60000
+      ],
+      [
+        "core-load",
+        3000
+      ],
+      [
+        "sell-out",
+        250
+      ],
+      [
+        "admitted-share",
+        8.3
+      ]
+    ],
+    "checks": [
+      "durable-truth",
+      "edge-boundary",
+      "no-direct-store",
+      "provider-behind-service",
+      "store-redundant",
+      "edge-cache",
+      "post-sale-async",
+      "observed"
+    ],
+    "injections": {
+      "ten-x-crowd": [
+        "core-unchanged",
+        "cheap-queue",
+        "bots",
+        "drain",
+        "hold-rate"
+      ],
+      "redis-lost": [
+        "lost-holds",
+        "db-backstop",
+        "fail-closed",
+        "queue-recovery",
+        "loser-path"
+      ],
+      "db-failover": [
+        "sync",
+        "fencing",
+        "pause",
+        "in-flight",
+        "extend"
+      ],
+      "slow-provider": [
+        "bulkhead",
+        "unknown",
+        "bounded-extension",
+        "backpressure",
+        "void"
+      ]
+    },
+    "statements": [
+      "no-double-sale",
+      "timed-hold",
+      "usable-on-sale",
+      "crowd-size",
+      "buyer-behaviour",
+      "poll-interval",
+      "admission-rate"
+    ],
+    "decisions": {
+      "hold-enforcement": [
+        "names-arbiter",
+        "hold-promise",
+        "alternatives-compared"
+      ],
+      "admission-control": [
+        "rate-source",
+        "fairness-rule",
+        "fit-to-demand"
+      ],
+      "hold-expiry": [
+        "expiry-independent",
+        "race-resolved",
+        "single-clock"
+      ],
+      "locking-and-allocation": [
+        "all-or-nothing-check",
+        "contention-plan",
+        "isolation-reasoned"
+      ]
+    },
+    "judgment": [
+      "j-one-arbiter",
+      "j-crowd-vs-core",
+      "j-failure-honest",
+      "j-unknown-outcomes",
+      "j-measure-invariants",
+      "j-fairness"
+    ]
+  },
+  "design-url-shortener": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "core",
+        "mutability",
+        "stats",
+        "scope"
+      ],
+      "nonFunctional": [
+        "split",
+        "durability",
+        "freshness",
+        "enumeration"
+      ],
+      "workload": [
+        "ratio",
+        "skew",
+        "click-stream"
+      ],
+      "capacity": [
+        "method",
+        "code-length",
+        "conclusion"
+      ],
+      "api": [
+        "create",
+        "status-code",
+        "cache-headers",
+        "idempotent-create"
+      ],
+      "dataModel": [
+        "uniqueness",
+        "alternatives",
+        "predictability",
+        "alias",
+        "clicks-separate"
+      ],
+      "architecture": [
+        "two-paths",
+        "cache-aside",
+        "async-clicks",
+        "new-link-read"
+      ],
+      "technology": [
+        "store-fit",
+        "store-alt",
+        "log",
+        "partitioning"
+      ],
+      "scaling": [
+        "stateless",
+        "hot-key",
+        "shard",
+        "cdn-tradeoff"
+      ],
+      "consistency": [
+        "unique-in-store",
+        "read-your-writes",
+        "stale-bound",
+        "approx-counts"
+      ],
+      "failure": [
+        "cache-down",
+        "clicks-nonblocking",
+        "stampede",
+        "primary"
+      ],
+      "security": [
+        "malicious",
+        "enumeration",
+        "validation",
+        "privacy"
+      ],
+      "monitoring": [
+        "redirect-slo",
+        "lag",
+        "completeness",
+        "probe"
+      ],
+      "cost": [
+        "driver",
+        "simpler",
+        "elaborate"
+      ]
+    },
+    "givens": [
+      "New links",
+      "Redirects",
+      "Peak redirect rate",
+      "Retention of links",
+      "Stored size of one link",
+      "Code alphabet",
+      "Distinct links clicked per day",
+      "Cache entry size"
+    ],
+    "capacitySteps": [
+      [
+        "creates",
+        35
+      ],
+      [
+        "redirects",
+        13900
+      ],
+      [
+        "storage",
+        2.74
+      ],
+      [
+        "code-length",
+        7
+      ],
+      [
+        "cache",
+        6
+      ]
+    ],
+    "checks": [
+      "link-store",
+      "service-store",
+      "store-behind-service",
+      "no-direct-store",
+      "read-cache",
+      "click-pipeline",
+      "store-redundant",
+      "observed"
+    ],
+    "injections": {
+      "viral-links": [
+        "not-db",
+        "hot-keys",
+        "pipeline",
+        "edge"
+      ],
+      "cache-outage": [
+        "timeout",
+        "fallback-sized",
+        "cold-return",
+        "shed"
+      ],
+      "primary-failover": [
+        "split",
+        "lost-links",
+        "allocator",
+        "retry"
+      ],
+      "new-link-404": [
+        "cause",
+        "negative-cache",
+        "fix",
+        "protect-primary"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  },
+  "design-vessel-tracking": {
+    "rev": 1,
+    "sectionRubric": {
+      "problem": [],
+      "functional": [
+        "ingest-quality",
+        "queries",
+        "alerts",
+        "live",
+        "validation",
+        "scope"
+      ],
+      "nonFunctional": [
+        "freshness",
+        "late",
+        "durable-raw",
+        "per-vessel-order",
+        "degrade"
+      ],
+      "workload": [
+        "two-patterns",
+        "geo-skew",
+        "fan-out",
+        "bursts"
+      ],
+      "capacity": [
+        "method",
+        "history",
+        "fanout",
+        "small-latest"
+      ],
+      "api": [
+        "both-times",
+        "viewport-query",
+        "subscribe",
+        "snapshot-delta",
+        "caps"
+      ],
+      "dataModel": [
+        "dedupe-key",
+        "conditional",
+        "spatial-index",
+        "history-key",
+        "ageing",
+        "transitions",
+        "raw"
+      ],
+      "architecture": [
+        "partition-key",
+        "event-time-decision",
+        "buffer",
+        "separate-paths",
+        "tile-fanout",
+        "local-filter"
+      ],
+      "technology": [
+        "justify",
+        "history-store",
+        "atomic-compare",
+        "push-choice",
+        "compaction",
+        "limits"
+      ],
+      "scaling": [
+        "partitions",
+        "fanout-control",
+        "dedupe-early",
+        "zoom",
+        "hot-cells",
+        "limit"
+      ],
+      "consistency": [
+        "event-time",
+        "idempotent",
+        "late-policy",
+        "eventual",
+        "geofence-order",
+        "clock"
+      ],
+      "failure": [
+        "idempotent-recovery",
+        "isolation",
+        "rebuild",
+        "silent-source",
+        "slow-client",
+        "bad-data"
+      ],
+      "security": [
+        "untrusted-input",
+        "scraping",
+        "feed-auth",
+        "tenant",
+        "webhook"
+      ],
+      "monitoring": [
+        "freshness",
+        "silence",
+        "quality",
+        "coverage",
+        "delivery",
+        "synthetic"
+      ],
+      "cost": [
+        "drivers",
+        "simpler",
+        "retention",
+        "buy"
+      ]
+    },
+    "givens": [
+      "Active vessels",
+      "Average interval between unique position reports per vessel",
+      "Receptions per transmission (duplicate factor)",
+      "Stored size of one history point, before compression",
+      "Downsampled resolution for old history",
+      "Latest-position record including its index entry",
+      "Concurrent map clients",
+      "Size of one update on the wire"
+    ],
+    "capacitySteps": [
+      [
+        "raw-rate",
+        20000
+      ],
+      [
+        "unique-per-day",
+        864
+      ],
+      [
+        "history-per-day",
+        86.4
+      ],
+      [
+        "downsampled-per-year",
+        3.15
+      ],
+      [
+        "latest-memory",
+        150
+      ],
+      [
+        "fan-out",
+        300000
+      ]
+    ],
+    "checks": [
+      "durable-log",
+      "stream-consumers",
+      "clients-reach-positions",
+      "no-direct-store",
+      "storage-tiers",
+      "raw-archive",
+      "edge-tier",
+      "observed"
+    ],
+    "injections": {
+      "processor-lag": [
+        "symptom",
+        "rebalance-loop",
+        "skip-latest",
+        "geofence-cost",
+        "separate"
+      ],
+      "new-satellite-feed": [
+        "where",
+        "idempotent-sinks",
+        "short-window",
+        "lanes",
+        "late-history"
+      ],
+      "receiver-replay": [
+        "arrival-order",
+        "conditional",
+        "history-kept",
+        "late-alerts",
+        "backfill-lane",
+        "watermarks"
+      ],
+      "latest-store-lost": [
+        "blast-radius",
+        "no-silent-loss",
+        "rebuild",
+        "tail",
+        "honest-errors",
+        "in-process"
+      ]
+    },
+    "statements": [],
+    "decisions": {},
+    "judgment": []
+  }
+}
