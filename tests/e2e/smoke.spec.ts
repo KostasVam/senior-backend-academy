@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 async function open(page: Page, hash: string) {
@@ -202,8 +202,15 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
 test('System Design Studio: enriched pilots state the scenario, and their failure scenarios give structured context', async ({
   page,
 }) => {
+  // Every design file with a Studio layer is listed with the badge; counted from the sources so that
+  // enriching another design does not need this number edited.
+  const dir = fileURLToPath(new URL('../../src/content/designs/', import.meta.url))
+  const files = await readdir(dir)
+  const sources = await Promise.all(files.map((f) => readFile(dir + f, 'utf8')))
+  const enriched = sources.filter((s) => /^ {2}studio: \{/m.test(s)).length
+  expect(enriched).toBeGreaterThanOrEqual(4)
   await open(page, '/lab')
-  await expect(page.getByText('Enriched Studio scenario', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('Enriched Studio scenario', { exact: true })).toHaveCount(enriched)
 
   await open(page, '/lab/design-ticket-booking?stage=non-functional')
   await expect(page.getByText('Enriched Studio scenario', { exact: true })).toBeVisible()
