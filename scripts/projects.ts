@@ -334,6 +334,7 @@ function check(
   reference: ArtifactFile[],
   incorrect: Map<string, ArtifactFile[]>,
   rec: VerificationRecord | undefined,
+  recordChecked = true,
 ): string[] {
   const problems: string[] = []
   const named = [...new Set(spec.acceptance.flatMap((a) => a.tests))]
@@ -352,6 +353,7 @@ function check(
     if (!files.some((f) => f.path === 'MISTAKE.md'))
       problems.push(`incorrect/${id} has no MISTAKE.md describing the mistake`)
 
+  if (!recordChecked) return problems
   if (!rec) return [...problems, 'no verification record: run `npm run content:projects -- --run`']
   const stale = (what: string) =>
     problems.push(`${what} changed after the last verification run: run \`npm run content:projects -- --run\` again`)
@@ -496,7 +498,10 @@ for (const spec of specs) {
       `${spec.id} ${kind} ${spec[kind].version}: ${a.sourceFiles.length} files, ${(a.archive.length / 1024).toFixed(1)} KiB, verification ${a.manifest.verification.status}`,
     )
   }
-  problems.push(...check(spec, starter.files, reference.files, incorrect, readVerification(root, spec.id)))
+  // The projects job (--skip-infrastructure) leaves an infrastructure lab's record to the infra jobs and the
+  // check job; it still checks the lab's files and archives.
+  const recordChecked = !(skipInfrastructure && infrastructure)
+  problems.push(...check(spec, starter.files, reference.files, incorrect, readVerification(root, spec.id), recordChecked))
   for (const p of problems) console.error(`  ✗ ${spec.id}: ${p}`)
   failures += problems.length
 }

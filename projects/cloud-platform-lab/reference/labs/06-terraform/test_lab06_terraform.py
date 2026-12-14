@@ -197,9 +197,13 @@ def test_the_state_lock_stops_a_second_writer(workdirs):
     ready = threading.Event()
 
     def read() -> None:
-        for line in first.stdout:
-            seen.append(line)
-            if 'Enter a value' in line:
+        # The prompt 'Enter a value: ' ends without a newline, so read characters, not lines.
+        while True:
+            ch = first.stdout.read(1)
+            if not ch:
+                break
+            seen.append(ch)
+            if ch == ':' and ''.join(seen[-14:]).endswith('Enter a value:'):
                 ready.set()
         ready.set()
 

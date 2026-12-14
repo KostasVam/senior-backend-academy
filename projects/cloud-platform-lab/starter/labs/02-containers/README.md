@@ -40,7 +40,7 @@ The first build downloads the Maven dependencies, which takes a few minutes.
 
    Use exec-form `ENTRYPOINT` so that Java is PID 1. Pin the base images by digest.
 
-3. **Write `app/.dockerignore`** so that only what the build needs is sent: no `target/`, `.git`, editor folders or `.env` files.
+3. **Write `app/.dockerignore`** so that only what the build needs is sent: no `target/`, `.git`, editor folders or `.env` files. BuildKit already skips context files that no instruction uses, so with a Dockerfile that copies only `pom.xml` and `src/` the file changes little; it is the guard for the day someone writes `COPY . .`. The check adds a 5 MB file under `target/` and a `.env`, and expects neither to reach the build.
 
 4. **Rewrite `compose.yaml`:**
    - a named volume for PostgreSQL's data directory;

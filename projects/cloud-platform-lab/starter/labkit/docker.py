@@ -194,7 +194,9 @@ class Compose:
 
 def _inside_lab(directory: str) -> bool:
     """Whether a Compose working directory lies inside this lab (case-insensitive where the platform is)."""
-    if not directory:
+    # Only an absolute path of this platform counts: os.path.abspath would place a relative path, or another
+    # platform's path such as D:\\work on Linux, inside the current directory.
+    if not directory or not os.path.isabs(directory):
         return False
     root = os.path.normcase(os.path.abspath(sh.ROOT))
     path = os.path.normcase(os.path.abspath(directory))

@@ -221,10 +221,12 @@ def test_the_dashboard_answers_with_data(stack):
 def test_a_slow_dependency_pages_and_shows_where_the_time_goes(stack):
     p95 = 'route:orders_request_duration_seconds:p95_1m{route="/orders/{id}"}'
     baseline = stack.value(p95)
+    print(f'observed: baseline p95 {baseline}')
     assert baseline is not None and baseline < 0.25, f'baseline p95 {baseline}'
     stack.toxic('latency', {'latency': TOXIC_LATENCY_MS, 'jitter': 0})
     try:
         k8s.wait_for(lambda: stack.firing('OrdersLatencyHigh'), 240, 5, 'OrdersLatencyHigh firing')
+        print(f'observed: degraded p95 {stack.value(p95)}')
         dependency = stack.value('histogram_quantile(0.95, sum by (le) (rate('
                                  'orders_dependency_duration_seconds_bucket{dependency="inventory"}[1m])))')
         assert dependency is not None and dependency >= 0.25, f'inventory p95 {dependency}: where did the time go?'

@@ -317,9 +317,16 @@ def test_only_lab_images_are_removed(tag):
 def test_no_lab_code_uses_broad_cleanup_commands():
     forbidden = ('system prune', "'prune'", 'volume prune', 'image prune', "'--all-namespaces'", 'delete all',
                  'docker.sock', 'privileged: true')
+    scanned = 0
     for path in sh.ROOT.rglob('*'):
         if path.suffix not in ('.py', '.yaml', '.yml', '.tf') or 'test_lab_safety' in path.name:
             continue
+        # The lab's own files only: not installed dependencies (.deps, .venv), tools, caches or reports.
+        parts = path.relative_to(sh.ROOT).parts[:-1]
+        if any(p.startswith('.') or p in ('__pycache__', 'node_modules', 'venv', 'reports') for p in parts):
+            continue
+        scanned += 1
         text = path.read_text(encoding='utf-8')
         for f in forbidden:
             assert f not in text, f'{path.relative_to(sh.ROOT)} contains {f!r}'
+    assert scanned > 20, f'only {scanned} lab files were scanned'

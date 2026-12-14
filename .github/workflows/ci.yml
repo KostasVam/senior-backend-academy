@@ -270,7 +270,14 @@ jobs:
       - name: Verify lab ${{ matrix.lab }} (writes its record, not committed)
         if: steps.changed.outputs.run == 'true'
         run: npm run content:projects -- --run --only-infrastructure --lab ${{ matrix.lab }}
-      - name: Peak memory and disk, and what the lab left behind
+      # The learner's cleanup, then the record of what is still there: the listing below shows whether it worked.
+      - name: Clean up the lab (lab.py down, then cluster down)
+        if: always() && steps.changed.outputs.run == 'true'
+        run: |
+          lab=$(ls projects/cloud-platform-lab/reference/labs | grep '^${{ matrix.lab }}-' | cut -d- -f2-)
+          python projects/cloud-platform-lab/reference/lab.py down "$lab" 2>&1 | tee "$RUNNER_TEMP/lab-logs/cleanup.txt" || true
+          python projects/cloud-platform-lab/reference/lab.py cluster down 2>&1 | tee -a "$RUNNER_TEMP/lab-logs/cleanup.txt" || true
+      - name: Peak memory and disk, and what was left after the cleanup
         if: always() && steps.changed.outputs.run == 'true'
         run: |
           r="$RUNNER_TEMP/lab-logs/resources.txt"
@@ -291,9 +298,6 @@ jobs:
           path: ${{ runner.temp }}/lab-logs/
           if-no-files-found: warn
           retention-days: 30
-      - name: Remove the lab cluster
-        if: always() && steps.changed.outputs.run == 'true'
-        run: python projects/cloud-platform-lab/reference/lab.py cluster down || true
 
   # Joins the eight lab records into projects/cloud-platform-lab/verification.json, which is uploaded to be
   # committed; it fails unless every lab produced a record.

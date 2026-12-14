@@ -24,6 +24,10 @@ spec:
     metadata:
       labels: {app.kubernetes.io/name: ferry, academy.lab: kubernetes}
     spec:
+      # The service never calls the Kubernetes API, so it gets no API token. It would also collide with the
+      # password mount: the image's /var/run is a link to /run, and the token's mount point
+      # (/var/run/secrets/kubernetes.io/serviceaccount) would fall inside the read-only /run/secrets mount.
+      automountServiceAccountToken: false
       terminationGracePeriodSeconds: 40
       securityContext:
         runAsNonRoot: true

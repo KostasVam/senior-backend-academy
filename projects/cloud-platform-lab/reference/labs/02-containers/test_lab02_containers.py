@@ -21,6 +21,7 @@ APP = sh.ROOT / 'app'
 PROJECT = 'sba-containers'
 IMAGE = 'sba-lab/containers-ferry:1'
 CACHE_IMAGE = 'sba-lab/containers-cachetest:1'
+BUILD_STAGE_IMAGE = 'sba-lab/containers-ferry-build:1'
 
 
 def password_file() -> Path:
@@ -198,8 +199,18 @@ def test_ignored_files_do_not_reach_the_build(build_copy):
 def test_report_matches_the_measured_image(stack):
     report = yaml.safe_load((LAB / 'report.yaml').read_text(encoding='utf-8')) or {}
     actual = int(docker('image', 'inspect', IMAGE, '--format', '{{.Size}}').out.strip()) / 1e6
+    # The build stage alone, as the README measures it (its layers are cached by the build of the image).
+    r = docker('build', '--target', 'build', '-t', BUILD_STAGE_IMAGE, str(sh.ROOT / 'app'), check=False, timeout=1200)
+    assert r.ok, r.text[-3000:]
+    try:
+        stage = int(docker('image', 'inspect', BUILD_STAGE_IMAGE, '--format', '{{.Size}}').out.strip()) / 1e6
+    finally:
+        remove_image(BUILD_STAGE_IMAGE)
+    print(f'measured: image {actual:.1f} MB, build stage {stage:.1f} MB')
     stated = float(report.get('image_size_mb') or 0)
     assert abs(stated - actual) <= max(5.0, actual * 0.05), f'measured {actual:.0f} MB, report says {stated}'
-    assert float(report.get('build_stage_size_mb') or 0) > actual, 'the build stage should be the larger one'
+    stated_stage = float(report.get('build_stage_size_mb') or 0)
+    assert abs(stated_stage - stage) <= max(5.0, stage * 0.05), f'build stage measured {stage:.0f} MB, report says {stated_stage}'
+    assert stage > actual, 'the build stage should be the larger one'
     text = str(report.get('not_proven_by_size_or_user') or '')
     assert len(text.split()) >= 8, 'say what image size and a non-root user do not prove'

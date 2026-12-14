@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -130,12 +131,13 @@ def publish(image: str) -> None:
     with tarfile.open(tar_path) as tar:
         def blob(digest: str) -> bytes:
             return tar.extractfile(f'blobs/sha256/{digest.split(":", 1)[1]}').read()
+        names = set(tar.getnames())
         index = json.loads(tar.extractfile('index.json').read())
-        descriptor = index['manifests'][0]
+        descriptor, chain = platform_manifest(index['manifests'][0], blob, names)
         manifest_bytes = blob(descriptor['digest'])
         manifest = json.loads(manifest_bytes)
         ident = image_id(image)
-        if ident not in (manifest['config']['digest'], descriptor['digest']):
+        if ident not in (manifest['config']['digest'], *chain):
             sys.exit(f'{image} ({ident}) is not the image in {tar_path.name}: publish the image that was tested')
         for part in [manifest['config'], *manifest['layers']]:
             upload_blob(reg, part['digest'], blob(part['digest']))
@@ -145,6 +147,30 @@ def publish(image: str) -> None:
         digest = r.headers['Docker-Content-Digest']
     record('publish', image=image, image_id=ident, digest=digest)
     output(digest=digest, ref=f'{reg}/{REPOSITORY}@{digest}')
+
+
+INDEX_TYPES = ('application/vnd.oci.image.index.v1+json', 'application/vnd.docker.distribution.manifest.list.v2+json')
+ARCHITECTURES = {'x86_64': 'amd64', 'amd64': 'amd64', 'aarch64': 'arm64', 'arm64': 'arm64'}
+
+
+def platform_manifest(descriptor: dict, blob, names: set[str]) -> tuple[dict, list[str]]:
+    """The image manifest to publish. With the classic image store the archive's index names it directly. With the
+    containerd image store (the default for new Docker Engine 29 installations) it names an image index, which lists
+    one manifest per platform and possibly attestation manifests; the archive holds the blobs of this platform only.
+    Returns that manifest's descriptor and the digests passed on the way (any of them can be the local image ID)."""
+    chain = [descriptor['digest']]
+    while descriptor.get('mediaType') in INDEX_TYPES:
+        children = json.loads(blob(descriptor['digest']))['manifests']
+        images = [m for m in children
+                  if (m.get('annotations') or {}).get('vnd.docker.reference.type') != 'attestation-manifest'
+                  and f'blobs/sha256/{m["digest"].split(":", 1)[1]}' in names]
+        arch = ARCHITECTURES.get(platform.machine().lower())
+        here = [m for m in images if (m.get('platform') or {}).get('architecture') == arch] or images
+        if len(here) != 1:
+            sys.exit(f'expected one image manifest for this platform in the archive, found {len(here)}')
+        descriptor = here[0]
+        chain.append(descriptor['digest'])
+    return descriptor, chain
 
 
 def upload_blob(reg: str, digest: str, data: bytes) -> None:

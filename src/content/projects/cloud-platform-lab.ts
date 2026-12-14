@@ -564,7 +564,6 @@ export default defineProject({
   incorrect: [
     { id: 'published-on-all-interfaces', mistake: 'The API port is published on every interface instead of 127.0.0.1.', rejectedBy: ['test_lab01_network.test_api_port_is_published_on_loopback_only'] },
     { id: 'copy-before-dependencies', mistake: 'The sources are copied before the dependencies are resolved, so every edit rebuilds the dependency layer.', rejectedBy: ['test_lab02_containers.test_dependency_layer_survives_a_source_change'] },
-    { id: 'empty-dockerignore', mistake: 'The .dockerignore excludes nothing, so build output and local files reach the build context.', rejectedBy: ['test_lab02_containers.test_ignored_files_do_not_reach_the_build'] },
     { id: 'runs-as-root', mistake: 'The runtime image has no USER and runs the JVM as root.', rejectedBy: ['test_lab02_containers.test_runs_as_non_root'] },
     { id: 'shell-form-entrypoint', mistake: 'A shell-form entrypoint keeps a shell as PID 1, which never forwards SIGTERM to Java.', rejectedBy: ['test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful'] },
     { id: 'no-database-volume', mistake: 'PostgreSQL has no named volume, so its data lands in an anonymous volume that the recreated container does not reuse.', rejectedBy: ['test_lab02_containers.test_data_survives_container_recreation'] },

@@ -48,7 +48,7 @@ export default defineLessons([
           foundational: [
             'The Linux lesson met the cache once: `apt-get update` and `install` belong in one `RUN`. This section gives the rules that decide every cache hit and miss, because a well-ordered Dockerfile can still rebuild everything for a reason that is not on the line that runs.',
             '',
-            '**The context.** `docker build .` makes the current directory the build context: the set of files the build can access. The client reads a `.dockerignore` file at the root of the context, and matching files are removed from the context before it is sent to the builder. The patterns follow `.gitignore` style, `**` matches any number of directories, a `!` line makes an exception, and the last matching line wins. Without the file, `.git`, `target/`, local virtual environments and `.env` files go to the builder, a broad `COPY . .` copies them into a layer, and a change to any of them changes that `COPY`’s cache key.',
+            '**The context.** `docker build .` makes the current directory the build context: the set of files the build can access. The client reads a `.dockerignore` file at the root of the context, and matching files are removed from the context before it is sent to the builder. The patterns follow `.gitignore` style, `**` matches any number of directories, a `!` line makes an exception, and the last matching line wins. Without the file, `.git`, `target/`, local virtual environments and `.env` files are part of the context. BuildKit, the default builder, skips transferring context files that no instruction uses, so a Dockerfile that copies only `pom.xml` and `src/` never sends them; a broad `COPY . .` uses all of them, copies them into a layer, and a change to any of them changes that `COPY`’s cache key. The `.dockerignore` keeps them out whatever the instructions say.',
             '',
             '**Cache keys.** For a `RUN`, the builder looks only at the command string, not at the files the command would touch, so `RUN apt-get update` stays cached for months unless something before it changes. For `COPY` and `ADD`, it computes a checksum of the copied files; the documentation states that the modification time is not part of it. Once one instruction misses, every later instruction in the stage runs again, even if it would produce the same result.',
             '',
@@ -263,7 +263,7 @@ export default defineLessons([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'b47696ef935d6994',
+      fingerprint: '5bd7be3f04151525',
       limitations:
         "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },

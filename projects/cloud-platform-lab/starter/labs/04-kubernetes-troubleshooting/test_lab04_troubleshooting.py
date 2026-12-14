@@ -172,8 +172,14 @@ def test_diagnosis_matches_the_reproduced_failures(broken, diagnosis):
     assert bool(d['05-rollout']['release_1_kept_serving']) == serving
 
     ns = broken['06-configuration']
-    pod = pods(ns)[0]
-    st = pod['status']['containerStatuses'][0]
+
+    # A container in a restart loop is briefly 'terminated' between exiting and the kubelet's next back-off. Compare
+    # with the state it spends the back-off in: waiting, after at least one restart. The wait does not choose the reason.
+    def waiting_after_a_restart():
+        found = pods(ns)
+        st = found[0]['status'].get('containerStatuses', [{}])[0] if found else {}
+        return (found[0], st) if (st.get('state') or {}).get('waiting') and st.get('restartCount', 0) >= 1 else None
+    pod, st = k8s.wait_for(waiting_after_a_restart, 120, what='the worker waiting after a restart')
     assert d['06-configuration']['waiting_reason'] == ((st.get('state') or {}).get('waiting') or {}).get('reason')
     assert int(d['06-configuration']['exit_code']) == ((st.get('lastState') or {}).get('terminated') or {}).get('exitCode')
     log = cluster.kubectl('logs', pod['metadata']['name'], '-n', ns, '--previous', check=False).text
