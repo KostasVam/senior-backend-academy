@@ -291,7 +291,7 @@ export default defineDesign({
         'When is one poller group no longer enough, and what replaces it?',
       ],
       reference:
-        '- **Schedulers** scale by adding instances; `SKIP LOCKED` spreads due jobs among them. Claims are batches of a few hundred jobs, so the cost per job is small.\n- **Workers** scale on the age of the oldest queued run. The midnight burst is predictable, so scale ahead of it on a schedule.\n- **The job store primary is the first bottleneck.** Reduce its load by batching state changes, and by **spreading the burst**: let owners ask for "some time in this hour" and add jitter to default daily schedules. The 5-minute objective exists so that the queue can flatten the peak.\n- **Beyond one primary:** shard the job store by a hash of the job id. Firing never needs a cross-shard query, so each shard can have its own primary and its own schedulers. This is **partitioned ownership**, and with it comes the question of who owns a shard, which needs leases and fencing.\n- **Tenants:** per-target concurrency limits keep one team from occupying the whole worker fleet.',
+        '- **Schedulers** scale by adding instances; `SKIP LOCKED` spreads due jobs among them. Claims are batches of a few hundred jobs, so the cost per job is small.\n- **Workers** scale on the age of the oldest queued run. The midnight burst is predictable, so scale ahead of it on a schedule.\n- **The job store primary is the first bottleneck.** Reduce its load by batching state changes, and by **spreading the burst**: let owners ask for "some time in this hour" and add jitter to default daily schedules. The 5-minute objective exists so that the queue can flatten the peak.\n- **Beyond one primary:** shard the job store by a hash of the job id. Firing never needs a cross-shard query, so each shard can have its own primary and its own schedulers, which still claim with `SKIP LOCKED` and need no owner. Only when schedulers own shards exclusively (for in-memory timers) does ownership need leases and fencing; that is **partitioned ownership**.\n- **Tenants:** per-target concurrency limits keep one team from occupying the whole worker fleet.',
       rubric: [
         {
           id: 'bottleneck',
@@ -307,7 +307,7 @@ export default defineDesign({
         },
         {
           id: 'shard',
-          text: 'Scales further by sharding on job id and recognises the ownership problem this creates',
+          text: 'Scales further by sharding on job id, and recognises that exclusive shard ownership, not sharding itself, needs leases and fencing',
           weight: 2,
           level: 'staff',
         },
@@ -323,7 +323,7 @@ export default defineDesign({
         'Whose clock decides that a job is due or a lease has expired?',
       ],
       reference:
-        "- **The job store is the single source of truth** and is strongly consistent: one primary, synchronous standby. When it is unreachable nothing fires. That is the chosen side of the trade-off: late, not duplicated.\n- **An occurrence is recorded exactly once** (unique run key). **Its execution is at-least-once.** A handler can be invoked twice when a lease expires, an acknowledgement is lost, or a call times out although the handler succeeded. Exactly-once execution of a side effect in another system is not achievable, because the scheduler cannot invoke the handler and record the outcome atomically. What can be built is an exactly-once *effect*: at-least-once delivery plus a handler that deduplicates on the run id.\n- **At-most-once** is offered per job: the run is marked done before the call. It suits jobs where a duplicate is worse than a miss.\n- **Leases depend on time.** A paused worker may believe it still holds a lease that has expired. So the attempt number acts as a **fencing token**: heartbeats and completions are conditional on the run still being at that attempt, and a stale worker's write is rejected. That protects the scheduler's records, not the handler's side effect, which again relies on idempotency.\n- **One clock:** due times and lease expiry are compared against the database's `now()`, not against each instance's clock.",
+        "- **The job store is the single source of truth** and is strongly consistent: one primary, synchronous standby. When it is unreachable nothing fires. That is the chosen side of the trade-off: late, not duplicated.\n- **An occurrence is recorded exactly once** (unique run key). **Its execution is at-least-once.** A handler can be invoked twice when a lease expires, an acknowledgement is lost, or a call times out although the handler succeeded. Exactly-once execution of a side effect in another system is not achievable, because the scheduler cannot invoke the handler and record the outcome atomically. What can be built is an exactly-once *effect*: at-least-once delivery plus a handler that deduplicates on the run id.\n- **At-most-once** is offered per job: the run is marked done before the call. It suits jobs where a duplicate is worse than a miss.\n- **Leases depend on time.** A paused worker may believe it still holds a lease that has expired. So the attempt number acts as a **fencing token**: heartbeats and completions are conditional on the run still being `running` at that attempt, and a stale worker's write is rejected. That protects the scheduler's records, not the handler's side effect, which again relies on idempotency.\n- **One clock:** due times and lease expiry are compared against the database's `now()`, not against each instance's clock.",
       rubric: [
         {
           id: 'no-exactly-once',
@@ -617,7 +617,7 @@ export default defineDesign({
       whenToPrefer:
         'Run volume beyond what one relational primary can claim and update, or a need for firing precision well below a polling interval.',
       tradeoffs:
-        'Ownership of a shard must be decided by leases, and a lease alone does not prevent two owners: every write needs a fencing check in the store. A coordination service becomes a dependency of the firing path. Popular minutes produce very large buckets that need sub-partitioning. Cancelling a job that is already loaded into memory needs extra care. Much more to test.',
+        'Ownership of a shard must be decided by leases, and a lease alone does not prevent two owners: every write needs a fencing check in the store. A coordination service becomes a dependency of the firing path. Popular minutes produce very large buckets that need sub-partitioning. Cancelling a job that is already loaded into memory needs extra care. Due runs travel through Kafka, which the reference rejects for runs of uneven length: a slow run holds up its partition and offsets cannot be acknowledged out of order, so this variant suits short, uniform jobs unless the log is replaced by a queue with per-message acknowledgement. Much more to test.',
     },
     {
       id: 'db-as-queue',
@@ -1228,10 +1228,10 @@ export default defineDesign({
     invariants: [
       'An occurrence is recorded at most once. The unique key on `runs(job_id, scheduled_for)` rejects a second claim of the same occurrence, whatever the schedulers believe about ownership.',
       'An acknowledged job is never lost. Creation is acknowledged only after it commits on the primary and its synchronous standby, and a claimed run stays `queued` in the store until a worker leases it, so the republish sweep recovers any hand-off lost between commit and publish.',
-      "Only the current lease holder can change a run. Heartbeats and completions are conditional updates on the run's current attempt number, which acts as the fencing token, and the job store applies the condition, so a stale worker's write affects no rows.",
+      "Only the current lease holder can change a run. Heartbeats and completions are conditional updates on the run's current attempt number, which acts as the fencing token, and on its status (`WHERE id = r AND attempt = n AND status = 'running'`), and the job store applies the condition, so a stale worker's write affects no rows.",
       "Due times and lease expiry are judged by one clock, the job store's, never by the clock of a scheduler or a worker. In PostgreSQL `now()` is the transaction's start time, which is adequate for short claim transactions; after a failover the new primary's clock takes over, and the reaper's grace period also covers the skew between the two.",
       'Every run reaches a terminal state in finite time: each attempt has its own timeout (the lease is only a liveness window renewed by heartbeats; without heartbeats the timeout must be shorter than the lease), retries are bounded, and the reaper moves expired leases on to the next attempt or to dead.',
-      "A handler's side effect happens once per run id only when the handler records the run id in the same transaction as the effect. The scheduler's part is to keep the run id identical across attempts, failovers and migrations.",
+      "A handler's side effect happens once per run id only when the handler records the run id atomically with the effect for local effects, and passes an idempotency key derived from the run id to any external system. The scheduler's part is to keep the run id identical across attempts, failovers and migrations.",
     ],
     workflows: [
       {
@@ -1252,7 +1252,7 @@ export default defineDesign({
           "W1's process stops, just after a heartbeat, for 90 seconds in a long garbage collection pause, so its heartbeats stop.",
           '60 seconds after the last heartbeat the lease expires. The reaper returns r to `queued` and republishes it, and worker W2 leases it with a conditional update that moves the attempt to 4.',
           'W2 calls the handler with the same run id. The handler finds the run id unrecorded, performs the effect and records the run id in the same transaction.',
-          "W1 resumes, still believing it holds the lease. Its completion is `UPDATE runs SET status = 'succeeded' WHERE id = r AND attempt = 3`, which affects no rows, so W1 discards its result and the rejected stale completion is counted.",
+          "W1 resumes, still believing it holds the lease. Its completion is `UPDATE runs SET status = 'succeeded' WHERE id = r AND attempt = 3 AND status = 'running'`, which affects no rows, so W1 discards its result and the rejected stale completion is counted.",
           "If W1 calls the handler again after W2, the handler sees the run id already recorded and returns the stored result. The attempt check fenced the scheduler's records, and the handler's deduplication on the run id absorbed the duplicate effect: each store W1 could write to needed its own protection.",
         ],
       },
@@ -1427,8 +1427,8 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references', 'rubric'],
-    fingerprint: '234b26a2cc1d2d15',
+    fingerprint: '5390a68f9fabbc51',
     limitations:
-      'Part 7A enrichment. An independent model read the whole design against primary docs (PostgreSQL, Kubernetes CronJob, Kleppmann on fencing, RFC 6585), recomputed the capacity steps and re-checked its fixes. Not verified from a fetched source: SQS delay limit, RabbitMQ TTL details, the DDIA locator. No human review.',
+      'Part 7A enrichment. An independent model read the whole design against primary docs (PostgreSQL, Kubernetes CronJob, Kleppmann on fencing, RFC 6585), recomputed the capacity steps and re-checked its fixes. Not verified from a fetched source: SQS delay limit, RabbitMQ TTL details, the DDIA locator. Cross-design pass fixes verified. No human review.',
   },
 })

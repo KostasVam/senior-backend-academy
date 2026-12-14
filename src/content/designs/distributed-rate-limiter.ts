@@ -171,7 +171,7 @@ export default defineDesign({
       brief: 'Choose concrete technologies and justify each choice against an alternative.',
       prompts: ['Why this counter store?', 'How is atomicity achieved?'],
       reference:
-        "- **Redis** for counters: single-threaded command execution gives atomic scripts, sub-millisecond operations, native TTLs. A Lua script (or a Redis Function) performs refill-and-take in one step. `INCR` followed by a separate `EXPIRE` is not atomic and can leave a key without a TTL.\n- **Redis Cluster** when one node is not enough: keys hash to slots, so each bucket lives on one shard. Scripts must touch keys in a single slot, so the rules for one client use a hash tag such as `{apikey:abc}`.\n- **PostgreSQL** for rules: tiny, relational, changes need an audit trail.\n- Alternatives: a dedicated rate-limit service (the Envoy model) instead of an in-gateway library; a cloud API gateway's built-in throttling when its granularity is sufficient.",
+        "- **Redis** for counters: single-threaded command execution gives atomic scripts, sub-millisecond operations, native TTLs. A Lua script (or a Redis Function) performs refill-and-take in one step. `INCR` followed by a separate `EXPIRE` is not atomic and can leave a key without a TTL.\n- **Redis Cluster** when one node is not enough: keys hash to slots, so each bucket lives on one shard. Scripts must touch keys in a single slot, so every bucket a request touches (tenant, key, endpoint group) shares the tenant's hash tag, such as `{tenant:t}`.\n- **PostgreSQL** for rules: tiny, relational, changes need an audit trail.\n- Alternatives: a dedicated rate-limit service (the Envoy model) instead of an in-gateway library; a cloud API gateway's built-in throttling when its granularity is sufficient.",
       rubric: [
         {
           id: 'justify',
@@ -561,7 +561,7 @@ export default defineDesign({
       id: 'redis-down',
       kind: 'redis-unavailable',
       narrative:
-        'The Redis deployment that holds the counters becomes unreachable from all gateway instances. Connection attempts hang until they time out.',
+        'The Redis deployment that holds the counters becomes unreachable from all gateway instances. This deployment had not yet applied the few-millisecond store timeout and circuit breaker that the reference requires, so connection attempts hang until they time out.',
       ask: 'What do clients experience in your design right now? Change the design, or explain why it already copes, and say which limits you would let fail open and which closed.',
       reference:
         'Without a tight timeout, every request waits on Redis and the whole API slows or stops: the limiter has become the outage. The design needs:\n\n1. A **timeout of a few milliseconds** on the store call and a **circuit breaker**, so the failure is detected once and not paid for on every request.\n2. A configured **fail mode per rule**: fail open for noisy-neighbour limits; fail closed, or better a strict local fallback, for security-sensitive limits such as login attempts.\n3. Preferably a **degraded local mode**: each instance enforces its share of the limit in memory until the store returns.\n4. An **alert** on fail-open activation, because protection is off.',
@@ -593,14 +593,14 @@ export default defineDesign({
       ],
       studio: {
         initialState:
-          'Thirty gateway instances call a three-shard Redis Cluster once per request through a Lua token-bucket script. Store calls have no explicit timeout beyond the client library default.',
+          'Thirty gateway instances call a three-shard Redis Cluster once per request through a Lua token-bucket script. The deployment has not yet applied the few-millisecond store timeout and circuit breaker that the reference requires: store calls have no explicit timeout beyond the client library default.',
         trigger:
           "The Redis deployment becomes unreachable; connection attempts hang until the library's default timeout.",
         symptoms:
           "- API latency rises to the client library's connect timeout on every request.\n- Gateway threads or event-loop slots are occupied waiting; the gateway starts timing out its own clients.\n- Backends see falling traffic although clients are sending as before.",
         components: ['API gateway limiter filter', 'Redis Cluster', 'Rules service', 'Backend services'],
         reasoning:
-          'Hypotheses: a slow backend, an overloaded gateway, or a waiting limiter. Backends receiving less traffic while gateway latency equals the connect timeout points at the limiter. The invariant at risk is "the limiter adds bounded latency"; it had no enforcing mechanism.',
+          'Hypotheses: a slow backend, an overloaded gateway, or a waiting limiter. Backends receiving less traffic while gateway latency equals the connect timeout points at the limiter. The invariant at risk is "the limiter adds bounded latency"; its enforcing mechanism, the store timeout and breaker, had not been applied in this deployment yet.',
         mitigation:
           "Set a store timeout of a few milliseconds and open a circuit breaker so the failure is paid once; apply each rule's fail mode and alert on fail-open.",
         correction:
@@ -993,7 +993,7 @@ export default defineDesign({
         steps: [
           'Per-key operation counts show a key above the hot-key threshold.',
           'Each gateway instance leases a batch of tokens for that key from the store and decides requests for it locally.',
-          "When its batch runs out the instance leases the next one; if the store refuses, the key is limited; if the store is unreachable, the rule's fail mode applies and no new lease is taken while the breaker is open.",
+          "When its batch runs out the instance leases the next one; if the store refuses, the key is limited, and the refused lease is remembered locally until the store's retry time, so over-limit requests are rejected without a store call; if the store is unreachable, the rule's fail mode applies and no new lease is taken while the breaker is open.",
           "Leased tokens are taken from the bucket when leased, so the bucket's accounting holds; what changes is timing. Held tokens can be spent at once, bounded by the bucket's burst, and tokens on idle instances are wasted until their lease expires. Both are documented per leased key.",
         ],
       },
@@ -1175,8 +1175,8 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references', 'rubric'],
-    fingerprint: 'c5283ffc000b57fc',
+    fingerprint: '72e27cd75c463403',
     limitations:
-      'Part 7A enrichment. An independent model read the whole design against primary docs (Redis scripting, Cluster spec, WAIT, IETF RateLimit draft -12, RFC 6585), recomputed the capacity steps and re-checked its fixes. The header draft may change. Atomicity reproduced (docs/verification/part7a); refill, Cluster and failover are reasoned. No human review.',
+      'Part 7A enrichment. An independent model read the whole design against primary docs (Redis scripting, Cluster spec, WAIT, IETF RateLimit draft -12, RFC 6585), recomputed the capacity steps and re-checked its fixes. The header draft may change. Atomicity reproduced (docs/verification/part7a); refill, Cluster and failover are reasoned. Cross-design pass fixes verified. No human review.',
   },
 })

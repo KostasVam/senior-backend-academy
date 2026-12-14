@@ -168,7 +168,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
@@ -184,7 +184,7 @@
       "GAP-DESIGN-SEARCH-INDEXING",
       "GAP-SD-STORAGE-BREADTH"
     ],
-    "next": "Extend storage choice beyond relational, wide-column and Redis (search, object store, document, time-series)."
+    "next": "Storage families, a system of record and derived stores are now taught with a worked example; operating each store remains out of scope."
   },
   {
     "id": "C-SD-SCALING-PARTITIONING",

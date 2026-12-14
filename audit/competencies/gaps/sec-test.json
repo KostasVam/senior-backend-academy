@@ -112,9 +112,11 @@
       "lesson:security-tenant-isolation",
       "question:security-identity-013",
       "question:security-identity-015",
-      "question:security-identity-017"
+      "question:security-identity-017",
+      "design:design-multi-tenant-fleet-saas",
+      "question:security-identity-020"
     ],
-    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): B, C and I are delivered (lesson with an RLS reproduction on PostgreSQL 17.2; open questions 013 and 015). E (executable isolation in rest-api) is planned for Part 7D and H (transfer) remains; the strand continues 7.0 -> 7D -> 7A."
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): B, C and I are delivered (lesson with an RLS reproduction on PostgreSQL 17.2; open questions 013 and 015). E (executable isolation in rest-api) is planned for Part 7D and H (transfer) remains; the strand continues 7.0 -> 7D -> 7A. Part 7A (P7A.3, P7A.5): an open item and a design scenario cover tenant boundaries across queries, cache keys, messages, background jobs, noisy neighbours, restore and deletion. No cross-tenant test exercise (E) was added."
   },
   {
     "id": "GAP-SEC-KEY-ROTATION-NOT-TAUGHT",

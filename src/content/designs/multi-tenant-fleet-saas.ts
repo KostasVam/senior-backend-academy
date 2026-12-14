@@ -54,7 +54,7 @@ export default defineDesign({
         'What does "fair" mean between a tenant of 3 vehicles and one of 6,000?',
       ],
       reference:
-        "- **No cross-tenant access, ever,** in any path: request, job, cache, search, file, export, log or support tool. Ranked first; any breach is a reportable incident.\n- **Fairness:** no tenant's load may push another tenant's live map above 2 seconds or its reports past their deadline. Limits are per tenant and per plan.\n- **Freshness:** a position appears on the live map within 10 seconds of being sent.\n- **Availability:** 99.9% a month for the live map and the API.\n- **Per-tenant recovery:** one tenant's data can be restored to a point in the last 14 days without affecting others; a departing tenant's data is deleted everywhere within 30 days, and from backups when they expire.\n- **Contractual isolation:** tenants on the dedicated tier get their own database and backups, encrypted with their own key. Shared components (Kafka, Redis, object storage, logs) hold their data only under tenant-scoped keys, and can be dedicated on request at extra cost.\n- **Cost:** infrastructure cost per vehicle is measured, so each plan stays profitable.",
+        "- **No cross-tenant access, ever,** in any path: request, job, cache, search, file, export, log or support tool. Ranked first; any breach is a reportable incident.\n- **Fairness:** no tenant's load may push another tenant's live map above 2 seconds or its reports past their deadline. Limits are per tenant and per plan.\n- **Freshness:** a position appears on the live map within 10 seconds of being sent.\n- **Availability:** 99.9% a month for the live map and the API.\n- **Per-tenant recovery:** one tenant's data can be restored to a point in the last 14 days without affecting others; a departing tenant's data is deleted everywhere within 30 days, and from backups when they expire.\n- **Contractual isolation:** tenants on the dedicated tier get their own database and backups, encrypted with their own key. Shared components (Redis, object storage, search and logs) hold their data only under tenant-scoped keys; Kafka carries positions keyed by vehicle, and the tenant is attached from the device registry before anything is stored. Shared components can be dedicated on request at extra cost.\n- **Cost:** infrastructure cost per vehicle is measured, so each plan stays profitable.",
       rubric: [
         {
           id: 'isolation-first',
@@ -202,7 +202,7 @@ export default defineDesign({
         'How does a request for a dedicated tenant reach its database?',
       ],
       reference:
-        "**A shared (pooled) tier with a dedicated (silo) tier for tenants who need it, behind one tenant directory.**\n\n- **API gateway** authenticates, applies per-tenant rate limits and passes the verified tenant to the services.\n- **Application services** resolve the tenant's database from the directory (cached briefly), open a transaction, set the tenant context, and use repositories that require it.\n- **Telemetry ingestion:** trackers send to an ingestion gateway; positions go to **Kafka**, keyed by vehicle; ingestion workers look up the tenant in the device registry and write in batches to the tenant's telemetry database. A per-tenant quota on ingestion protects against a misconfigured fleet sending far too often.\n- **Jobs and reports** run on worker pools: a shared pool with **per-tenant concurrency limits** for small reports, and a separate pool for large reports and exports, so one tenant's month-end cannot starve the rest. Large reports read from a report replica, kept separate from the standby so that long scans neither delay failover nor bloat the primary.\n- **Dedicated tier:** the largest tenants get their own database (and, on request, their own worker pool). The directory points to it.\n- **Caches, object storage, search** are shared, with tenant-scoped keys and paths built by shared helpers.\n- **Metering** records usage per tenant (positions, report time, storage) for fairness, capacity and cost.",
+        "**A shared (pooled) tier with a dedicated (silo) tier for tenants who need it, behind one tenant directory.**\n\n- **API gateway** authenticates, applies per-tenant rate limits and passes the verified tenant to the services.\n- **Application services** resolve the tenant's database from the directory (cached briefly), open a transaction, set the tenant context, and use repositories that require it.\n- **Telemetry ingestion:** trackers send to an ingestion gateway; positions go to **Kafka**, keyed by vehicle; ingestion workers look up the tenant in the device registry and write in batches to the tenant's telemetry database. A per-tenant quota on ingestion protects against a misconfigured fleet sending far too often.\n- **Jobs and reports** run on worker pools: a shared pool with **per-tenant concurrency limits** for small reports, and a separate pool for large reports and exports, so one tenant's month-end cannot starve the rest. Every job's queries run under a per-plan statement timeout. Large reports read from a report replica, kept separate from the standby so that long scans neither delay failover nor bloat the primary.\n- **Dedicated tier:** the largest tenants get their own database (and, on request, their own worker pool). The directory points to it.\n- **Caches, object storage, search** are shared, with tenant-scoped keys and paths built by shared helpers.\n- **Metering** records usage per tenant (positions, report time, storage) for fairness, capacity and cost.",
       rubric: [
         {
           id: 'every-path',
@@ -319,7 +319,7 @@ export default defineDesign({
       brief: 'Walk through failure modes, including the ones that turn into isolation failures.',
       prompts: ['What happens if the tenant context is missing in a job?', 'What happens if the directory is stale?'],
       reference:
-        "- **Missing tenant context** in a job or request: the repository refuses to run; if a query slips past it, row-level security matches no rows, because an unset or reset setting becomes NULL. Failing closed turns a would-be leak into an error or an empty result.\n- **Stale directory** after a tenant move: a component writes to the old location. Components reload the directory on a version change, and the old location refuses the moved tenant's writes (its status there is `moved`).\n- **Shared database primary fails:** a synchronous standby is promoted; all shared-tier tenants see a short write outage; dedicated tenants are unaffected.\n- **One tenant's burst** (thousands of trackers reconnecting): Kafka absorbs it. Partitions are keyed by vehicle and shared between tenants, so slowing one tenant's messages would stall everyone on the same partitions; instead, positions over the tenant's quota are diverted to an overflow topic (or reduced to the latest per vehicle), and the shared partitions keep moving.\n- **Cache or search failure:** the live map falls back to the database with a lower refresh rate.\n- **A bad migration** applied to every shared tenant at once: migrations are expand-and-contract, and the dedicated tenants' databases are migrated after the shared tier has run the new version for a while.",
+        "- **Missing tenant context** in a job or request: the repository refuses to run; if a query slips past it, row-level security matches no rows, because an unset or reset setting becomes NULL. Failing closed turns a would-be leak into an error or an empty result.\n- **Stale directory** after a tenant move: a component writes to the old location. Components reload the directory on a version change, and the old location refuses the moved tenant's writes (its status there is `moved`).\n- **Shared database primary fails:** a synchronous standby is promoted; all shared-tier tenants see a short write outage; dedicated tenants are unaffected.\n- **One tenant's burst** (thousands of trackers reconnecting): Kafka absorbs it. Partitions are keyed by vehicle and shared between tenants, so slowing one tenant's messages would stall everyone on the same partitions; instead, positions over the tenant's quota are diverted to an overflow topic (and meanwhile only the latest position per vehicle updates the live map), and the shared partitions keep moving.\n- **Cache or search failure:** the live map falls back to the database with a lower refresh rate.\n- **A bad migration** applied to every shared tenant at once: migrations are expand-and-contract, and the dedicated tenants' databases are migrated after the shared tier has run the new version for a while.",
       rubric: [
         {
           id: 'fail-closed',
@@ -1222,7 +1222,7 @@ export default defineDesign({
       id: 'month-end-reports',
       kind: 'resource-saturation',
       narrative:
-        "On the first working day of the month at 08:00, the largest tenant (6,000 vehicles) starts 40 monthly reports at once, each scanning a month of positions. Within ten minutes the shared database runs at full CPU; the live map takes 9 seconds for every tenant, small tenants' reports time out, and ingestion writes slow down so that positions arrive late.",
+        "Before the redesign, on the old single database: on the first working day of the month at 08:00, the largest tenant (6,000 vehicles) starts 40 monthly reports at once, each scanning a month of positions. Within ten minutes the shared database runs at full CPU; the live map takes 9 seconds for every tenant, small tenants' reports time out, and ingestion writes slow down so that positions arrive late.",
       ask: "Restore service for the other tenants now, then change the platform so that one tenant's month-end cannot do this again.",
       reference:
         "**Now:** pause the large tenant's report jobs (they are queued, not lost), and cancel the running queries if CPU does not recover. Tell the tenant that its reports are delayed and when they will run.\n\n**Why it happened:** reports ran on the primary, in the shared pool, with no limit per tenant, all at the same moment. About 518 million positions per report, times 40, is far more than the shared database can scan in an hour while also serving everyone else.\n\n**Change:**\n- **Per-tenant concurrency limits** on report jobs (for example 2 at a time for the largest plan), and a **separate pool** for large reports.\n- Large reports read from a **replica**, never the primary.\n- **Pre-aggregation:** daily summaries per vehicle computed overnight, so a monthly report reads 30 rows per vehicle instead of 86,400.\n- **Move this tenant to the dedicated tier**, where its month-end affects only its own database. Its size and its contract both point there.\n- **Per-tenant metrics** and an alert when one tenant's share of database time exceeds a threshold.",
@@ -1264,7 +1264,7 @@ export default defineDesign({
       ],
       studio: {
         initialState:
-          'One shared database serves the live map, ingestion and reports for nearly all 1,400 tenants, including the largest; report jobs have no per-tenant limit.',
+          'Before the redesign, the old single database serves the live map, ingestion and reports for nearly all 1,400 tenants, including the largest; report jobs have no per-tenant limit.',
         trigger: 'The largest tenant starts 40 monthly reports at 08:00 on the first working day.',
         symptoms:
           '- Shared database CPU at 100%.\n- Live map latency 9 seconds for all tenants; small reports time out.\n- Ingestion lag grows.\n- Database time by tenant shows one tenant above 80%.',
@@ -1282,7 +1282,7 @@ export default defineDesign({
       id: 'tenant-move-stale-directory',
       kind: 'partial-deployment',
       narrative:
-        "The largest tenant is moved to a dedicated database. Its rows were copied with logical replication, verified, and at 02:00 its writes were frozen, the directory was switched and the freeze lifted. Ingestion workers cache the directory for five minutes. For those five minutes, workers that had not reloaded kept writing the tenant's positions to the shared database, where nobody reads them any more. The next day the tenant reports gaps in its trips between 02:00 and 02:05.",
+        "The largest tenant is moved to a dedicated database. Its rows were copied with logical replication, verified, and at 02:00 its writes were frozen, replication caught up, the subscription was dropped, the directory was switched and the freeze lifted. Ingestion workers cache the directory for five minutes. For those five minutes, workers that had not reloaded kept writing the tenant's positions to the shared database, where nobody reads them any more. The next day the tenant reports gaps in its trips between 02:00 and 02:05.",
       ask: 'What went wrong in the move, how do you repair the data, and how should a move switch over so that no write can land in the old place?',
       reference:
         "**What went wrong:** the switch assumed that changing the directory changes every component's behaviour at once. Components with a cached copy kept the old location, and nothing in the old location refused the tenant's writes. For five minutes the tenant had **two writable locations**.\n\n**Repair:** the positions are not lost; they are in the shared database after 02:00. Copy them to the dedicated database (they are append-only, and copying them with `INSERT … ON CONFLICT DO NOTHING` is idempotent because the primary key includes vehicle and time), recompute the affected trips and drivers' hours, then delete them from the shared database. Tell the tenant what happened and that the gaps are filled.\n\n**A safe switch:**\n- The directory has a **version**; components reload on a change notification and report the version they use. The freeze is lifted only when every component reports the new version.\n- The **old location refuses** writes for a moved tenant: its tenant status there becomes `moved`, enforced in the database (a policy or trigger that rejects writes for that tenant), so a stale component fails loudly instead of writing silently.\n- After the switch, a **verification** compares counts per day between old and new for the moved tenant until the old data is deleted.",
@@ -1417,9 +1417,9 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references', 'rubric'],
-    fingerprint: 'bedd13757f5f77ce',
+    fingerprint: '772789eeee99f057',
     limitations:
-      'Part 7A, two review rounds. An independent model recomputed capacity and cost, checked variants against the checks, and checked claims against PostgreSQL row security, current_setting, row filters and logical replication security, and OWASP (fetched); GDPR articles and Kafka from knowledge. Prices fictional. No human review.',
+      'Part 7A, two review rounds. An independent model recomputed capacity and cost, checked variants against the checks, and checked claims against PostgreSQL row security, current_setting, row filters and logical replication security, and OWASP (fetched); GDPR articles and Kafka from knowledge. Prices fictional. Cross-design pass fixes verified. No human review.',
   },
   studio: {
     statements: [
@@ -1451,7 +1451,7 @@ export default defineDesign({
         id: 'dedicated',
         kind: 'requirement',
         category: 'compliance',
-        text: 'Tenants on the dedicated tier have their own database and backups with their own key; shared components hold their data only under tenant-scoped keys.',
+        text: 'Tenants on the dedicated tier have their own database and backups with their own key; shared components other than Kafka (keyed by vehicle, tenant attached before storage) hold their data only under tenant-scoped keys.',
       },
       {
         id: 'out-of-scope',
@@ -1531,7 +1531,7 @@ export default defineDesign({
         steps: [
           "Create the dedicated database and copy the tenant's rows with logical replication filtered by tenant.",
           'Verify counts and checksums per table and per day.',
-          "Freeze the tenant's writes, wait for replication to catch up, switch the directory, and wait until every component reports the new version.",
+          "Freeze the tenant's writes, wait for replication to catch up, drop the subscription, switch the directory, and wait until every component reports the new version.",
           "Mark the tenant as moved in the shared database so it refuses the tenant's writes, then lift the freeze; compare counts and delete the old rows later.",
         ],
       },

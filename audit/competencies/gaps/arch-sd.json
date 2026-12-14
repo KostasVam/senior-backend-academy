@@ -101,7 +101,7 @@
     "verification": "Rubric review and exercise tests against reference and incorrect implementations.",
     "complexity": "medium",
     "confidence": "inspected",
-    "statusNote": "Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part."
+    "statusNote": "Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part. Part 7A: the architecture styles lesson compares hexagonal structure with the other styles and its worked example chooses a hexagonal edge, but nothing asks the learner to construct one (H, E still missing). Still deferred; not in Part 7A scope."
   },
   {
     "id": "GAP-ARCH-ADR-WRITING",
@@ -144,7 +144,8 @@
     "acceptance": "The worked ADR shows context, decision, alternatives, consequences and supersession; the exercise rubric checks the same.",
     "verification": "Rubric review; schema validation of the new content.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Part 7A: arch-styles-015 grades rejected alternatives and the evidence that would change the decision, and the Studio decisions in the new designs carry reconsideration triggers. No ADR is written or shown, so the gap stays confirmed for 7C."
   },
   {
     "id": "GAP-ARCH-MODERNIZATION-CONCEPTS",
@@ -232,13 +233,21 @@
     ],
     "proposal": "Extend the data-modelling primer with search, object storage, document and time-series trade-offs and add one open question choosing among them for a mixed workload.",
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "The primer states when each store fits and fails; the question rubric requires access pattern, consistency and operational cost reasoning.",
     "verification": "Review of claims against vendor documentation; rubric review.",
     "complexity": "medium",
     "confidence": "sampled",
-    "limitations": "Other modules (databases, kafka) may cover some stores; only the five audited modules were searched."
+    "limitations": "Other modules (databases, kafka) may cover some stores; only the five audited modules were searched.",
+    "delivered": [
+      "lesson:system-design-storage-selection",
+      "concept:storage-selection",
+      "question:sysdesign-modeling-012",
+      "question:sysdesign-modeling-013",
+      "question:sysdesign-modeling-014"
+    ],
+    "statusNote": "Part 7A (P7A.8): a lesson states where eight store families fit and fit poorly, with one system of record, derived stores and write ordering across stores, and a worked example; an open question chooses stores for an Earth-observation catalogue (access patterns, consistency, operating cost and what not to add), a matching item covers family fit and a single-choice item the place of a search index. Delivered as a lesson rather than a primer extension. Limits: operating each store is not taught; second-model review only."
   },
   {
     "id": "GAP-SD-PARTITIONING-OPEN-DESIGN",
@@ -274,12 +283,16 @@
     ],
     "proposal": "Add one open question on partitioning a multi-tenant or event workload with a skewed key, requiring key choice, skew handling, rebalancing and the cost of cross-partition queries.",
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "The rubric covers key choice, hot-key mitigation, rebalancing and cross-partition queries.",
     "verification": "Rubric review against the lesson and primer.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "question:sysdesign-scaling-012"
+    ],
+    "statusNote": "Part 7A (P7A.8): an open case with several defensible answers grades key choice from access patterns, skew from the largest tenant, per-channel ordering, the cost of tenant-wide operations for either key, hot-key and resizing remedies with their cost. Limits: self-assessed rubric; second-model review only."
   },
   {
     "id": "GAP-SD-OPERABILITY-SECURITY-COST",
@@ -317,13 +330,17 @@
     ],
     "proposal": "Add a concept for operating a design (observability, security, cost, operational complexity) and one open design-review question with a rubric.",
     "phase": "7A",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "acceptance": "Concept objectives and a question that grades security, observability and cost separately.",
     "verification": "Concept validation and rubric review.",
     "complexity": "medium",
     "confidence": "sampled",
-    "limitations": "Designs, incidents and the sre module were not read and may close part of this."
+    "limitations": "Designs, incidents and the sre module were not read and may close part of this.",
+    "delivered": [
+      "question:sysdesign-scaling-013"
+    ],
+    "statusNote": "Part 7A (P7A.8): an open case graded under three separate headings (operability with blockers versus accepted risks, security and privacy threats and controls, cost per unit and its dominant driver), linked to the existing objectives prr-blockers, sp-threat-model and ch-cost. Not delivered: an explanation and worked example dedicated to the three lenses (A, B), so the gap stays partial."
   },
   {
     "id": "GAP-SD-ESTIMATION-ASSUMPTIONS",
@@ -357,12 +374,17 @@
     ],
     "proposal": "Add one open question that estimates load and storage for a vague brief, lists assumptions, and states the design decision that follows.",
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "The rubric requires stated assumptions, peak versus average, dominant resource and a design consequence.",
     "verification": "Rubric review.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "question:sysdesign-estimation-017",
+      "concept:capacity-and-headroom"
+    ],
+    "statusNote": "Part 7A (P7A.8): an open estimate whose rubric requires stated assumptions, average versus peak, replication, the dominant assumption and its design consequence (store state changes instead of every heartbeat) and what a benchmark must confirm; new objective ch-estimate. Limits: one item; self-assessed."
   },
   {
     "id": "GAP-SD-TRADEOFF-SPOKEN",

@@ -2,6 +2,7 @@ import { defineDesign } from '@/content/define'
 
 export default defineDesign({
   id: 'design-payment-processing',
+  rev: 2,
   title: 'Payment processing for a marketplace',
   summary:
     'Authorize, capture and refund card payments through external providers without charging twice or losing a charge undetected, including when a provider call times out and the outcome is unknown.',
@@ -16,7 +17,7 @@ export default defineDesign({
         "A marketplace connects buyers with independent sellers. At checkout the platform authorizes the buyer's card, captures the money when the seller ships, and refunds when an order is cancelled or returned. Card processing is done by two external payment providers; the platform never wants to hold card numbers itself.\n\nDesign the payment service that sits between the order system and the providers. It must support authorize, capture, void and refund, tell the rest of the platform what happened, and be able to prove every day that its records agree with what the providers actually moved.",
       prompts: [],
       reference:
-        "The happy path is three HTTP calls. The design work is in everything around it: the provider is a remote system you do not control, calls to it can time out after the money has moved, its webhooks arrive late, twice or in the wrong order, and your own process can crash between any two steps. A strong answer organises the design around one question: *for every operation, how do we reach a state where our record and the provider's record agree, exactly once, whatever fails in between?*",
+        "The happy path is three HTTP calls. The design work is in everything around it: the provider is a remote system you do not control, calls to it can time out after the money has moved, its webhooks arrive late, twice or in the wrong order, and your own process can crash between any two steps. A strong answer organises the design around one question: *for every operation, how do we reach a state where our record and the provider's record agree, with one business effect per operation, whatever fails in between?*",
       rubric: [],
     },
     functional: {
@@ -69,7 +70,7 @@ export default defineDesign({
       rubric: [
         {
           id: 'no-double',
-          text: 'States no double charge and no lost charge as hard invariants',
+          text: 'States no lost charge as a hard invariant, and no double charge as prevented where the provider deduplicates on the operation key and otherwise detected and corrected within a stated time',
           weight: 3,
           level: 'must',
         },
@@ -365,7 +366,7 @@ export default defineDesign({
         'How do you handle webhooks that arrive twice or out of order?',
       ],
       reference:
-        "There is **no transaction spanning our database and the provider**. Everything follows from that. Inside the database, a state change, its history row, the idempotency record and the outbox row are atomic. Across the boundary, the design builds an exactly-once *business effect* from at-least-once attempts plus deduplication on both sides:\n\n- **Towards the provider:** every operation carries a stable provider idempotency key derived from the operation id. Re-sending the *same* operation with the *same* key is safe where the provider supports it. Sending it again with a new key is a second charge.\n- **After a timeout** the outcome is unknown: the request may never have arrived, or may have succeeded. The operation becomes `UNKNOWN`. Resolution order: **query** the provider by key or reference; if it reports a result, record it; if it reports nothing after the provider's stated consistency window, a retry with the same key and identical parameters is safe while the key is within the provider's idempotency retention (Stripe keeps keys for at least 24 hours); after that, resolve only by query or reconciliation, never by re-sending. Some providers replay a stored error for a same-key retry (Stripe does for a 500), so a retry after a provider error may return that error again, and the query decides; if the provider offers neither idempotency nor a reliable query, leave it for **reconciliation** and a human. Never blind-retry a charge.\n- **Webhooks** are deduplicated on the provider event id and applied through the state machine as conditional transitions, so a duplicate changes nothing. Order is not trusted: a webhook that does not apply to the current state is either stale (ignore it) or early (park and retry it), and when in doubt the service fetches the current object from the provider and treats that as the truth.\n- **Towards consumers:** the outbox delivers at least once; consumers deduplicate on event id.\n\nReconciliation is the final consistency mechanism, the one that still works when every other one had a bug.",
+        "There is **no transaction spanning our database and the provider**. Everything follows from that. Inside the database, a state change, its history row, the idempotency record and the outbox row are atomic. Across the boundary, the design builds one *business effect* per operation from at-least-once attempts plus deduplication on both sides, where the provider deduplicates on the key; otherwise reconciliation detects and corrects a duplicate:\n\n- **Towards the provider:** every operation carries a stable provider idempotency key derived from the operation id. Re-sending the *same* operation with the *same* key is safe where the provider supports it. Sending it again with a new key is a second charge.\n- **After a timeout** the outcome is unknown: the request may never have arrived, or may have succeeded. The operation becomes `UNKNOWN`. Resolution order: **query** the provider by key or reference; if it reports a result, record it; if it reports nothing after the provider's stated consistency window, a retry with the same key and identical parameters is safe while the key is within the provider's idempotency retention (Stripe keeps keys for at least 24 hours); after that, resolve only by query or reconciliation, never by re-sending. Some providers replay a stored error for a same-key retry (Stripe does for a 500), so a retry after a provider error may return that error again, and the query decides; if the provider offers neither idempotency nor a reliable query, leave it for **reconciliation** and a human. Never blind-retry a charge.\n- **Webhooks** are deduplicated on the provider event id and applied through the state machine as conditional transitions, so a duplicate changes nothing. Order is not trusted: a webhook that does not apply to the current state is either stale (ignore it) or early (park and retry it), and when in doubt the service fetches the current object from the provider and treats that as the truth.\n- **Towards consumers:** the outbox delivers at least once; consumers deduplicate on event id.\n\nReconciliation is the final consistency mechanism, the one that still works when every other one had a bug.",
       rubric: [
         {
           id: 'no-distributed-tx',
@@ -393,7 +394,7 @@ export default defineDesign({
         },
         {
           id: 'effect-not-delivery',
-          text: 'Explains exactly-once as a business effect built from at-least-once delivery plus deduplication',
+          text: 'Explains one business effect per operation, built from at-least-once delivery plus deduplication',
           weight: 2,
           level: 'staff',
         },
@@ -527,7 +528,7 @@ export default defineDesign({
     givens: [
       { label: 'Payments per day', value: '2,000,000' },
       { label: 'Peak factor over the daily average', value: '5' },
-      { label: 'Average provider response time', value: '800 ms' },
+      { label: 'Average provider response time', value: '800 ms (a planning figure at the slow end of the normal 300 to 800 ms)' },
       { label: 'Timeout on a provider call', value: '10 seconds' },
       { label: 'Stored per payment', value: '1 KB payment row plus 6 history rows of 0.5 KB each' },
       {
@@ -548,7 +549,7 @@ export default defineDesign({
       {
         id: 'in-flight-normal',
         prompt:
-          'At peak, counting one authorize call per payment and the provider answering in 800 ms on average, how many provider calls are in flight at any moment?',
+          'At peak, counting one authorize call per payment and the provider answering in 800 ms (the slow end of its normal 300 to 800 ms range), how many provider calls are in flight at any moment?',
         unit: 'concurrent calls',
         expected: 93,
         fullWithinPct: 10,
@@ -683,7 +684,7 @@ export default defineDesign({
           { id: 'e5', from: 'db', to: 'standby', kind: 'replication', label: 'synchronous' },
           { id: 'e6', from: 'cdc', to: 'db', kind: 'sync' },
           { id: 'e7', from: 'cdc', to: 'bus', kind: 'async-publish' },
-          { id: 'e8', from: 'bus', to: 'exec', kind: 'consume', label: 'one partition per payment key' },
+          { id: 'e8', from: 'bus', to: 'exec', kind: 'consume', label: 'partitioned by payment id (per-payment order)' },
           { id: 'e9', from: 'exec', to: 'psp', kind: 'sync', label: 'call with operation key' },
           { id: 'e10', from: 'exec', to: 'db', kind: 'sync', label: 'result + outbox event' },
           { id: 'e11', from: 'psp', to: 'gw', kind: 'sync', label: 'webhooks' },
@@ -903,7 +904,7 @@ export default defineDesign({
       id: 'provider-slow',
       kind: 'slow-downstream',
       narrative:
-        'Provider A does not go down; it gets slow. Its typical response time rises from 800 ms to more than 30 seconds. Your client timeout is 10 seconds, so most authorize and capture calls to A time out. Some of those requests were processed by the provider after you stopped waiting. Buyers are refreshing the checkout page.',
+        'Provider A does not go down; it gets slow. Its response time, normally 300 to 800 ms, rises to more than 30 seconds. Your client timeout is 10 seconds, so most authorize and capture calls to A time out. Some of those requests were processed by the provider after you stopped waiting. Buyers are refreshing the checkout page.',
       ask: 'What happens to the payment service in the first minute? What do buyers and the order service see? And what exactly do you do with each operation that timed out?',
       reference:
         '**The first minute:** in-flight calls rise from about 93 towards 1,160 (the worst case, with all traffic on A and every call running into the timeout). Without limits every request thread and outbound connection is held by provider A, and payments through provider B fail too. The design needs a **per-provider concurrency limit** (bulkhead), a **circuit breaker** that fails fast once the timeout rate crosses a threshold, and the rule that **no database connection or transaction is held during the provider call**, so the database pool is not dragged down as well.\n\n**What callers see:** for a timed-out call, `202 PROCESSING` with the payment id. The checkout shows "we are confirming your payment" and must not offer "try again", which would create a second payment. The order service waits for the event.\n\n**Each timed-out operation** is marked `UNKNOWN` and handed to the recovery worker:\n\n1. Query provider A by the operation key or reference, with backoff, because the provider is still slow.\n2. If the provider reports success or decline, record it and publish the event.\n3. If it reports no such operation after its consistency window, re-send with the **same key** while it is within the provider\'s key retention, or mark it failed if the buyer has left.\n4. If an authorization succeeded for an order that was meanwhile abandoned, **void** it so the hold on the buyer\'s card is released.\n\n**Routing:** new payments whose cards can be charged at B (newly entered cards, or network tokens) can go to provider B while the breaker for A is open. An operation already sent to A stays with A.',
@@ -1056,7 +1057,7 @@ export default defineDesign({
         'A payment service instance sends a capture for 129.99 EUR to the provider. The provider captures the money and returns success. Before the instance commits the result, it is killed by the orchestrator during a deploy. Two seconds later the order service, having seen its connection drop, retries the capture.',
       ask: 'Describe the state of the database and of the provider at the moment of the retry. How does the retry end with exactly one capture and a correct record? What must be true about the key sent to the provider?',
       reference:
-        "At the moment of the retry the provider has one successful capture; the database has the capture operation as `PENDING` with its provider key, and an idempotency record marked in progress.\n\nThe retry arrives with the **same API idempotency key**, finds the in-progress record and the pending operation, and does not create a new operation. Two sound ways to continue:\n\n- **Resume:** re-send the capture with the **same provider key**. Within the provider's key retention, and with identical parameters, the provider recognises it and returns the original result without capturing again. Then commit the result with the outbox row.\n- **Defer:** answer `409` or `202`, and let the recovery worker, which sweeps operations pending for more than a short threshold, query the provider and record the result.\n\nEither way the result is committed by a conditional update, so if the request path and the recovery worker race, one of them changes nothing.\n\nThe property that makes this safe: the provider key is **derived from the operation id and stored before the call**. It is stable across process restarts, retries and instances. A key generated in memory per attempt would be lost with the instance, and the retry would be a second capture.\n\nThe same pattern appears twice more in this design: the relay publishes an event and dies before marking it (republish, consumers deduplicate), and the webhook handler processes an event and dies before answering (the provider redelivers, the inbox deduplicates).",
+        "At the moment of the retry the provider has one successful capture; the database has the capture operation as `PENDING` with its provider key, and an idempotency record marked in progress.\n\nThe retry arrives with the **same API idempotency key**, finds the in-progress record and the pending operation, and does not create a new operation. Two sound ways to continue:\n\n- **Resume:** once the in-progress record is older than the request timeout, so the original request has given up, re-send the capture with the **same provider key**. Within the provider's key retention, and with identical parameters, the provider recognises it and returns the original result without capturing again. Then commit the result with the outbox row.\n- **Defer:** answer `409` or `202`, and let the recovery worker, which sweeps operations pending for more than a short threshold, query the provider and record the result.\n\nEither way the result is committed by a conditional update, so if the request path and the recovery worker race, one of them changes nothing. Whichever path records the result also completes the idempotency record so later retries replay it.\n\nThe property that makes this safe: the provider key is **derived from the operation id and stored before the call**. It is stable across process restarts, retries and instances. A key generated in memory per attempt would be lost with the instance, and the retry would be a second capture.\n\nThe same pattern appears twice more in this design: the relay publishes an event and dies before marking it (republish, consumers deduplicate), and the webhook handler processes an event and dies before answering (the provider redelivers, the inbox deduplicates).",
       rubric: [
         {
           id: 'state-described',
@@ -1560,8 +1561,8 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references', 'rubric'],
-    fingerprint: '88947d6cf4830667',
+    fingerprint: 'cac0b09703b9836d',
     limitations:
-      'Part 7A enrichment. An independent model read the whole design against primary docs (Stripe idempotency and webhooks, PostgreSQL INSERT and partitioning, Redis WAIT), recomputed the capacity steps and re-checked its fixes. Not verified from a fetched source: Kafka producer defaults, PCI SSC tokenization wording, token migration between providers. No human review.',
+      'Part 7A enrichment. An independent model read the whole design against primary docs (Stripe idempotency and webhooks, PostgreSQL INSERT and partitioning, Redis WAIT), recomputed the capacity steps and re-checked its fixes. Not verified from a fetched source: Kafka producer defaults, PCI SSC tokenization wording, token migration between providers. Cross-design pass fixes verified. No human review.',
   },
 })

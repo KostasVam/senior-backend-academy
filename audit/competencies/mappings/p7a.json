@@ -1,0 +1,460 @@
+[
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio layer: invariants tied to the fenced write, claim and retry decisions, three compared architectures, and a stale-worker injection that requires fencing at storage rather than a lock alone.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "design:design-rate-limiter",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio layer: hierarchical limits, atomic updates, fail-open versus fail-closed per route, hot keys, configuration distribution and regional enforcement, with injections on a store outage, a network partition and a rule rollout.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio layer: payment state machine, authorize and capture, unknown outcomes resolved by query before retry, provider idempotency keys, reconciliation as the backstop and a provider migration.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "design:design-idempotency-service",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio layer: operation identity versus fingerprint mismatch, in-progress records with expiry, result replay, the atomicity boundary, store failure and a local-table versus shared-service decision.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "design:design-order-management",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio layer: saga orchestration versus choreography, compensations, a pivot step, durable state and a compensation that fails, with a void-rejected injection.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "lesson:distributed-sagas-and-workflow-recovery",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Saga model, orchestration versus choreography, compensation and failed compensation, timeouts, a manual path and reconciliation, with a worked example of recovery states and a counterexample.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-txmsg-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Single choice: what to do when a ferry booking saga compensation cannot complete.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-choice or matching item; reasoning is shown only by the choice."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-txmsg-010",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "Open case: onboarding a tenant across four systems as a saga without leaving half a customer.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "lesson:distributed-multi-region-trade-offs",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Active-passive versus active-active, one writer per piece of data, sync versus async replication, RPO and RTO with worked numbers, split brain and fencing, failover and failback.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "lesson:distributed-multi-region-trade-offs",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Recovery targets in numbers, regional failover and failback, and verifying recovery; reuses the failover lesson and the stale-reads incident.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-scaling-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: what two writable regions with last-writer-wins actually guarantee.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-choice or matching item; reasoning is shown only by the choice."
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "question:distsys-scaling-009",
+    "dimensions": [
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case: failing over and back for an e-lending platform with licence limits, with RPO, RTO and reconciliation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Appended CDC, backfill, parallel run, reconciliation, read and write switching, cut-over and rollback limits, with a CDC-lag injection.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "question:security-identity-020",
+    "dimensions": [
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case: operating one tenant at a time in a shared school platform: composite keys, cache keys, messages, noisy neighbours, quotas, restore and deletion per tenant.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "design:design-multi-region-ferry-platform",
+    "dimensions": [
+      "G",
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "Three variants with RPO and RTO each, the simplest sufficient one as reference, a region-failure injection, failback and reconciliation of sales lost in a failover, and a cost comparison.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "design:design-multi-region-ferry-platform",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Promotion with fencing, replication lag and lost commits, and recovery verification in a regional reservation system.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "design:design-multi-tenant-fleet-saas",
+    "dimensions": [
+      "G",
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "Tenant resolution and enforcement, three isolation models, a cross-tenant cache-key injection, per-tenant restore and deletion, and a security rubric on leak paths.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "design:design-multi-tenant-fleet-saas",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Hot tenants and noisy neighbours: per-tenant capacity, quotas and a saturation injection.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "design:design-enterprise-identity-platform",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Centralised, managed and federated approaches; authorization code flow with PKCE, token types, refresh and revocation, audiences, and key-set discovery and rotation, with a stale key-set injection.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-SEC-THREAT-MODELLING",
+    "resource": "design:design-enterprise-identity-platform",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Threat-model rubric across trust boundaries, including a compromised credential and a provider outage; additional security-focused second-model review.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "lesson:web-api-evolution-and-deprecation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Compatible versus breaking changes, additive evolution, versions, Deprecation and Sunset headers scoped to resources, schema flags for fields, measuring use per consumer and brownouts, with a worked example.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "question:networking-api-009",
+    "dimensions": [
+      "G",
+      "D",
+      "I"
+    ],
+    "teaches": "Open case: retiring a field and an endpoint of a public API used by 400 applications within twelve months.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "question:networking-api-010",
+    "dimensions": [
+      "H",
+      "D"
+    ],
+    "teaches": "Open transfer: changing an event field consumed by twelve teams and partner webhooks, with old shapes kept alive by retention and retries.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-api-011",
+    "dimensions": [
+      "G",
+      "D",
+      "I"
+    ],
+    "teaches": "Open case: a partner booking API end to end: resources and status codes, atomic capacity, idempotency keys, cursor pagination, problem details, per-partner authorisation and rate limits, and evolution.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "lesson:architecture-styles-and-trade-offs",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Seven styles compared by constraint, benefit, cost and when not to use, with a worked example choosing a modular monolith with a hexagonal edge and an incorrect microservices approach.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-styles-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: which proposal the forces of a small library system argue against.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-choice or matching item; reasoning is shown only by the choice."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-styles-015",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: choosing styles for a port community system, with fail-closed handling of stale customs status and triggers that would change the decision.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "question:arch-styles-015",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "The rubric asks for rejected alternatives and the evidence that would change the decision, the content of an ADR, without writing one.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-styles-016",
+    "dimensions": [
+      "H",
+      "G"
+    ],
+    "teaches": "Open transfer: whether event sourcing and CQRS earn their cost for a utility billing system and for a small metadata tool.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "lesson:system-design-storage-selection",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Store families and where each fits poorly, a relational default, one system of record with derived stores, write ordering across stores without a shared transaction, with a worked example.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Reading with a worked example and checks; the learner builds nothing. Second-model review only."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-modeling-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: where a search index belongs relative to the system of record.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-choice or matching item; reasoning is shown only by the choice."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-modeling-013",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "Open case: storage for an Earth-observation catalogue: object storage, a spatial relational record, write ordering, reprocessing and what not to add.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-modeling-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Matching: six access patterns to store families, with graph and document stores as distractors.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-choice or matching item; reasoning is shown only by the choice."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-017",
+    "dimensions": [
+      "G",
+      "I",
+      "D"
+    ],
+    "teaches": "Open estimate with stated assumptions, average versus peak, replication, the dominant assumption and what a benchmark must confirm.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-scaling-012",
+    "dimensions": [
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case with several defensible answers: a partition key for a chat service, skew from the largest tenant, per-channel order, tenant-wide operations and resizing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:sysdesign-scaling-013",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case graded under three separate headings: operability (objective, failure modes, blockers), security and privacy (threats and controls), and cost per unit with the dominant driver.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open answer graded by self-assessment against a rubric; second-model review only."
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Migration follow-up: shadow pipeline whose events are compared but never delivered, seeding state from a compacted topic, then cut-over.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Follow-up key points only, not scored by the rubric."
+  }
+]

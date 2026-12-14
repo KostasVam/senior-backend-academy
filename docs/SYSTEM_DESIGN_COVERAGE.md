@@ -4,6 +4,8 @@ Part 6.2, phase G (sections 20 to 22 of the specification). This document audits
 
 No human has reviewed this document. Judgments are those of the auditing model, made from the content as read.
 
+> **Part 7A update.** Sections 1 to 10 are the Part 6.2 audit, kept as written. What Part 7A changed is in section 11 at the end, and the gap register in section 10 has a status column.
+
 
 > **Gap identifiers.** The gap ids in this document are those of the consolidated register (`docs/COMPETENCY_GAPS.md`). During consolidation, duplicate gaps raised by different audit groups were merged into one id, and five gaps raised without the project evidence were withdrawn (`docs/PART6_2_REPORT.md`).
 
@@ -395,16 +397,42 @@ Suggested order if resources are limited: enrich the job scheduler and the rate 
 
 The gaps found are recorded in `audit/competencies/gaps/designs.json`:
 
-| Id | Summary | Priority |
-|---|---|---|
-| `GAP-DESIGN-BASIC-NOT-ENRICHED` | 12 basic scenarios lack scenario-level invariants, workflows, decisions and judgment | High |
-| `GAP-DESIGN-MULTI-REGION` | No scenario with region failure, RPO and RTO | High |
-| `GAP-DESIGN-TENANT-ISOLATION` | Tenant isolation never the main problem | High |
-| `GAP-DESIGN-IDENTITY-TRUST` | No authentication or trust-boundary design | High |
-| `GAP-DESIGN-OBSERVABILITY-PLATFORM` | Observability only as a consumer | Medium |
-| `GAP-DESIGN-SEARCH-INDEXING` | No search or indexing design | Medium |
-| `GAP-DESIGN-ROLLOUT-CONFIG` | No configuration distribution or rollout-safety design | Medium |
-| `GAP-DESIGN-MIGRATION-THIN` | Migration considerations absent in 11 of 16 scenarios | Medium |
-| `GAP-DESIGN-LINKAGE` | 10 of 16 designs without concept links, no design-to-project links | Low |
-| `GAP-DESIGN-REVIEW-PROVENANCE` | 11 of 16 `reviewed/reasoning` | Low |
-| `GAP-DESIGN-STAFF-SCOPE` | Few staff-level criteria; org-level decisions unobservable | Low |
+| Id | Summary | Priority | Status after Part 7A |
+|---|---|---|---|
+| `GAP-DESIGN-BASIC-NOT-ENRICHED` | 12 basic scenarios lack scenario-level invariants, workflows, decisions and judgment | High | Partly addressed |
+| `GAP-DESIGN-MULTI-REGION` | No scenario with region failure, RPO and RTO | High | Addressed |
+| `GAP-DESIGN-TENANT-ISOLATION` | Tenant isolation never the main problem | High | Addressed |
+| `GAP-DESIGN-IDENTITY-TRUST` | No authentication or trust-boundary design | High | Addressed |
+| `GAP-DESIGN-OBSERVABILITY-PLATFORM` | Observability only as a consumer | Medium | Deferred |
+| `GAP-DESIGN-SEARCH-INDEXING` | No search or indexing design | Medium | Partly addressed |
+| `GAP-DESIGN-ROLLOUT-CONFIG` | No configuration distribution or rollout-safety design | Medium | Deferred |
+| `GAP-DESIGN-MIGRATION-THIN` | Migration considerations absent in 11 of 16 scenarios | Medium | Partly addressed |
+| `GAP-DESIGN-LINKAGE` | 10 of 16 designs without concept links, no design-to-project links | Low | Addressed |
+| `GAP-DESIGN-REVIEW-PROVENANCE` | 11 of 16 `reviewed/reasoning` | Low | Partly addressed |
+| `GAP-DESIGN-STAFF-SCOPE` | Few staff-level criteria; org-level decisions unobservable | Low | Confirmed |
+
+## 11. Part 7A update
+
+Part 7A acted on sections 7 and 8. The catalogue went from 16 to 19 designs, below the interim target of 22 to 24 that section 8 recommended. Following its advice, more of the effort went into enriching existing scenarios than into adding new ones.
+
+**Enriched with the Studio layer** (statements, invariants tied to mechanisms, workflows, decisions with rubrics, judgment criteria, structured reasoning on injections): job scheduler, rate limiter (with the API gateway as an extension variant), payment processing, idempotency service, and the order management workflow engine (saga orchestration and failed compensation). The monolith migration gained CDC, backfill, parallel run, reconciliation and cut-over. The ticket booking design gained ferry follow-ups and a note on how it differs from the `ferry-reservation` project.
+
+**New scenarios, all non-financial and set in fictional organisations:**
+
+| Design | Domain | Main problem | New injection kind |
+|---|---|---|---|
+| `design-multi-region-ferry-platform` | Maritime reservations | Recovery targets against cost, one writer at a time, failover, failback and reconciliation | `region-failure` |
+| `design-multi-tenant-fleet-saas` | Logistics SaaS | Tenant isolation models, noisy neighbours, per-tenant restore and deletion | `cross-tenant-exposure` |
+| `design-enterprise-identity-platform` | Enterprise identity | One issuer against managed and federated approaches, tokens and key rotation, a degraded mode | `signing-key-rotation` |
+
+**Wave 2** (observability, search, feature flags) was not built. Observability is deferred to the planned 7E work, which would otherwise rework it. Search is partly covered by the storage-selection lesson and two questions (a search index as derived data, an Earth-observation catalogue). Feature flags remain the first candidate for a later part.
+
+**Beyond scenarios.** Three lessons (architecture styles, storage selection, API evolution and deprecation) and open questions on estimation with stated assumptions, partitioning with several defensible answers, an integrated partner API, and operability, security and cost graded separately.
+
+**Criterion 14 (migration).** The seven basic scenarios each gained one reviewed migration or rollout follow-up. Bank transfer and ticket booking still have none.
+
+**Criterion 21 (concept links).** Every design is now assessed by at least two concepts, and `tests/unit/designLinkage.test.ts` enforces it. Links remain derived from concept assessments; designs have no `concepts` field.
+
+**Review provenance.** Every design enriched, extended or added in Part 7A carries a fingerprinted second-model review. The seven basic scenarios keep their earlier reasoning-only reviews; only their new follow-ups were checked. No human has reviewed any of it.
+
+The basic-scenario rows of the section 3 matrix were not re-rated; the ratings above are the Part 6.2 audit's. Per-gap evidence is in `audit/competencies/gaps/designs.json` (`status`, `delivered`, `statusNote`).

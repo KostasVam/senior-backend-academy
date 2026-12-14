@@ -15,12 +15,12 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 54 |
+| confirmed | 37 |
 | in-progress | 0 |
-| partially-addressed | 25 |
-| addressed | 28 |
+| partially-addressed | 30 |
+| addressed | 38 |
 | withdrawn | 2 |
-| deferred | 6 |
+| deferred | 8 |
 | awaiting-verification | 0 |
 
 | Implemented in | Gaps |
@@ -165,7 +165,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `design:design-bank-transfer`, `design:design-event-driven-ecommerce`, `design:design-monolith-migration`, `design:design-ticket-booking`, `design:design-rate-limiter`, `design:design-double-entry-ledger`, `design:design-financial-reconciliation`, `design:design-fraud-detection`, `design:design-idempotency-service`, `design:design-interest-accrual-engine`, `design:design-job-scheduler`, `design:design-notification-platform`, `design:design-order-management`, `design:design-payment-processing`, `design:design-url-shortener`, `design:design-vessel-tracking` (confidence: inspected)
 - **Why this priority:** Enriching existing scenarios adds scenario-specific judgment, decision and invariant practice at lower authoring and verification cost than new scenarios, and the content to build on already exists in prose.
 - **Intervention:** enrich-design. Add a studio block to a first batch of basic scenarios: job-scheduler (leases and fencing), distributed-rate-limiter (also the thinnest), payment-processing, idempotency-service, then the rest as capacity allows. Reuse the existing section text for statements and invariants.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7A (P7A.1 to P7A.3): five basic scenarios gained the Studio layer (statements, invariants tied to mechanisms, workflows, decisions with rubrics, judgment criteria and studio reasoning on injections), reviewed by a second model. Seven remain basic: double-entry-ledger, financial-reconciliation, fraud-detection, interest-accrual-engine, notification-platform, url-shortener and vessel-tracking.
+- **Delivered:** `design:design-job-scheduler`, `design:design-rate-limiter`, `design:design-payment-processing`, `design:design-idempotency-service`, `design:design-order-management`
 - **Phase:** proposed in 7A
 - **Done when:** Each enriched scenario has statements, six or fewer reference invariants each tied to a mechanism, three workflows, four decisions with rubrics, at least four judgment criteria and studio reasoning on its injections, in the schema of the existing four.
 - **Verification:** Schema validation; second-model review as for the existing four; check that every invariant names an enforcing mechanism that appears in the primary variant. Authoring complexity: large.
@@ -182,7 +183,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `design:design-payment-processing`, `design:design-idempotency-service`, `design:design-url-shortener`, `design:design-bank-transfer`, `design:design-double-entry-ledger`, `design:design-ticket-booking`, `design:design-job-scheduler` (confidence: sampled)
 - **Why this priority:** Disaster recovery and cross-region failover are senior-level expectations with no practice scenario; every existing design stays inside one region.
 - **Intervention:** add-design. Add a multi-region scenario with stated RPO and RTO, active-passive and active-active variants, a failover injection and a decision record. Prefer a non-financial domain to reduce the existing concentration.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.3, P7A.4): a maritime multi-region scenario with capacity for replication and failover time, three variants each with RPO and RTO and the simplest sufficient one as reference, a region-failure injection, failback and reconciliation; a lesson teaches the trade-offs with worked numbers. Second-model review only.
+- **Delivered:** `design:design-multi-region-ferry-platform`, `lesson:distributed-multi-region-trade-offs`
 - **Phase:** proposed in 7A; depends on GAP-DB-FAILOVER-PROMOTION, GAP-DIST-WORKFLOW-MULTIREGION
 - **Done when:** Scenario passes schema validation; capacity includes replication and failover time numbers; variants state RPO and RTO; at least one injection exercises a region failure; second-model review.
 - **Verification:** Claims about cross-region database and replication behaviour checked against official documentation; structural checks reviewed against the diagram node kinds available; schema may need a new injection kind (code change outside this audit). Authoring complexity: large.
@@ -199,7 +201,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `design:design-job-scheduler`, `design:design-notification-platform`, `design:design-idempotency-service`, `design:design-vessel-tracking`, `design:design-rate-limiter` (confidence: sampled)
 - **Why this priority:** Broken access control across tenants is a recurring senior-level failure and the isolation model is a foundational decision that none of the 16 designs asks for.
 - **Intervention:** add-design. Add a multi-tenant SaaS scenario with an isolation-model decision, per-tier capacity, a noisy-tenant injection and cross-tenant leak paths (cache, queue, background job, export).
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.5): a logistics SaaS scenario with variants for shared tables with row-level security, schema or database per tenant and dedicated deployments, per-tenant capacity steps, a noisy-tenant saturation injection, a cross-tenant cache-key injection and a security rubric on leak paths. Second-model review only.
+- **Delivered:** `design:design-multi-tenant-fleet-saas`
 - **Phase:** proposed in 7A; depends on GAP-SEC-TENANT-ISOLATION
 - **Done when:** Scenario with variants for at least three isolation models, per-tenant capacity steps, a noisy-tenant injection and a security rubric on leak paths.
 - **Verification:** Isolation claims checked against database documentation (for example row-level security behaviour) and a security reviewer; second-model review. Authoring complexity: medium.
@@ -216,7 +219,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `design:design-monolith-migration`, `design:design-ticket-booking`, `design:design-payment-processing`, `design:design-job-scheduler`, `design:design-interest-accrual-engine`, `design:design-vessel-tracking` (confidence: sampled)
 - **Why this priority:** High: the security family has strong coverage in the question bank but no design-level practice of trust boundaries, token lifetime and key rotation, which the role matrix expects of a Senior engineer designing services.
 - **Intervention:** add-design. Add an identity and access management scenario focused on trust boundaries, token lifetime and revocation, key rotation and a written threat model, not on protocol recitation.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.6): an enterprise identity scenario comparing a central issuer, a managed provider and federation, covering sessions, the authorization code flow with PKCE, token types, refresh and revocation; a stale key-set (signing-key-rotation) injection, a compromised-credential criterion in the failure section and a threat-model rubric; an additional security-focused second-model review against the standards. Variants are organised by deployment approach rather than by session, token and delegated flow, each of which is covered inside them.
+- **Delivered:** `design:design-enterprise-identity-platform`
 - **Phase:** proposed in 7A; depends on GAP-SEC-OAUTH-OIDC-THIN, GAP-SEC-KEY-ROTATION-NOT-TAUGHT
 - **Done when:** Scenario with variants for session, token and delegated flows; a key-compromise injection; threat-model rubric.
 - **Verification:** Security claims checked against the relevant RFCs and reviewed by a security-competent reviewer; diagram node kinds (identity provider, token service, key store) checked or added. Authoring complexity: large.
@@ -451,8 +455,8 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `question:security-identity-005`, `question:security-identity-006`, `question:security-identity-004`, `primer:security/identity-access`, `concept:authentication-and-authorization`, `lesson:security-core-principles`, `design:design-job-scheduler`, `question:distsys-scaling-006`, `design:design-idempotency-service`, `design:design-payment-processing`, `question:security-attacks-001`, `question:python-object-001` (confidence: inspected)
 - **Why this priority:** High: essential Senior competency and the first OWASP category; the fragments do not add up to a method the learner can apply. Teaching comes first in the strand (this gap), then the design, then the executable stage.
 - **Intervention:** extend-concept, improve-primer, add-written-exercise. Add an objective on structural tenant isolation to the authentication-and-authorization concept, a primer section on tenant-scoped data access (scoped repositories, request-scoped tenant context, row-level security as second layer, tenant in cache keys, queue messages and job payloads), and a written exercise reviewing a multi-tenant design for isolation leaks with a rubric.
-- **Status:** partially-addressed. Part 7.0 delivery (docs/PART7_0_REPORT.md): B, C and I are delivered (lesson with an RLS reproduction on PostgreSQL 17.2; open questions 013 and 015). E (executable isolation in rest-api) is planned for Part 7D and H (transfer) remains; the strand continues 7.0 -> 7D -> 7A.
-- **Delivered:** `lesson:security-tenant-isolation`, `question:security-identity-013`, `question:security-identity-015`, `question:security-identity-017`
+- **Status:** partially-addressed. Part 7.0 delivery (docs/PART7_0_REPORT.md): B, C and I are delivered (lesson with an RLS reproduction on PostgreSQL 17.2; open questions 013 and 015). E (executable isolation in rest-api) is planned for Part 7D and H (transfer) remains; the strand continues 7.0 -> 7D -> 7A. Part 7A (P7A.3, P7A.5): an open item and a design scenario cover tenant boundaries across queries, cache keys, messages, background jobs, noisy neighbours, restore and deletion. No cross-tenant test exercise (E) was added.
+- **Delivered:** `lesson:security-tenant-isolation`, `question:security-identity-013`, `question:security-identity-015`, `question:security-identity-017`, `design:design-multi-tenant-fleet-saas`, `question:security-identity-020`
 - **Phase:** proposed in 7A, implemented in 7.0
 - **Done when:** A learner can list at least four places a tenant boundary can leak (query, cache key, queue message, background job, search index, log) and describe one structural control for each, assessed by an open question with a rubric.
 - **Verification:** Technical review of the primer text against OWASP Authorization and PostgreSQL row-level security documentation; verify any SQL example by running it. Authoring complexity: medium.
@@ -523,7 +527,7 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `question:arch-styles-001`, `question:arch-styles-010`, `question:arch-principles-006`, `question:patterns-applied-007`, `question:patterns-applied-002`, `lesson:programming-object-oriented-design`, `primer:architecture-ddd/styles-evolution` (confidence: inspected)
 - **Why this priority:** Important Senior competency whose positive skill (structuring) is only recognised; the critique side is well assessed.
 - **Intervention:** add-transfer-question, add-code-exercise. Add one open question that structures a service with ports and adapters from requirements, and a Python exercise whose tests fail when the core imports an adapter.
-- **Status:** deferred. Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part.
+- **Status:** deferred. Deferred in Part 7D. The optional rest-api ports-and-adapters stage planned for P7D.6 was not built: rest-api had just moved to revision 2 (tenant isolation, password storage, query-count guard), and a further stage would need another revision, a Maven and Testcontainers verification and a separate review. Nothing was delivered for this gap; it remains a candidate for a later part. Part 7A: the architecture styles lesson compares hexagonal structure with the other styles and its worked example chooses a hexagonal edge, but nothing asks the learner to construct one (H, E still missing). Still deferred; not in Part 7A scope.
 - **Phase:** proposed in 7D
 - **Done when:** Open rubric requires dependency direction, port ownership, mapping and transaction placement; exercise negatives include a core importing infrastructure.
 - **Verification:** Rubric review and exercise tests against reference and incorrect implementations. Authoring complexity: medium.
@@ -539,7 +543,7 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `question:arch-styles-006`, `question:arch-styles-003`, `flashcard:concept-arch-adr`, `primer:architecture-ddd/styles-evolution`, `concept:architecture-basics`, `project:ferry-reservation` (confidence: inspected)
 - **Why this priority:** Important Senior competency with recognition-only assessment; the smallest effective fix is one worked ADR and one written exercise.
 - **Intervention:** improve-worked-example, add-written-exercise. Add a worked ADR for the arch-styles-003 scenario and a written exercise to draft one for a new scenario, self-reviewed against a rubric.
-- **Status:** confirmed
+- **Status:** confirmed. Part 7A: arch-styles-015 grades rejected alternatives and the evidence that would change the decision, and the Studio decisions in the new designs carry reconsideration triggers. No ADR is written or shown, so the gap stays confirmed for 7C.
 - **Phase:** proposed in 7C
 - **Done when:** The worked ADR shows context, decision, alternatives, consequences and supersession; the exercise rubric checks the same.
 - **Verification:** Rubric review; schema validation of the new content. Authoring complexity: small.
@@ -572,7 +576,8 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `question:sysdesign-modeling-003`, `question:sysdesign-modeling-004`, `primer:system-design/full-designs`, `primer:system-design/data-api-modeling` (confidence: sampled)
 - **Why this priority:** Essential Senior competency; Redis and SQL choices are well covered but the choice space is narrower than the competency.
 - **Intervention:** improve-primer, add-transfer-question. Extend the data-modelling primer with search, object storage, document and time-series trade-offs and add one open question choosing among them for a mixed workload.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): a lesson states where eight store families fit and fit poorly, with one system of record, derived stores and write ordering across stores, and a worked example; an open question chooses stores for an Earth-observation catalogue (access patterns, consistency, operating cost and what not to add), a matching item covers family fit and a single-choice item the place of a search index. Delivered as a lesson rather than a primer extension. Limits: operating each store is not taught; second-model review only.
+- **Delivered:** `lesson:system-design-storage-selection`, `concept:storage-selection`, `question:sysdesign-modeling-012`, `question:sysdesign-modeling-013`, `question:sysdesign-modeling-014`
 - **Phase:** proposed in 7A
 - **Done when:** The primer states when each store fits and fails; the question rubric requires access pattern, consistency and operational cost reasoning.
 - **Verification:** Review of claims against vendor documentation; rubric review. Authoring complexity: medium.
@@ -589,7 +594,8 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `lesson:distributed-hot-partitions`, `question:sysdesign-modeling-001`, `question:sysdesign-scaling-005`, `question:sysdesign-scaling-006`, `question:sysdesign-modeling-007` (confidence: sampled)
 - **Why this priority:** Important Senior competency; teaching is strong, transfer assessment is missing.
 - **Intervention:** add-transfer-question. Add one open question on partitioning a multi-tenant or event workload with a skewed key, requiring key choice, skew handling, rebalancing and the cost of cross-partition queries.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): an open case with several defensible answers grades key choice from access patterns, skew from the largest tenant, per-channel ordering, the cost of tenant-wide operations for either key, hot-key and resizing remedies with their cost. Limits: self-assessed rubric; second-model review only.
+- **Delivered:** `question:sysdesign-scaling-012`
 - **Phase:** proposed in 7A
 - **Done when:** The rubric covers key choice, hot-key mitigation, rebalancing and cross-partition queries.
 - **Verification:** Rubric review against the lesson and primer. Authoring complexity: small.
@@ -605,7 +611,8 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `primer:system-design/scaling-tradeoffs`, `question:sysdesign-scaling-008`, `question:redis-ha-003`, `question:sysdesign-scaling-007` (confidence: sampled)
 - **Why this priority:** Important Senior competency with isolated mentions; designs may add practice later but teaching and assessment are absent here.
 - **Intervention:** add-concept, add-transfer-question. Add a concept for operating a design (observability, security, cost, operational complexity) and one open design-review question with a rubric.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7A (P7A.8): an open case graded under three separate headings (operability with blockers versus accepted risks, security and privacy threats and controls, cost per unit and its dominant driver), linked to the existing objectives prr-blockers, sp-threat-model and ch-cost. Not delivered: an explanation and worked example dedicated to the three lenses (A, B), so the gap stays partial.
+- **Delivered:** `question:sysdesign-scaling-013`
 - **Phase:** proposed in 7A
 - **Done when:** Concept objectives and a question that grades security, observability and cost separately.
 - **Verification:** Concept validation and rubric review. Authoring complexity: medium.
@@ -931,7 +938,7 @@ Part 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepar
 - **Inspected:** `design:design-vessel-tracking`, `design:design-job-scheduler`, `design:design-rate-limiter`, `design:design-fraud-detection`, `design:design-payment-processing` (confidence: sampled)
 - **Why this priority:** Signal choice is already taught from failure modes; the platform design is a smaller gap and part of the competency may be better served by lessons and the incident lab.
 - **Intervention:** add-design, add-lesson. Consider an observability platform scenario after the high-priority designs, and first check whether a lesson on cardinality and alert design closes most of the gap.
-- **Status:** confirmed
+- **Status:** deferred. Deferred in Part 7A (P7A.7, wave 2). Re-checked: still confirmed. Not built because designing the telemetry pipeline (sampling, cardinality, retention) overlaps the planned Part 7E observability work, and a scenario now would have to be reworked against it. Candidate for 7E.
 - **Phase:** proposed in 7A; depends on GAP-PROJECT-TRACING-LOGGING
 - **Done when:** Scenario or lesson covering the pipeline for metrics, logs and traces, a cardinality explosion and an SLO-based alert design.
 - **Verification:** Review against documentation of the chosen time-series and tracing approaches; capacity numbers recomputed. Authoring complexity: medium.
@@ -948,7 +955,8 @@ Part 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepar
 - **Inspected:** `design:design-event-driven-ecommerce`, `design:design-vessel-tracking` (confidence: sampled)
 - **Why this priority:** A common system design theme with moderate overlap in mechanisms (CDC, replay) but a distinct data structure and consistency story; less critical than isolation, identity or regions.
 - **Intervention:** add-design. Add a search and indexing scenario scoped to the data pipeline and consistency problem (not relevance ranking).
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7A (P7A.7, wave 2 decision): the Earth-observation catalogue design was not built. The storage-selection lesson and two items now teach a search index as derived data fed without dual writes, rebuilt by reindexing behind an alias, and an Earth-observation catalogue with spatial indexes and write ordering. Still missing: a design scenario for an indexing pipeline at scale (relevance, freshness targets, backfill under load).
+- **Delivered:** `lesson:system-design-storage-selection`, `question:sysdesign-modeling-012`, `question:sysdesign-modeling-013`
 - **Phase:** proposed in 7A
 - **Done when:** Scenario with variants for index synchronisation, a reindexing injection and capacity for index size and refresh.
 - **Verification:** Claims about index behaviour checked against documentation of the chosen engine; second-model review. Authoring complexity: medium.
@@ -965,7 +973,7 @@ Part 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepar
 - **Inspected:** `design:design-rate-limiter`, `design:design-url-shortener`, `design:design-monolith-migration`, `design:design-fraud-detection` (confidence: sampled)
 - **Why this priority:** Useful as an intermediate, non-financial, read-heavy contrast scenario, but the competencies are also reachable through lessons and incidents.
 - **Intervention:** add-design. Add a feature flag platform scenario of intermediate difficulty focused on propagation, staleness and fail-static behaviour.
-- **Status:** confirmed
+- **Status:** deferred. Deferred in Part 7A (P7A.7, wave 2). Re-checked: still confirmed; partial coverage exists only as the rate-limiter rule-rollout injection and the migration follow-ups that use flags. A feature-flag platform scenario was not built within this part to keep the catalogue at 19 designs with every new scenario fully reviewed; it is the first candidate for a later part.
 - **Phase:** proposed in 7A
 - **Done when:** Scenario with variants for polling, streaming and edge evaluation, a stale-flag injection and numeric capacity for client fan-out.
 - **Verification:** Capacity numbers recomputed; second-model review; structural checks validated against the diagram node kinds. Authoring complexity: small.
@@ -981,7 +989,8 @@ Part 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepar
 - **Inspected:** `design:design-monolith-migration`, `design:design-double-entry-ledger`, `design:design-event-driven-ecommerce`, `design:design-interest-accrual-engine`, `design:design-order-management`, `design:design-bank-transfer`, `design:design-payment-processing`, `design:design-ticket-booking` (confidence: inspected)
 - **Why this priority:** Designs that never ask how the system gets from one version to the next teach a happy-path bias, but one added injection or follow-up per scenario is a small, targeted fix.
 - **Intervention:** enrich-design. Add one migration follow-up or incompatible-migration injection to each scenario that lacks one, starting with bank-transfer (single database to shards) and payment-processing (adding a provider).
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7A: the monolith migration gained CDC, backfill, parallel run, reconciliation and cut-over with rollback limits; the five enriched scenarios each carry a migration or rollout injection (scheduler cut-over, rule rollout, provider migration, idempotency authority migration, a new order status); the identity and multi-tenant designs plan an application migration and tenant moves; the seven remaining basic scenarios each gained one reviewed migration or rollout follow-up. Still without migration content: bank-transfer and ticket-booking; the multi-region design covers failback, not a migration. The fixed section schema still has no migration section.
+- **Delivered:** `design:design-monolith-migration`, `design:design-job-scheduler`, `design:design-rate-limiter`, `design:design-payment-processing`, `design:design-idempotency-service`, `design:design-order-management`, `design:design-enterprise-identity-platform`, `design:design-multi-tenant-fleet-saas`, `design:design-double-entry-ledger`, `design:design-financial-reconciliation`, `design:design-fraud-detection`, `design:design-interest-accrual-engine`, `design:design-notification-platform`, `design:design-url-shortener`, `design:design-vessel-tracking`
 - **Phase:** proposed in 7A; depends on GAP-DB-MIGRATION-PRACTICE
 - **Done when:** Each of the 11 scenarios has at least one migration follow-up or injection with key points or rubric.
 - **Verification:** Key points reviewed against the scenario's primary variant; schema validation. Authoring complexity: medium.
@@ -1034,7 +1043,8 @@ Part 7B audit baseline (2026-12-12): Narrowing: the claim that no open question 
 - **Inspected:** `question:distsys-txmsg-004`, `question:distsys-consistency-003`, `primer:distributed-systems/transactions-messaging`, `exercise:exercise-sql-reconciliation` (confidence: sampled)
 - **Why this priority:** Important competency; the central saga reasoning is assessed once, and multi-region latency and consistency consequences are a stated part of the competency but absent.
 - **Intervention:** improve-worked-example, add-written-exercise. Add a worked saga with explicit failure states, compensation and a reconciliation sweep, and a short written case on what moving a service to two regions changes for latency, consistency and recovery.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.3): lessons on saga recovery and multi-region trade-offs with worked examples; an open item lays out each onboarding step with failure, compensation and reconciliation paths, and an open item on failover and failback states the multi-region consequences. Second-model review only.
+- **Delivered:** `lesson:distributed-sagas-and-workflow-recovery`, `lesson:distributed-multi-region-trade-offs`, `question:distsys-txmsg-009`, `question:distsys-txmsg-010`, `question:distsys-scaling-009`
 - **Phase:** proposed in 7A
 - **Done when:** Learner lays out each step with failure, compensation and reconciliation paths and states two multi-region consequences.
 - **Verification:** Rubric reviewed against sources on sagas and multi-region replication; self-review checklist. Authoring complexity: medium.
@@ -1126,7 +1136,8 @@ Part 7B audit baseline (2026-12-12): Still no worked replay procedure or primer 
 - **Inspected:** `primer:networking-api/api-styles-evolution`, `question:networking-api-002`, `question:networking-http-008`, `lesson:web-api-design-essentials` (confidence: sampled)
 - **Why this priority:** Important Senior competency; the single open question is on one specific change, so general versioning judgment is lightly assessed.
 - **Intervention:** improve-worked-example, add-recall-assessment. Add a worked deprecation timeline with consumer tracking and an open question choosing between URL, header and no-version evolution for a partner API.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): a lesson with a worked example classifies changes and plans a deprecation (Deprecation and Sunset headers checked against RFC 9745 and RFC 8594); an open case picks the path, measures and contacts remaining consumers and removes in steps; a transfer item applies it to events. Second-model review only.
+- **Delivered:** `lesson:web-api-evolution-and-deprecation`, `question:networking-api-009`, `question:networking-api-010`
 - **Phase:** proposed in 7A
 - **Done when:** Learner classifies a change, picks a path and states how consumers are migrated and tracked.
 - **Verification:** Check against RFC 8594 (Sunset) and OpenAPI guidance. Authoring complexity: small.
@@ -1281,8 +1292,8 @@ Part 7B audit baseline (2026-12-12): Still no worked replay procedure or primer 
 - **Inspected:** `question:databases-ops-002`, `question:sre-incidents-008`, `question:infra-delivery-004`, `primer:databases/internals-operations`, `lesson:distributed-replication-consistency-and-coordination`, `concept:replication`, `comparison:replication-vs-partitioning`, `specialization:distributed-messaging`, `specialization:database-engineering`, `project:rate-limiter`, `design:design-ticket-booking`, `design:design-url-shortener` (confidence: inspected)
 - **Why this priority:** Important rather than essential; coverage of the most common production failure (stale reads) is good, the promotion window is the remaining Senior expectation.
 - **Intervention:** extend-concept, add-written-exercise. Add a failover objective to the replication concept and a short primer section, plus an open question on what the application observes during a promotion and what RPO the replication mode implies.
-- **Status:** partially-addressed. Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real asynchronous promotion, lost commit and split brain on PostgreSQL 17.2) and F is assessed (ops-012 reads a log across a failover). E remains missing: learners do not run a failover themselves.
-- **Delivered:** `lesson:databases-failover-and-promotion`, `question:databases-ops-010`, `question:databases-ops-011`, `question:databases-ops-012`
+- **Status:** partially-addressed. Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real asynchronous promotion, lost commit and split brain on PostgreSQL 17.2) and F is assessed (ops-012 reads a log across a failover). E remains missing: learners do not run a failover themselves. Part 7A: the multi-region lesson and the ferry multi-region design add design-level promotion with fencing, the loss window and failback (G, D). E (an implementation exercise) is still missing, so the status is unchanged.
+- **Delivered:** `lesson:databases-failover-and-promotion`, `question:databases-ops-010`, `question:databases-ops-011`, `question:databases-ops-012`, `design:design-multi-region-ferry-platform`
 - **Phase:** proposed in 7A, implemented in 7.0
 - **Done when:** An assessed item asks the learner to predict lost commits and client errors during an asynchronous promotion and to name the fencing step.
 - **Verification:** Check against PostgreSQL high-availability documentation and a Patroni or managed-service failover walkthrough. Authoring complexity: medium.
@@ -1702,7 +1713,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `question:sysdesign-estimation-001`, `question:sysdesign-estimation-003`, `question:sysdesign-estimation-008`, `primer:system-design/requirements-estimation` (confidence: sampled)
 - **Why this priority:** Mid important; numeric skill is well covered and an open estimation item would only refine it.
 - **Intervention:** add-transfer-question. Add one open question that estimates load and storage for a vague brief, lists assumptions, and states the design decision that follows.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): an open estimate whose rubric requires stated assumptions, average versus peak, replication, the dominant assumption and its design consequence (store state changes instead of every heartbeat) and what a benchmark must confirm; new objective ch-estimate. Limits: one item; self-assessed.
+- **Delivered:** `question:sysdesign-estimation-017`, `concept:capacity-and-headroom`
 - **Phase:** proposed in 7A
 - **Done when:** The rubric requires stated assumptions, peak versus average, dominant resource and a design consequence.
 - **Verification:** Rubric review. Authoring complexity: small.
@@ -1783,7 +1795,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `design:design-event-driven-ecommerce`, `design:design-fraud-detection`, `design:design-interest-accrual-engine`, `design:design-job-scheduler`, `design:design-notification-platform`, `design:design-order-management`, `design:design-payment-processing`, `design:design-ticket-booking`, `design:design-url-shortener`, `design:design-vessel-tracking`, `project:rate-limiter`, `project:ferry-reservation`, `project:satellite-telemetry`, `project:event-pipeline`, `project:rest-api` (confidence: inspected)
 - **Why this priority:** A catalogue and navigation weakness more than a learning gap; it limits how well a learner is led from a concept to a design and from a project to its system-scale design.
 - **Intervention:** extend-concept. Link each design to the concepts it actually exercises and add reciprocal references between designs and the projects that link to them.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): every design is now assessed by at least two concepts through concept assessments (links checked by a second model against scored criteria), and a unit test enforces this and checks that project-to-design links resolve and are listed. Links stay derived from concepts; no field was added to designs.
+- **Delivered:** `concept:idempotency`, `concept:kafka-partitions-ordering`, `concept:schema-evolution`, `concept:relational-integrity`, `concept:timeouts`, `concept:distributed-system-model`, `concept:rounding-modes`, `concept:coordination-basics`, `concept:architecture-basics`, `concept:cascading-failure`, `concept:consumer-groups-offsets`, `concept:transactional-outbox`, `concept:http-semantics`, `concept:replication`, `concept:delivery-guarantees`
 - **Phase:** proposed in 7A
 - **Done when:** Every design lists the concepts it teaches or assesses; project and design links are reciprocal where a project links to a design.
 - **Verification:** Concept registry validation and the link checker. Authoring complexity: small.
@@ -1800,7 +1813,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `design:design-double-entry-ledger`, `design:design-financial-reconciliation`, `design:design-fraud-detection`, `design:design-idempotency-service`, `design:design-interest-accrual-engine`, `design:design-job-scheduler`, `design:design-notification-platform`, `design:design-order-management`, `design:design-payment-processing`, `design:design-url-shortener`, `design:design-vessel-tracking` (confidence: inspected)
 - **Why this priority:** Provenance is weaker than for the Studio scenarios; the technical claims (database, broker, protocol behaviour) are the risk, but no concrete defect was found.
 - **Intervention:** enrich-design. Fold second-model or documentation review into the enrichment of each basic scenario.
-- **Status:** confirmed
+- **Status:** partially-addressed. Part 7A: the five enriched scenarios and the three new ones are reviewed by a second model with fingerprints. The seven remaining basic scenarios keep reasoning-only records; their Part 7A migration follow-ups were checked by a second model, but the scenarios as a whole were not re-reviewed.
+- **Delivered:** `design:design-job-scheduler`, `design:design-rate-limiter`, `design:design-payment-processing`, `design:design-idempotency-service`, `design:design-order-management`
 - **Phase:** proposed in 7A; depends on GAP-DESIGN-BASIC-NOT-ENRICHED
 - **Done when:** Each enriched scenario's review record reaches second-model or documentation level.
 - **Verification:** Review status in the scenario record and the inventory. Authoring complexity: medium.
@@ -1849,7 +1863,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `question:networking-api-003`, `question:networking-http-008`, `question:networking-api-007`, `question:networking-http-003`, `lesson:web-api-design-essentials` (confidence: sampled)
 - **Why this priority:** Elements are well covered including open questions; the missing piece is integration and likely partly supplied by designs.
 - **Intervention:** add-written-exercise. Add a written API design exercise for a described domain (resources, error format, pagination, bulk and retry behaviour) with a rubric.
-- **Status:** confirmed
+- **Status:** addressed. Part 7A (P7A.8): an open case designs a partner booking API and self-reviews against a rubric covering resources and status codes, atomic capacity, idempotent retries, cursor pagination, problem details, per-partner authorisation, rate limits and evolution. Second-model review only.
+- **Delivered:** `question:networking-api-011`
 - **Phase:** proposed in 7A
 - **Done when:** Learner submits a design and self-reviews against a rubric covering the four elements.
 - **Verification:** Rubric reviewed against RFC 9110, 9457 and OpenAPI guidance. Authoring complexity: small.

@@ -526,9 +526,10 @@
       "lesson:databases-failover-and-promotion",
       "question:databases-ops-010",
       "question:databases-ops-011",
-      "question:databases-ops-012"
+      "question:databases-ops-012",
+      "design:design-multi-region-ferry-platform"
     ],
-    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real asynchronous promotion, lost commit and split brain on PostgreSQL 17.2) and F is assessed (ops-012 reads a log across a failover). E remains missing: learners do not run a failover themselves."
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real asynchronous promotion, lost commit and split brain on PostgreSQL 17.2) and F is assessed (ops-012 reads a log across a failover). E remains missing: learners do not run a failover themselves. Part 7A: the multi-region lesson and the ferry multi-region design add design-level promotion with fencing, the loss window and failback (G, D). E (an implementation exercise) is still missing, so the status is unchanged."
   },
   {
     "id": "GAP-DB-BACKUP-RECOVERY-TEACHING",

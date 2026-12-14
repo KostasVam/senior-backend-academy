@@ -21,7 +21,7 @@ export default defineDesign({
   sections: {
     problem: {
       brief:
-        'A mid-sized lending institution runs its operations on **LoanCore**, a ten-year-old Java monolith: one deployable, one Oracle schema of about 900 tables, a layer of PL/SQL procedures, and a nightly batch window for interest accrual, delinquency ageing and regulatory reports. Forty engineers in five teams release it together every six weeks, over a weekend. Lead time for a small change in loan origination is about two months, and the business is losing partner deals because of it. Servicing and the ledger are stable and change rarely.\n\nA rewrite was attempted three years ago and abandoned after eighteen months. You are asked for a plan to modernise the system **incrementally**, while it keeps running the business. Plan the sequence of steps, the intermediate architectures, and how each step can be undone.',
+        'A mid-sized lending institution runs its operations on **LMS-2015**, a ten-year-old Java monolith: one deployable, one Oracle schema of about 900 tables, a layer of PL/SQL procedures, and a nightly batch window for interest accrual, delinquency ageing and regulatory reports. Forty engineers in five teams release it together every six weeks, over a weekend. Lead time for a small change in loan origination is about two months, and the business is losing partner deals because of it. Servicing and the ledger are stable and change rarely.\n\nA rewrite was attempted three years ago and abandoned after eighteen months. You are asked for a plan to modernise the system **incrementally**, while it keeps running the business. Plan the sequence of steps, the intermediate architectures, and how each step can be undone.',
       prompts: [],
       reference:
         'This is a question about sequencing and risk, not about the target diagram. A strong answer establishes why anything should be extracted at all, finds a seam where the first cut is both valuable and survivable, moves behaviour before data and data in reversible stages, keeps the things nobody drew on the diagram working (batch, reports, integrations that read tables directly), and says where the migration should stop. A modular monolith with one or two extracted services is a legitimate end state.',
@@ -264,7 +264,7 @@ export default defineDesign({
         'What still reads the legacy database, and what does it see?',
       ],
       reference:
-        "A **routing facade** in front of everything sends origination routes to the new service and the rest to the monolith. It is the point of control of the Strangler Fig and the first rollback lever.\n\nThe **origination service** owns its database. Each state change and the corresponding event are written in one local transaction (an **outbox** table), and change data capture publishes the outbox to the log. No component writes to two systems in one operation.\n\nData moves in two directions, with a different owner for each:\n\n- **Monolith to service:** customers, products and rates are captured from the legacy database's redo log, translated by the anti-corruption consumer, and stored as read models in the service's database.\n- **Service to monolith:** `ApplicationApproved` is consumed by the monolith, which books the loan idempotently. A projection writer keeps the legacy origination tables up to date, so the **nightly batch and the reports run unchanged**.\n\nWhere the monolith still needs an answer from the service synchronously, it calls it through an adapter with a timeout, a bulkhead and a fallback.\n\nThe diagram is a stage, not a destination. Whether the next step is another extraction or tighter module boundaries inside the monolith is decided afterwards, with the evidence from this one.",
+        "A **routing facade** in front of everything sends origination routes to the new service and the rest to the monolith. It is the point of control of the Strangler Fig and the first rollback lever.\n\nThe **origination service** owns its database. Each state change and the corresponding event are written in one local transaction (an **outbox** table), and change data capture publishes the outbox to the log. No component writes to two systems in one operation.\n\nData moves in two directions, with a different owner for each:\n\n- **Monolith to service:** customers, products and rates are captured from the legacy database's redo log, translated by the anti-corruption consumer, and stored as read models in the service's database.\n- **Service to monolith:** `ApplicationApproved` is consumed by the monolith, which books the loan idempotently. A projection writer keeps the legacy origination tables up to date, so the **batch and reports keep reading what they always read**; batch steps and procedures that write origination tables are moved into the service, or turned into commands to it, before the cut-over.\n\nWhere the monolith still needs an answer from the service synchronously, it calls it through an adapter with a timeout, a bulkhead and a fallback.\n\nThe diagram is a stage, not a destination. Whether the next step is another extraction or tighter module boundaries inside the monolith is decided afterwards, with the evidence from this one.",
       rubric: [
         {
           id: 'facade',
@@ -395,7 +395,7 @@ export default defineDesign({
         'Approving an application and booking the loan used to be one transaction. What is it now?',
       ],
       reference:
-        '**One writer, always.** At each stage every table has exactly one system of record. Before the cut-over that is the legacy schema, and the service\'s copy is derived; afterwards the roles are reversed. There is no stage in which both sides accept writes for the same data, because bidirectional synchronisation needs conflict resolution that a lending system should not improvise.\n\n**Between the two sides consistency is eventual**, with lag normally in seconds. Each use of replicated data is checked against that: showing a customer\'s name can tolerate it; pricing with a rate table needs a version and a freshness check.\n\n**Cut-over procedure:**\n\n1. Freeze origination writes (the facade returns a maintenance response for those routes).\n2. Wait until the change stream is drained, confirmed by a heartbeat marker written after the freeze.\n3. Run the reconciliation: row counts and checksums per table, plus business totals.\n4. Switch the system of record: enable writes in the service, start the reverse projection, and make the legacy origination tables read-only for the monolith by revoking grants, so that the rule is enforced and not merely agreed.\n5. Unfreeze. The whole procedure takes minutes.\n\n**The former transaction** "approve and book" becomes: the service commits the approval together with an outbox event; the monolith consumes the event at least once and books the loan idempotently, guarded by a unique constraint on the application id. In between, the application shows "approved, booking pending". If the booking is rejected, a compensating step returns the application to review. That path must be designed, not discovered.',
+        '**One writer, always.** At each stage every table has exactly one system of record. Before the cut-over that is the legacy schema, and the service\'s copy is derived; afterwards the roles are reversed. There is no stage in which both sides accept writes for the same data, because bidirectional synchronisation needs conflict resolution that a lending system should not improvise.\n\n**Between the two sides consistency is eventual**, with lag normally in seconds. Each use of replicated data is checked against that: showing a customer\'s name can tolerate it; pricing with a rate table needs a version and a freshness check.\n\n**Cut-over procedure:**\n\n1. Freeze origination writes at every writer, including monolith-internal callers and batch steps (the facade returns a maintenance response for those routes).\n2. Wait until the change stream is drained, confirmed by a heartbeat marker written after the freeze.\n3. Run the reconciliation: row counts and checksums per table, plus business totals.\n4. Switch the system of record: stop applying the forward change stream for origination tables before the reverse projection starts, enable writes in the service, start the reverse projection, and make the legacy origination tables read-only for the monolith by revoking grants, so that the rule is enforced and not merely agreed.\n5. Unfreeze. The whole procedure takes minutes.\n\n**The former transaction** "approve and book" becomes: the service commits the approval together with an outbox event; the monolith consumes the event at least once and books the loan idempotently, guarded by a unique constraint on the application id, and records the disbursement instruction in the booking transaction in an outbox table captured by change data capture. In between, the application shows "approved, booking pending". If the booking is rejected, the monolith records `BookingRejected` in the booking transaction in an outbox table captured by change data capture, and a compensating step returns the application to review. That path must be designed, not discovered.',
       rubric: [
         {
           id: 'one-writer',
@@ -438,7 +438,7 @@ export default defineDesign({
         'What does the new network hop do to the monolith?',
       ],
       reference:
-        "**Rollback by stage:**\n\n- **Facade in place, no traffic moved:** take the facade out of the path.\n- **Traffic moved, legacy schema still the system of record:** flip the route back. Nothing else is needed, which is why traffic moves before data.\n- **After the data cut-over:** a route flip is no longer enough, because the legacy code would work on data that is no longer written there. Rollback is possible only while the reverse projection keeps the legacy tables complete **and** the old code path still exists and is still tested. That fallback window is agreed in advance (for example four weeks); after it, the only direction is forward.\n- **After the old code has been deleted:** fix forward.\n\n**Other failures:**\n\n- **Capture or consumer stops:** read models and the legacy projection go stale; nothing is lost while the log is retained. Alert on lag measured in time, pause actions that depend on fresh data, and never skip events to catch up.\n- **Schema change in a captured table:** a broken contract; see the injection.\n- **Duplicate or replayed events:** consumers are idempotent by event id and by business key.\n- **Slow or failing new service:** the monolith's adapter has a timeout, a bulkhead and a fallback, so that one slow dependency cannot exhaust the monolith's request threads.\n- **Facade failure:** it is now on every request path. It needs redundancy and its own rollback.\n- **Batch interference:** bulk updates flood the change stream, and bulk reads can see the projection in mid-update. Schedule cut-overs and heavy synchronisation outside the batch window.\n- **The migration stalls half-way:** the most common failure. Each intermediate state must be operable indefinitely, and temporary structures need owners and removal dates.",
+        "**Rollback by stage:**\n\n- **Facade in place, no traffic moved:** take the facade out of the path.\n- **Traffic moved, legacy schema still the system of record:** flip the route back. Nothing else is needed, which is why traffic moves before data.\n- **After the data cut-over:** a route flip is no longer enough, because the legacy code would work on data that is no longer written there. Rollback is possible only while the reverse projection keeps the legacy tables complete **and** the old code path still exists and is still tested. That fallback window is agreed in advance (for example four weeks). Within it, rollback is a reverse cut-over: freeze origination writes, drain the projection, reconcile, revoke the service's writes and restore the monolith's grants, then flip the route. After it, the only direction is forward.\n- **After the old code has been deleted:** fix forward.\n\n**Other failures:**\n\n- **Capture or consumer stops:** read models and the legacy projection go stale; nothing is lost while the log is retained. Alert on lag measured in time, pause actions that depend on fresh data, and never skip events to catch up.\n- **Schema change in a captured table:** a broken contract; see the injection.\n- **Duplicate or replayed events:** consumers are idempotent by event id and by business key.\n- **Slow or failing new service:** the monolith's adapter has a timeout, a bulkhead and a fallback, so that one slow dependency cannot exhaust the monolith's request threads.\n- **Facade failure:** it is now on every request path. It needs redundancy and its own rollback.\n- **Batch interference:** bulk updates flood the change stream, and bulk reads can see the projection in mid-update. Schedule cut-overs and heavy synchronisation outside the batch window.\n- **The migration stalls half-way:** the most common failure. Each intermediate state must be operable indefinitely, and temporary structures need owners and removal dates.",
       rubric: [
         { id: 'staged-rollback', text: 'Gives a rollback for each stage', weight: 3, level: 'must' },
         {
@@ -658,7 +658,7 @@ export default defineDesign({
             pos: [220, 160],
           },
           { id: 'origination', kind: 'service', label: 'Origination service (new)', instances: 3, pos: [440, 40] },
-          { id: 'monolith', kind: 'service', label: 'LoanCore monolith', instances: 4, pos: [440, 280] },
+          { id: 'monolith', kind: 'service', label: 'LMS-2015 monolith', instances: 4, pos: [440, 280] },
           { id: 'origination-db', kind: 'sql-db', label: 'Origination DB (PostgreSQL, with outbox)', pos: [660, 40] },
           { id: 'legacy-db', kind: 'sql-db', label: 'Legacy schema (Oracle)', pos: [660, 280] },
           { id: 'log', kind: 'kafka', label: 'Change and domain events (Kafka, Debezium)', pos: [880, 160] },
@@ -736,7 +736,7 @@ export default defineDesign({
           {
             id: 'monolith',
             kind: 'service',
-            label: 'LoanCore: modules with enforced boundaries',
+            label: 'LMS-2015: modules with enforced boundaries',
             instances: 4,
             pos: [440, 160],
           },
@@ -772,7 +772,7 @@ export default defineDesign({
           {
             id: 'monolith',
             kind: 'service',
-            label: 'LoanCore: OriginationPort + toggle (old or new implementation)',
+            label: 'LMS-2015: OriginationPort + toggle (old or new implementation)',
             instances: 4,
             pos: [440, 160],
           },
@@ -799,15 +799,16 @@ export default defineDesign({
             from: 'monolith',
             to: 'origination',
             kind: 'sync',
-            label: 'toggle: share of calls to the new implementation',
+            label: 'toggle: share of calls to the new implementation (on the legacy schema until data cut-over)',
           },
-          { id: 'e5', from: 'origination', to: 'origination-db', kind: 'sync' },
+          { id: 'e5', from: 'origination', to: 'origination-db', kind: 'sync', label: 'writes after data cut-over only' },
           { id: 'e6', from: 'legacy-db', to: 'log', kind: 'cdc' },
           { id: 'e7', from: 'log', to: 'sync', kind: 'consume' },
           { id: 'e8', from: 'sync', to: 'origination-db', kind: 'sync' },
           { id: 'e9', from: 'batch', to: 'legacy-db', kind: 'sync' },
           { id: 'e10', from: 'mon', to: 'monolith', kind: 'observes' },
           { id: 'e11', from: 'mon', to: 'origination', kind: 'observes' },
+          { id: 'e12', from: 'origination', to: 'legacy-db', kind: 'sync', label: 'writes until data cut-over' },
         ],
       },
       whenToPrefer:
@@ -1143,7 +1144,7 @@ export default defineDesign({
         "The origination service's database connection pool is exhausted, and its response time has gone from 80 ms to several seconds. The monolith's customer overview and collections screens call the service through the new adapter to show a customer's applications. Within minutes the whole monolith is unresponsive, including repayment posting, which has nothing to do with origination.",
       ask: "Explain how a slow origination service stopped repayment posting. What do you change in the monolith's adapter and in the integration style? Someone proposes switching the route back to the monolith's old origination code: is that a rollback?",
       reference:
-        "**Mechanism.** The extraction turned an in-process call into a network call without adding the protection a network call needs. The adapter has no effective timeout and runs on the monolith's shared request threads. Every request that touches the customer overview holds a thread for seconds; the pool fills; requests for unrelated functions queue behind them. The fault has crossed the boundary in the wrong direction: the new service now determines the availability of the whole monolith.\n\n**In the adapter:**\n\n- **Timeouts** for connect and read, sized from what the screen can tolerate, not from the default.\n- A **bulkhead:** a small dedicated pool or semaphore for calls to origination, so that at most a bounded number of monolith threads can be waiting on it.\n- A **circuit breaker** in front, so that after a few failures the monolith stops calling for a while.\n- A **fallback:** render the screen without the applications panel, or with data marked as possibly out of date.\n- No stacked retries; reads only.\n\n**In the integration style.** The monolith needs this data for display, and a current copy is already in the legacy origination tables through the projection. Reading the projection removes the synchronous dependency altogether. A synchronous call across the boundary should be the exception that has been justified, not the default translation of a method call.\n\n**Is switching the route back a rollback?** Not after the data cut-over. The old origination code reads and writes the legacy tables, which are now a read-only projection and no longer the system of record; routing writes there would create a second writer and split the data. What can be switched back at this stage is the **read path** of the monolith's screens, by a toggle, from the adapter to the projection. That is why the projection and the toggle exist.\n\nAnd fix the cause: pool sizing, slow queries, and limits on concurrency in the service itself.",
+        "**Mechanism.** The extraction turned an in-process call into a network call without adding the protection a network call needs. The adapter has no effective timeout and runs on the monolith's shared request threads. Every request that touches the customer overview holds a thread for seconds; the pool fills; requests for unrelated functions queue behind them. The fault has crossed the boundary in the wrong direction: the new service now determines the availability of the whole monolith.\n\n**In the adapter:**\n\n- **Timeouts** for connect and read, sized from what the screen can tolerate, not from the default.\n- A **bulkhead:** a small dedicated pool or semaphore for calls to origination, so that at most a bounded number of monolith threads can be waiting on it.\n- A **circuit breaker** in front, so that after a few failures the monolith stops calling for a while.\n- A **fallback:** render the screen without the applications panel, or with data marked as possibly out of date.\n- No stacked retries; reads only.\n\n**In the integration style.** The monolith needs this data for display, and a current copy is already in the legacy origination tables through the projection. Reading the projection removes the synchronous dependency altogether. A synchronous call across the boundary should be the exception that has been justified, not the default translation of a method call.\n\n**Is switching the route back a rollback?** Not as a plain route flip after the data cut-over. The old origination code reads and writes the legacy tables, which are now a read-only projection and no longer the system of record; routing writes there would create a second writer and split the data. Within the fallback window a rollback is a reverse cut-over (freeze origination writes, drain the projection, reconcile, revoke the service's writes and restore the monolith's grants, then flip the route), a planned procedure and not an incident lever. What can be switched back at once at this stage is the **read path** of the monolith's screens, by a toggle, from the adapter to the projection. That is why the projection and the toggle exist.\n\nAnd fix the cause: pool sizing, slow queries, and limits on concurrency in the service itself.",
       rubric: [
         {
           id: 'mechanism',
@@ -1192,7 +1193,7 @@ export default defineDesign({
           'Routing facade',
         ],
         reasoning:
-          'The extraction turned an in-process call into a network call without the protection a network call needs. The adapter has no effective timeout and runs on shared request threads, so each request touching the screens holds a thread for seconds, the pool fills and unrelated requests queue behind them. Switching the route back to the old origination code is not a rollback once the data has been cut over (the stage this scenario assumes): the old code would write to tables that are no longer the system of record and create a second writer.',
+          'The extraction turned an in-process call into a network call without the protection a network call needs. The adapter has no effective timeout and runs on shared request threads, so each request touching the screens holds a thread for seconds, the pool fills and unrelated requests queue behind them. A plain route flip back to the old origination code is not a rollback once the data has been cut over (the stage this scenario assumes): the old code would write to tables that are no longer the system of record and create a second writer. Within the fallback window rollback is a reverse cut-over, a planned procedure and not an incident lever.',
         mitigation:
           "Switch the read path of the monolith's screens from the adapter to the projection with a toggle, and render the screens without the applications panel or with data marked possibly out of date. Do not flip the write route back to the old code.",
         correction:
@@ -1454,7 +1455,7 @@ export default defineDesign({
       '**No change is skipped or applied out of order for a key.** When a capture connector or consumer cannot process a change it stops and the replicated data is marked stale; it is never skipped or filled with defaults. Recovery resumes from the retained position with writes conditional on the source position, so an older image never replaces a newer one, whoever writes it.',
       '**A decision that depends on replicated data is made only when that data is fresh enough.** Rate data carries a version and effective date, and the service prices only when it holds the version in force; otherwise the application waits.',
       '**After the data cut-over the legacy origination tables stay complete as a read-only projection** fed by the sync consumers, so the nightly batch, the reports and the monolith screens read what they always read. This holds for the whole agreed fallback window, and rollback to the old code path is offered only while it holds.',
-      '**A route flip is a rollback only while the legacy schema is still the system of record.** After the data cut-over, routing writes back to the old origination code would create a second writer, so it is never done; the available levers are a toggle on the read path and fixing forward.',
+      '**A route flip is a rollback only while the legacy schema is still the system of record.** After the data cut-over, a plain route flip, which would send writes back to the old origination code and create a second writer, is never done; within the fallback window rollback is a reverse cut-over (freeze origination writes, drain the projection, reconcile, revoke the service\'s writes and restore the monolith\'s grants, then flip the route), and otherwise the levers are a toggle on the read path and fixing forward.',
     ],
     workflows: [
       {
@@ -1474,8 +1475,8 @@ export default defineDesign({
           'The origination service commits the approval and an ApplicationApproved outbox row in one local transaction in its own database.',
           'Change data capture publishes the outbox row to the log; delivery is at-least-once, so duplicates are possible.',
           'The monolith consumes the event, checks the processed-event record and books the loan idempotently in one local transaction, guarded by the unique constraint on the application id.',
-          'The disbursement instruction goes to the payment rail with an idempotency key derived from the loan id.',
-          "Until booking completes the application shows 'approved, booking pending'. If the booking is rejected, a compensating step returns the application to review.",
+          'The disbursement instruction is recorded in the booking transaction in an outbox table captured by change data capture, and goes to the payment rail with an idempotency key derived from the loan id.',
+          "Until booking completes the application shows 'approved, booking pending'. If the booking is rejected, a BookingRejected event recorded in the booking transaction in an outbox table captured by change data capture lets a compensating step return the application to review.",
           'A scheduled reconciliation compares approved applications, booked loans and disbursements by count and amount.',
         ],
       },
@@ -1484,10 +1485,10 @@ export default defineDesign({
         steps: [
           "Before cut-over the legacy schema is the system of record. A snapshot followed by change data capture fills the service's database, and the anti-corruption consumer translates legacy codes into the service's own model.",
           'The copy is compared continuously and used for reads only where staleness is harmless.',
-          'At cut-over, outside the batch window, the facade returns a maintenance response for origination writes and a heartbeat marker is written after the freeze.',
+          'At cut-over, outside the batch window, the facade returns a maintenance response for origination writes, writes are frozen at every writer, including monolith-internal callers and batch steps, and a heartbeat marker is written after the freeze.',
           'When the stream has drained past the marker, reconciliation checks row counts, checksums per table and business totals.',
-          'If the checks are clean, the system of record is switched: writes are enabled in the service, the reverse projection starts and grants on the legacy origination tables are revoked. Writes are then unfrozen.',
-          'During the agreed fallback window rollback is possible because the projection keeps the legacy tables complete and the old code path still exists and is tested; after the window the only direction is forward.',
+          'If the checks are clean, the system of record is switched: the forward change stream for origination tables stops being applied, writes are enabled in the service, the reverse projection starts and grants on the legacy origination tables are revoked. Writes are then unfrozen.',
+          'During the agreed fallback window rollback is possible as a reverse cut-over (freeze origination writes, drain the projection, reconcile, revoke the service\'s writes and restore the monolith\'s grants, then flip the route), because the projection keeps the legacy tables complete and the old code path still exists and is tested; after the window the only direction is forward.',
         ],
       },
       {
@@ -1646,8 +1647,8 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references', 'rubric'],
-    fingerprint: '685f1e3d71e75bbf',
+    fingerprint: '6dca7462afb27695',
     limitations:
-      'Reviewed earlier (2026-12-08); that scope still applies. Part 7A added the backfill injection, statements, a workflow and a follow-up; an independent model checked them against Debezium incremental snapshot docs (fetched) and PostgreSQL ON CONFLICT (knowledge). No human review.',
+      'Reviewed earlier (2026-12-08); that scope still applies. Part 7A added the backfill injection, statements, a workflow and a follow-up; an independent model checked them against Debezium incremental snapshot docs (fetched) and PostgreSQL ON CONFLICT (knowledge). Cross-design pass fixes verified. No human review.',
   },
 })

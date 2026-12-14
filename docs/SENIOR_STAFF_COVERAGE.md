@@ -269,13 +269,13 @@ Summary per question of the specification (section 49). Each line counts compete
 | Question | Dimension | States counted | Competencies | Not inspected |
 | --- | --- | --- | --- | --- |
 | Substantively taught | A Explanation | Substantively taught | 133 of 167 | 0 |
-| Worked example available | B Worked example | Substantively taught | 89 of 165 | 0 |
+| Worked example available | B Worked example | Substantively taught | 90 of 165 | 0 |
 | Independently recalled or explained | C Independent recall | Independently assessed | 115 of 160 | 0 |
 | Applied reasoning | D Applied reasoning | Independently assessed or Practised in a realistic scenario | 151 of 168 | 0 |
 | Implementation opportunity | E Implementation | Implementation opportunity available | 57 of 123 | 0 |
 | Diagnosis in a realistic scenario | F Diagnosis | Practised in a realistic scenario | 26 of 141 | 0 |
 | Design judgment | G Design judgment | Independently assessed or Practised in a realistic scenario | 93 of 152 | 0 |
-| Transfer | H Transfer | Independently assessed or Practised in a realistic scenario | 42 of 158 | 0 |
+| Transfer | H Transfer | Independently assessed or Practised in a realistic scenario | 44 of 158 | 0 |
 | Written communication | I Communication | Independently assessed or Practised in a realistic scenario | 118 of 164 | 0 |
 | Requires external experience | J Organizational application | Requires external professional experience | 94 of 94 | 0 |
 
@@ -286,11 +286,11 @@ Number of competencies in each coverage state, per dimension. States are categor
 | State | A Explanation | B Worked example | C Independent recall | D Applied reasoning | E Implementation | F Diagnosis | G Design judgment | H Transfer | I Communication | J Organizational application |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Not applicable | 1 | 3 | 8 | 0 | 45 | 27 | 16 | 10 | 4 | 74 |
-| Missing | 0 | 3 | 1 | 0 | 41 | 28 | 11 | 19 | 23 | 0 |
+| Missing | 0 | 3 | 1 | 0 | 41 | 27 | 11 | 18 | 23 | 0 |
 | Mentioned only | 4 | 5 | 0 | 0 | 25 | 6 | 0 | 2 | 1 | 0 |
-| Introduced | 30 | 68 | 44 | 17 | 0 | 69 | 48 | 95 | 22 | 0 |
-| Substantively taught | 133 | 89 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Independently assessed | 0 | 0 | 115 | 151 | 0 | 12 | 61 | 42 | 114 | 0 |
+| Introduced | 30 | 67 | 44 | 17 | 0 | 68 | 48 | 94 | 22 | 0 |
+| Substantively taught | 133 | 90 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Independently assessed | 0 | 0 | 115 | 151 | 0 | 14 | 61 | 44 | 114 | 0 |
 | Practised in a realistic scenario | 0 | 0 | 0 | 0 | 0 | 26 | 32 | 0 | 4 | 0 |
 | Implementation opportunity available | 0 | 0 | 0 | 0 | 57 | 0 | 0 | 0 | 0 | 0 |
 | Requires external professional experience | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 94 |
@@ -327,16 +327,16 @@ How many resources of each kind were read at least in part by the semantic audit
 | --- | --- | --- | --- |
 | comparison | 14 | 14 | 0 |
 | concept | 196 | 185 | 11 |
-| design | 19 | 16 | 3 |
+| design | 19 | 19 | 0 |
 | exercise | 42 | 42 | 0 |
 | flashcard | 126 | 126 | 0 |
 | incident | 16 | 16 | 0 |
 | interview-scenario | 5 | 5 | 0 |
-| lesson | 78 | 73 | 5 |
+| lesson | 78 | 78 | 0 |
 | primer | 77 | 77 | 0 |
 | project | 6 | 6 | 0 |
 | project-stage | 42 | 42 | 0 |
-| question | 876 | 859 | 17 |
+| question | 876 | 876 | 0 |
 | specialization | 11 | 11 | 0 |
 | visualizer | 14 | 14 | 0 |
 

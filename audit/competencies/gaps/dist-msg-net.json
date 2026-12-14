@@ -102,7 +102,7 @@
   },
   {
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-DIST-WORKFLOW-MULTIREGION",
     "title": "Saga recovery states and multi-region trade-offs lack worked and practised coverage",
@@ -141,7 +141,15 @@
     "verification": "Rubric reviewed against sources on sagas and multi-region replication; self-review checklist.",
     "complexity": "medium",
     "limitations": "Designs (bank transfer, ledger, reconciliation) may cover part of this; to be reconciled after the design audit.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "lesson:distributed-sagas-and-workflow-recovery",
+      "lesson:distributed-multi-region-trade-offs",
+      "question:distsys-txmsg-009",
+      "question:distsys-txmsg-010",
+      "question:distsys-scaling-009"
+    ],
+    "statusNote": "Part 7A (P7A.3): lessons on saga recovery and multi-region trade-offs with worked examples; an open item lays out each onboarding step with failure, compensation and reconciliation paths, and an open item on failover and failback states the multi-region consequences. Second-model review only."
   },
   {
     "phase": "backlog",
@@ -446,7 +454,7 @@
   },
   {
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-NET-API-VERSIONING-DEPRECATION",
     "title": "API versioning mechanisms and deprecation lack worked and open coverage",
@@ -485,11 +493,17 @@
     "acceptance": "Learner classifies a change, picks a path and states how consumers are migrated and tracked.",
     "verification": "Check against RFC 8594 (Sunset) and OpenAPI guidance.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "lesson:web-api-evolution-and-deprecation",
+      "question:networking-api-009",
+      "question:networking-api-010"
+    ],
+    "statusNote": "Part 7A (P7A.8): a lesson with a worked example classifies changes and plans a deprecation (Deprecation and Sunset headers checked against RFC 9745 and RFC 8594); an open case picks the path, measures and contacts remaining consumers and removes in steps; a transfer item applies it to events. Second-model review only."
   },
   {
     "phase": "7A",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-NET-API-DESIGN-INTEGRATED",
     "title": "No integrated API design exercise combining resources, errors, pagination and retries",
@@ -526,7 +540,11 @@
     "verification": "Rubric reviewed against RFC 9110, 9457 and OpenAPI guidance.",
     "complexity": "small",
     "limitations": "Reconcile with the design audit before building.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "question:networking-api-011"
+    ],
+    "statusNote": "Part 7A (P7A.8): an open case designs a partner booking API and self-reviews against a rubric covering resources and status codes, atomic capacity, idempotent retries, cursor pagination, problem details, per-partner authorisation, rate limits and evolution. Second-model review only."
   },
   {
     "phase": "7B",

@@ -29,6 +29,17 @@ const before = JSON.parse(
   readFileSync(resolve(process.cwd(), 'tests/fixtures/designs/pre-7a-ids.json'), 'utf8'),
 ) as Record<string, Snapshot>
 
+/**
+ * Designs whose revision was bumped on purpose because a review found an existing rubric
+ * criterion wrong (plan decision 1, docs/PART7A_PLAN.md). Older attempts stop counting
+ * toward mastery for these only; every id below must still resolve.
+ */
+const REVISED: Record<string, number> = {
+  // Part 7A cross-design review: rubric `no-double` rewarded "no double charge" as an
+  // absolute invariant, which the design's own reference rejects.
+  'design-payment-processing': 2,
+}
+
 describe('enriching a design keeps every id a learner workspace may refer to', async () => {
   const content = await testContent()
   for (const [id, snap] of Object.entries(before)) {
@@ -36,7 +47,7 @@ describe('enriching a design keeps every id a learner workspace may refer to', a
       const d = content.designById.get(id)
       expect(d, 'a design is never removed').toBeDefined()
       if (!d) return
-      expect(d.rev).toBe(snap.rev)
+      expect(d.rev).toBe(REVISED[id] ?? snap.rev)
       for (const [key, ids] of Object.entries(snap.sectionRubric)) {
         const now = d.sections[key as keyof typeof d.sections].rubric.map((c) => c.id)
         for (const c of ids) expect(now, `${key}:${c}`).toContain(c)

@@ -133,9 +133,9 @@
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",
-      "F": "introduced",
+      "F": "assessed",
       "G": "assessed",
-      "H": "missing",
+      "H": "assessed",
       "I": "assessed",
       "J": "external"
     },
@@ -145,7 +145,7 @@
       "GAP-SEC-NO-EXECUTABLE-PRACTICE",
       "GAP-SEC-TENANT-ISOLATION"
     ],
-    "next": "Teach structural tenant isolation (scoped repositories, row-level security, cache keys) and add a cross-tenant test exercise."
+    "next": "Add a cross-tenant test exercise; structural isolation is now designed in the multi-tenant SaaS scenario and transferred in an open question."
   },
   {
     "id": "C-SEC-KEYS-SECRETS",

@@ -2048,7 +2048,7 @@
    "format": "studio",
    "grading": "blended",
    "review": "reviewed/second-model",
-   "rev": 1,
+   "rev": 2,
    "concepts": [
     "delivery-guarantees",
     "transactional-outbox"
