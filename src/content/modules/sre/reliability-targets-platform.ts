@@ -73,7 +73,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '49851c290852b141',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -177,7 +177,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '452ce10e25b4cf2b',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -207,7 +207,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       'Pages on dependency latency or CPU because they are early warnings',
     ],
     explanation:
-      '**Make latency an SLI.** "95% within 250 ms" is a ratio of good to total requests. Because 0.25 is a bucket boundary, it is exact:\n\n```\nsum(rate(search_request_duration_seconds_bucket{le="0.25"}[1h]))\n/\nsum(rate(search_request_duration_seconds_count[1h]))\n```\n\nThe bad ratio is one minus that. Record it for each window (5m, 30m, 1h, 6h, 3d), like the error ratio.\n\n**Compute the thresholds from each budget.** Burn rate 14.4 means 2% of a 30-day budget in an hour, whatever the objective; the threshold is the burn rate times the allowed bad ratio:\n\n- success, 99%, budget 1%: page at 14.4% errors (1 h and 5 min), page at 6% (6 h and 30 min), ticket at 1% (3 d and 6 h);\n- latency, 95%, budget 5%: page at 72% slow, page at 30% slow, ticket at 5% slow.\n\n**Why the old rules failed.** A p99 above 1 s says that more than 1% of the requests in the query\'s window took over a second; at night, at 2 requests per second, that can be one or two requests, so it pages on noise that spends almost no budget, and 30 seconds of `for` filters little. It also looks at the wrong threshold: requests between 250 and 500 ms break the objective but never move a p99 above 1 s, which is how the slowdown went unnoticed. The two-day slowdown at 20% slow is a burn rate of 4 for the latency objective: it never needed a page within minutes, but it spent 4 × 2 / 30 ≈ 27% of the budget, and the 3-day ticket (5% slow over 3 days and 6 hours) would have caught it, after about 18 hours if it started from a clean window.\n\n**Low traffic.** At 2 requests per second, a 5-minute window holds about 600 requests; nine failures are 1.5%, and a burst of failures from one bad client can cross 14.4%. Require a minimum number of requests in the window, rely on the longer windows at night, or add synthetic requests to keep the denominator meaningful.\n\n**The dashboard.** One question: are users of `search-api` affected, and is the cause here or in a dependency? Objective and burn rate on top; rate, errors and latency by route; dependency latency and failures; saturation such as requests in flight. Causes live here, not on the pager.\n\n**A judgement to make.** With a 95% target, the fast page needs 72% of requests to be slow. If users suffer at 40% slow for an hour, the problem is the target or the policy, not the alert arithmetic; say so rather than invent a threshold.',
+      '**Make latency an SLI.** "95% within 250 ms" is a ratio of good to total requests. Because 0.25 is a bucket boundary, it is exact:\n\n```\nsum(rate(search_request_duration_seconds_bucket{le="0.25"}[1h]))\n/\nsum(rate(search_request_duration_seconds_count[1h]))\n```\n\nThe bad ratio is one minus that. Record it for each window (5m, 30m, 1h, 6h, 3d), like the error ratio.\n\n**Compute the thresholds from each budget.** Burn rate 14.4 means 2% of a 30-day budget in an hour, whatever the objective; the threshold is the burn rate times the allowed bad ratio:\n\n- success, 99%, budget 1%: page at 14.4% errors (1 h and 5 min), page at 6% (6 h and 30 min), ticket at 1% (3 d and 6 h);\n- latency, 95%, budget 5%: page at 72% slow, page at 30% slow, ticket at 5% slow.\n\n**Why the old rules failed.** A p99 above 1 s says that more than 1% of the requests in the query\'s window took over a second; at night, at 2 requests per second, that can be one or two requests, so it pages on noise that spends almost no budget, and 30 seconds of `for` filters little. It also looks at the wrong threshold: requests between 250 and 500 ms break the objective but never move a p99 above 1 s, which is how the slowdown went unnoticed. The two-day slowdown at 20% slow is a burn rate of 4 for the latency objective: it never needed a page within minutes, but it spent 4 × 2 / 30 ≈ 27% of the budget, and the 3-day ticket (5% slow over 3 days and 6 hours) would have caught it, after about 18 hours if it started from a clean window and traffic were steady (the ratios count requests, so the day-night swing moves this by some hours).\n\n**Low traffic.** At 2 requests per second, a 5-minute window holds about 600 requests; nine failures are 1.5%, and a burst of failures from one bad client can cross 14.4%. Require a minimum number of requests in the window, rely on the longer windows at night, or add synthetic requests to keep the denominator meaningful.\n\n**The dashboard.** One question: are users of `search-api` affected, and is the cause here or in a dependency? Objective and burn rate on top; rate, errors and latency by route; dependency latency and failures; saturation such as requests in flight. Causes live here, not on the pager.\n\n**A judgement to make.** With a 95% target, the fast page needs 72% of requests to be slow. If users suffer at 40% slow for an hour, the problem is the target or the policy, not the alert arithmetic; say so rather than invent a threshold.',
     productionImplications:
       'Percentile thresholds are the most common latency page and one of the noisiest, because a percentile over a short window of low traffic is a small sample, and because it has no relation to budget. Ratio SLIs with burn-rate alerts give pages proportional to harm, resolve soon after recovery, and share one vocabulary with the error budget policy. Put the bucket boundary at the threshold before the alerts are written; it is a deployment, not a query, that fixes a missing boundary.',
     misconceptions: [
@@ -265,9 +265,9 @@ export default defineQuestions('sre', 'reliability-targets', [
       on: '2026-12-14',
       by: 'second-model',
       checks: ['rubric', 'explanation', 'references', 'claims'],
-      fingerprint: '59a06685d97c28af',
+      fingerprint: '8a7a59bc92011b7d',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -388,7 +388,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'f6ab3b495e52f3d7',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

@@ -103,7 +103,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'db5216951b0df05f',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -238,7 +238,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: 'e6935029a3326e9c',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -341,7 +341,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'ae64037370542279',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -437,7 +437,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '0470bad38c6bbfab',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -504,7 +504,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '64b19ac296068ddc',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -578,7 +578,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: '9e628546156ec0ef',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -669,7 +669,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'b56693012b6f51d8',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -808,7 +808,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '55a004fb3d441c93',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -868,7 +868,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '27d74b0c2090bb1c',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -943,7 +943,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       },
     ],
     prerequisites: ['OAuth and OpenID Connect tokens', 'IAM roles', 'GitHub environments'],
-    versions: [{ tech: 'GitHub Actions OIDC', range: 'as documented on 2026-12-14', note: 'Repositories created after July 15, 2026, and older ones that are renamed, transferred or opted in, use an immutable subject format with owner and repository IDs.' }],
+    versions: [{ tech: 'GitHub Actions OIDC', range: 'as documented on 2026-12-14', note: 'Repositories created after July 15, 2026, and older ones renamed or transferred after that date or opted in, use an immutable subject format with owner and repository IDs.' }],
     references: [
       { title: 'GitHub Docs: Configuring OpenID Connect in Amazon Web Services', url: 'https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services', kind: 'official' },
       { title: 'GitHub Docs: OpenID Connect reference', url: 'https://docs.github.com/en/actions/reference/security/oidc', kind: 'official' },
@@ -956,9 +956,9 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       on: '2026-12-14',
       by: 'second-model',
       checks: ['key', 'explanation', 'references', 'claims'],
-      fingerprint: 'c59a96ee1255c7a0',
+      fingerprint: '52f88b1826c8b2c3',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1036,7 +1036,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '14683df420e64467',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1138,7 +1138,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '87f7f055b123e160',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1255,7 +1255,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'f2b6d1f952dbaad4',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1398,7 +1398,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '4e516404e56a4fe6',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1516,7 +1516,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'f7b081e8ce367582',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1592,7 +1592,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: '37a79eb1eb925e8d',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1681,7 +1681,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '95cdf65e9163a7e4',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

@@ -324,7 +324,7 @@ export default defineLessons([
       checks: ['claims', 'references'],
       fingerprint: '86093307b6e65aaa',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

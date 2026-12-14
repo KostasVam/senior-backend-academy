@@ -73,8 +73,8 @@ For `GET /orders/{id}`:
    - Receive OTLP over HTTP and export to Jaeger.
    - Processors, in this order:
      1. `memory_limiter`;
-     2. an `attributes` processor that **deletes** `customer.email`;
-     3. `batch`.
+     2. an `attributes` processor that **deletes** `customer.email`.
+   - Batch in the exporter, with `sending_queue.batch` (`flush_timeout: 1s`, `min_size: 512`, `sizer: items`). Collector v0.167.0 deprecates the `batch` processor: it still works but logs a migration warning.
    - Validate it with:
 
      ```

@@ -10,22 +10,52 @@ How to prepare a machine for the Cloud and Platform lab (`projects/cloud-platfor
 | Docker | Docker Desktop with the WSL 2 backend (Windows), or Docker Engine (Linux), with Compose v2 | macOS with Docker Desktop is **not verified**. |
 | Docker resources | 4 CPUs, 6 GB of memory | Set in Docker Desktop, Settings, Resources. |
 | Disk | 15 GB free | Images for all eight labs, the kind node image and Maven dependencies. |
-| cgroups | version 2 | Kubernetes 1.35 and later refuse to start on cgroup v1. |
+| cgroups | version 2 | Labs 3 to 6 and 8: Kubernetes 1.35 and later refuse to start on cgroup v1 (below). |
 | Network | for the first run of each lab | Images, tools and Maven dependencies are downloaded once. |
 
 Nothing needs administrator rights, and no cloud account is used.
 
-### cgroup v2 on Windows
+### Which Windows setup this means
+
+The labs run on **Windows through WSL 2**: the Python checks run as ordinary Windows programs (`python.exe`, `docker.exe`, `kind.exe`), and every container, including the kind node, runs in Docker Desktop's Linux VM on the WSL 2 backend.
+- **Native Windows containers** (Docker Desktop's "Windows containers" mode) are not supported: every image is a Linux image.
+- Running the checks **inside a WSL distribution** (Ubuntu, for example) is a Linux setup, covered by the Linux path, not by the Windows one.
+- Verification on Linux (CI) does not show that the Windows path works; `INFRASTRUCTURE_LAB_VERIFICATION.md` records each platform separately.
+
+### cgroup v2: why it is required
+
+- Kubernetes 1.35 and later: the kubelet setting `failCgroupV1` defaults to `true`, so "the kubelet does not start on a cgroup v1 node by default" ([kubernetes.io, About cgroup v2](https://kubernetes.io/docs/concepts/architecture/cgroups/); [kubelet configuration reference](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)). The lab's node image runs Kubernetes 1.37.
+- kind v0.31.0 said node images at 1.35 and later drop cgroup v1 support, and recommended migrating to cgroup v2; kind v0.32.0 prints a warning when it detects cgroup v1 ([kind releases](https://github.com/kubernetes-sigs/kind/releases)).
+- WSL: release 2.5.1 (a pre-release, March 2025) lists "Remove cgroupv1 support"; later 2.5.x releases are stable ([microsoft/WSL releases](https://github.com/microsoft/WSL/releases)). WSL 2.1.5 with kernel 5.15 still boots with cgroup v1 unless told otherwise.
+- Docker Desktop requires at least WSL 2.1.5, and 4.42.0 fixed a start failure on WSL 2.5.7 ([Docker Desktop release notes](https://docs.docker.com/desktop/release-notes/)).
+
+Labs 1, 2 and 7 use Docker Compose only and do not need Kubernetes; labs 3 to 6 and 8 need the kind cluster and therefore cgroup v2.
+
+### Checking
 
 ```
+wsl --version
 docker info --format '{{.CgroupVersion}}'
 ```
 
-It must print `2`. Older WSL kernels (for example WSL 2.1.5 with kernel 5.15) use cgroup v1, and the kind node then never becomes ready. To update:
+`docker info` must print `2`. A WSL version of 2.1.x with a 5.15 kernel usually means cgroup v1.
 
-1. Run `wsl --update` in a terminal.
-2. Run `wsl --shutdown`.
-3. Start Docker Desktop again, and check again.
+### Updating WSL safely
+
+These steps change only the WSL package. They do not touch your distributions' files, Docker's images, containers or volumes. **They do stop every running distribution and every running container** until Docker Desktop starts again; containers with a restart policy come back when it does.
+
+1. **Note what is running**, so you can check it afterwards: `docker ps --format "{{.Names}} {{.Status}}"`. If a container holds data you cannot lose, back it up first in the way that service recommends.
+2. **Quit Docker Desktop** from its tray menu.
+3. **Update WSL:** `wsl --update` (from the Microsoft Store). If the Store is blocked, `wsl --update --web-download` downloads the same release from GitHub. Do not use `--pre-release`.
+4. **Stop the WSL VM** so the new kernel is used: `wsl --shutdown`. This "immediately terminates all running distributions and the WSL 2 lightweight utility virtual machine" ([WSL basic commands](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)).
+5. **Start Docker Desktop** and wait until it reports that the engine is running.
+6. **Check:** `wsl --version` shows 2.5 or later, `docker info --format '{{.CgroupVersion}}'` prints `2`, and the containers from step 1 are running again.
+
+Never use, for this: `wsl --unregister` (it deletes a distribution and all its data), Docker Desktop's "Reset to factory defaults" or "Clean / Purge data", or `docker system prune`. None of them is needed.
+
+**If something goes wrong:** run `wsl --shutdown` again and restart Docker Desktop. Older WSL release packages are published on the [microsoft/WSL releases page](https://github.com/microsoft/WSL/releases) if a rollback is ever needed.
+
+**An alternative without updating WSL:** Docker Desktop documents enabling cgroup v2 on WSL 2 by adding `kernelCommandLine = systemd.unified_cgroup_hierarchy=1 cgroup_no_v1=all` to the `[wsl2]` section of `%USERPROFILE%\.wslconfig`, followed by `wsl --shutdown` (release notes for 4.16 and 4.17). The setting applies to every distribution on the machine. Updating WSL is the simpler option; the lab is verified only after one of the two.
 
 ## 2. Tools
 

@@ -6,7 +6,10 @@
  *   npm run content:projects -- --run --only lru-cache
  *   npm run content:projects -- --run --only rest-api,ferry-reservation   (several; CI passes the affected ones)
  *   npm run content:projects -- --run --skip-infrastructure   (CI's projects job: code projects only)
- *   npm run content:projects -- --run --only-infrastructure   (CI's infra job: Docker, kind and Terraform labs)
+ *   npm run content:projects -- --run --only-infrastructure   (Docker, kind and Terraform labs, all of them)
+ *   npm run content:projects -- --run --only-infrastructure --lab 03   (CI's infra job: one lab per runner; writes
+ *                                                 projects/<id>/verification.lab-03.json)
+ *   npm run content:projects -- --merge-labs      (CI: joins the per-lab records into verification.json; needs all)
  *
  * The check (no arguments) needs no toolchain. It fails when a template has a forbidden file,
  * a secret or a personal path; when an archive is over budget or has an unsafe entry; when a
@@ -50,6 +53,10 @@ const run = args.includes('--run')
 const skipInfrastructure = args.includes('--skip-infrastructure')
 const onlyInfrastructure = args.includes('--only-infrastructure')
 const only = parseOnly(args)
+/** Infrastructure labs only: run one lab (its directory prefix, such as `03`) instead of all of them. */
+const lab = args.includes('--lab') ? args[args.indexOf('--lab') + 1] : undefined
+if (lab !== undefined && !/^\d{2}$/.test(lab)) throw new Error(`--lab takes a two-digit lab number, not ${lab}`)
+const mergeLabs = args.includes('--merge-labs')
 const root = fileURLToPath(new URL('..', import.meta.url))
 
 async function loadSpecs(): Promise<Spec[]> {
@@ -116,22 +123,24 @@ function parseReports(dir: string): TestResult[] {
       const classname = /\bclassname="([^"]*)"/.exec(attrs)?.[1] ?? ''
       const body = m[3] ?? ''
       const outcome = /<(failure|error)\b/.test(body) ? 'failed' : /<skipped\b/.test(body) ? 'skipped' : 'passed'
-      results.push({ name: testName(classname, name), outcome })
+      const time = Number(/\btime="([^"]*)"/.exec(attrs)?.[1])
+      results.push({ name: testName(classname, name), outcome, ...(time >= 1 ? { seconds: Math.round(time) } : {}) })
     }
   }
   return results.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-function exec(command: string, commandArgs: string[], cwd: string, env: NodeJS.ProcessEnv) {
+function exec(command: string, commandArgs: string[], cwd: string, env: NodeJS.ProcessEnv, minutes = 20) {
   const r = spawnSync(command, commandArgs, {
     cwd,
     env,
     encoding: 'utf8',
-    timeout: 20 * 60_000,
+    timeout: minutes * 60_000,
     shell: process.platform === 'win32',
     maxBuffer: 64 * 1024 * 1024,
   })
-  return { status: r.status, output: `${r.stdout ?? ''}${r.stderr ?? ''}` }
+  const failure = r.error ? `\n[${command} did not finish: ${r.error.message}]\n` : ''
+  return { status: r.status, output: `${r.stdout ?? ''}${r.stderr ?? ''}${failure}` }
 }
 
 /** The pinned infrastructure-lab tools (kind, kubectl, terraform, helm, actionlint, promtool), see projects/cloud-platform-lab. */
@@ -154,12 +163,8 @@ function runFiles(
   spec: Spec,
   files: readonly ArtifactFile[],
   label: string,
-  /**
-   * pytest only: run just the test modules these tests (`module.test_name`) belong to, for an infrastructure
-   * lab's incorrect variant. The whole module runs, because a lab's later tests depend on state its earlier
-   * tests set up (a backup before a restore).
-   */
-  select: readonly string[] = [],
+  /** pytest only: the test paths to run (directories or modules); all of them when empty. */
+  paths: readonly string[] = [],
 ): { compiled: boolean; tests: TestResult[]; output: string } {
   const dir = mkdtempSync(join(tmpdir(), `sba-${spec.id}-${label}-`))
   try {
@@ -189,8 +194,9 @@ function runFiles(
     // need (on Windows, pywin32 for the Docker SDK that Testcontainers uses).
     const deps = join(dir, '.deps').replaceAll('\\', '/')
     const report = join(dir, 'reports', 'junit.xml').replaceAll('\\', '/')
-    const only = select.length ? `, '-k', '${[...new Set(select.map((s) => s.split('.')[0]))].join(' or ')}'` : ''
-    const code = `import site, sys; site.addsitedir('${deps}'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '--junitxml', '${report}'${only}]))`
+    const extra = spec.language === 'infrastructure' ? `, '-rA', '--durations=0'` : ''
+    const selected = paths.map((p) => `, '${p}'`).join('')
+    const code = `import site, sys; site.addsitedir('${deps}'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider'${extra}, '--junitxml', '${report}'${selected}]))`
     const r = exec(
       python,
       [
@@ -201,7 +207,14 @@ function runFiles(
       ],
       dir,
       { ...env, PYTHONPATH: join(dir, '.deps') },
+      // One infrastructure lab builds images and clusters; the CI job's own timeout bounds the whole run.
+      spec.language === 'infrastructure' ? 55 : 20,
     )
+    // The full output of an infrastructure run is kept when SBA_LAB_LOGS names a directory (CI uploads it).
+    if (process.env.SBA_LAB_LOGS) {
+      mkdirSync(process.env.SBA_LAB_LOGS, { recursive: true })
+      writeFileSync(join(process.env.SBA_LAB_LOGS, `${spec.id}-${label}.log`), `${install.output}${r.output}`)
+    }
     // pytest exits 1 when tests fail and higher when it could not collect or run them.
     return { compiled: r.status === 0 || r.status === 1, tests: parseReports(join(dir, 'reports')), output: r.output }
   } finally {
@@ -214,6 +227,24 @@ function overlay(reference: readonly ArtifactFile[], files: readonly ArtifactFil
   const byPath = new Map(reference.map((f) => [f.path, f]))
   for (const f of files) if (f.path !== 'MISTAKE.md') byPath.set(f.path, f)
   return [...byPath.values()]
+}
+
+/** The lab directories under labs/ (`03-kubernetes`), all of them or the one numbered `only`. */
+function labDirectories(reference: readonly ArtifactFile[], only?: string): string[] {
+  const dirs = [...new Set(reference.map((f) => /^labs\/([^/]+)\//.exec(f.path)?.[1]).filter((d) => d !== undefined))]
+  const out = dirs.filter((d) => !only || d.startsWith(`${only}-`)).sort()
+  if (only && out.length !== 1) throw new Error(`--lab ${only}: no single lab directory labs/${only}-…`)
+  return out
+}
+
+/** The module files (`labs/03-kubernetes/test_lab03_kubernetes.py`) that declare these `module.test` names. */
+function modulePaths(reference: readonly ArtifactFile[], tests: readonly string[]): string[] {
+  const modules = new Set(tests.map((t) => t.split('.')[0]))
+  return reference.map((f) => f.path).filter((p) => modules.has(p.split('/').pop()!.replace(/\.py$/, '')))
+}
+
+function inLab(reference: readonly ArtifactFile[], test: string, labs: readonly string[]): boolean {
+  return modulePaths(reference, [test]).some((p) => labs.some((d) => p.startsWith(`labs/${d}/`)))
 }
 
 function version(command: string, commandArgs: string[], env: NodeJS.ProcessEnv, pattern: RegExp): string {
@@ -258,19 +289,26 @@ function verify(
   reference: ArtifactFile[],
   incorrect: Map<string, ArtifactFile[]>,
 ): VerificationRecord {
-  console.log(`${spec.id}: running the reference…`)
-  const ref = runFiles(spec, reference, 'reference')
+  // An infrastructure lab runs one lab directory at a time (--lab) or all of them, with the safety tests.
+  const labs = spec.language === 'infrastructure' ? labDirectories(reference, lab) : []
+  const suite = spec.language === 'infrastructure' ? ['tests', ...labs.map((d) => `labs/${d}`)] : []
+  console.log(`${spec.id}: running the reference${lab ? ` (lab ${lab})` : ''}…`)
+  const ref = runFiles(spec, reference, 'reference', suite)
   if (!ref.compiled) console.log(ref.output.slice(-4000))
   console.log(`${spec.id}: running the starter…`)
-  const start = runFiles(spec, starter, 'starter')
+  const start = runFiles(spec, starter, 'starter', suite)
   if (!start.compiled) console.log(start.output.slice(-4000))
-  const wrong = [...incorrect].map(([id, files]) => {
+  const chosen = [...incorrect].filter(
+    ([id]) => !lab || (spec.incorrect.find((x) => x.id === id)?.rejectedBy ?? []).some((t) => inLab(reference, t, labs)),
+  )
+  const wrong = chosen.map(([id, files]) => {
     console.log(`${spec.id}: running incorrect implementation ${id}…`)
     const all = overlay(reference, files)
     const expected = spec.incorrect.find((x) => x.id === id)?.rejectedBy ?? []
     // An infrastructure lab builds images and clusters, so a variant runs only the lab modules of the tests named
-    // to reject it; those tests must fail, and the module's other tests may pass or fail.
-    const result = runFiles(spec, all, id, spec.language === 'infrastructure' ? expected : [])
+    // to reject it (a whole module, because later tests depend on state earlier ones set up); those tests must
+    // fail, and the module's other tests may pass or fail.
+    const result = runFiles(spec, all, id, spec.language === 'infrastructure' ? modulePaths(reference, expected) : [])
     const failed = new Set(result.tests.filter((t) => t.outcome === 'failed').map((t) => t.name))
     const rejected = result.compiled && expected.every((t) => failed.has(t))
     return { id, ...record(files, result, ['compiled', 'tested', 'incorrect-rejected']), rejected: rejected }
@@ -343,6 +381,61 @@ function check(
   return problems
 }
 
+// --- infrastructure labs, one at a time ------------------------------------------------------------------------
+
+/** The checks of `check` for one lab: its named tests pass, its starter fails, its variants are rejected. */
+function checkLab(spec: Spec, rec: VerificationRecord, reference: readonly ArtifactFile[], only: string): string[] {
+  const labs = labDirectories(reference, only)
+  const problems: string[] = []
+  if (!rec.reference.compiled) problems.push('the reference did not run')
+  const outcome = new Map(rec.reference.tests.map((t) => [t.name, t.outcome]))
+  for (const t of new Set(spec.acceptance.flatMap((a) => a.tests)))
+    if (inLab(reference, t, labs) && outcome.get(t) !== 'passed')
+      problems.push(`test ${t} did not pass on the reference (${outcome.get(t) ?? 'not run'})`)
+  const failing = rec.reference.tests.filter((t) => t.outcome === 'failed')
+  if (failing.length) problems.push(`failed on the reference: ${failing.map((t) => t.name).join(', ')}`)
+  const labTests = (r: RunRecord) => r.tests.filter((t) => inLab(reference, t.name, labs))
+  if (!labTests(rec.starter).some((t) => t.outcome === 'failed'))
+    problems.push('no test of this lab failed on the starter')
+  for (const x of rec.incorrect)
+    if (!x.rejected) problems.push(`incorrect implementation ${x.id} was not rejected by its named tests`)
+  return problems
+}
+
+/** Joins the per-lab records into one; a string names what is missing. */
+function mergeLabRecords(dir: string, reference: readonly ArtifactFile[]): VerificationRecord | string {
+  const parts: VerificationRecord[] = []
+  for (const d of labDirectories(reference)) {
+    const file = join(dir, `verification.lab-${d.slice(0, 2)}.json`)
+    if (!existsSync(file)) return `no record for lab ${d} (${file}); every lab must be run before merging`
+    parts.push(JSON.parse(readFileSync(file, 'utf8')) as VerificationRecord)
+  }
+  const tests = (runs: RunRecord[]) => {
+    const byName = new Map<string, TestResult>()
+    for (const t of runs.flatMap((r) => r.tests)) {
+      const seen = byName.get(t.name)
+      if (!seen || t.outcome === 'failed') byName.set(t.name, t)    // the safety tests run with every lab
+    }
+    return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }
+  const run = (runs: RunRecord[]): RunRecord => ({
+    fingerprint: runs[0]!.fingerprint,
+    checks: runs.every((r) => r.compiled) ? runs[0]!.checks : [],
+    compiled: runs.every((r) => r.compiled && r.fingerprint === runs[0]!.fingerprint),
+    tests: tests(runs),
+  })
+  const first = parts[0]!
+  if (parts.some((p) => p.specRev !== first.specRev)) return 'the lab records were made for different specification revisions'
+  return {
+    ...first,
+    ranAt: parts.map((p) => p.ranAt).sort().at(-1)!,
+    environment: { ...first.environment, labs: 'each lab on its own runner, joined by --merge-labs' },
+    starter: run(parts.map((p) => p.starter)),
+    reference: run(parts.map((p) => p.reference)),
+    incorrect: parts.flatMap((p) => p.incorrect).sort((a, b) => a.id.localeCompare(b.id)),
+  }
+}
+
 // --- main --------------------------------------------------------------------------------
 
 const allSpecs = await loadSpecs()
@@ -375,11 +468,24 @@ for (const spec of specs) {
   const infrastructure = spec.language === 'infrastructure'
   const runThis = run && !(skipInfrastructure && infrastructure) && !(onlyInfrastructure && !infrastructure)
   if (run && !runThis) console.log(`${spec.id}: not run here (${infrastructure ? 'infrastructure lab' : 'code project'})`)
+  const problems = [...fileProblems]
   if (runThis && fileProblems.length === 0) {
     const rec = verify(spec, starter.files, reference.files, incorrect)
+    if (lab && infrastructure) {
+      // One lab of several: its own record, checked on its own; --merge-labs joins them later.
+      writeFileSync(join(dir, `verification.lab-${lab}.json`), `${JSON.stringify(rec, null, 2)}\n`)
+      problems.push(...checkLab(spec, rec, reference.files, lab))
+      for (const p of problems) console.error(`  ✗ ${spec.id} lab ${lab}: ${p}`)
+      failures += problems.length
+      continue
+    }
     writeFileSync(join(dir, 'verification.json'), `${JSON.stringify(rec, null, 2)}\n`)
   }
-  const problems = [...fileProblems]
+  if (mergeLabs && infrastructure) {
+    const merged = mergeLabRecords(dir, reference.files)
+    if (typeof merged === 'string') problems.push(merged)
+    else writeFileSync(join(dir, 'verification.json'), `${JSON.stringify(merged, null, 2)}\n`)
+  }
   for (const kind of ['starter', 'reference'] as const) {
     const a = assemble(root, spec, kind)
     problems.push(

@@ -118,13 +118,194 @@ def test_compose_projects_must_be_lab_owned(project):
         docker.Compose(project, 'compose.yaml')
 
 
-def test_compose_down_is_scoped_to_its_project(lab_state):
-    fake = Fake()
+class FakeDocker:
+    """A scripted Docker CLI: containers with labels and mounts, volumes with labels, and chosen failures."""
+
+    def __init__(self, containers=(), volumes=None, *, down_code=0, ls_code=0, rm_fail=(), inspect_fail=()):
+        self.calls: list[list[str]] = []
+        self.containers = list(containers)
+        self.volumes = dict(volumes or {})            # name -> labels
+        self.down_code, self.ls_code = down_code, ls_code
+        self.rm_fail, self.inspect_fail = set(rm_fail), set(inspect_fail)
+
+    def __call__(self, args, stdin, timeout, env):
+        a = list(args)[1:]
+        self.calls.append(a)
+        if a[:1] == ['ps']:
+            return sh.Result(0, '\n'.join(c['Id'] for c in self.containers), '')
+        if a[:2] == ['container', 'inspect']:
+            return sh.Result(0, json.dumps([c for c in self.containers if c['Id'] in a[2:]]), '')
+        if a[:1] == ['compose'] and 'down' in a:
+            if self.down_code == 0:
+                self.containers = []
+            return sh.Result(self.down_code, '', 'compose failed' if self.down_code else '')
+        if a[:2] == ['volume', 'inspect']:
+            name = a[-1]
+            if name in self.inspect_fail:
+                return sh.Result(1, '', 'permission denied')
+            if name not in self.volumes:
+                return sh.Result(1, '', f'Error response from daemon: get {name}: no such volume')
+            return sh.Result(0, json.dumps(self.volumes[name]), '')
+        if a[:2] == ['volume', 'rm']:
+            if a[2] in self.rm_fail:
+                return sh.Result(1, '', 'volume is in use')
+            self.volumes.pop(a[2], None)
+            return sh.Result(0, a[2], '')
+        if a[:2] == ['volume', 'ls']:
+            if self.ls_code:
+                return sh.Result(self.ls_code, '', 'daemon unavailable')
+            wanted = a[a.index('--filter') + 1].split('=', 1)[1].split('=', 1)[1]
+            return sh.Result(0, '\n'.join(v for v, l in self.volumes.items()
+                                           if (l or {}).get(docker.PROJECT_LABEL) == wanted), '')
+        return sh.Result(0, '', '')
+
+    def removed(self) -> list[str]:
+        return [c[2] for c in self.calls if c[:2] == ['volume', 'rm']]
+
+    def compose_calls(self) -> list[list[str]]:
+        return [c for c in self.calls if c[:1] == ['compose']]
+
+
+def lab_container(cid, project='sba-containers', workdir=None, volumes=()):
+    workdir = str(sh.ROOT / 'labs' / '02-containers') if workdir is None else workdir
+    return {'Id': cid, 'Name': f'/{project}-{cid}',
+            'Config': {'Labels': {docker.PROJECT_LABEL: project, docker.WORKING_DIR_LABEL: workdir}},
+            'Mounts': [{'Type': 'volume', 'Name': v} for v in volumes] + [{'Type': 'bind', 'Source': '/tmp'}]}
+
+
+FORBIDDEN = ('prune', 'system', '--rmi', '--volumes', '-v')
+
+
+def assert_no_broad_cleanup(fake: FakeDocker) -> None:
+    for call in fake.calls:
+        assert not any(word in call for word in FORBIDDEN), call
+        if call[:1] == ['compose']:
+            assert call[1:3] == ['-p', 'sba-containers'], call
+
+
+PROJECT_VOLUMES = {'sba-containers_pgdata': {docker.PROJECT_LABEL: 'sba-containers'}, 'a3f9anonymous': None}
+
+
+def test_compose_down_runs_one_down_scoped_to_its_project(lab_state):
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata', 'a3f9anonymous'])],
+                      dict(PROJECT_VOLUMES))
     sh.set_runner(fake)
     docker.Compose('sba-containers', 'compose.yaml').down(volumes=True)
-    call = fake.calls[-1]
-    assert call[call.index('-p') + 1] == 'sba-containers'
-    assert 'prune' not in call and '--all' not in call and '--rmi' not in call
+    downs = [c for c in fake.compose_calls() if 'down' in c]
+    assert downs == [['compose', '-p', 'sba-containers', '-f', 'compose.yaml', 'down', '--remove-orphans',
+                      '--timeout', '20']]
+    # Ownership was checked by the exact project label before Compose ran.
+    first = fake.calls.index(downs[0])
+    assert ['ps', '--all', '--quiet', '--no-trunc', '--filter',
+            f'{"label"}={docker.PROJECT_LABEL}=sba-containers'] in fake.calls[:first]
+    assert_no_broad_cleanup(fake)
+
+
+def test_compose_down_removes_exactly_the_volumes_its_containers_mounted(lab_state):
+    volumes = dict(PROJECT_VOLUMES)
+    volumes['audiobookshelf_config'] = {docker.PROJECT_LABEL: 'audiobookshelf'}     # the owner's own workload
+    volumes['sba-containers_stray'] = {docker.PROJECT_LABEL: 'sba-containers'}      # labelled, never mounted here
+    volumes['unlabelled'] = None
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata', 'a3f9anonymous'])], volumes)
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    compose.down(volumes=True)
+    assert sorted(fake.removed()) == ['a3f9anonymous', 'sba-containers_pgdata']
+    assert set(fake.volumes) == {'audiobookshelf_config', 'sba-containers_stray', 'unlabelled'}
+    assert compose.left_behind == ['sba-containers_stray (labelled sba-containers but not recorded by this lab)']
+    assert not (sh.state_dir() / 'compose' / 'sba-containers.volumes.json').exists()
+    assert_no_broad_cleanup(fake)
+
+
+def test_a_volume_orphaned_by_recreation_is_still_removed(lab_state):
+    """A database without a named volume leaves an anonymous one when its container is recreated."""
+    fake = FakeDocker([lab_container('c1', volumes=['a3f9anonymous'])], {'a3f9anonymous': None})
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    compose('down', '--timeout', '20')                  # a test recreating the stack: the volume is orphaned
+    assert fake.containers == [] and 'a3f9anonymous' in fake.volumes
+    compose.down(volumes=True)
+    assert fake.removed() == ['a3f9anonymous']
+
+
+def test_compose_down_without_volumes_removes_none(lab_state):
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata'])], dict(PROJECT_VOLUMES))
+    sh.set_runner(fake)
+    docker.Compose('sba-containers', 'compose.yaml').down()
+    assert fake.removed() == []
+    assert not any(c[:2] == ['volume', 'ls'] for c in fake.calls)
+
+
+def test_compose_down_with_nothing_to_remove(lab_state):
+    fake = FakeDocker([], {'audiobookshelf_config': {docker.PROJECT_LABEL: 'audiobookshelf'}})
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    compose.down(volumes=True)
+    assert fake.removed() == [] and compose.left_behind == []
+    assert_no_broad_cleanup(fake)
+
+
+@pytest.mark.parametrize('workdir', ['/srv/other-app', 'D:\\work\\other-app', ''])
+def test_a_same_named_project_from_elsewhere_is_refused(lab_state, workdir):
+    fake = FakeDocker([lab_container('c1', workdir=workdir, volumes=['sba-containers_pgdata'])],
+                      dict(PROJECT_VOLUMES))
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    for action in (lambda: compose.down(volumes=True), lambda: compose.up(build=True), lambda: compose('stop')):
+        with pytest.raises(docker.ForeignProject):
+            action()
+    assert fake.compose_calls() == [] and fake.removed() == []
+    assert not (sh.state_dir() / 'compose' / 'sba-containers.volumes.json').exists()
+
+
+def test_a_failed_compose_down_removes_no_volume(lab_state):
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata'])], dict(PROJECT_VOLUMES),
+                      down_code=1)
+    sh.set_runner(fake)
+    with pytest.raises(docker.CleanupError, match='no volume was removed'):
+        docker.Compose('sba-containers', 'compose.yaml').down(volumes=True)
+    assert fake.removed() == []
+    # The mount stays recorded, so a later run can finish the cleanup.
+    ledger = json.loads((sh.state_dir() / 'compose' / 'sba-containers.volumes.json').read_text())
+    assert ledger == ['sba-containers_pgdata']
+
+
+def test_a_failed_volume_removal_is_reported_and_kept_for_a_retry(lab_state):
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata', 'a3f9anonymous'])],
+                      dict(PROJECT_VOLUMES), rm_fail={'sba-containers_pgdata'})
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    with pytest.raises(docker.CleanupError, match='sba-containers_pgdata'):
+        compose.down(volumes=True)
+    assert 'a3f9anonymous' not in fake.volumes
+    ledger = json.loads((sh.state_dir() / 'compose' / 'sba-containers.volumes.json').read_text())
+    assert ledger == ['sba-containers_pgdata']
+    fake.rm_fail.clear()
+    compose.down(volumes=True)
+    assert 'sba-containers_pgdata' not in fake.volumes
+
+
+@pytest.mark.parametrize('failure', ['ls', 'inspect'])
+def test_a_failed_discovery_is_an_error_not_a_silent_success(lab_state, failure):
+    fake = FakeDocker([lab_container('c1', volumes=['sba-containers_pgdata'])], dict(PROJECT_VOLUMES),
+                      ls_code=1 if failure == 'ls' else 0,
+                      inspect_fail={'sba-containers_pgdata'} if failure == 'inspect' else set())
+    sh.set_runner(fake)
+    with pytest.raises(docker.CleanupError):
+        docker.Compose('sba-containers', 'compose.yaml').down(volumes=True)
+    if failure == 'inspect':
+        assert fake.removed() == []
+
+
+def test_a_recorded_volume_relabelled_for_another_project_is_not_removed(lab_state):
+    fake = FakeDocker([lab_container('c1', volumes=['shared'])], {'shared': {docker.PROJECT_LABEL: 'sba-containers'}})
+    sh.set_runner(fake)
+    compose = docker.Compose('sba-containers', 'compose.yaml')
+    compose('stop')                                      # records the mount
+    fake.volumes['shared'] = {docker.PROJECT_LABEL: 'someone-else'}
+    compose.down(volumes=True)
+    assert fake.removed() == []
+    assert compose.left_behind == ['shared (now labelled for project someone-else)']
 
 
 @pytest.mark.parametrize('tag', ['postgres:17', 'audiobookshelf:latest', 'sba-lab/ferry', 'library/sba-lab:1'])

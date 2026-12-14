@@ -63,7 +63,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: 'a78148f77dee9316',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -106,7 +106,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: '6308402b9565a1e7',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -155,7 +155,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: '999ad2d40fbc411e',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -191,7 +191,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: '8ad242a5ee41cc53',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

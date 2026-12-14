@@ -35,7 +35,7 @@ export default defineLessons([
           refresher: [
             '- A **Pod** is one or more containers that share a network namespace (one IP) and volumes. It is the unit the scheduler places.',
             '- **ReplicaSet**: keeps N identical Pods matching its selector. **Deployment**: manages ReplicaSets, one per Pod template, and rolls between them.',
-            '- **StatefulSet**: Pods with stable ordinal names (`db-0`, `db-1`), stable DNS names through a headless Service, and a PersistentVolumeClaim per Pod that survives rescheduling and scale-down.',
+            '- **StatefulSet**: Pods with stable ordinal names (`db-0`, `db-1`), stable DNS names through a headless Service, and a PersistentVolumeClaim per Pod that survives rescheduling and, by default, scale-down and deletion (`persistentVolumeClaimRetentionPolicy`).',
             '- **Job**: runs Pods until enough succeed, retrying failures (`backoffLimit`, 6 by default). **CronJob**: creates Jobs on a schedule. **DaemonSet**: one Pod per node.',
             '- **Labels** are key-value pairs on objects; **selectors** choose objects by labels. A selector matches only if every one of its entries matches.',
             '- A **PersistentVolumeClaim** (PVC) asks for storage; a **PersistentVolume** is the storage that satisfies it, often provisioned on demand through a StorageClass.',
@@ -282,9 +282,9 @@ export default defineLessons([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '7bfff8ee0b7dbe26',
+      fingerprint: '602ceba677c687d1',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

@@ -82,7 +82,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '677246f9a1fb599b',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -193,7 +193,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '25d8d39d2c0efba2',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -281,7 +281,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'f5077887ab393844',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -398,7 +398,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '75261f52280171ed',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -461,7 +461,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'f8c26e8725607d97',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -583,7 +583,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '2a2a7b9c5e481ac9',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -687,7 +687,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'ea9a76027868f82a',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -767,7 +767,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'b7bda7d994f16761',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -826,7 +826,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'f94b36524a3c8881',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -901,7 +901,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '939d2e2587504190',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -984,7 +984,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: 'cb057b7bb67ad4e7',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1097,7 +1097,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'becef0592e0314c8',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1170,7 +1170,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: 'dc87f203c491e21f',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1249,7 +1249,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '08f0a2f79eba3f6a',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1340,7 +1340,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '22277b0e63983cea',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -1454,7 +1454,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'ea3674c1ac9dc863',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

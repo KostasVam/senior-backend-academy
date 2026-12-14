@@ -41,3 +41,4 @@ supabase/signing_keys.json
 
 # Pinned infrastructure-lab tools (projects/cloud-platform-lab/reference/tools.py)
 /.tools/
+/projects/*/verification.lab-*.json

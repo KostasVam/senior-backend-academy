@@ -28,6 +28,8 @@ export interface TestResult {
   /** `Class.method`, as acceptance criteria name tests. */
   name: string
   outcome: 'passed' | 'failed' | 'skipped'
+  /** Wall-clock seconds, when the runner reports at least one. */
+  seconds?: number
 }
 
 export interface RunRecord {

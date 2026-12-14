@@ -296,7 +296,7 @@ export default defineLessons([
       checks: ['claims', 'references'],
       fingerprint: 'eb63b2541cf555c8',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

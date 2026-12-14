@@ -198,7 +198,7 @@ export default defineLessons([
       checks: ['claims', 'references'],
       fingerprint: 'feeb158a37df49ac',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

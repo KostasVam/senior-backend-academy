@@ -48,7 +48,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: 'c4209f799daf73c5',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -86,7 +86,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: 'f0acbecf3f65a972',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -131,7 +131,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: 'c9b280e66183eed2',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -177,7 +177,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: 'be4efe7a83cc9c54',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -218,7 +218,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: '7fc327c11cacb572',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

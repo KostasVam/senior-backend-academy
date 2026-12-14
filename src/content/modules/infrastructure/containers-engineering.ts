@@ -108,7 +108,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '8093b6293227b092',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -198,7 +198,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '7bbf24a22f413cf8',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -226,7 +226,7 @@ export default defineQuestions('infrastructure', 'containers', [
           WORKDIR /app
           COPY --from=build /install /usr/local
           COPY --from=build /src /app
-          ENV DATABASE_URL=postgresql://reports:Winter2026@db.internal:5432/reports
+          ENV DATABASE_URL=postgresql://reports:Winter2026@db:5432/reports
           EXPOSE 8000
           HEALTHCHECK CMD curl -fs http://localhost:8000/healthz || exit 1
           ENTRYPOINT ["/bin/sh", "-c", "alembic upgrade head && gunicorn -b 0.0.0.0:8000 reports.wsgi:app"]
@@ -298,9 +298,9 @@ export default defineQuestions('infrastructure', 'containers', [
       on: '2026-12-14',
       by: 'second-model',
       checks: ['rubric', 'explanation', 'references', 'claims'],
-      fingerprint: 'b56764061852e213',
+      fingerprint: '54da5eec959dff36',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -372,7 +372,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '71ec8182fb1fb9d3',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -408,7 +408,7 @@ export default defineQuestions('infrastructure', 'containers', [
       scratch: 'writable',
     },
     explanation:
-      '- **Named volume for the database.** Volumes are managed by the Docker daemon, live outside the container and outside the project folder, and survive container removal. `docker compose down` removes containers and networks but keeps named volumes unless `-v` is given, so `up` reattaches the same data.\n- **Bind mount for the source tree.** A bind mount links a host path into the container, so edits on the host are visible at once. That is exactly why it is wrong for the database: the files would land in the project folder.\n- **tmpfs for secrets in use.** A tmpfs mount keeps files in memory only and never writes them to disk; they disappear with the container.\n- **Compose secret for the password.** Compose mounts a secret read-only at `/run/secrets/<name>`, so the password is a file, not an environment variable or an image layer. The PostgreSQL image reads it through `POSTGRES_PASSWORD_FILE`.\n- **Writable layer for disposable scratch data.** It is the default and it goes away with the container. It is the wrong place for anything that must outlive the container or that is written heavily.\n\nThe unused options: an **anonymous volume** has no name to find it by, so after `down` a new container gets a new, empty one while the old one lingers; a **file baked in with `COPY`** ends up in a layer of the image, which is the opposite of what the password needs.',
+      '- **Named volume for the database.** Volumes are managed by the Docker daemon, live outside the container and outside the project folder, and survive container removal. `docker compose down` removes containers and networks but keeps named volumes unless `-v` is given, so `up` reattaches the same data.\n- **Bind mount for the source tree.** A bind mount links a host path into the container, so edits on the host are visible at once. That is exactly why it is wrong for the database: the files would land in the project folder.\n- **tmpfs for secrets in use.** A tmpfs mount keeps files in the host\'s memory, not in a layer, a volume or the project folder, and they disappear with the container. Docker\'s tmpfs documentation adds one caveat: the kernel may write tmpfs data to swap, so on a host with swap the guarantee also needs swap disabled or encrypted.\n- **Compose secret for the password.** Compose mounts a secret read-only at `/run/secrets/<name>`, so the password is a file, not an environment variable or an image layer. The PostgreSQL image reads it through `POSTGRES_PASSWORD_FILE`.\n- **Writable layer for disposable scratch data.** It is the default and it goes away with the container. It is the wrong place for anything that must outlive the container or that is written heavily.\n\nThe unused options: an **anonymous volume** has no name to find it by, so after `down` a new container gets a new, empty one while the old one lingers; a **file baked in with `COPY`** ends up in a layer of the image, which is the opposite of what the password needs.',
     productionImplications:
       'The same choices carry over to Kubernetes under other names: persistent volumes for data, `emptyDir` with `medium: Memory` for in-memory scratch space, Secrets mounted as files, and the container filesystem for throwaway data. Two habits avoid most incidents: never let important data live in the writable layer, because every replacement of the container loses it, and treat `docker compose down -v` as a destructive command that deletes the database. On Docker Desktop, bind mounts from the Windows or macOS file system cross into the Linux VM and are slower than named volumes, which matters for databases and dependency caches.',
     misconceptions: [
@@ -423,7 +423,7 @@ export default defineQuestions('infrastructure', 'containers', [
       },
     ],
     modelAnswer:
-      'The database gets a named volume: Docker manages it, it is not in my project folder, and compose down keeps it unless I pass -v. The source tree is a bind mount, because I want my host edits visible in the container. Decrypted keys go on tmpfs so they never touch disk. The password is a Compose secret, which appears as a read-only file under /run/secrets and stays out of images and environment variables. And throwaway scratch files of a one-off job can stay in the writable layer, since they should disappear with the container anyway.',
+      'The database gets a named volume: Docker manages it, it is not in my project folder, and compose down keeps it unless I pass -v. The source tree is a bind mount, because I want my host edits visible in the container. Decrypted keys go on tmpfs so they stay in memory, as long as the host does not swap them out. The password is a Compose secret, which appears as a read-only file under /run/secrets and stays out of images and environment variables. And throwaway scratch files of a one-off job can stay in the writable layer, since they should disappear with the container anyway.',
     followUps: [
       {
         prompt: 'An empty named volume is mounted over `/app/config` in an image that already has files in that directory. What does the container see, and how would a bind mount differ?',
@@ -441,6 +441,7 @@ export default defineQuestions('infrastructure', 'containers', [
     references: [
       { title: 'Docker documentation: Storage (volumes, bind mounts, tmpfs mounts)', url: 'https://docs.docker.com/engine/storage/', kind: 'official' },
       { title: 'Docker documentation: Volumes', url: 'https://docs.docker.com/engine/storage/volumes/', kind: 'official' },
+      { title: 'Docker documentation: tmpfs mounts (data may be written to swap)', url: 'https://docs.docker.com/engine/storage/tmpfs/', kind: 'official' },
       { title: 'Docker CLI reference: docker compose down (--volumes)', url: 'https://docs.docker.com/reference/cli/docker/compose/down/', kind: 'official' },
       { title: 'Compose file reference: container specification (secrets, tmpfs)', url: 'https://docs.docker.com/reference/compose-file/container-spec/', kind: 'official' },
     ],
@@ -451,9 +452,9 @@ export default defineQuestions('infrastructure', 'containers', [
       on: '2026-12-14',
       by: 'second-model',
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
-      fingerprint: '21e8993caef0109f',
+      fingerprint: 'def952a7e22754e8',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -597,7 +598,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: '141357bd9abb2d42',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -735,7 +736,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '9caa5d2d46f23259',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -810,7 +811,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: '16ab20dcc20ce0fd',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -888,7 +889,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '69a64d489f6fce0b',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {
@@ -984,7 +985,7 @@ export default defineQuestions('infrastructure', 'containers', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'd63f51736ccaa634',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
 ])

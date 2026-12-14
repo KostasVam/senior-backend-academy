@@ -1880,6 +1880,11 @@ export default defineDesign({
   ],
   references: [
     {
+      title: 'Regulation (EU) 2016/679 (GDPR), Article 33: notification of a personal data breach to the supervisory authority',
+      url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj',
+      kind: 'official',
+    },
+    {
       title: 'OpenTelemetry: Sampling',
       url: 'https://opentelemetry.io/docs/concepts/sampling/',
       kind: 'official',
@@ -1986,9 +1991,9 @@ export default defineDesign({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['key', 'rubric', 'explanation', 'references', 'claims'],
-    fingerprint: 'ce2849810e027e86',
+    fingerprint: '894957a89022f5c1',
     limitations:
-      "Part 7E. Second-model review, one round: 12 capacity steps recomputed (and tested); mechanisms checked against fetched Collector, Mimir, Loki, Thanos, Prometheus, Alertmanager and SRE workbook pages; GDPR Art. 33 from a secondary source. Prices fictional and labelled. Reviewer applied its findings; not re-reviewed. No human review.",
+      "Part 7E. Second-model review in two rounds: 12 capacity steps recomputed (and tested); mechanisms checked against fetched Collector, Mimir, Loki, Thanos, Prometheus, Alertmanager and SRE workbook pages; GDPR Art. 33 against the adopted text. Round 2 re-checked each round-1 correction. Prices fictional and labelled. No human review.",
   },
   studio: {
     statements: [

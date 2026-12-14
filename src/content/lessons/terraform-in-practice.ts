@@ -197,11 +197,11 @@ export default defineLessons([
             ['prevent_destroy on the volume claim', 'a plan refused before anything is destroyed', 'prevent_destroy plus provider deletion protection on a database'],
             ['Scale by hand, then plan -detailed-exitcode', 'drift detection; exit code 2 means changes', 'a scheduled drift check that alerts on exit code 2'],
             ['terraform state pull after setting db_password', 'a sensitive value in plain text in state', 'state in an encrypted, access-controlled backend'],
-            ['Second apply with -lock-timeout', 'the state lock stopping a second writer', 'remote locking (use_lockfile in the S3 backend)'],
+            ['Plan with -lock-timeout while an apply holds the lock', 'the state lock stopping a second writer', 'remote locking (use_lockfile in the S3 backend)'],
           ],
           caption: 'Lab steps from projects/cloud-platform-lab/reference/labs/06-terraform/README.md; the lab uses a local backend and has not been run yet.',
         },
-        alt: 'A table of seven lab steps and their cloud equivalents. Validating that the kube context is kind-sba-lab stands for refusing the wrong account. Importing the hand-made namespace stands for adopting console-created resources. Reviewing two change files stands for catching a replacement before apply. Prevent_destroy on the volume claim stands for protecting a database. Scaling by hand and planning with the detailed exit code stands for a scheduled drift check. Pulling the state after setting the password shows that sensitive values are stored in state. A second apply with a lock timeout shows state locking.',
+        alt: 'A table of seven lab steps and their cloud equivalents. Validating that the kube context is kind-sba-lab stands for refusing the wrong account. Importing the hand-made namespace stands for adopting console-created resources. Reviewing two change files stands for catching a replacement before apply. Prevent_destroy on the volume claim stands for protecting a database. Scaling by hand and planning with the detailed exit code stands for a scheduled drift check. Pulling the state after setting the password shows that sensitive values are stored in state. A plan with a lock timeout, run while an apply waits at its prompt, shows state locking.',
       },
       {
         id: 'lab-note',
@@ -256,9 +256,9 @@ export default defineLessons([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'd223c8cb02fc3e52',
+      fingerprint: 'effddcc571871216',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

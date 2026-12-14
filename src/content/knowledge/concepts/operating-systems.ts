@@ -732,7 +732,7 @@ export default defineKnowledge([
     aliases: ['namespaces', 'cgroups', 'resource limits', 'OOM killer', 'container isolation'],
     domain: 'operating-systems',
     summary:
-      'A container is an ordinary process isolated by kernel features: namespaces give it its own view of process ids, mounts, network and more, and cgroups limit the CPU and memory it can use. A process that exceeds its memory cgroup limit is killed by the kernel.',
+      'A container is an ordinary process isolated by kernel features: namespaces give it its own view of process ids, mounts, network and more, and cgroups limit the CPU and memory it can use. When the group reaches its memory limit and reclaim cannot free enough, the kernel kills a process of the group.',
     modules: [
       { module: 'infrastructure', subtopic: 'containers' },
       { module: 'infrastructure', subtopic: 'kubernetes' },
@@ -868,9 +868,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'c552c83334cdccf1',
+      fingerprint: '145127193b93f151',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {

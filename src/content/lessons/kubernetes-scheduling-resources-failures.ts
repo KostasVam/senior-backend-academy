@@ -35,7 +35,7 @@ export default defineLessons([
             '- **Requests** are what the scheduler reserves: a Pod fits a node if, for each resource, the requests already there plus its own stay within the node’s **allocatable** capacity. Actual usage is ignored.',
             '- **Limits** are enforced by the kernel. Over the CPU limit, the container is held back until the next period (throttled); over the memory limit, the kernel kills a process (`OOMKilled`, exit code 137) and the container is restarted.',
             '- **QoS class**: `Guaranteed` when every container has CPU and memory requests equal to limits; `BestEffort` when no container sets any; `Burstable` otherwise.',
-            '- Under node memory pressure the kubelet evicts `BestEffort` first, then `Burstable`, then `Guaranteed`; only Pods using more than their requests are candidates.',
+            '- Under node memory pressure the kubelet evicts Pods whose usage exceeds their requests first (by priority), and Pods within their requests last; by QoS class that usually means `BestEffort`, then `Burstable`, then `Guaranteed`.',
             '- Limits can add up to more than the node has; requests cannot.',
           ].join('\n'),
           foundational: [
@@ -45,7 +45,7 @@ export default defineLessons([
             '',
             '**Limits are a ceiling.** The kernel enforces them through the container’s cgroup, as the lesson "The kernel, system calls, signals, scheduling and deadlock" explains. For CPU, a container that has used its quota in a scheduling period waits until the next one: it is throttled, which shows as latency, never as a crash. For memory there is nothing to slow down: when the container tries to allocate beyond its limit, the kernel’s out-of-memory handling kills a process in it. If that is the container’s main process, the container ends with reason `OOMKilled` and exit code 137, and the kubelet restarts it. For a JVM the limit covers the whole process, not only the heap, which is the subject of the lesson "Processes, threads and JVM memory" and of the incident "Pods restart every few hours although the Java heap is never full".',
             '',
-            '**Quality of service.** From the two numbers Kubernetes derives a class per Pod. `Guaranteed` needs every container to have CPU and memory requests equal to its limits; `BestEffort` means no container has any request or limit; everything else is `Burstable`. The class matters when a node runs short of memory: the kubelet evicts `BestEffort` Pods first, then `Burstable`, then `Guaranteed`, and only Pods that use more than they requested are candidates.',
+            '**Quality of service.** From the two numbers Kubernetes derives a class per Pod. `Guaranteed` needs every container to have CPU and memory requests equal to its limits; `BestEffort` means no container has any request or limit; everything else is `Burstable`. The class is the usual predictor of what happens when a node runs short of memory. The QoS documentation says `BestEffort` Pods go first, then `Burstable`, then `Guaranteed`; the node-pressure eviction documentation is more precise: the kubelet ranks Pods by whether their usage exceeds their requests, then by priority, so Pods within their requests, `Guaranteed` or `Burstable`, are evicted last.',
             '',
             '**Common misconceptions.** "The scheduler looks at how busy nodes are": it adds up requests. "A container is guaranteed its limit": it is guaranteed its request; the limit is a maximum. "Exceeding the CPU limit kills the container": it throttles it.',
           ].join('\n'),
@@ -293,7 +293,7 @@ export default defineLessons([
         title: 'What to remember',
         points: [
           'Requests are reserved and decide scheduling; limits are enforced by the kernel: CPU throttles, memory kills.',
-          'QoS comes from requests and limits and decides eviction order under node pressure; never ship BestEffort.',
+          'QoS comes from requests and limits and predicts eviction order under node pressure, where usage above requests is evicted first; never ship BestEffort.',
           'Read a failing Pod by stage: Pending is the scheduler, image errors are the kubelet, Last State and events explain CrashLoopBackOff, READY 0/1 is readiness.',
           'Termination is preStop, SIGTERM, then SIGKILL at the grace period, while endpoints are removed in parallel.',
           'A stalled rollout is reported, not rolled back; rollout undo restores only the Pod template.',
@@ -317,9 +317,9 @@ export default defineLessons([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '3010cac9105c8638',
+      fingerprint: '7b9462d31b5c1530',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Kubernetes docs (concepts, tasks, RBAC, kubectl, feature gates, KEP-950), kubectl source where the docs are silent, and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

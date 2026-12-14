@@ -108,7 +108,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: 'bdc92648bcb08cc6',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -193,7 +193,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '11f63f5cf5ed1b32',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -280,7 +280,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '9f3b2ea8c5de2dd3',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -405,7 +405,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '8af6638ac510fcfb',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -500,7 +500,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '44246d850b07283c',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -634,7 +634,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
       fingerprint: 'dc968719f16a9108',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -706,7 +706,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '716d3403dfcf5bac',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -782,7 +782,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['key', 'explanation', 'references', 'claims'],
       fingerprint: '90327aa112f12267',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
   {
@@ -874,7 +874,7 @@ export default defineQuestions('sre', 'observability', [
       checks: ['rubric', 'explanation', 'references', 'claims'],
       fingerprint: '3cfa4552cc44ac7b',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Prometheus, OpenTelemetry (Collector READMEs, changelog), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Prometheus, OpenTelemetry (Collector READMEs and changelog at v0.167.0), W3C Trace Context, Grafana and SRE book and workbook pages; arithmetic recomputed. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

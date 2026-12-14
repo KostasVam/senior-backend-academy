@@ -743,7 +743,7 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       fingerprint: '449ac79c3205e20e',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched Docker, Compose, Docker Desktop, kernel cgroup v2, man7, Python and Spring Boot docs and the Debian dash sources; arithmetic and line numbers recomputed. Round 2 re-checked each round-1 correction at its source and fixed further overstatements. No human review.",
     },
   },
   {

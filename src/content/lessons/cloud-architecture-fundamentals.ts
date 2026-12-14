@@ -113,7 +113,7 @@ export default defineLessons([
             '**No keys in workloads.** AWS’s best practices ask workloads to use temporary credentials through roles rather than long-term access keys. On EC2 or Lambda, the platform delivers role credentials to the code. On Kubernetes (EKS Pod Identity or IAM roles for service accounts), a pod’s service account is associated with a role. Outside AWS, a workload can exchange a token from its own identity provider for role credentials (`AssumeRoleWithWebIdentity`).',
           ].join('\n'),
           mechanism: [
-            '**OIDC federation from CI.** GitHub Actions can request a signed OpenID Connect token for a job (the job needs `id-token: write`). AWS validates it against the registered GitHub provider and evaluates the role’s trust policy. GitHub’s guide shows two conditions: the audience (`aud` equals `sts.amazonaws.com`) and the subject (`sub`), which names the repository and the context, for example `repo:example-org/orders:environment:production` or `repo:example-org/orders:ref:refs/heads/main`. The audience says who the token is for; only the subject says which workflow is asking. GitHub notes that repositories created after July 15, 2026 (and older ones that are renamed, transferred or opted in) use an immutable subject format that includes owner and repository IDs, so the trust policy must match the format the repository uses.',
+            '**OIDC federation from CI.** GitHub Actions can request a signed OpenID Connect token for a job (the job needs `id-token: write`). AWS validates it against the registered GitHub provider and evaluates the role’s trust policy. GitHub’s guide shows two conditions: the audience (`aud` equals `sts.amazonaws.com`) and the subject (`sub`), which names the repository and the context, for example `repo:example-org/orders:environment:production` or `repo:example-org/orders:ref:refs/heads/main`. The audience says who the token is for; only the subject says which workflow is asking. GitHub notes that repositories created after July 15, 2026 (and older ones renamed or transferred after that date, or opted in) use an immutable subject format that includes owner and repository IDs, so the trust policy must match the format the repository uses.',
             '',
             '**What theft buys an attacker.** A stolen long-lived key works from anywhere until someone revokes it. A stolen session from a role expires on its own, and its use is logged with the role session. Both can do everything the role allows while valid, which is why least privilege on the role matters even with federation.',
           ].join('\n'),
@@ -207,9 +207,9 @@ export default defineLessons([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'd3a694f8bc6de150',
+      fingerprint: '031508b500b99ff9',
       limitations:
-        "Part 7E. Second-model review, one round, against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs; arithmetic and line numbers recomputed; prices illustrative and labelled; provider features dated in versions notes. The reviewer applied its findings; not re-reviewed. No human review.",
+        "Part 7E. Second-model review in two rounds against fetched GitHub Actions, AWS, Google Cloud, Azure, Terraform, Argo CD and Flux docs (where Flux pages disagree, no default is asserted); arithmetic and line numbers recomputed; prices illustrative and labelled. Round 2 re-checked each round-1 correction at its source. No human review.",
     },
   },
 ])

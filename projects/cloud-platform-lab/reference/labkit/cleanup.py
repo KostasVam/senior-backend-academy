@@ -11,8 +11,10 @@ def lab(name: str, *, volumes: bool = True) -> list[str]:
     """Cleans up lab ``name``: its Compose project, its sba-lab/<name>-… images and its labelled namespaces."""
     done: list[str] = []
     project = f'sba-{name}'
-    docker.Compose(project, *_compose_files(name)).down(volumes=volumes)
+    compose = docker.Compose(project, *_compose_files(name))
+    compose.down(volumes=volumes)
     done.append(f'compose project {project}')
+    done += [f'left alone: volume {v}' for v in compose.left_behind]
     # Containers a lab started outside Compose (for example a local registry): labelled and named sba-….
     r = docker.docker('ps', '-a', '--filter', f'label={k8s.LABEL}={name}', '--format', '{{.Names}}', check=False)
     for container in sorted(set(r.out.split())):
