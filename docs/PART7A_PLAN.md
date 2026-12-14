@@ -1,6 +1,6 @@
 # Part 7A plan: advanced system design and architecture
 
-- **Status:** in progress, started 2026-12-14
+- **Status:** built 2026-12-14; awaiting the owner's acceptance (see the report)
 - **Starting point:** v3.6.0 (release commit `b027191`, closure `3394827`), `DATA_VERSION` 6
 - **Brief:** the owner's Part 7A brief
 - **Report:** when the part is finished, see [`PART7A_REPORT.md`](PART7A_REPORT.md)

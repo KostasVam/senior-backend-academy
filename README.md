@@ -156,7 +156,7 @@ It includes:
   injections, alternative designs with trade-offs, and a reference that stays hidden
   until you commit. The Studio adds an 18-stage workflow: a requirements register, a
   capacity workbench, critical workflows, decision records, failure reasoning, a design
-  review and a Markdown export. Four scenarios are fully enriched.
+  review and a Markdown export. Twelve of the 19 scenarios are fully enriched.
 - **Production Incident Lab:** production incidents. You spend a time budget on
   diagnostic steps that reveal evidence (metrics, logs, traces, simulated command output), keep a
   hypothesis notebook, write your own hypothesis before you see any candidates, choose a

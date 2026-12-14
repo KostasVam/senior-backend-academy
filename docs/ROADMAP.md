@@ -23,7 +23,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync configured by the owner, production acceptance pending (`docs/CLOUD_SYNC_SETUP.md`) |
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
-| Part 7A  | Advanced System Design scenarios                                        | Postponed by the owner, not cancelled; proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
+| Part 7A  | Advanced System Design scenarios                                        | Built 2026-12-14 (P7A.0–P7A.9; `docs/PART7A_REPORT.md`); `v3.7.0` proposed, not tagged; awaiting owner approval |
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
@@ -248,11 +248,23 @@ guide version 4 (prepared in `docs/PRODUCTION_CHANGE_SET_8_3.md`, not deployed).
 
 ## Part 7A — Advanced System Design scenarios
 
-**Status.** Postponed by owner decision, not cancelled. It comes after Parts 8.0 to 8.3.
+**Status.** Built on 2026-12-14 under the owner's Part 7A brief, packages P7A.0 to P7A.9
+(`docs/PART7A_PLAN.md`). The report is `docs/PART7A_REPORT.md`. `v3.7.0` is proposed and not
+tagged; it needs the owner's approval.
 
-New and deeper design scenarios beyond the 16 current ones, using the System Design Studio
-contract. It is related to the backlog item to enrich the 12 scenarios that are not yet
-enriched.
+**Delivered.**
+
+- 19 design scenarios (3 new, non-financial: multi-region ferry reservations, a multi-tenant
+  fleet SaaS, an enterprise identity platform); 12 carry the Studio layer, against 4 at the start.
+- Five lessons (sagas, multi-region trade-offs, architecture styles, storage selection, API
+  evolution), 17 questions and 3 registry concepts; every design assessed by at least two concepts.
+- Coaching guide v4, pushed but not yet deployed by the owner.
+
+**Not done.**
+
+- Wave 2 (observability, search, feature flags) was not built: observability is deferred to
+  7E, search is partly covered by the storage lesson, feature flags are the next candidate.
+- Seven basic designs remain without the Studio layer.
 
 ## Part 7B — Advanced Production Incident scenarios
 

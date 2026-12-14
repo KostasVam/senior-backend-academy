@@ -191,6 +191,10 @@ design against failures. "Guided" mode gives prompts and worked solutions; "inte
 unaided. A reasonable cadence is one scenario a week, starting guided and moving to interview mode.
 The reference architecture stays hidden until you reveal it. Rate your own design against it
 honestly: design and incident work is self-assessed, and the app cannot check it.
+Scenarios with the full Studio layer (12 of 19) add a requirements register, decisions with
+rubrics and structured failure reasoning; start with one of them. The specializations place each
+scenario after the lessons it relies on, for example the multi-region design after the
+multi-region lesson.
 
 ### How should the Production Incident Lab be used?
 
