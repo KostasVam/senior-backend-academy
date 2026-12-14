@@ -284,6 +284,17 @@ def helm(*args: str, check: bool = False, timeout: float = 300) -> sh.Result:
     return sh.run([sh.tool('helm'), *args], check=check, timeout=timeout)
 
 
+CURL = 'curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40'
+
+
+def routed(ns: str) -> None:
+    """A ready Pod is reached through its Service only once kube-proxy has programmed the endpoint; until then the
+    Service refuses connections. Wait for that before `helm test`, so the test checks the release, not the timing."""
+    k8s.wait_for(lambda: k8s.probe_pod(ns, ['curl', '-fsS', '--max-time', '5', 'http://orders/health'],
+                                       image=CURL, name='sba-route-probe').code == 0,
+                 60, 3, 'the orders Service routing to a ready Pod')
+
+
 def rendered(*sets: str) -> list[dict]:
     r = helm('template', 'orders', str(CHART), *[a for s in sets for a in ('--set', s)])
     assert r.ok, r.text
@@ -339,7 +350,8 @@ def test_the_release_installs_passes_its_test_and_rolls_back(release):
     r = helm('install', 'orders', str(CHART), '-n', ns, *kube, '--set', 'image.tag=helm', '--wait', '--timeout',
              '180s', timeout=240)
     assert r.ok, r.text
-    t = helm('test', 'orders', '-n', ns, *kube, '--timeout', '120s', timeout=180)
+    routed(ns)
+    t = helm('test', 'orders', '-n', ns, *kube, '--logs', '--timeout', '120s', timeout=180)
     assert t.ok, f'helm test failed after install:\n{t.text}'
     # A bad release: an image that does not exist. It must not become ready, and rollback must restore revision 1.
     bad = helm('upgrade', 'orders', str(CHART), '-n', ns, *kube, '--set', 'image.tag=does-not-exist', '--wait',
@@ -347,7 +359,8 @@ def test_the_release_installs_passes_its_test_and_rolls_back(release):
     assert not bad.ok, 'an upgrade to a missing image reported success'
     back = helm('rollback', 'orders', '1', '-n', ns, *kube, '--wait', '--timeout', '120s', timeout=180)
     assert back.ok, back.text
-    t = helm('test', 'orders', '-n', ns, *kube, '--timeout', '120s', timeout=180)
+    routed(ns)
+    t = helm('test', 'orders', '-n', ns, *kube, '--logs', '--timeout', '120s', timeout=180)
     assert t.ok, f'helm test failed after the rollback:\n{t.text}'
     image = k8s.get('deployment', ns, 'orders')['spec']['template']['spec']['containers'][0]['image']
     assert image.endswith(':helm'), f'after the rollback the Deployment runs {image}'

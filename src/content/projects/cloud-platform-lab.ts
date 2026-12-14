@@ -42,7 +42,7 @@ export default defineProject({
   toolchain: [
     { tool: 'Python', version: '3.11' },
     { tool: 'pytest', version: '9.2.0' },
-    { tool: 'Docker Engine with Compose v2', version: '29.8.2' },
+    { tool: 'Docker Engine with Compose v2', version: '29.4.2' },
     { tool: 'kind', version: '0.33.0' },
     { tool: 'Kubernetes (kindest/node image)', version: '1.37.0' },
     { tool: 'kubectl', version: '1.37.4' },
@@ -58,10 +58,10 @@ export default defineProject({
     { tool: 'PostgreSQL (container image)', version: '17.6' },
   ],
   environments: {
-    tested: ['Windows 11 Pro 10.0.26300, Python 3.11, Docker Desktop 4.95.0 with Docker Engine 29.8.2 (WSL 2, cgroup v2)'],
-    expected: ['Linux with Docker Engine and Python 3.11 or newer', 'macOS with Docker Desktop: not verified'],
+    tested: ['Linux, GitHub Actions ubuntu-latest (4 CPUs, 16 GB, cgroup v2), Python 3.11.18, Docker Engine 29.4.2'],
+    expected: ['Windows 11 with Docker Desktop on WSL 2 (cgroup v2): not verified', 'macOS with Docker Desktop: not verified'],
     resources:
-      'Docker with at least 4 CPUs and 6 GB of memory, and about 15 GB of free disk for images. Labs 3 to 6 and 8 run a one-node kind cluster (about 1 GB of memory on its own). Labs 7 and 8 are expected to be the largest. Every published port binds to 127.0.0.1. The first run of each lab downloads images and, for lab 2, Maven dependencies.',
+      'Docker with at least 4 CPUs and 6 GB of memory, and about 15 GB of free disk for images. Labs 3 to 6 and 8 run a one-node kind cluster. On a GitHub runner, labs 3, 4 and 8 used the most memory (up to 1.7 GiB more) and labs 3 and 8 the most disk (up to 6.4 GiB). Every published port binds to 127.0.0.1. The first run of each lab downloads images and, for lab 2, Maven dependencies.',
   },
   requirements: {
     functional: [
@@ -76,7 +76,7 @@ export default defineProject({
     ],
     nonFunctional: [
       { id: 'nfr-isolation', text: 'Every lab works only on its own: the cluster sba-lab through its own kubeconfig, sba- names and academy.lab labels, ports on 127.0.0.1, and cleanup by exact name or label.' },
-      { id: 'nfr-evidence', text: 'Each check asserts on observed behaviour (a response, an endpoint list, an event, a plan, a fired alert), not only on the text of a file.' },
+      { id: 'nfr-evidence', text: 'Every claim about behaviour is checked by observing it (a response, an endpoint list, an event, a plan, a fired alert); the pipeline policy, the reviews, the diagnoses, the findings and READINESS.md are checked by reading the files, and say so.' },
       { id: 'nfr-bounded', text: 'Resource use is bounded: requests and limits on every workload, pinned image digests and tool versions, and no paid or remote resource.' },
     ],
     exclusions: [
@@ -88,9 +88,9 @@ export default defineProject({
   },
   invariants: [
     { id: 'inv-context', text: 'No lab command reaches a cluster other than kind-sba-lab, and ~/.kube/config is never read or written.' },
-    { id: 'inv-own-names', text: 'Cleanup removes only containers, images, volumes, namespaces and cluster objects that carry the lab\'s sba- name and academy.lab label.' },
-    { id: 'inv-digest', text: 'The image deployed to staging is the image the tests ran on, identified by its digest.' },
-    { id: 'inv-secrets', text: 'Passwords are generated per run, are in no image layer, environment variable, committed file or archive, and Terraform state is never committed.' },
+    { id: 'inv-own-names', text: 'Cleanup removes only the lab\'s own resources: containers, namespaces and cluster objects named sba- and labelled academy.lab, images named sba-lab/, and only the Compose volumes the lab\'s own containers mounted (anonymous ones included); anything else is left and reported.' },
+    { id: 'inv-digest', text: 'The registry\'s staging tag and the rendered staging manifest name the image the tests ran on, by its digest.' },
+    { id: 'inv-secrets', text: 'Passwords are generated, never written by hand, and are in no image layer, manifest or Compose environment entry, committed file or archive; Terraform state is never committed. Lab 8\'s backup Jobs read the mounted Secret into PGPASSWORD in their own shell, and lab 6 takes it from TF_VAR_db_password.' },
     { id: 'inv-restore', text: 'A restore never runs against a database that already holds tables, and a restored database is checked for correctness, not only for being up.' },
   ],
   assumptions: [
@@ -121,7 +121,7 @@ export default defineProject({
       id: 'ac-image',
       kind: 'functional',
       covers: ['fr-image', 'inv-secrets'],
-      text: 'The image runs as non-root, holds no build tools, sources or secret, keeps its dependency layer across a source edit, ignores local files, and shuts down gracefully on SIGTERM; data survives recreation; a misconfiguration fails fast.',
+      text: 'The image runs as non-root, holds no build tools, sources or secret, keeps its dependency layer across a source edit, keeps local files out of the build, and shuts down gracefully on SIGTERM; data survives recreation; a misconfiguration fails fast.',
       tests: [
         'test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name',
         'test_lab02_containers.test_published_only_on_loopback',
@@ -135,7 +135,7 @@ export default defineProject({
         'test_lab02_containers.test_ignored_files_do_not_reach_the_build',
         'test_lab02_containers.test_report_matches_the_measured_image',
       ],
-      expected: 'Healthy with data from PostgreSQL; a non-zero uid; no Maven, javac or sources in the runtime image; the password in no layer or environment; a reservation survives down and up; exit after SIGTERM with a graceful-shutdown log, not 137; the dependency layer reused after a source edit; a build context under 1 MB; a wrong database URL fails within 180 s, naming it; the reported size matches the image.',
+      expected: 'Healthy with data from PostgreSQL; a non-zero uid; no Maven, javac or sources in the image; the password in no layer or environment; a reservation survives down and up; a graceful exit after SIGTERM, not 137; the dependency layer reused after a source edit; a build context under 1 MB; a wrong database URL fails within 180 s, naming it; the reported image and build-stage sizes match.',
       method: 'Compose project sba-containers; the checks build the image, inspect its layers and history, edit a source file and rebuild, and stop the container with SIGTERM.',
     },
     {
@@ -175,7 +175,7 @@ export default defineProject({
         'test_lab04_troubleshooting.test_autoscaler_scales_out_under_load',
         'test_lab04_troubleshooting.test_reporter_identity_has_only_read_access',
       ],
-      expected: 'Every scenario healthy after the repair; the diagnosis names the status, event or log line of each failure as the cluster reported it; an unlabelled client is refused and a labelled one connects; more than one replica under load; can-i allows reading Pods and their logs, and refuses deleting Pods, reading Secrets, creating Deployments and listing Pods in kube-system.',
+      expected: 'Every scenario healthy after the repair; the diagnosis names the status, event or log line of each failure as the cluster reported it; an unlabelled client is blocked (its connection times out) and the frontend still connects; more than one replica under load; can-i allows reading Pods and their logs, and refuses deleting Pods, reading Secrets, creating Deployments and listing Pods in kube-system.',
       method: 'One sba-troubleshooting-… namespace per scenario; metrics-server installed into the lab cluster for the autoscaler; connections tried from Pods inside the cluster.',
     },
     {
@@ -217,7 +217,7 @@ export default defineProject({
       ],
       expected: 'One build per run; the tested, published and staged image ids and digest are the same; a pull_request run tests but publishes and promotes nothing; with a unit check broken on purpose the run fails and that image never reaches the registry; an upgrade to a missing image fails, and the release rolls back to revision 1 and passes its test again.',
       method: 'A local runner executes the workflow\'s jobs (a subset of GitHub Actions) against a registry container on 127.0.0.1, removing local images between jobs; the chart installs into the kind cluster.',
-      limitations: 'The local runner implements only what the lab\'s workflow uses; a generated copy of the reference pipeline runs on GitHub Actions separately.',
+      limitations: 'The local runner implements only what the lab\'s workflow uses. A generated copy of the reference pipeline has run on GitHub Actions, but only its build and test jobs: publish and promote run there only on a push to main, which has not happened.',
     },
     {
       id: 'ac-terraform',
@@ -243,7 +243,7 @@ export default defineProject({
       id: 'ac-observability',
       kind: 'failure',
       covers: ['fr-observe'],
-      text: 'The rules pass their unit tests and the Collector configuration is valid; labels stay bounded; traces cross both services without the email; logs carry the trace id; the dashboard\'s queries return data; a slow dependency pages and a failing one burns the error budget; the findings record what was observed.',
+      text: 'The rules pass their unit tests and the Collector configuration is valid; labels stay bounded; traces cross both services without the email; logs carry the trace id; the dashboard\'s queries return data; a slow dependency pages and a failing one burns the error budget; the findings hold plausible p95 values, the alert names and the signal that pointed at inventory.',
       tests: [
         'test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests',
         'test_lab07_observability.test_the_collector_configuration_is_valid',
@@ -307,7 +307,7 @@ export default defineProject({
         'test_lab_safety.test_only_lab_images_are_removed',
         'test_lab_safety.test_no_lab_code_uses_broad_cleanup_commands',
       ],
-      expected: 'Commands refused for a foreign context or a non-loopback server; cleanup lists only resources named sba- with the lab\'s label.',
+      expected: 'Commands refused for a foreign context or a non-loopback server; namespaces and cluster-wide roles deleted only when named sba- and labelled, by exact name; Compose volumes removed only if the lab\'s containers mounted them, others left and reported; only sba-lab/ images removed.',
       method: 'Unit tests with a fake command runner; no Docker.',
     },
   ],
@@ -341,10 +341,10 @@ export default defineProject({
       ],
       tasks: [
         { id: 'safety', text: 'Run `python -m pytest tests` and read what the safety checks refuse before anything touches Docker or a cluster.' },
-        { id: 'observe', text: 'Start the lab and run `dig`, `curl -w`, `ss` and `ps` from the toolbox against each failing client.' },
+        { id: 'observe', text: 'Start the lab and run `dig` and `curl -w` from the toolbox against each failing client; make the debug service share the API\'s network and PID namespaces, and read `ss` and `ps` there.' },
         { id: 'diagnose', text: 'Write diagnosis.yaml: for each client, the class of failure and the line of evidence that decides it.' },
         { id: 'fix', text: 'Fix the Compose file so that every client reaches the API, and publish the API port on 127.0.0.1 only.' },
-        { id: 'measure', text: 'Record the API\'s memory, process count and listening sockets as the running system reports them.' },
+        { id: 'measure', text: 'Record the resolver, the listening sockets and the other listener, the API\'s cgroup memory limit, PID 1 and the original /report delay as the running system reports them.' },
       ],
       deliverables: ['diagnosis.yaml with three classified faults and quoted evidence.', 'The fixed compose.yaml.', 'The lab 1 checks passing.'],
       acceptance: ['ac-safety', 'ac-network'],
@@ -371,12 +371,12 @@ export default defineProject({
         { id: 'measure-starter', text: 'Build the starter image and record its size and user.' },
         { id: 'dockerfile', text: 'Rewrite app/Dockerfile as a multi-stage build with the dependency step before the sources, a non-root user and an exec-form entrypoint; add app/.dockerignore.' },
         { id: 'compose', text: 'Give PostgreSQL a named volume, pass the password as a Compose secret, add health checks and bind the port to 127.0.0.1.' },
-        { id: 'report', text: 'Record the new image size, its user and what changed, in the lab\'s report file.' },
+        { id: 'report', text: 'Record in report.yaml the final image size, the build stage\'s size (`docker build --target build`) and what a small image or a non-root user does not prove.' },
       ],
       deliverables: ['app/Dockerfile and app/.dockerignore.', 'compose.yaml.', 'The report with measured sizes.'],
       acceptance: ['ac-image'],
       mistakes: [
-        'A shell-form ENTRYPOINT: the shell is PID 1 and does not forward SIGTERM, so every stop ends in SIGKILL after the timeout.',
+        'A shell-form ENTRYPOINT with more than one command (`echo ...; java ...`): the shell stays PID 1, does not forward SIGTERM, and the stop ends in SIGKILL after the timeout (exit 137). A single shell-form command may happen to exec Java; do not rely on it.',
         'Passing the password as a build argument: it stays in the image history.',
       ],
       resources: [
@@ -399,7 +399,7 @@ export default defineProject({
         { concept: 'kubernetes-workloads', objective: 'k8s-stateful' },
       ],
       tasks: [
-        { id: 'manifests', text: 'Write the manifests: a Secret, a PostgreSQL StatefulSet with a volume claim, the ferry Deployment with probes and resources, and a Service.' },
+        { id: 'manifests', text: 'Create the Secret with kubectl; write a PostgreSQL StatefulSet with a volume claim, the ferry Deployment (the password mounted as a file, `automountServiceAccountToken: false`, an init container that waits for PostgreSQL, the three probes, requests and a memory limit) and a Service that selects its Pods.' },
         { id: 'watch', text: 'Delete a Pod and postgres-0 in turn and watch what the controllers do; record the events.' },
         { id: 'rollout', text: 'Roll out version 2 while requests run, and explain why none fails.' },
       ],
@@ -427,7 +427,7 @@ export default defineProject({
       ],
       tasks: [
         { id: 'reproduce', text: 'Apply each scenario and record its status, events and logs before changing anything.' },
-        { id: 'diagnose', text: 'Write the diagnosis: for each scenario the evidence, the cause and the action that fixes it, telling restart, replacement, endpoint removal and eviction apart.' },
+        { id: 'diagnose', text: 'Write diagnosis.yaml: for each scenario the values the cluster reported (probe status, event reason, exit code, waiting reason, log error), and in the actions table what a restart, a replacement, removal from endpoints and an eviction each do to a Pod.' },
         { id: 'repair', text: 'Repair the six scenarios.' },
         { id: 'isolate', text: 'Write a default-deny NetworkPolicy that admits one client, an autoscaler for the CPU-bound workload, and a namespaced read-only role for the reporter.' },
       ],
@@ -485,7 +485,7 @@ export default defineProject({
         { id: 'module', text: 'Make every resource of the module reference the namespace resource, add prevent_destroy to the volume and a checksum annotation that rolls the Deployment when its page changes.' },
         { id: 'guard', text: 'Validate that the kube context is kind-sba-lab and that replicas stay between 1 and 3.' },
         { id: 'import', text: 'Import the existing namespace instead of creating it.' },
-        { id: 'review', text: 'Plan the two change files and record in plan-review.yaml what each plan replaces and updates, and whether the secret is in the state.' },
+        { id: 'review', text: 'See `changes/move-volume.tfvars` refused by prevent_destroy; plan `changes/rename-service.tfvars` and list in plan-review.yaml what it replaces, updates, creates and destroys, with the replacement\'s impact, and whether the password is in the state and how you would protect it.' },
       ],
       deliverables: ['The module and root configuration.', 'plan-review.yaml.', 'The lab 6 checks passing.'],
       acceptance: ['ac-terraform'],
@@ -512,8 +512,8 @@ export default defineProject({
       tasks: [
         { id: 'telemetry', text: 'Fix telemetry.py: label by route, not path; buckets around the 250 ms objective; dependency metrics; JSON logs with trace_id and span_id.' },
         { id: 'rules', text: 'Write the recording rules, the latency alert and the error-budget burn alert, and make the promtool unit tests pass.' },
-        { id: 'collector', text: 'Add memory limiting, batching and deletion of customer.email to the Collector pipeline.' },
-        { id: 'dashboard', text: 'Build the dashboard around one question per panel.' },
+        { id: 'collector', text: 'Add a memory_limiter and an attributes processor that deletes customer.email to the traces pipeline, and batch in the Jaeger exporter\'s sending queue (`sending_queue.batch`), not with the deprecated batch processor.' },
+        { id: 'dashboard', text: 'Build the dashboard: a description stating the one question it answers, and panels for the error ratio, p95 against the objective, requests by status, the dependency\'s p95 and failures, and requests in flight.' },
         { id: 'findings', text: 'Run the latency and failure experiments and record what you observed in findings.yaml.' },
       ],
       deliverables: ['telemetry.py, rules.yml, collector.yaml and the dashboard.', 'findings.yaml with observed values.', 'The lab 7 checks passing.'],
@@ -523,7 +523,7 @@ export default defineProject({
         { ref: { kind: 'lesson', id: 'slo-alerting-and-dashboards' }, why: 'Error budgets, burn-rate alerts and dashboards built around a question.' },
       ],
       questions: ['sre-observability-012', 'sre-observability-015', 'sre-observability-016', 'sre-targets-012'],
-      mistakes: ['An error ratio without a default for "no errors": the expression is empty, not zero, and the alert cannot tell a healthy service from a missing one.'],
+      mistakes: ['An error ratio without a default for "no errors": before the first 5xx it has no value, not zero, so the dashboard shows No data and anything comparing it compares nothing.'],
       completion: 'Every lab 7 check passes and the findings hold what you observed.',
     },
     {
@@ -544,12 +544,12 @@ export default defineProject({
         { id: 'backup', text: 'Write the backup Job (a custom-format dump, checked with pg_restore --list) and the restore Job that refuses a database with tables.' },
         { id: 'check', text: 'Write the invariant and reconciliation queries.' },
         { id: 'drill', text: 'Run the drill: book, back up, book more, lose the volume, restore, check, reconcile.' },
-        { id: 'readiness', text: 'Write READINESS.md: what was proved, what was lost and how it was found, the measured recovery time, and what is missing before production.' },
+        { id: 'readiness', text: 'Write READINESS.md with the sections What was verified, What a restore loses (the bookings lost and how long the restore took), What this deployment is not, and Before production.' },
       ],
       deliverables: ['The manifests, Jobs and queries.', 'READINESS.md.', 'The lab 8 checks passing.'],
       acceptance: ['ac-capstone'],
       guidance:
-        'A database that is up is not a database that is right. After any restore, ask three questions in order: does the data obey its own rules (capacity, no double booking, holds against confirmed bookings), what changed between the backup and the loss, and who outside the database knows about it. Here the payment provider\'s record is the independent source: every charge without a confirmed booking is a customer who paid for a seat the restore forgot. Deleting a Pod and watching it come back is not disaster recovery; losing the data and getting it back, then proving what is missing, is the beginning of it. A single kind node cannot show high availability, and your READINESS.md should say so.',
+        'A database that is up is not a database that is right. After any restore, ask three questions in order: does the data obey its own rules (inventory counts against confirmed and held reservations, a charge for every confirmed booking, passengers matching each quantity), what changed between the backup and the loss, and who outside the database knows about it. Here the payment provider\'s record is the independent source: every charge without a confirmed booking is a customer who paid for a seat the restore forgot. Deleting a Pod and watching it come back is not disaster recovery; losing the data and getting it back, then proving what is missing, is the beginning of it. A single kind node cannot show high availability, and your READINESS.md should say so.',
       resources: [
         { ref: { kind: 'project', id: 'ferry-reservation' }, why: 'The service you are operating; its invariants are the ones the correctness check tests.' },
         { ref: { kind: 'lesson', id: 'databases-backup-and-pitr' }, why: 'Backup kinds, point-in-time recovery, RPO and RTO.' },
@@ -576,8 +576,8 @@ export default defineProject({
     { id: 'autoscaler-without-cpu-request', mistake: 'The autoscaled workload has no CPU request, so utilisation cannot be computed.', rejectedBy: ['test_lab04_troubleshooting.test_autoscaler_scales_out_under_load'] },
     { id: 'reporter-bound-cluster-wide', mistake: 'The reporter\'s role is bound cluster-wide instead of in its namespace.', rejectedBy: ['test_lab04_troubleshooting.test_reporter_identity_has_only_read_access'] },
     { id: 'publish-without-tests', mistake: 'The publish job does not depend on the tests.', rejectedBy: ['test_lab05_cicd.test_publication_depends_on_the_tests', 'test_lab05_cicd.test_a_failing_test_stops_publication'] },
-    { id: 'rebuilt-in-every-job', mistake: 'Each job rebuilds the image instead of passing the built one on.', rejectedBy: ['test_lab05_cicd.test_the_image_is_built_once'] },
-    { id: 'actions-pinned-by-tag', mistake: 'Third-party actions are referenced by tag instead of by commit.', rejectedBy: ['test_lab05_cicd.test_every_action_is_pinned_to_a_commit'] },
+    { id: 'rebuilt-in-every-job', mistake: 'The test and publish jobs rebuild the image instead of loading the build job\'s artifact.', rejectedBy: ['test_lab05_cicd.test_the_image_is_built_once'] },
+    { id: 'actions-pinned-by-tag', mistake: 'actions/checkout and actions/setup-python are referenced by tag (@v7) instead of by commit.', rejectedBy: ['test_lab05_cicd.test_every_action_is_pinned_to_a_commit'] },
     { id: 'pull-requests-publish', mistake: 'Pull requests publish an image as well as building and testing it.', rejectedBy: ['test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing'] },
     { id: 'namespace-by-name', mistake: 'Resources name their namespace as a string instead of referencing the namespace resource.', rejectedBy: ['test_lab06_terraform.test_resources_reference_the_namespace'] },
     { id: 'volume-not-protected', mistake: 'The volume claim has no prevent_destroy, so a change that replaces it destroys its data.', rejectedBy: ['test_lab06_terraform.test_prevent_destroy_blocks_replacing_the_volume'] },
@@ -590,7 +590,7 @@ export default defineProject({
     { id: 'restore-overwrites-live-data', mistake: 'The restore drops and recreates objects in a live database instead of refusing.', rejectedBy: ['test_lab08_ferry_production.test_restore_refuses_a_live_database'] },
     { id: 'budget-allows-every-eviction', mistake: 'The disruption budget allows every replica to be evicted at once.', rejectedBy: ['test_lab08_ferry_production.test_evictions_stop_at_the_budget'] },
     { id: 'database-open-to-the-namespace', mistake: 'The database policy admits every Pod in the namespace.', rejectedBy: ['test_lab08_ferry_production.test_only_clients_reach_the_database'] },
-    { id: 'check-misses-inventory-drift', mistake: 'The invariant check does not compare sold seats with the sailing\'s inventory.', rejectedBy: ['test_lab08_ferry_production.test_the_correctness_check_passes_on_the_restore_and_catches_drift'] },
+    { id: 'check-misses-inventory-drift', mistake: 'The invariant check does not compare the inventory\'s confirmed and held counts with the reservations.', rejectedBy: ['test_lab08_ferry_production.test_the_correctness_check_passes_on_the_restore_and_catches_drift'] },
   ],
   assessment: [
     { kind: 'recall', ref: { kind: 'question', id: 'infra-containers-004' }, why: 'Image layers and the writable layer, without the lab in front of you.' },
@@ -644,7 +644,7 @@ export default defineProject({
     {
       topic: 'What the checks prove',
       points:
-        'Each check runs something and observes it: a request through the Service, an endpoint list during a rollout, an event after an eviction, a plan in JSON, an alert that fired, a row count after a restore. The thirty incorrect variants are each meant to be caught by the checks named for them. They do not prove that your configuration is right in general: they prove that it does what the checks look for on your machine. A single node hides every failure that needs more than one machine, and synthetic load is not production traffic.',
+        'Most checks run something and observe it: a request through the Service, an endpoint list during a rollout, an event after an eviction, a plan in JSON, an alert that fired, a row count after a restore. The pipeline policy, the reviews, the diagnoses, the findings and READINESS.md are checked by reading your files. The twenty-nine incorrect variants are each meant to be caught by the checks named for them. They do not prove that your configuration is right in general: they prove that it does what the checks look for on your machine. A single node hides every failure that needs more than one machine, and synthetic load is not production traffic.',
     },
     {
       topic: 'A local cluster is not production',
@@ -669,8 +669,8 @@ export default defineProject({
     'The Academy cannot see or run your files. Your check results and notes are your own report; nothing here verifies your work or counts as mastery.',
     'Everything runs on one machine and one kind node: no high availability, real load balancer, ingress, cloud identity or multi-zone storage is shown.',
     'No cloud provider is used. AWS, GCP and Azure appear only in the lessons, from their documentation.',
-    'The pipeline lab runs the workflow with a local runner that implements a subset of GitHub Actions; only a separate copy of the reference pipeline runs on GitHub Actions itself.',
-    'macOS is not verified, and Windows needs Docker Desktop with cgroup v2.',
+    'The pipeline lab runs the workflow with a local runner that implements a subset of GitHub Actions. A separate copy of the reference pipeline has run on GitHub Actions, build and test only; publish and promote have not run there.',
+    'Only Linux (GitHub Actions) is verified. Windows (Docker Desktop on WSL 2, which needs cgroup v2) and macOS are not verified.',
     'Data and load are synthetic; any time or resource use you measure comes from your machine, and another machine will differ.',
   ],
   review: { status: 'draft', on: '2026-12-14' },

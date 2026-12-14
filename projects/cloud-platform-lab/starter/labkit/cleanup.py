@@ -33,14 +33,8 @@ def lab(name: str, *, volumes: bool = True) -> list[str]:
             ns = item['metadata']['name']
             k8s.delete_namespace(ns, wait=False)
             done.append(f'namespace {ns}')
-        # Cluster-wide objects a lab created (named sba-… and labelled), which deleting a namespace does not remove.
-        for kind in ('clusterrolebindings', 'clusterroles'):
-            objs = json.loads(cluster.kubectl('get', kind, '-l', f'{k8s.LABEL}={name}', '-o', 'json').out)
-            for item in objs.get('items', []):
-                obj = item['metadata']['name']
-                if obj.startswith('sba-'):
-                    cluster.kubectl('delete', kind, obj, '--ignore-not-found')
-                    done.append(f'{kind[:-1]} {obj}')
+        # Cluster-wide objects a lab created, which deleting a namespace does not remove.
+        done.extend(k8s.delete_cluster_objects(name))
     return done
 
 

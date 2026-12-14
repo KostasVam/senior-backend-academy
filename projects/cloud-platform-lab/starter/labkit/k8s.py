@@ -56,6 +56,19 @@ def namespace(lab: str, suffix: str = '', *, keep: bool = False) -> Iterator[str
             delete_namespace(name, wait=False)
 
 
+def delete_cluster_objects(lab: str) -> list[str]:
+    """Deletes the cluster-wide RBAC objects a lab created, by exact name, and only those named sba-… and labelled
+    for the lab. Deleting a namespace does not remove them."""
+    done = []
+    for kind in ('clusterrolebindings', 'clusterroles'):
+        objs = json.loads(cluster.kubectl('get', kind, '-l', f'{LABEL}={lab}', '-o', 'json').out)
+        for item in objs.get('items', []):
+            obj = item['metadata']['name']
+            if obj.startswith('sba-'):
+                cluster.kubectl('delete', kind, obj, '--ignore-not-found')
+                done.append(f'{kind[:-1]} {obj}')
+    return done
+
 def apply(path: Path | str, ns: str) -> sh.Result:
     return cluster.kubectl('apply', '-n', ns, '-f', str(path), timeout=180)
 

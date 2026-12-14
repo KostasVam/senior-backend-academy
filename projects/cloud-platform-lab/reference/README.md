@@ -69,14 +69,18 @@ The labs are built so that they cannot touch anything that is not theirs:
 
 ## Resources
 
-These are estimates until each lab is verified; measured figures (Windows 11, Docker Desktop, 6 CPUs, 15.6 GB) replace them. Your figures will differ.
+Measured on a GitHub Actions Linux runner (4 CPUs, 16 GB, Docker 29.4.2) in run 49402273774, each lab starting from no images: the rise in used memory and disk while the lab's checks ran, and the time pytest reported for one run of the lab's checks against a correct solution. Windows with Docker Desktop has not been measured yet. Your figures will differ: Docker Desktop's VM adds its own memory, and a second run reuses the downloaded images.
 
-| Lab | Peak memory | Disk (images) | Network on the first run | Time for the checks |
+| Lab | Memory rise, peak | Disk (images, cluster) | Network on the first run | One run of the checks |
 | --- | --- | --- | --- | --- |
-| 1 | about 0.3 GB | about 0.3 GB | image downloads | under 1 minute after the first build |
-| 2 | about 1.5 GB | about 1.5 GB | Maven dependencies and images | 5 to 10 minutes on the first build |
-
-Rows for labs 3 to 8 are added as each lab is verified.
+| 1 | 0.6 GiB | 0.3 GiB | toolbox image | under 1 minute |
+| 2 | 0.7 GiB | 3.6 GiB | Maven dependencies, JDK and PostgreSQL images | about 2 minutes |
+| 3 | 1.4 GiB | 6.4 GiB | kind node image and the lab's images | about 3.5 minutes |
+| 4 | 1.7 GiB | 3.3 GiB | kind node image, metrics-server, small images | about 5.5 minutes |
+| 5 | 1.1 GiB | 3.0 GiB | kind node image, registry and Python images | about 2 minutes |
+| 6 | 0.9 GiB | 2.5 GiB | kind node image, Terraform providers | under 1.5 minutes |
+| 7 | 0.9 GiB | 3.2 GiB | Prometheus, Grafana, Collector, Jaeger and toxiproxy images | about 5 minutes |
+| 8 | 1.5 GiB | 6.4 GiB | kind node image and the ferry images | about 3 minutes |
 
 ## What this lab is not
 

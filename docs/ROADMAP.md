@@ -24,7 +24,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
 | Part 7A  | Advanced System Design scenarios                                        | Accepted; released in `v3.7.0` (release commit `3dba41a`, CI run 49312236651; `docs/PART7A_REPORT.md`) |
-| Part 7E  | Cloud, DevOps and Platform Engineering                                  | In progress (2026-12-15): content built, two rounds of second-model review; the eight labs verified on Linux in CI, Windows not yet verified; awaiting owner acceptance (`docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
+| Part 7E  | Cloud, DevOps and Platform Engineering                                  | In progress (2026-12-15): content built, two rounds of second-model review; the eight labs passed on Linux in CI, one more full run needed after fixes found in review of its record, Windows not yet verified (`docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
@@ -257,9 +257,11 @@ the observability platform design (the 20th), 18 glossary terms, the `cloud-plat
 specialization and the `cloud-platform-lab` project with eight local labs (`docs/CLOUD_PLATFORM_CURRICULUM.md`).
 Content had two rounds of second-model review against fetched documentation (no human review).
 
-**Verified.** All eight labs on a GitHub Actions Linux runner, each lab on its own runner, in CI run
+**Run.** All eight labs on a GitHub Actions Linux runner, each lab on its own runner, in CI run
 49402273774: every reference test passed, every starter failed and all 29 incorrect variants were rejected
-by their named tests (`projects/cloud-platform-lab/verification.json`). Five earlier runs failed; each
+by their named tests (`projects/cloud-platform-lab/verification.json`). A check of that record against the
+variants' logs then found one lab 4 variant rejected for the wrong reason; it is fixed, and one more full run
+is needed before the record is final. Five earlier runs failed; each
 failure, its cause and its fix are in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`. The lab 5 reference
 pipeline ran as a real GitHub Actions workflow through a draft pull request (run 49336799938; build and
 test only, as publish and promote run only on `main`).

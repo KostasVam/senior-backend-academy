@@ -10,7 +10,7 @@ No human has reviewed this part. Every review below was done by a second model, 
 
 ## Summary
 
-- **Status.** Content built and reviewed in two rounds. All eight executable labs are verified on Linux in GitHub Actions. Windows through WSL 2 is **not** verified, because the maintainer's Docker Desktop still runs on cgroup v1. Part 7E is therefore complete for Linux only. It is ready for the owner's acceptance, but it is not presented as complete on Windows.
+- **Status.** Content built and reviewed in two rounds. In run 49402273774 all eight labs passed on Linux in GitHub Actions. A check of that record against the variants' logs then found one variant, in lab 4, rejected for the wrong reason, and the cause of lab 4's intermittent failure. Both are fixed, and **one more full run is needed** before the Linux verification is complete. Windows through WSL 2 is **not** verified, because the maintainer's Docker Desktop still runs on cgroup v1. Part 7E is not presented as complete.
 - **Teaching.** The new material is added to the existing `infrastructure` and `sre` modules:
   - 14 lessons;
   - 52 questions, about three quarters of them not multiple choice;
@@ -31,7 +31,7 @@ No human has reviewed this part. Every review below was done by a second model, 
   - a ferry production capstone.
 
   It has 29 incorrect variants. The labs run on Docker, a local kind cluster, Terraform, Helm, Prometheus, Grafana, the OpenTelemetry Collector and Jaeger. No cloud account is used.
-- **Verification.** In CI run 49402273774, every reference test passed, every starter failed, and each of the 29 variants failed the tests named for it. The record is `projects/cloud-platform-lab/verification.json`. Five earlier runs failed: each one, its cause and its fix are listed in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`. A run after that, on the same lab code, failed for two reasons described under "Checks".
+- **Verification.** In CI run 49402273774, every reference test passed, every starter failed, and each of the 29 variants failed the tests named for it. That record (`projects/cloud-platform-lab/verification.json`) is not final: see "Why each variant was rejected". Five earlier runs failed: each one, its cause and its fix are listed in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`. A run after that, on the same lab code, failed for two reasons described under "Checks".
 - **Learner data.** `DATA_VERSION` stays 6. No persistence, sync, coach-context, authorisation, Supabase or production change was made. The only domain change adds `infrastructure` and `platform` to the project language and domain lists.
 
 ## Commits
@@ -57,7 +57,7 @@ The per-lab table is in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results per 
 | 1 network | 47/47 | 1/1 | 0.6 GiB | 40 s |
 | 2 containers | 49/49 | 5/5 | 0.7 GiB | 110 s |
 | 3 kubernetes | 47/47 | 4/4 | 1.4 GiB | 203 s |
-| 4 troubleshooting | 55/55 | 3/3 | 1.7 GiB | 328 s |
+| 4 troubleshooting | 55/55 | 3/3, one for the wrong reason | 1.7 GiB | 328 s |
 | 5 pipeline | 58/58 | 4/4 | 1.1 GiB | 126 s |
 | 6 terraform | 48/48 | 4/4 | 0.9 GiB | 77 s |
 | 7 observability | 47/47 | 4/4 | 0.9 GiB | 295 s |
@@ -77,6 +77,11 @@ Environment: GitHub Actions `ubuntu-latest` with 4 CPUs, 16 GB and cgroup v2. To
 - in labs 3 and 8, the Pods never started;
 - in lab 5, `publish` failed on the image index.
 
+A check of run 49402273774's record against each variant's log, done afterwards with a second model and confirmed in the logs, found three more cases where "failed its named tests" did not show the cause:
+- **`reporter-bound-cluster-wide`: wrong reason.** An invalid `roleRef.labels` field made the API server refuse the binding. The reporter could read nothing, and the check that shows the mistake (listing Pods in `kube-system`) passed. The field is removed. The lab now deletes the cluster-wide roles it labelled, both in its fixture and in its cleanup, with a new safety test.
+- **`actions-pinned-by-tag`: an unrelated Helm test failure.** Likely cause, inferred because no Pod log was kept: the Service was not yet routed. The test now waits for routing before `helm test` and prints the test Pod's log.
+- **`autoscaler-without-cpu-request`: the lab 4 scenario 6 failure again.** This time the diagnostic showed the cause: the kubelet kept reporting the container as `terminated` through its whole back-off, never `waiting`. The check now accepts the back-off from the status or from the kubelet's `BackOff` event for that Pod. It compares the learner's answers exactly as before.
+
 One variant, `empty-dockerignore`, was removed. BuildKit does not send context files that no instruction uses, so an empty `.dockerignore` caused no defect that this Dockerfile could show. The lesson and the README now explain this.
 
 **Cleanup.** After each lab, CI ran the learner's cleanup and listed what was left. No container, volume or kind cluster remained. Two items remain by design and are documented in `docs/INFRASTRUCTURE_LAB_SAFETY.md`:
@@ -94,6 +99,7 @@ One variant, `empty-dockerignore`, was removed. BuildKit does not send context f
 | 49393184862 | One lab 4 timeout without a stated cause | The check now prints the Pod's status and events |
 | 49402273774 | **All eight labs passed** | Record committed |
 | 49411239569 | Lab 8: Maven Central `429`, an environment failure. The smoke test's `getByLabel('Kind')` became ambiguous after `kind` was added as a tool option | Locator made exact; the rate limit is recorded, not retried |
+| Review of 49402273774's record | One lab 4 variant rejected for the wrong reason; the cause of scenario 6; an unrelated Helm test failure | See "Why each variant was rejected"; a new full run is needed |
 
 No retry was added and no assertion was weakened. Several checks now wait for a stated condition before they test: the routing wait, the database wait and the crash-loop back-off. Each of these waits fails with diagnostic output if its condition is not reached.
 
@@ -146,7 +152,7 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
   - **Rerun.** Both tests passed when run again on their own.
 - **Supabase stack tests.** The local stack tests were not run in this part; Part 7E changed no database, sync or cloud code.
 - **Intermittent problems seen and not fixed:**
-  - one lab 4 timeout (run 49393184862);
+  - lab 4 scenario 6 (twice; cause found and fixed, not yet run);
   - Node not exiting after its last line, twice;
   - the Maven Central rate limit;
   - the Studio decision test timing out under a fully parallel local run.
@@ -171,8 +177,10 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
 
 ## Unresolved limitations
 
+- **The final Linux run has not happened yet.** The fixes above, and the measured README figures, need one more full run. That run's record replaces the current one.
+
 - **Windows through WSL 2 is not verified.** The update procedure is in `docs/INFRASTRUCTURE_LAB_SETUP.md`. Native Windows containers are not supported, and macOS is not verified.
-- **Lab README resource figures.** The README still shows the earlier estimates. The measured figures replace them in the final verification run, because a README change changes the artifact that the record covers.
+- **Lab README resource figures.** The README now shows the figures measured in run 49402273774, which the final run will cover.
 - **Reference values.** The reference lab 2 report and lab 7 findings hold the values measured on a GitHub runner, labelled with the run.
 - **Real cloud.** Clouds are taught from their documentation, read on 2026-12-14. Nothing runs against a real cloud.
 

@@ -51,9 +51,13 @@ def lab():
         created.append(name)
         return name
 
+    # A ClusterRoleBinding outlives its namespace: remove any this lab left, before and after, so one run's
+    # cluster-wide grant cannot change the next run's access checks.
+    k8s.delete_cluster_objects(LABEL)
     yield make
     for name in created:
         k8s.delete_namespace(name, wait=False)
+    k8s.delete_cluster_objects(LABEL)
 
 
 @pytest.fixture(scope='module')
@@ -173,22 +177,32 @@ def test_diagnosis_matches_the_reproduced_failures(broken, diagnosis):
 
     ns = broken['06-configuration']
 
-    # A container in a restart loop is briefly 'terminated' between exiting and the kubelet's next back-off. Compare
-    # with the state it spends the back-off in: waiting, after at least one restart. The wait does not choose the reason.
+    # Wait until the container has restarted and the kubelet holds it in back-off. The status shows that as the
+    # waiting reason CrashLoopBackOff, but the kubelet may keep reporting the last exit ('terminated') through the
+    # whole back-off (seen in CI with restartCount 5 for over 120 s). Its BackOff event for the Pod is the same
+    # back-off, and is the kubelet's record of it whatever the status shows. The wait does not choose the reason.
     seen: list = []
 
-    def waiting_after_a_restart():
+    def in_back_off():
         found = pods(ns)
         st = found[0]['status'].get('containerStatuses', [{}])[0] if found else {}
         seen[:] = [found[0]['status'] if found else 'no Pod']
-        return (found[0], st) if (st.get('state') or {}).get('waiting') and st.get('restartCount', 0) >= 1 else None
+        if not found or st.get('restartCount', 0) < 1:
+            return None
+        reason = ((st.get('state') or {}).get('waiting') or {}).get('reason')
+        if not reason and any(e.get('reason') == 'BackOff'
+                              and (e.get('involvedObject') or {}).get('name') == found[0]['metadata']['name']
+                              for e in k8s.events(ns)):
+            reason = 'CrashLoopBackOff'
+        return (found[0], st, reason) if reason else None
     try:
-        pod, st = k8s.wait_for(waiting_after_a_restart, 120, what='the worker waiting after a restart')
+        pod, st, reason = k8s.wait_for(in_back_off, 120, what='the worker in restart back-off')
     except TimeoutError as e:
         events = '\n'.join(f"{x.get('reason')}: {x.get('message')}" for x in k8s.events(ns)[-15:])
         raise AssertionError(f'{e}\nlast Pod status: {seen}\nevents:\n{events}') from None
-    assert d['06-configuration']['waiting_reason'] == ((st.get('state') or {}).get('waiting') or {}).get('reason')
-    assert int(d['06-configuration']['exit_code']) == ((st.get('lastState') or {}).get('terminated') or {}).get('exitCode')
+    assert d['06-configuration']['waiting_reason'] == reason
+    last_exit = ((st.get('state') or {}).get('terminated') or (st.get('lastState') or {}).get('terminated') or {})
+    assert int(d['06-configuration']['exit_code']) == last_exit.get('exitCode')
     log = cluster.kubectl('logs', pod['metadata']['name'], '-n', ns, '--previous', check=False).text
     assert str(d['06-configuration']['log_error']) in log
 

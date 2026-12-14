@@ -96,6 +96,33 @@ def test_a_labelled_lab_namespace_is_deleted_by_exact_name(lab_state):
     assert 'sba-k8s' in delete and '--all' not in delete and '-l' not in delete
 
 
+
+class FakeClusterObjects(Fake):
+    """Answers a label-selected list of cluster roles or bindings with the given names, as the API server would if
+    they all carried the label: the function must still refuse names outside the lab's sba- prefix."""
+    def __init__(self, names):
+        super().__init__(lab_kubeconfig())
+        self.names = names
+
+    def __call__(self, args, stdin, timeout, env):
+        if 'get' in args and any(k in args for k in ('clusterrolebindings', 'clusterroles')):
+            self.calls.append(list(args))
+            items = [{'metadata': {'name': n}} for n in self.names]
+            return sh.Result(0, json.dumps({'items': items}), '')
+        return super().__call__(args, stdin, timeout, env)
+
+
+def test_cluster_wide_objects_are_deleted_by_label_and_exact_sba_name(lab_state):
+    fake = FakeClusterObjects(['sba-troubleshooting-reporter', 'cluster-admin', 'system:node'])
+    sh.set_runner(fake)
+    done = k8s.delete_cluster_objects('kubernetes-troubleshooting')
+    lists = [c for c in fake.calls if 'get' in c and ('clusterroles' in c or 'clusterrolebindings' in c)]
+    assert lists and all(c[c.index('-l') + 1] == 'academy.lab=kubernetes-troubleshooting' for c in lists)
+    deletes = [c for c in fake.calls if 'delete' in c]
+    assert len(deletes) == 2 and all('sba-troubleshooting-reporter' in c for c in deletes)
+    assert not any('--all' in c or '-l' in c for c in deletes)
+    assert done == ['clusterrolebinding sba-troubleshooting-reporter', 'clusterrole sba-troubleshooting-reporter']
+
 def test_cluster_down_deletes_only_the_lab_cluster(lab_state):
     fake = Fake(lab_kubeconfig())
     fake_exists = sh.Result(0, 'sba-lab\nsomeone-elses-cluster\n', '')
