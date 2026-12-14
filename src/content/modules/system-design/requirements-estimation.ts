@@ -1201,4 +1201,120 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       fingerprint: '6e05c69fe36ec45f',
     },
   },
+  {
+    id: 'sysdesign-estimation-017',
+    tags: [
+      'estimation',
+      'assumptions',
+      'sensitivity',
+      'capacity-planning',
+      'benchmark',
+    ],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'An estimate that says which assumption matters',
+    prompt: 'Gullwing Lockers, a fictional parcel-locker network, has 4,000 lockers. Each locker sends a status heartbeat every 30 seconds (about 200 bytes). About 250,000 parcels pass through the network a day, and each parcel produces about 6 events (about 1 KB each): dropped off, notified, reminded, collected and so on. The product team wants to keep **everything** for two years and serve the last 30 days quickly.\n\nThe team asks you for a capacity estimate before choosing a database. Give the write rate (average and peak), the storage after two years with replication, and whether one primary can take the writes. State every assumption, say which assumption the result is most sensitive to, and say what a benchmark must confirm before anyone buys hardware.',
+    rubric: [
+      {
+        id: 'assumptions',
+        text: 'States assumptions explicitly with numbers, including the peak-hour share of parcel events, replication factor and index overhead, rather than hiding them in the arithmetic',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'rates',
+        text: 'Computes average rates correctly: about 133 heartbeats per second (4,000 / 30) and about 17 parcel events per second (1.5 million a day)',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'peak',
+        text: 'Derives a peak from a stated assumption (for example 15% of parcel events in the busiest hour gives about 63 per second, so about 200 writes per second in total) instead of using the average',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'storage',
+        text: 'Computes storage: about 2.3 GB a day of heartbeats and 1.5 GB of events, about 2.8 TB over two years, times the stated replication factor (about 8.3 TB with three copies), before index overhead',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'sensitivity',
+        text: 'Identifies the dominant assumption (the heartbeat interval and the decision to store every heartbeat drive most of the rows and over half the bytes) and shows how the result changes if it changes',
+        weight: 3,
+        level: 'senior',
+      },
+      {
+        id: 'challenge',
+        text: 'Questions the requirement: storing only state changes and the latest heartbeat would cut the heartbeat volume by orders of magnitude',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'benchmark',
+        text: 'Says what a benchmark must confirm: sustained write rate with the real indexes and batch sizes, query latency over 30 days of data, and behaviour while a replica rebuilds, with headroom over the estimated peak',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Gives a single number without assumptions',
+      'Sizes for the average rate',
+      'Forgets replication or index overhead',
+      'Treats the estimate as a substitute for measurement',
+    ],
+    explanation: '**Rates.** 4,000 lockers each sending one heartbeat every 30 seconds give 4,000 / 30 ≈ 133 heartbeats per second, steady day and night. 250,000 parcels × 6 events = 1.5 million parcel events a day, about 17 per second on average. Parcel events are not uniform: assuming the busiest hour carries 15% of them gives 225,000 / 3,600 ≈ 63 per second. The peak write rate is therefore about 133 + 63 ≈ 200 per second.\n\n**Storage.** Heartbeats: 133.3 × 86,400 ≈ 11.5 million a day × 200 bytes ≈ 2.3 GB a day. Parcel events: 1.5 million × 1 KB ≈ 1.5 GB a day. Total about 3.8 GB a day, about 2.8 TB over 730 days, about 8.3 TB with three copies, before indexes, which can add a substantial fraction.\n\n**Sensitivity.** Heartbeats are about 88% of the rows and over half the bytes, and their rate is fixed by one setting. If the interval drops to 10 seconds, heartbeat storage triples. If only state changes and the latest heartbeat are stored, heartbeat storage almost disappears. That is the assumption to challenge before choosing a database: 200 writes per second is easy for one relational primary; about 8 billion heartbeat rows over two years, roughly 3.7 TB per copy with indexes, is feasible with time-based partitioning but is what the benchmark must stress. The requirement to keep every heartbeat is what makes the data large.\n\n**Benchmark.** An estimate tells you which order of magnitude to test. A benchmark with the real schema, indexes and batch sizes confirms the sustained write rate with headroom (for example twice the estimated peak), the latency of 30-day queries, and what happens while a replica rebuilds.',
+    productionImplications: 'Capacity estimates go wrong through hidden assumptions far more often than through arithmetic. Writing them down, with the one that dominates highlighted, lets the product owner change a requirement instead of the team buying hardware for it.',
+    misconceptions: [
+      {
+        claim: 'A capacity estimate should be as precise as possible.',
+        correction: 'It should be explicit, not precise. Its value is in showing the order of magnitude and which assumption drives it, so that the right thing is measured or challenged.',
+      },
+    ],
+    modelAnswer: 'Assumptions: heartbeats are uniform; parcel events have 15% of the day in the busiest hour; three copies of the data; indexes add roughly a third on top.\n\nAverage rates: 4,000 / 30 ≈ 133 heartbeats per second and 1.5 million / 86,400 ≈ 17 parcel events per second. Peak: 15% of 1.5 million in one hour is about 63 events per second, so about 200 writes per second in total.\n\nStorage: about 11.5 million heartbeats a day at 200 bytes is 2.3 GB, plus 1.5 GB of parcel events, so 3.8 GB a day, about 2.8 TB over two years, about 8.3 TB across three copies, and roughly 11 TB with indexes.\n\nThe result is most sensitive to the heartbeat interval and the decision to keep every heartbeat: they are nearly nine in ten rows and over half the bytes. At a 10-second interval heartbeat storage triples; storing only state changes and the latest status removes most of it. I would raise that with the product team before choosing anything. Two hundred writes per second fits one relational primary comfortably; about 8 billion heartbeat rows over two years, not the write rate, are what the benchmark must stress. Before buying hardware, a benchmark with the real schema and indexes must show at least twice the peak write rate sustained, 30-day queries within their latency target, and acceptable behaviour while a replica rebuilds.',
+    followUps: [
+      {
+        prompt: 'The product team says heartbeats must be kept because support uses them to prove a locker was online. What do you propose?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Find the actual question support asks: was the locker online during a given interval',
+          'Store online and offline intervals (state changes) instead of every heartbeat',
+          'Keep raw heartbeats for a short window, such as 7 days, for debugging',
+          'Show the storage difference with the same estimate',
+        ],
+        modelAnswer: 'I would ask what support needs to prove: whether a locker was online during a given interval. Storing online and offline intervals, derived from heartbeats as state changes, answers that exactly and needs a few rows per locker per day instead of 2,880. Raw heartbeats can be kept for a short window, such as seven days, for debugging. Re-running the estimate shows heartbeat storage falling from about 2.3 GB a day kept for two years to a few megabytes a day, plus about 16 GB of raw heartbeats in the rolling seven-day window.',
+      },
+    ],
+    prerequisites: [
+      'Requests per second from daily volume',
+      'Replication',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Chapter 1 (describing load) and Chapter 6 (partitioning)',
+      },
+      {
+        title: 'Google, Site Reliability Engineering',
+        url: 'https://sre.google/sre-book/table-of-contents/',
+        kind: 'book',
+        locator: 'Chapter 18 (intent-based capacity planning with Auxon)',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: 'd9e73f532ea33dc5',
+      limitations:
+        "Part 7A. Second-model review, two rounds; arithmetic recomputed in Python; claims checked against RFC 9110, 9457, 6585, the IETF idempotency-key draft, the Google SRE book and the OWASP threat modelling cheat sheet (from model knowledge where not fetched). Findings applied, the last verbatim. Design choices are judgement. No human review.",
+    },
+  },
 ])

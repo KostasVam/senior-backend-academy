@@ -1190,4 +1190,329 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     estimatedSeconds: 90,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against the git-revert manual (new commits that reverse earlier ones; -m for merges). reset --hard and revert -m 1 re-run on Git 2.50 in the lesson demo. Production advice on protecting main is judgement.', fingerprint: 'e876699aae20f4b9' },
   },
+  {
+    id: 'arch-styles-014',
+    tags: [
+      'architecture-styles',
+      'event-sourcing',
+      'microservices',
+      'modular-monolith',
+      'trade-offs',
+    ],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Which proposal do the forces argue against?',
+    prompt: 'Hawthorn Libraries, a fictional council library service with 30 branches, is replacing its lending system. One team of five engineers will build and run it. Requirements:\n\n- Staff issue and return loans and manage reservations; members renew online.\n- Monthly reports: loans per branch, overdue rates.\n- Audit: every fine that staff waive must record who waived it, when and why, kept for six years.\n- Expected load: a few thousand loans a day.\n\nAn architect makes four proposals. Which one do these forces argue most clearly **against**?',
+    options: [
+      {
+        id: 'es-micro',
+        text: 'Four services (loans, reservations, fines, reporting), each with a database, and fines event-sourced as the audit trail.',
+        rationale: 'Correct. One team of five gains nothing from independent deployment of four services and pays for four pipelines, network failures and cross-service consistency. Event sourcing makes every change to fines an event-versioning problem; the audit need is met far more cheaply by an audit table written in the same transaction.',
+      },
+      {
+        id: 'modular',
+        text: 'One deployable with modules for loans, reservations and fines, each owning its tables behind a module interface.',
+        rationale: 'This fits: one team, one deployment, and clear internal boundaries that keep a later extraction possible.',
+      },
+      {
+        id: 'audit-table',
+        text: 'An append-only audit table recording each waived fine, written in the same transaction as the waiver.',
+        rationale: 'This meets the audit requirement atomically and simply.',
+      },
+      {
+        id: 'replica-reports',
+        text: 'The monthly reports run on a read replica, so they cannot slow down the issue desk.',
+        rationale: 'A small, proportionate measure that separates reporting load without a new architecture.',
+      },
+    ],
+    answer: 'es-micro',
+    explanation: 'Every style buys a property by adding constraints and costs. **Microservices** buy independent deployment and scaling for teams that need them, and cost network calls, distributed failure modes, consistency across services and operational overhead per service. With one team of five and modest load, none of the benefits apply and all of the costs do.\n\n**Event sourcing** buys a complete history from which past states can be rebuilt, and new read models. It costs event versioning for the life of the data and a projection for each query beyond loading one entity. An audit requirement ("who waived this fine, when and why") is a much smaller need: an append-only audit table written in the same transaction meets it without changing how the rest of the system stores state.\n\nThe other three proposals are proportionate: a modular monolith gives clear boundaries at low cost, the audit table meets the audit need atomically, and a read replica keeps reports off the primary.',
+    productionImplications: 'Teams that adopt microservices or event sourcing for a small system usually spend their first year on infrastructure and consistency problems the business never had. Reaching for the simplest style that meets the forces, with boundaries that keep options open, is the senior default.',
+    misconceptions: [
+      {
+        claim: 'An audit requirement calls for event sourcing.',
+        correction: 'Auditing needs a record of changes. Event sourcing makes events the source of truth for all state, which is a much larger commitment. An audit table or log written atomically with the change is usually enough.',
+      },
+      {
+        claim: 'Starting with microservices avoids a painful split later.',
+        correction: 'Boundaries are hard to get right before the domain is understood. A modular monolith lets you move boundaries cheaply and extract a service when a real force (team independence, very different scaling) appears.',
+      },
+    ],
+    modelAnswer: 'The four services with event-sourced fines. One team of five with a few thousand loans a day gets none of the benefits of independent deployment and pays for distribution and event versioning. A modular monolith with an audit table written in the same transaction, and reports on a replica, meets every requirement.',
+    followUps: [
+      {
+        prompt: 'What change in the situation would make you reconsider extracting one part as a separate service?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A second team that needs to release that part on its own schedule',
+          'Very different load or availability needs, for example online renewals with large spikes',
+          'A different security or compliance boundary',
+          'Evidence from the modular monolith that the module boundary is stable',
+        ],
+      },
+    ],
+    prerequisites: [
+      'Modularity, coupling and cohesion',
+      'Database transactions',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Mark Richards and Neal Ford, Fundamentals of Software Architecture',
+        kind: 'book',
+        locator: 'Part II, Architecture Styles',
+      },
+      {
+        title: 'Martin Fowler: Microservice Premium',
+        url: 'https://martinfowler.com/bliki/MicroservicePremium.html',
+        kind: 'article',
+      },
+      {
+        title: 'Martin Fowler: Event Sourcing',
+        url: 'https://martinfowler.com/eaaDev/EventSourcing.html',
+        kind: 'article',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'd90f7b86dd2737d0',
+      limitations:
+        "Part 7A. Second-model review; Cockburn's hexagonal article and Fowler's CQRS, Event Sourcing and Microservice Premium pages fetched; Richards and Ford from model knowledge. Two rounds; findings applied, the last nits verbatim. Style trade-offs and when-not-to-use advice are architectural judgement. No human review.",
+    },
+  },
+  {
+    id: 'arch-styles-015',
+    tags: [
+      'architecture-styles',
+      'modular-monolith',
+      'hexagonal',
+      'event-driven',
+      'trade-offs',
+      'adr',
+    ],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Choosing styles for a port community system',
+    prompt: 'Harrowgate Port, a fictional mid-sized container port, wants a new port community system. It replaces e-mail and spreadsheets between the port, shipping agents, hauliers and customs brokers. Functions:\n\n- **Vessel calls:** agents announce arrivals; the port allocates berths.\n- **Container release:** a container may leave only when customs has cleared it, the shipping line has released it and port charges are paid. Hauliers book a gate slot to collect it.\n- **Notifications** to all parties when the state of a call or container changes.\n- **Integration** with the customs authority\'s system (a SOAP interface that changes once a year) and with three terminal operating systems that differ in format.\n\nTwo teams of five will build it, growing to three teams in two years. Peak load is a few hundred gate bookings an hour. A container must never leave without a valid customs clearance, line release and payment; a short wait at the gate is acceptable. Notifications may be late by a minute.\n\nPropose architectural styles for the system and its parts. Justify each choice by the forces, name the alternatives you rejected and why, and say what would make you change your mind.',
+    rubric: [
+      {
+        id: 'forces',
+        text: 'Names at least four of the forces that drive the choice: team count and growth, low load, correctness of release decisions, volatile external interfaces, tolerance for late notifications',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'modular-core',
+        text: 'Chooses a modular monolith (or a small number of deployables) with module boundaries along the domain, for example vessel calls, container release, gate booking, rather than many services',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'ports-adapters',
+        text: 'Isolates the customs and terminal integrations behind ports and adapters (an anti-corruption layer), so their formats and changes do not leak into the release logic',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'release-consistency',
+        text: 'Keeps the release decision in one transactional boundary (one module and database) rather than assembling it from events across services, and says how stale external status is handled, failing closed (for example: positive and recent clearance only, holds and revocations applied, refusal at gate-out when status is missing or old)',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'events-for-notify',
+        text: 'Uses events (for example via an outbox) for notifications and other consequences that tolerate delay, keeping them off the critical path',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'rejected',
+        text: 'Names rejected alternatives with reasons, for example microservices per function, event sourcing of all state, or a shared database integration',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'change-mind',
+        text: 'States evidence that would change the decision, for example a third team needing independent releases, gate booking needing very different scaling, or a partner needing a separate trust boundary',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Chooses microservices because the system has several functions',
+      'Lets the customs SOAP model appear in the release logic',
+      'Computes the release decision from asynchronously updated copies of customs and payment state without saying how staleness is handled',
+      'Names no rejected alternative',
+    ],
+    explanation: '**Forces first.** Two teams growing to three, low load, one rule that must hold (no container leaves without valid clearance, line release and payment), volatile external interfaces and tolerant notifications. None of these calls for independent scaling or many deployables; the volatile interfaces call for isolation; the critical decision calls for a single consistency boundary.\n\n**A modular monolith** with modules for vessel calls, container release and gate booking gives each team an area to own, keeps cross-module work cheap while boundaries settle, and leaves extraction open. **Ports and adapters** around customs and each terminal system turn their formats into the port\'s own model at the edge; a change to the SOAP interface touches one adapter. **The release decision** reads customs status, line release and payment in one transaction against the release module\'s own records, which the adapters update. Those records are copies of external status, so the rule fails closed: holds and revocations are applied as they arrive, and a clearance older than an agreed age, or no recent contact with customs, blocks gate-out; where customs offers a status query, the gate re-checks it before the container leaves. **Events** written through an outbox drive notifications and other side effects that may lag.\n\n**Rejected:** microservices per function (coordination and distribution costs with no scaling need), event sourcing of all state (event versioning and projections for a problem that needs an audit trail at most), integration through a shared database with the terminal systems (couples to schemas the port does not control).',
+    productionImplications: 'Most systems of this size are well served by a modular monolith with strong edges. The common failure is the opposite: a distributed system built for an imagined scale, where the one decision that must be correct is spread across services and eventual consistency.',
+    misconceptions: [
+      {
+        claim: 'Event-driven architecture means every module communicates only through events.',
+        correction: 'Events suit consequences that tolerate delay. A decision that must be correct reads authoritative state synchronously, in one boundary where possible.',
+      },
+    ],
+    modelAnswer: 'The forces are two teams growing to three, a few hundred gate bookings an hour, a container that must never leave without valid clearance, line release and payment, external interfaces that change and differ, and notifications that may lag by a minute. I would build one deployable with three domain modules: vessel calls, container release and gate booking. Each module owns its tables and is called through its interface. Teams own modules, and moving a boundary stays cheap while we learn the domain.\n\nThe customs system and the three terminal operating systems sit behind ports and adapters. Each adapter translates to the port\'s own model, so a yearly SOAP change touches one adapter, and a fourth terminal is a new adapter. The release decision is made in the release module in one transaction, over records of customs clearance, line release and payment that the adapters update; it is never assembled from asynchronous copies across services. Customs and line status are still copies, so the rule fails closed: the adapters apply holds and revocations in order, clearance older than an agreed age or no recent contact with customs blocks gate-out, and where customs offers a status query the gate re-checks it before the container leaves. State changes write events to an outbox, and a relay drives notifications, which may lag.\n\nI rejected microservices per function, because two teams and low load give no reason for independent deployment and they would spread the release decision across services; event sourcing of all state, because the audit need is met by an audit table and event versioning would cost every change; and integrating with terminals through their databases. I would revisit this if a third team needs its own release cycle, if gate booking needs to scale or stay available separately (for example a public booking page with spikes), or if a partner portal needs a separate trust boundary; then I would extract that module first, along the boundary we already have. I would record the decision in an ADR with these triggers.',
+    followUps: [
+      {
+        prompt: 'Two years later, gate booking must stay available when the rest of the system is being deployed, and its load has grown tenfold at shift changes. What do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Extract gate booking along its existing module boundary',
+          'Give it its own database; it receives release status through events, and the release module is asked again at gate-out',
+          'Decide what happens when release status is stale: refuse at the gate, not at booking',
+          'Supersede the original ADR rather than editing it',
+        ],
+        modelAnswer: 'I would extract gate booking as a service along the module boundary we already have, with its own database and deployment. It learns release status through events from the release module. Because that copy can be stale, booking a slot is allowed on the copy, but gate-out asks the release module synchronously, and the release module applies its fail-closed rule on the freshness of customs status, re-checking with customs where it can. A booking made on stale data therefore never lets a container leave without a valid release. I would write a new ADR that supersedes the original one and names this force.',
+      },
+    ],
+    prerequisites: [
+      'Modular monolith',
+      'Hexagonal architecture',
+      'Transactional outbox',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Mark Richards and Neal Ford, Fundamentals of Software Architecture',
+        kind: 'book',
+        locator: 'Part II, Architecture Styles',
+      },
+      {
+        title: 'Alistair Cockburn: Hexagonal architecture',
+        url: 'https://alistair.cockburn.us/hexagonal-architecture/',
+        kind: 'article',
+      },
+      {
+        title: 'Martin Fowler: Microservice Premium',
+        url: 'https://martinfowler.com/bliki/MicroservicePremium.html',
+        kind: 'article',
+      },
+    ],
+    estimatedSeconds: 1200,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: '2d170a206eb2759b',
+      limitations:
+        "Part 7A. Second-model review; Cockburn's hexagonal article and Fowler's CQRS, Event Sourcing and Microservice Premium pages fetched; Richards and Ford from model knowledge. Two rounds; findings applied, the last nits verbatim. Style trade-offs and when-not-to-use advice are architectural judgement. No human review.",
+    },
+  },
+  {
+    id: 'arch-styles-016',
+    tags: [
+      'architecture-styles',
+      'event-sourcing',
+      'cqrs',
+      'layered',
+      'trade-offs',
+    ],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'When event sourcing and CQRS are worth their cost',
+    prompt: 'Two fictional teams each propose event sourcing with CQRS:\n\n- **Team A** at Fellside Water, a regional water utility, builds a system for meter readings and bills. Disputes about bills from up to six years ago must be explained exactly as the bill was computed at the time, including tariffs and corrections that applied then.\n- **Team B** at Corrie Books, a small publisher, builds an internal tool for editing book metadata (titles, authors, prices). Editors want to see who changed a price.\n\nFor each team, say whether event sourcing and CQRS are worth their cost. Explain what each pattern buys, what it costs, and what you would do instead where it is not worth it.',
+    rubric: [
+      {
+        id: 'define',
+        text: 'Distinguishes the two patterns: event sourcing stores state as a sequence of events; CQRS separates the write model from read models; states that CQRS does not require event sourcing',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'team-a',
+        text: 'For Team A, identifies that the bill must be reproducible as known and computed at bill time (inputs as then known, tariff version, calculation version), and weighs event sourcing against a bitemporal or immutable bill snapshot design; either recommendation earns the criterion if justified',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'team-b',
+        text: 'For Team B, argues that an audit of who changed what is met by an audit table or history table in the same transaction, and that event sourcing would be cost without benefit',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'costs',
+        text: 'Names concrete costs: event schema versioning for the life of the data, a projection for each query beyond loading one entity, eventual consistency of asynchronously updated read models, rebuild time, a harder model for new engineers',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'alternative-a',
+        text: 'Explains why replaying events with today\'s code does not reproduce an old bill, and how the calculation version is pinned (stored line items or a versioned calculator)',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Treats CQRS and event sourcing as the same thing',
+      'Recommends event sourcing because it records history, without naming its costs',
+      'Says event sourcing is never worth it',
+    ],
+    explanation: '**What they buy.** Event sourcing stores every change as an event and derives current state from them, so any past state can be rebuilt and new views can be built from the full history. CQRS separates the model that accepts changes from the models that answer queries, so each can be shaped for its job; it does not require event sourcing.\n\n**What they cost.** Events are a permanent contract: every change to their shape must stay readable for as long as the data lives. Each query beyond loading one entity needs a projection, read models updated asynchronously lag the write model, rebuilding a projection takes time, and the model is unfamiliar to many engineers.\n\n**Team A** has a requirement that matches the benefit: explaining a six-year-old bill exactly as it was computed. Event sourcing of readings and corrections, with versioned tariffs, can earn its cost. A simpler design is arguably more direct: an immutable bill that stores the readings it used, the tariff version, the corrections then known, the calculation version and the line items, with bitemporal tariffs and readings. Either way, record the calculation version, because replaying events with today\'s code does not reproduce an old bill. The choice depends on how many past states must be reconstructed beyond the bill itself.\n\n**Team B** needs an audit of who changed a price. A history table written in the same transaction answers that. Event sourcing would add versioning and projections to a small internal tool for no benefit.',
+    productionImplications: 'Event-sourced systems are hard to leave: the events are the data. Choose the pattern for the parts of a system whose history is the product, and keep the rest conventional.',
+    misconceptions: [
+      {
+        claim: 'CQRS requires event sourcing.',
+        correction: 'CQRS only separates write and read models. A conventional database with read-optimised views or a replica-fed search index is CQRS without event sourcing.',
+      },
+    ],
+    modelAnswer: 'Event sourcing stores state as the sequence of events that produced it, so past states can be rebuilt and new views built from history. CQRS separates the write model from read models, and CQRS does not require event sourcing. Their costs are a permanent event contract that must stay readable, a projection for each query beyond loading one entity, read models that lag when updated asynchronously, rebuild time and an unfamiliar model.\n\nFor Team A, the bill must be reproducible as known and computed at the time. Event sourcing of readings and corrections, with tariffs versioned, can provide that history. A simpler design fits the requirement directly: an immutable bill that stores the readings used, the tariff version, the corrections then known, the calculation version and the line items, with bitemporal tariffs and readings. Either way I record the calculation version, because replaying events with today\'s code does not reproduce an old bill. If only bills must be explained, I would choose the bill snapshot; if many other past states must be reconstructed, event sourcing earns its cost.\n\nFor Team B, the need is an audit of who changed a price. A history or audit table written in the same transaction as the change answers that. Event sourcing and CQRS would add versioning and projections to a small internal tool with no matching benefit, so I would build a conventional layered application.',
+    followUps: [
+      {
+        prompt: 'Team A goes ahead. Two years later the event for a meter reading needs a new field and a renamed one. How do they change it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Old events are never rewritten in place',
+          'Version the event and upcast old versions when reading, or add the new field as optional',
+          'Projections must handle every version that exists in the store',
+          'Test projections against a sample of real historical events',
+        ],
+        modelAnswer: 'They never rewrite stored events. They introduce a new version of the event with the new field and the new name, and write new events in that version. Old events are converted when read, by an upcaster that maps the old version to the new one, so projections see one shape. Every projection is tested against a sample of real historical events of each version before the change ships.',
+      },
+    ],
+    prerequisites: [
+      'Database transactions',
+      'Read models and projections',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Fowler: Event Sourcing',
+        url: 'https://martinfowler.com/eaaDev/EventSourcing.html',
+        kind: 'article',
+      },
+      {
+        title: 'Martin Fowler: CQRS',
+        url: 'https://martinfowler.com/bliki/CQRS.html',
+        kind: 'article',
+      },
+      {
+        title: 'Mark Richards and Neal Ford, Fundamentals of Software Architecture',
+        kind: 'book',
+        locator: 'Part II, Architecture Styles',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: '5aa32ba731d5e42a',
+      limitations:
+        "Part 7A. Second-model review; Cockburn's hexagonal article and Fowler's CQRS, Event Sourcing and Microservice Premium pages fetched; Richards and Ford from model knowledge. Two rounds; findings applied, the last nits verbatim. Style trade-offs and when-not-to-use advice are architectural judgement. No human review.",
+    },
+  },
 ])

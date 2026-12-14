@@ -3,46 +3,46 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 195,
+   "concept": 196,
    "design": 19,
    "exercise": 42,
    "flashcard": 126,
    "incident": 16,
    "interview-scenario": 5,
-   "lesson": 75,
+   "lesson": 78,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 42,
-   "question": 864,
+   "question": 876,
    "specialization": 11,
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1448,
+  "newContent": 1464,
   "aggregators": 27,
   "questions": {
-   "total": 864,
+   "total": 876,
    "byDifficulty": {
-    "advanced": 287,
+    "advanced": 296,
     "expert": 81,
     "foundational": 146,
-    "intermediate": 350
+    "intermediate": 353
    },
    "byInteraction": {
     "boolean": 37,
     "fill-blanks": 35,
     "line-select": 61,
-    "matching": 70,
+    "matching": 71,
     "multi": 102,
     "numeric": 50,
-    "open": 156,
+    "open": 165,
     "ordering": 43,
-    "single": 310
+    "single": 312
    },
    "byFormat": {
-    "case-study": 78,
-    "compare-approaches": 35,
+    "case-study": 86,
+    "compare-approaches": 36,
     "complete-code": 35,
     "complexity": 13,
     "concurrency-issue": 13,
@@ -50,18 +50,18 @@
     "execution-plan": 8,
     "identify-bug": 63,
     "logs-metrics": 60,
-    "match-concepts": 64,
+    "match-concepts": 65,
     "multiple-choice": 90,
-    "open-ended": 70,
+    "open-ended": 71,
     "order-steps": 43,
     "predict-output": 86,
-    "single-choice": 112,
+    "single-choice": 113,
     "sql-analysis": 16,
     "true-false": 37
    },
    "byModule": {
     "algorithms": 53,
-    "architecture-ddd": 41,
+    "architecture-ddd": 44,
     "collections-streams": 33,
     "concurrency": 46,
     "databases": 69,
@@ -72,26 +72,26 @@
     "java-jvm": 69,
     "kafka": 42,
     "leadership": 20,
-    "networking-api": 47,
+    "networking-api": 50,
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
     "security": 55,
     "spring-hibernate": 49,
     "sre": 34,
-    "system-design": 38,
+    "system-design": 44,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 708,
-    "self-assessed": 156
+    "automatic": 711,
+    "self-assessed": 165
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 280,
+    "reviewed/second-model": 292,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -1659,6 +1659,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:storage-selection",
+   "kind": "concept",
+   "title": "Choosing storage for a system",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:sync-async-communication",
    "kind": "concept",
    "title": "Synchronous and asynchronous communication",
@@ -1860,7 +1868,8 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
-    "financial-invariants"
+    "financial-invariants",
+    "idempotency"
    ]
   },
   {
@@ -1886,7 +1895,10 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kafka-partitions-ordering",
+    "schema-evolution"
+   ]
   },
   {
    "ref": "design:design-financial-reconciliation",
@@ -1898,7 +1910,8 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
-    "reconciliation"
+    "reconciliation",
+    "relational-integrity"
    ]
   },
   {
@@ -1910,7 +1923,10 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "distributed-system-model",
+    "timeouts"
+   ]
   },
   {
    "ref": "design:design-idempotency-service",
@@ -1935,7 +1951,10 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "coordination-basics",
+    "rounding-modes"
+   ]
   },
   {
    "ref": "design:design-job-scheduler",
@@ -2002,7 +2021,10 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "cascading-failure",
+    "consumer-groups-offsets"
+   ]
   },
   {
    "ref": "design:design-order-management",
@@ -2014,7 +2036,8 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "sagas-and-compensation"
+    "sagas-and-compensation",
+    "transactional-outbox"
    ]
   },
   {
@@ -2054,7 +2077,10 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "cascading-failure",
+    "distributed-system-model"
+   ]
   },
   {
    "ref": "design:design-url-shortener",
@@ -2065,7 +2091,10 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "http-semantics",
+    "replication"
+   ]
   },
   {
    "ref": "design:design-vessel-tracking",
@@ -2076,7 +2105,10 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "delivery-guarantees",
+    "kafka-partitions-ordering"
+   ]
   },
   {
    "ref": "exercise:exercise-py-allocate",
@@ -4296,6 +4328,17 @@
    ]
   },
   {
+   "ref": "lesson:architecture-styles-and-trade-offs",
+   "kind": "lesson",
+   "title": "Architectural styles: what each buys, costs and rules out",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "architecture-basics"
+   ]
+  },
+  {
    "ref": "lesson:concurrency-synchronization-and-thread-pools",
    "kind": "lesson",
    "title": "Synchronization and thread pools: taking turns, then sizing the crowd",
@@ -5102,6 +5145,17 @@
    ]
   },
   {
+   "ref": "lesson:system-design-storage-selection",
+   "kind": "lesson",
+   "title": "Choosing storage: access patterns, a system of record and derived stores",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "storage-selection"
+   ]
+  },
+  {
    "ref": "lesson:testing-coverage-and-properties",
    "kind": "lesson",
    "title": "Coverage and what it does not prove, and property-based testing",
@@ -5183,6 +5237,17 @@
     "json-and-serialization",
     "request-validation",
     "rest-resource-design"
+   ]
+  },
+  {
+   "ref": "lesson:web-api-evolution-and-deprecation",
+   "kind": "lesson",
+   "title": "Evolving an API: compatible changes, versions and deprecation",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "api-contracts-and-errors"
    ]
   },
   {
@@ -6202,7 +6267,9 @@
    "subtopic": "data-api-modeling",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "storage-selection"
+   ]
   },
   {
    "ref": "primer:system-design/full-designs",
@@ -8075,6 +8142,54 @@
    "rev": 1,
    "concepts": [
     "git-version-control"
+   ]
+  },
+  {
+   "ref": "question:arch-styles-014",
+   "kind": "question",
+   "title": "Which proposal do the forces argue against?",
+   "module": "architecture-ddd",
+   "subtopic": "styles-evolution",
+   "difficulty": "intermediate",
+   "format": "compare-approaches",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "architecture-basics"
+   ]
+  },
+  {
+   "ref": "question:arch-styles-015",
+   "kind": "question",
+   "title": "Choosing styles for a port community system",
+   "module": "architecture-ddd",
+   "subtopic": "styles-evolution",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "architecture-basics"
+   ]
+  },
+  {
+   "ref": "question:arch-styles-016",
+   "kind": "question",
+   "title": "When event sourcing and CQRS are worth their cost",
+   "module": "architecture-ddd",
+   "subtopic": "styles-evolution",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "architecture-basics"
    ]
   },
   {
@@ -14543,6 +14658,57 @@
    ]
   },
   {
+   "ref": "question:networking-api-009",
+   "kind": "question",
+   "title": "Retiring part of a public API that 400 applications use",
+   "module": "networking-api",
+   "subtopic": "api-styles-evolution",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "api-contracts-and-errors"
+   ]
+  },
+  {
+   "ref": "question:networking-api-010",
+   "kind": "question",
+   "title": "Changing an event that twelve teams and partner webhooks consume",
+   "module": "networking-api",
+   "subtopic": "api-styles-evolution",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "api-contracts-and-errors"
+   ]
+  },
+  {
+   "ref": "question:networking-api-011",
+   "kind": "question",
+   "title": "Designing a partner booking API end to end",
+   "module": "networking-api",
+   "subtopic": "api-styles-evolution",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "api-contracts-and-errors",
+    "api-pagination",
+    "idempotency",
+    "rest-resource-design"
+   ]
+  },
+  {
    "ref": "question:networking-http-001",
    "kind": "question",
    "title": "Choosing the status code for six API outcomes",
@@ -19482,6 +19648,22 @@
    ]
   },
   {
+   "ref": "question:sysdesign-estimation-017",
+   "kind": "question",
+   "title": "An estimate that says which assumption matters",
+   "module": "system-design",
+   "subtopic": "requirements-estimation",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "capacity-and-headroom"
+   ]
+  },
+  {
    "ref": "question:sysdesign-modeling-001",
    "kind": "question",
    "title": "Write load on one partition under a skewed key",
@@ -19526,7 +19708,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "storage-selection"
+   ]
   },
   {
    "ref": "question:sysdesign-modeling-004",
@@ -19649,6 +19833,54 @@
    "rev": 1,
    "concepts": [
     "graph-fundamentals"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-modeling-012",
+   "kind": "question",
+   "title": "Where the search index belongs",
+   "module": "system-design",
+   "subtopic": "data-api-modeling",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "storage-selection"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-modeling-013",
+   "kind": "question",
+   "title": "Storage for an Earth-observation image catalogue",
+   "module": "system-design",
+   "subtopic": "data-api-modeling",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "storage-selection"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-modeling-014",
+   "kind": "question",
+   "title": "Matching access patterns to store families",
+   "module": "system-design",
+   "subtopic": "data-api-modeling",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "storage-selection"
    ]
   },
   {
@@ -19818,6 +20050,41 @@
    "rev": 1,
    "concepts": [
     "storage-and-durability"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-scaling-012",
+   "kind": "question",
+   "title": "Choosing a partition key for a workplace chat service",
+   "module": "system-design",
+   "subtopic": "scaling-tradeoffs",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "hash-partitioning",
+    "hot-partitions"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-scaling-013",
+   "kind": "question",
+   "title": "Operability, security and cost of a reminder service, assessed separately",
+   "module": "system-design",
+   "subtopic": "scaling-tradeoffs",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "capacity-and-headroom",
+    "production-readiness",
+    "security-principles"
    ]
   },
   {

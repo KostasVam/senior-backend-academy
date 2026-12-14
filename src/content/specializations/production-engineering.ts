@@ -8,7 +8,7 @@ export default defineSpecialization({
     'Running backend systems: observability, incident response, JVM and database performance, resource exhaustion, resilience patterns, operational metrics and capacity planning, practised through the failure experiments in the projects.',
   audience:
     'Backend engineers who are, or are about to be, on call for a service. Assumes you can build a service with a database and read basic Linux output.',
-  foundations: ['process', 'thread', 'sql-dml-basics', 'http-semantics'],
+  foundations: ['process', 'thread', 'sql-dml-basics', 'http-semantics', 'replication', 'database-backup-recovery'],
   objectives: [
     'Choose metrics, logs and signals that distinguish a slow dependency, a saturated pool and a stuck consumer.',
     'Work an incident from symptom to hypothesis to mitigation, and write down what the evidence showed.',
@@ -50,6 +50,8 @@ export default defineSpecialization({
         { kind: 'incident', ref: 'incident-postgres-deadlocks', why: 'Periodic bursts of failures traced to lock ordering.' },
         { kind: 'lesson', ref: 'databases-failover-and-promotion', why: 'Promoting an asynchronous standby: which acknowledged commits can be lost, and how fencing stops two primaries.' },
         { kind: 'incident', ref: 'incident-stale-reads-after-failover', why: 'A failover well inside its recovery-time target that still loses acknowledged writes: what the recovery point means for users.' },
+        { kind: 'lesson', ref: 'distributed-multi-region-trade-offs', why: 'Recovery targets in numbers, one writer at a time, failover and failback.' },
+        { kind: 'design', ref: 'design-multi-region-ferry-platform', why: 'Losing a region: recovery targets, fencing and promotion, failback, and finding the sales a failover lost.' },
       ],
       practice: ['sre/incident-recovery', 'sre/reliability-targets'],
     },
@@ -162,11 +164,12 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-12',
+    method: 'docs',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims'],
-    fingerprint: '2afd229c9ea234b7',
+    fingerprint: '333d27a575c57112',
     limitations:
-      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+      "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added the multi-region lesson and the ferry multi-region design after the stale-reads incident, with two prerequisite concepts in foundations. An independent model checked placement, order, prerequisites and the why texts in two rounds; findings applied. No human review.",
   },
 })

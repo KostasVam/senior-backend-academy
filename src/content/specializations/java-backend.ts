@@ -96,7 +96,7 @@ export default defineSpecialization({
       id: 'persistence',
       title: 'SQL and Hibernate persistence',
       summary:
-        'SQL queries, constraints, indexes and plans, transactions and isolation, optimistic locking as used through JPA, and the persistence context that decides when Hibernate writes. The N+1 problem is covered by an incident and practice questions. The stage ends by scoping every query to the caller\'s tenant.',
+        'SQL queries, constraints, indexes and plans, transactions and isolation, optimistic locking as used through JPA, and the persistence context that decides when Hibernate writes. The N+1 problem is covered by an incident and practice questions. The stage scopes every query to the caller\'s tenant, and a closing design scales that boundary to a whole platform.',
       concepts: ['sql-dml-basics', 'sql-joins-subqueries', 'relational-integrity', 'database-indexes', 'query-execution-plans', 'transaction-acid', 'isolation-levels', 'lost-update', 'optimistic-locking', 'persistence-context', 'authentication-and-authorization', 'password-storage'],
       steps: [
         { kind: 'lesson', ref: 'data-relational-model-and-sql', why: 'Core SQL: joins, aggregates and NULL.' },
@@ -111,6 +111,7 @@ export default defineSpecialization({
         { kind: 'lesson', ref: 'security-tenant-isolation', why: 'Where a tenant boundary leaks (queries, unique constraints, caches, messages) and the structural controls the tenant-isolation stage applies.' },
         { kind: 'lesson', ref: 'security-password-storage', why: 'Salts, work factors and rehashing at login: what the password encoder of the tenant-isolation stage must do.' },
         { kind: 'project', ref: 'rest-api/tenant-isolation', why: 'After the earlier stages of this project (list and batch): Take the tenant from the caller, scope every query and unique constraint to it, and store passwords as Argon2id or scrypt hashes.' },
+        { kind: 'design', ref: 'design-multi-tenant-fleet-saas', why: 'The tenant boundary from one service to a whole platform: isolation models, noisy neighbours, per-tenant restore and deletion.' },
       ],
       practice: ['spring-hibernate/jpa-persistence', 'databases/sql-modeling', 'databases/indexing-plans'],
     },
@@ -163,11 +164,12 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-12',
+    method: 'docs',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims'],
-    fingerprint: '6de25b5c6171bd0a',
+    fingerprint: 'fbd844dff4f394dd',
     limitations:
-      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+      "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added the fleet SaaS design after the tenant-isolation project stage. An independent model checked placement, order, prerequisites and the why texts in two rounds; findings applied. No human review.",
   },
 })

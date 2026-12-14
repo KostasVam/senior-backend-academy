@@ -49,6 +49,15 @@ export default defineKnowledge([
     related: ['authentication-and-authorization', 'secrets-management', 'privacy-by-design'],
 
     assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-013',
+        objective: 'sp-threat-model',
+        dimensions: [
+          'application',
+          'transfer',
+        ],
+      },
       { kind: 'question', id: 'security-crypto-009', objective: 'sp-cia', dimensions: ['recognition', 'application'] },
       {
         kind: 'question',
@@ -96,12 +105,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '6af09f5548a02b92',
       limitations:
-        "Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author's judgement. No compliance claim is made. No human expert review.",
-      fingerprint: '1f64077e4cd62584',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added assessment sysdesign-scaling-013 (sp-threat-model); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {

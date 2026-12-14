@@ -67,6 +67,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-url-shortener',
+        objective: 'http-judgement',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'networking-http-002',
         objective: 'http-methods-safety',
@@ -151,12 +157,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '814d6b0c6331b971',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: method properties and status classes in the body of RFC 9110 (the fetch was truncated); HTTP/2 GOAWAY.',
-      fingerprint: 'aeb8f4fa6e18890e',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -620,6 +626,15 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'networking-api-011',
+        objective: 'rest-resources',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
+      {
+        kind: 'question',
         id: 'networking-http-009',
         objective: 'rest-resources',
         dimensions: ['recognition', 'application'],
@@ -649,12 +664,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'df20cd22cb662f87',
       limitations:
-        'Claims read against RFC 9110 and Fielding 5.1.5. Not verified: HATEOAS is only mentioned in the lesson and not assessed; gRPC and GraphQL trade-offs come from the existing open item.',
-      fingerprint: '43be9c987fb95460',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added assessment networking-api-011 (rest-resources); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {
@@ -691,6 +706,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'networking-api-011',
+        objective: 'pg-offset-cursor',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
         id: 'networking-api-001',
         objective: 'pg-offset-cursor',
         dimensions: ['recognition', 'mechanism', 'application'],
@@ -708,12 +729,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '36afb15f5ad44bb3',
       limitations:
-        'Claims read against Google AIP-158 (page_size, opaque page_token); offset and keyset results re-run in SQLite. Not verified: slowness of deep offsets is taught but not assessed.',
-      fingerprint: '8060550d9c67b6ca',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added assessment networking-api-011 (pg-offset-cursor); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {
@@ -822,6 +843,12 @@ export default defineKnowledge([
         relevance: 'essential',
       },
       {
+        id: 'ac-deprecation',
+        level: 3,
+        text: 'Plan the removal of an API field, endpoint or version: headers for an endpoint, a schema flag for a field, direct notice, use measured or confirmed per consumer, a timeline the slowest can meet, and removal in steps.',
+        relevance: 'expected',
+      },
+      {
         id: 'ac-contract-tests',
         level: 3,
         text: 'Explain how a written contract and consumer-driven contract tests catch a breaking change before release, without deploying the services together.',
@@ -843,6 +870,32 @@ export default defineKnowledge([
     prerequisites: ['http-semantics'],
     related: ['rest-resource-design', 'json-and-serialization', 'request-validation', 'application-logging'],
     assessments: [
+      {
+        kind: 'question',
+        id: 'networking-api-011',
+        objective: 'ac-error-format',
+        dimensions: [
+          'application',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'networking-api-009',
+        objective: 'ac-deprecation',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'networking-api-010',
+        objective: 'ac-compat',
+        dimensions: [
+          'transfer',
+          'application',
+        ],
+      },
       {
         kind: 'question',
         id: 'networking-api-002',
@@ -897,12 +950,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '9908dcec09d0665c',
       limitations:
-        'Claims read against RFC 9457 and the RFC 9110 status codes. Not verified: OpenAPI specification (linked, not read), Pact workflow and Protobuf field-number rules, which come from existing reviewed items.',
-      fingerprint: '41101d070cf866f4',
+        "Reviewed earlier; that review's scope still applies. Part 7A added objective ac-deprecation and assessments networking-api-009, 010 and 011; an independent model checked the objective against RFC 9745 and RFC 8594 and the mappings against the items. No human review.",
     },
   },
   {

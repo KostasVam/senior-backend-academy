@@ -8,7 +8,7 @@ export default defineSpecialization({
     'Backend skills used in maritime-style systems: domain modelling, reservation and capacity management, scheduling, event processing of vessel positions, concurrency and reliability, taught through a ferry reservation platform and a vessel-tracking design.',
   audience:
     'Backend engineers curious about ferry, port or fleet software who want the general engineering first. No maritime knowledge is assumed or taught.',
-  foundations: ['sql-dml-basics', 'variables-types-and-scope', 'http-semantics', 'test-levels'],
+  foundations: ['sql-dml-basics', 'variables-types-and-scope', 'http-semantics', 'test-levels', 'database-backup-recovery'],
   objectives: [
     'Model a reservation domain with a clear state machine and invariants, and expose it through a stable API contract.',
     'Prevent overbooking of a limited capacity under concurrent requests.',
@@ -100,6 +100,8 @@ export default defineSpecialization({
         { kind: 'project', ref: 'ferry-reservation/recovery', why: 'Crashes and retries around a reservation.' },
         { kind: 'project', ref: 'satellite-telemetry/failures', why: 'Broker and database failure in a streaming pipeline.' },
         { kind: 'project', ref: 'ferry-reservation/architecture', why: 'Architecture review and trade-offs of the finished platform.' },
+        { kind: 'lesson', ref: 'distributed-multi-region-trade-offs', why: 'Recovery targets in numbers, one writer at a time, failover and failback.' },
+        { kind: 'design', ref: 'design-multi-region-ferry-platform', why: 'The ferry problem across two regions: recovery targets, one writer at a time, failover and failback, and ports that keep boarding offline.' },
       ],
       practice: ['sre/incident-recovery'],
     },
@@ -113,18 +115,18 @@ export default defineSpecialization({
   goalId: 'maritime-software',
   boundaries: [
     'This track teaches general backend engineering applied to a maritime-style domain. It does not teach maritime industry standards or specialist nautical knowledge.',
-    'It does not cover SOLAS, AIS message specifications, navigation, ship stability, port operations, or port and safety regulation. The vessel-tracking design is about data flow, not protocol conformance.',
+    'It does not cover SOLAS, AIS message specifications, navigation, ship stability, port operations (the multi-region design treats port check-in only as offline software), or port and safety regulation. The vessel-tracking design is about data flow, not protocol conformance.',
     'The ferry reservation is a simplified, synthetic system. It is not a real booking, ticketing or port-operations product.',
     'Completing the track is not a maritime qualification or certification of any kind.',
   ],
   review: {
     status: 'reviewed',
-    method: 'reasoning',
-    on: '2026-12-11',
+    method: 'docs',
+    on: '2026-12-14',
     by: 'second-model',
-    checks: ['claims', 'references'],
+    checks: ['claims'],
+    fingerprint: 'd2829b72ec33e957',
     limitations:
-      'Two second models checked every reference, why, summary, objective and boundary against the items; a further model agent applied their findings, checked by the validator (references, assessability, goal scope, project-stage order) without a re-review. No human review.',
-    fingerprint: '28b42e121e888cfe',
+      "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added the multi-region lesson and the ferry multi-region design, with database-backup-recovery in foundations. An independent model checked placement, order, prerequisites and the why texts in two rounds; findings applied. No human review.",
   },
 })

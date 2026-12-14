@@ -8,7 +8,7 @@ export default defineSpecialization({
     'How services fail and recover together: partial failure, timeouts and retries, partitioning, replication and consistency, Kafka and queues, Redis for limits and caches, and idempotency and the outbox for correct messaging.',
   audience:
     'Backend engineers building services that call each other or exchange events. Assumes HTTP and basic SQL.',
-  foundations: ['http-semantics', 'tcp-connection', 'transaction-acid'],
+  foundations: ['http-semantics', 'tcp-connection', 'transaction-acid', 'database-backup-recovery'],
   objectives: [
     'Explain partial failure and unknown outcomes, and set timeouts that fit a deadline budget.',
     'Design retries with backoff and jitter and know when circuit breakers prevent cascading failure.',
@@ -74,6 +74,7 @@ export default defineSpecialization({
         { kind: 'lesson', ref: 'distributed-leases-and-fencing', why: 'Why a lease alone cannot stop a paused holder, and the fencing check the storage must make.' },
         { kind: 'incident', ref: 'incident-lease-expiry-stale-writer', why: 'A paused reconciler resumes after its lease expired and writes over its successor: inventory repair before throughput.' },
         { kind: 'comparison', ref: 'acid-vs-cap-consistency', why: 'Consistency in ACID versus in CAP.' },
+        { kind: 'lesson', ref: 'distributed-multi-region-trade-offs', why: 'Recovery targets in numbers, one writer at a time, failover and failback.' },
       ],
       practice: ['distributed-systems/consistency-models', 'distributed-systems/consensus-coordination'],
     },
@@ -98,7 +99,7 @@ export default defineSpecialization({
       id: 'idempotency-outbox',
       title: 'Idempotency and the outbox',
       summary:
-        'Safe retries and redelivery with idempotency keys, atomic publishing with a transactional outbox, and reconciliation as the backstop.',
+        'Safe retries and redelivery with idempotency keys, atomic publishing with a transactional outbox, and reconciliation as the backstop. A saga lesson closes the stage: compensation, and recovery when a compensation itself fails.',
       concepts: ['idempotency', 'transactional-outbox', 'reconciliation'],
       steps: [
         { kind: 'visualizer', ref: 'transactional-outbox', why: 'Why dual writes fail and what the outbox guarantees.' },
@@ -108,6 +109,8 @@ export default defineSpecialization({
         { kind: 'design', ref: 'design-idempotency-service', why: 'A shared idempotency design for requests and messages.' },
         { kind: 'project', ref: 'event-pipeline/failures', why: 'After the earlier stages of this project (relay and consumer): Crashes and redelivery with a real broker.' },
         { kind: 'project', ref: 'event-pipeline/poison', why: 'After the earlier stages of this project (consumer): Poison messages and parking.' },
+        { kind: 'lesson', ref: 'distributed-sagas-and-workflow-recovery', why: 'Sagas: compensation, failed compensation, durable workflow state and recovery.' },
+        { kind: 'design', ref: 'design-multi-region-ferry-platform', why: 'One writer at a time across regions: failover under replication lag, and finding and resolving the sales it loses.' },
       ],
       practice: ['distributed-systems/transactions-messaging'],
     },
@@ -141,11 +144,12 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-12',
+    method: 'docs',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims'],
-    fingerprint: 'df4f04e2a5e86b6f',
+    fingerprint: '3c6ec8cd21f85ea2',
     limitations:
-      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+      "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added the multi-region and saga lessons and the ferry multi-region design, with database-backup-recovery in foundations. An independent model checked placement, order, prerequisites and the why texts in two rounds; findings applied. No human review.",
   },
 })

@@ -561,6 +561,17 @@ export default defineDesign({
         'Tamper evidence complements, and does not replace, least privilege and audited access',
       ],
     },
+    {
+      prompt: "The ledger replaces balances kept as mutable columns in each product team's own tables. How do you migrate without losing the ability to explain any historical balance?",
+      difficulty: 'advanced',
+      keyPoints: [
+        "Opening entries per account at a cut-over date, each traceable to the old balance and its source record, balancing per currency against a migration account and tied to the bank, rather than recreating years of history the old tables never kept as entries",
+        "The old systems' transaction records stay archived and queryable for the retention period, so balances before the cut-over can still be explained",
+        "A parallel run in which both systems process the same transactions and balances are compared per account and per day; differences are explained before cut-over, not after",
+        "Cut over by account group or product, with the old tables read-only for migrated accounts so there is one writer per account; movements between migrated and unmigrated accounts go through an inter-system clearing account reconciled daily",
+        "A cheap rollback is possible only while the old system has seen every entry; after that, going back means replaying the new ledger's entries into it",
+      ],
+    },
   ],
   references: [
     { title: 'Martin Fowler: Accounting Patterns (narrative)', url: 'https://martinfowler.com/eaaDev/AccountingNarrative.html', kind: 'article' },

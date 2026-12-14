@@ -64,7 +64,7 @@ export default defineDesign({
         'What availability and latency do customers expect for each kind of transfer?',
       ],
       reference:
-        "**Invariants:**\n\n- **Conservation:** every transfer debits exactly once and credits exactly once, or does neither. The sum of all bookings of a transfer, including the transit or settlement account, is zero.\n- **No double spend:** concurrent debits on one account are serialized; available balance never drops below the limit.\n- **No silent limbo:** money that is neither with the sender nor with the receiver is on a named account or hold, visible and monitored, with a bounded time to resolution.\n- **Auditability:** every booking and status change is recorded and never overwritten.\n\n**Service levels:**\n\n- The debit decision is **strongly consistent**: made on the primary, inside a transaction.\n- **Durability:** no acknowledged transfer is lost (recovery point objective zero).\n- **Latency:** internal transfers under about 300 ms at p99; external initiation equally fast, since it only places a hold and records the instruction.\n- **Availability:** around 99.95% for initiation. The clearing network's availability must not limit the bank's ability to accept instructions.\n- External delivery is **at least once with deduplication** by a unique end-to-end identifier.",
+        "**Invariants:**\n\n- **Conservation:** every transfer debits exactly once and credits exactly once, or does neither. The sum of all bookings of a transfer, including the transit or settlement account, is zero.\n- **No double spend:** concurrent debits on one account are serialized; available balance on customer accounts (balance minus holds plus any overdraft limit) never drops below zero.\n- **No silent limbo:** money that is neither with the sender nor with the receiver is on a named account or hold, visible and monitored, with a bounded time to resolution.\n- **Auditability:** every booking and status change is recorded and never overwritten.\n\n**Service levels:**\n\n- The debit decision is **strongly consistent**: made on the primary, inside a transaction.\n- **Durability:** no acknowledged transfer is lost (recovery point objective zero).\n- **Latency:** internal transfers under about 300 ms at p99; external initiation equally fast, since it only places a hold and records the instruction.\n- **Availability:** around 99.95% for initiation. The clearing network's availability must not limit the bank's ability to accept instructions.\n- External delivery is **at least once with deduplication** by a unique end-to-end identifier.",
       rubric: [
         {
           id: 'conservation',
@@ -1458,11 +1458,11 @@ export default defineDesign({
   review: {
     status: 'reviewed',
     method: 'docs',
-    on: '2026-12-08',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: 'b15dc665b39b7629',
+    fingerprint: '08ad7ddb287b546b',
     limitations:
-      'Studio additions checked against PostgreSQL docs on isolation, PREPARE TRANSACTION and synchronous standbys. Fencing, unique-index waiting, sagas, outbox and clearing behaviour rest on the scenario and general reasoning, not a fetched source.',
+      "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A reworded one invariant (available balance on customer accounts: balance minus holds plus any overdraft limit never drops below zero), matching the Studio invariant; an independent model checked the change. No human review.",
   },
 })

@@ -649,6 +649,12 @@ export default defineKnowledge([
         relevance: 'expected',
       },
       {
+        id: 'arch-style-selection',
+        level: 3,
+        text: 'Compare layered, modular monolith, hexagonal, event-driven, microservice, service-oriented and event-sourced styles by what each buys and costs, and say when not to use each.',
+        relevance: 'expected',
+      },
+      {
         id: 'arch-tradeoffs',
         level: 4,
         text: 'Recommend an architecture for a team and set of forces, compare realistic options including a modular monolith and an incremental migration, and state what evidence would change the recommendation.',
@@ -661,9 +667,41 @@ export default defineKnowledge([
       { kind: 'primer', id: 'architecture-ddd/styles-evolution' },
       { kind: 'primer', id: 'architecture-ddd/boundaries' },
       { kind: 'flashcard', id: 'concept-arch-adr' },
-      { kind: 'design', id: 'design-monolith-migration' },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'arch-styles-014',
+        objective: 'arch-style-selection',
+        dimensions: [
+          'recognition',
+          'application',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'arch-styles-015',
+        objective: 'arch-tradeoffs',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'arch-styles-016',
+        objective: 'arch-style-selection',
+        dimensions: [
+          'transfer',
+          'communication',
+        ],
+      },
+      {
+        kind: 'design',
+        id: 'design-monolith-migration',
+        objective: 'arch-tradeoffs',
+        dimensions: ['application', 'transfer'],
+      },
       {
         kind: 'question',
         id: 'arch-styles-001',
@@ -699,12 +737,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'bf645a2944dc91e4',
       limitations:
-        'ADR parts and superseding checked against Nygard post; it has no alternatives section, which the objective and arch-styles-006 add (common in other templates). Layered and hexagonal rest on the reviewed styles primer. Not covered: quality attributes and architecture views. The trade-off objective is judgement.',
-      fingerprint: '4d3b63b1a9e91ca4',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added objective arch-style-selection and assessments arch-styles-014 to 016, and moved design-monolith-migration to an assessment; checked by an independent model against Cockburn and Fowler sources. No human review.",
     },
   },
   {

@@ -189,6 +189,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-financial-reconciliation',
+        objective: 'integrity-enforce-invariants',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'databases-sql-009',
         objective: 'integrity-constraint-kinds',
@@ -228,12 +234,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '853f652db254d840',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that foreign-key checks take FOR KEY SHARE locks on the parent row.',
-      fingerprint: 'c638bd487e63e18e',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -1980,6 +1986,115 @@ export default defineKnowledge([
       limitations:
         'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
       fingerprint: 'c43e9780cb3581e2',
+    },
+  },
+  {
+    id: 'storage-selection',
+    title: 'Choosing storage for a system',
+    aliases: [
+      'storage selection',
+      'database selection',
+      'polyglot persistence',
+      'SQL versus NoSQL',
+      'system of record',
+    ],
+    domain: 'databases',
+    summary: 'Storage is chosen from access patterns, volumes, consistency needs and operating cost, not by fashion. One store is the system of record for each piece of data; every additional store, such as a search index, cache or analytical copy, must serve an access pattern the record cannot, and is derived from it and rebuildable.',
+    modules: [
+      {
+        module: 'system-design',
+        subtopic: 'data-api-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'ss-fit',
+        level: 2,
+        text: 'Match a store family (relational, key-value, document, wide-column, search index, time-series, object storage, log) to an access pattern, and say where each fits poorly.',
+        relevance: 'essential',
+      },
+      {
+        id: 'ss-choose',
+        level: 3,
+        text: 'Choose storage for a system from its access patterns, volumes, consistency needs and operating constraints, and justify every additional store by a need the existing ones cannot meet.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ss-derived',
+        level: 3,
+        text: 'Keep derived stores consistent with one system of record: feed them without dual writes, order writes across stores without a shared transaction, and rebuild them from the record.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: [
+      'relational-model',
+      'database-indexes',
+    ],
+    related: [
+      'transactional-outbox',
+      'replication',
+      'hash-partitioning',
+    ],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'system-design/data-api-modeling',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-012',
+        objective: 'ss-derived',
+        dimensions: [
+          'recognition',
+          'application',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-014',
+        objective: 'ss-fit',
+        dimensions: [
+          'recognition',
+          'application',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-003',
+        objective: 'ss-choose',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-013',
+        objective: 'ss-choose',
+        dimensions: [
+          'transfer',
+          'application',
+        ],
+      },
+    ],
+    readings: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Chapters 2, 3 and 11, and the Part III introduction',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      fingerprint: '24dff2c586bcfe98',
+      limitations:
+        "Part 7A. An independent model checked the objectives, levels and assessment mappings against the linked items (014 for ss-fit, 003 and 013 for ss-choose, 012 for ss-derived) and the DDIA reading from model knowledge. Findings applied and re-checked. No human review.",
     },
   },
 ])

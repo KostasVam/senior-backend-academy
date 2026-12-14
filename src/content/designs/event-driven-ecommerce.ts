@@ -499,7 +499,7 @@ export default defineDesign({
       {
         id: 'replay',
         prompt:
-          'A new order view must be built by replaying 90 days of order events. How long does the replay take with one batching projector?',
+          'A new order view must be built by replaying 90 days of order events. The log keeps only 7 days, so the older events are read from an archive of the topic in object storage (for example written by a sink connector or by tiered storage), at the same rate. How long does the replay take with one batching projector?',
         unit: 'hours',
         expected: 32.4,
         fullWithinPct: 10,
@@ -1388,11 +1388,11 @@ export default defineDesign({
   review: {
     status: 'reviewed',
     method: 'docs',
-    on: '2026-12-08',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: 'ecc56e356fc56c7e',
+    fingerprint: 'f4798d3633d35785',
     limitations:
-      'Studio additions checked against the Kafka design docs on transactions, ISR, acks and leader election. Partition remapping, group session timeouts, controller fencing and the outbox pattern were not checked against a fetched source.',
+      "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A added to the replay scenario that events older than the 7-day retention are read from a topic archive in object storage (sink connector or tiered storage); an independent model checked the change. No human review.",
   },
 })

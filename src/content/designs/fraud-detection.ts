@@ -632,6 +632,16 @@ export default defineDesign({
         'Adversarial drift: fraud patterns change in response to the model; monitor distributions and retrain on a schedule',
       ],
     },
+    {
+      prompt: "A new model and a new feature pipeline replace the current ones. How do you roll them out without exposing customers to more fraud or more false declines?",
+      difficulty: 'advanced',
+      keyPoints: [
+        "Shadow scoring: the new model scores live traffic without affecting decisions. Agreement and the decision mix are compared at once. Comparison with outcomes comes weeks later and only for approved transactions, because declines are never labelled, so cases where the models disagree are sampled for analyst review",
+        "Features computed by the new pipeline are compared with the old ones for the same events before the model depends on them, to catch training and serving skew, and its counters are warmed by replaying the log for the longest window before any decision reads them",
+        "Then a small share of traffic decided by the new model, with thresholds set to keep the decline rate within agreed bounds and a switch back in seconds",
+        "Each decision records the model and feature versions, so a complaint months later can be explained by what actually ran",
+      ],
+    },
   ],
   references: [
     { title: 'Apache Kafka documentation', url: 'https://kafka.apache.org/documentation/', kind: 'official' },

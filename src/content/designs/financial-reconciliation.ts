@@ -239,7 +239,7 @@ export default defineDesign({
         'When is one database with SQL jobs enough?',
       ],
       reference:
-        'The largest cost is **people**, not infrastructure. Dozens of analysts work the breaks, so effort spent on reference normalisation, better grouping keys from providers, automatic closure of timing differences and good case tooling repays itself faster than any compute optimisation.\n\n**Storage** is driven by retention. Raw files at about 17 GB a day come to roughly 44 TB over seven years, which is inexpensive in cold object storage. The relational store is the costly tier: keep recent partitions hot, and detach and archive partitions whose breaks are all closed.\n\n**Compute** is bursty: workers can scale to near zero outside the batch windows.\n\nAt a tenth of the volume, a **single PostgreSQL instance** with staging tables, set-based SQL matching and a scheduler is enough, and its transactional simplicity is a real advantage: load and match can share a transaction. Keep the same principles: raw archive, file identity, constraints, versioned rules.\n\nA purchased product replaces most of the build for standard matching; integration, rule configuration and audit requirements still need engineering.',
+        'The largest cost is **people**, not infrastructure. Dozens of analysts work the breaks, so effort spent on reference normalisation, better grouping keys from providers, automatic closure of timing differences and good case tooling repays itself faster than any compute optimisation.\n\n**Storage** is driven by retention. Raw files at about 17 GB a day (assuming about 400 bytes per external record: 43.2 million × 400 bytes ≈ 17 GB) come to roughly 44 TB over seven years, which is inexpensive in cold object storage. The relational store is the costly tier: keep recent partitions hot, and detach and archive partitions whose breaks are all closed.\n\n**Compute** is bursty: workers can scale to near zero outside the batch windows.\n\nAt a tenth of the volume, a **single PostgreSQL instance** with staging tables, set-based SQL matching and a scheduler is enough, and its transactional simplicity is a real advantage: load and match can share a transaction. Keep the same principles: raw archive, file identity, constraints, versioned rules.\n\nA purchased product replaces most of the build for standard matching; integration, rule configuration and audit requirements still need engineering.',
       rubric: [
         { id: 'people-cost', text: 'Identifies analyst effort as the dominant cost and invests in match rate and tooling', weight: 2, level: 'senior' },
         { id: 'tiering', text: 'Tiers storage by age and keeps the relational store small', weight: 2, level: 'must' },
@@ -602,6 +602,16 @@ export default defineDesign({
         'The hash-chained audit trail, with anchors stored outside the system, verified end to end',
         'Reproducibility: rerun a sampled day from the archive with the recorded rule version and obtain the same matches',
         'Access controls: who could have changed data, and evidence that the application role cannot update or delete',
+      ],
+    },
+    {
+      prompt: "Matching rules move from a hand-written engine to a new rules engine. How do you roll the new rules out without a month of wrong matches?",
+      difficulty: 'advanced',
+      keyPoints: [
+        "Run the new engine in shadow on the same input, writing to separate tables and never opening breaks for analysts, and compare its matches and breaks with the old engine pair by pair; tie-breaking between equal candidates is deterministic, or the comparison is per scope, so valid alternatives are not flagged as regressions",
+        "Every difference is classified: a fix, an intended change, or a regression; only explained differences are accepted",
+        "Switch rule sets per counterparty or account group, each with a rule version recorded on every match so results stay explainable",
+        "Keep the old engine able to rerun a day until the new one has closed a full month-end, preserve manual resolutions, and never rematch closed periods silently",
       ],
     },
   ],

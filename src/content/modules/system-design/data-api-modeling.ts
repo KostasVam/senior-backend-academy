@@ -1052,4 +1052,346 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
         'Degrees, 6 vertices and 6 edges, the cycle after adding ledger to gateway and the 12 valid start orders run in Python 3.11 (graphlib, brute-force permutations). Not verified: the Wikipedia tree reference was not fetched; the graphlib claim was checked against the fetched docs.',
     },
   },
+  {
+    id: 'sysdesign-modeling-012',
+    tags: [
+      'storage-selection',
+      'search-index',
+      'system-of-record',
+      'derived-data',
+    ],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Where the search index belongs',
+    prompt: 'A fictional recipe-sharing site, Pantry Notes, stores recipes in PostgreSQL. Users now want full-text search with typo tolerance and relevance ranking across 30 million recipes, and the team adds a search engine. Which arrangement is sound?',
+    options: [
+      {
+        id: 'derived',
+        text: 'PostgreSQL stays the system of record; changes reach the search engine by change data capture, and the index can be rebuilt from PostgreSQL.',
+        rationale: 'Correct. The index is derived data: fed asynchronously, allowed to lag a little, and rebuildable from the source of truth when its mapping changes or it is lost.',
+      },
+      {
+        id: 'dual-write',
+        text: 'The application writes each recipe to PostgreSQL and then to the search engine in the same request, so both are always in step.',
+        rationale: 'Two writes without a shared transaction diverge when the second fails or the process crashes between them, and concurrent updates can arrive in different orders. "Always in step" is not achieved.',
+      },
+      {
+        id: 'search-only',
+        text: 'Move recipes into the search engine entirely, since it can store whole documents, and drop them from PostgreSQL.',
+        rationale: 'A search engine lacks constraints and multi-document transactions and refreshes in near real time; making it the only copy ties the data\'s durability to an index you will need to rebuild and remap, with no independent source to check it against.',
+      },
+      {
+        id: 'like',
+        text: 'Avoid the second store: use `LIKE \'%term%\'` queries with a B-tree index on the title, which PostgreSQL already supports.',
+        rationale: 'A leading wildcard cannot use a B-tree index, and `LIKE` gives neither typo tolerance nor ranking. PostgreSQL\'s own full-text search, or the pg_trgm extension for fuzzy matching, could be a reasonable middle step, but not this.',
+      },
+    ],
+    answer: 'derived',
+    explanation: 'Adding a store for a new access pattern is often right; the important decision is which store is the **system of record**. The search engine serves the new pattern (ranked, typo-tolerant text search) but is fed from PostgreSQL and can be rebuilt from it. Feeding it through change data capture or an outbox avoids the lost and reordered updates of dual writes. Because the index lags by seconds, reads that must reflect the user\'s own latest save go to PostgreSQL.',
+    productionImplications: 'Plan the rebuild from day one: mapping changes, analyser changes and corruption all mean reindexing. A full reindex of 30 million documents can take hours, so build a new index alongside the old one and switch an alias.',
+    misconceptions: [
+      {
+        claim: 'Writing to both stores in the same request keeps them consistent.',
+        correction: 'Without a shared transaction, a failure or crash between the writes leaves them different, with nothing to repair it.',
+      },
+    ],
+    modelAnswer: 'Keep PostgreSQL as the system of record and treat the search index as derived data: fed by change data capture or an outbox, rebuildable from PostgreSQL, and allowed to lag, with reads that must be current served from PostgreSQL.',
+    followUps: [
+      {
+        prompt: 'The team must change how recipe titles are analysed, which requires reindexing all 30 million recipes. How do they do it without downtime?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Build a new index alongside the old one from the system of record',
+          'Keep feeding changes to both, or replay changes since the rebuild started',
+          'Switch an alias to the new index once it is complete and checked',
+          'Keep the old index until the new one has served traffic for a while',
+        ],
+      },
+    ],
+    prerequisites: [
+      'Database indexes',
+      'Transactional outbox',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Part III introduction (systems of record and derived data) and Chapter 11 (keeping systems in sync)',
+      },
+      {
+        title: 'PostgreSQL documentation: Full Text Search',
+        url: 'https://www.postgresql.org/docs/current/textsearch.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '013a7a0a10b1645b',
+      limitations:
+        "Part 7A. Second-model review, three rounds; PostgreSQL (B-tree and LIKE, full-text search, GiST), PostGIS, S3 consistency, search-engine reindexing and DDIA (1st edition) checked from model knowledge, not fetched. Arithmetic recomputed. Findings applied, the last verbatim. Store fit and when to add a store are judgement. No human review.",
+    },
+  },
+  {
+    id: 'sysdesign-modeling-013',
+    tags: [
+      'storage-selection',
+      'object-storage',
+      'geospatial',
+      'search-index',
+      'time-series',
+      'derived-data',
+    ],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Storage for an Earth-observation image catalogue',
+    prompt: 'Northfell Imaging, a fictional operator of three Earth-observation satellites, needs storage for its image archive and catalogue:\n\n- About 2,000 new scenes a day. Each scene is a set of image files totalling about 1.5 GB, plus about 4 KB of metadata: footprint polygon, acquisition time, satellite, cloud cover, processing level.\n- Customers search the catalogue by area (a polygon or bounding box), time range, cloud cover below a threshold and satellite: about 20 searches per second at peak. Results list matching scenes with thumbnails.\n- Customers download whole scenes; downloads total about 30 TB a month.\n- A reprocessing campaign sometimes regenerates all scenes of a period with a new algorithm, producing new processing levels for old scenes.\n- The catalogue must never list a scene whose files are missing.\n\nChoose the stores for files, metadata and search. Justify each by an access pattern, say which is the system of record, how the stores are kept consistent, and what you would not add.',
+    rubric: [
+      {
+        id: 'objects',
+        text: 'Puts the image files in object storage, with metadata outside it, because files are large, immutable and read whole',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'record',
+        text: 'Names one system of record for scene metadata, for example a relational database with a spatial extension, and treats any search index as derived and rebuildable',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'spatial',
+        text: 'Supports the main search with spatial and time indexes (for example a GiST index on the footprint and a B-tree on time), and checks whether this alone meets 20 searches per second before adding a search engine',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'ordering',
+        text: 'Orders writes so the catalogue never lists missing files: upload and verify files first, then insert or publish the catalogue row; deletes in the reverse order; sweeps orphans only after a grace period',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'volume',
+        text: 'Uses the numbers: about 3 TB of new files a day and about 1 PB a year dominate cost, while metadata is about 8 MB a day and small',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'reprocessing',
+        text: 'Handles reprocessing as new versions or processing levels of a scene under new object keys, written alongside the old ones and switched in the catalogue, not as overwrites',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'not-add',
+        text: 'Names what not to add and why, for example a separate time-series or document database, or a search engine before measurements show the need',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Stores image files as blobs in the relational database',
+      'Makes a search engine the only home of scene metadata',
+      'Publishes catalogue rows before the files exist',
+      'Adds a store per data type without an access pattern that needs it',
+    ],
+    explanation: '**Files.** Scenes are large, written once and read whole: object storage fits, at the lowest cost per byte, with lifecycle rules for colder tiers; use an instant-retrieval tier, or record availability in the catalogue, because archive tiers can need hours to restore. At about 3 TB a day (2,000 × 1.5 GB), files are the cost driver: roughly 1 PB a year. Downloads of about 30 TB a month (about 1 TB a day, roughly 100 Mbit/s on average) are served straight from object storage through time-limited signed links or a CDN, never through the database; thumbnails are small objects there too.\n\n**Metadata.** About 4 KB per scene is about 8 MB a day and about 3 GB a year: small. A relational database with a spatial extension (for example PostgreSQL with PostGIS) can index footprints with GiST and time with a B-tree. Twenty searches per second over a few million rows (after some years, more with reprocessing) should be within reach if queries are selective and results are paginated; confirm with a load test using realistic polygons (a multicolumn GiST index with btree_gist is an option). It is the system of record for the catalogue. A dedicated search engine is added only if measurements show the need, and then as derived data fed from the database.\n\n**Consistency between stores.** There is no transaction across object storage and the database, so order the writes: upload and verify the files, then insert the catalogue row (or flip it to published). A crash in between leaves unreferenced files, never a row without files; a periodic sweep removes them once they are older than a grace period longer than any ingestion, so it cannot race an upload in progress. Objects get new, never-reused keys, so a published row is never pointed at overwritten data. Deletion runs the other way: unpublish first, delete files after a grace period.\n\n**Reprocessing.** New processing levels are new objects and new rows (or versions), published when complete, so customers never see a half-reprocessed period.',
+    productionImplications: 'Storage choices are cheapest to get right before data accumulates. The usual mistakes are a search engine as the only catalogue, which then has no independent record to rebuild or verify from, and files in the database, which make backups and replicas carry petabytes they do not need.',
+    misconceptions: [
+      {
+        claim: 'Each kind of data needs its own specialised database.',
+        correction: 'Each additional store is another system to operate, secure, back up and keep consistent. Add one only for an access pattern the existing stores cannot meet.',
+      },
+    ],
+    modelAnswer: 'Image files go to object storage: they are large, immutable and read whole, and at about 3 TB a day (some 1 PB a year) they dominate cost, so lifecycle rules move old scenes to colder, instant-retrieval tiers. Scene metadata, about 8 MB a day, goes to PostgreSQL with PostGIS, which is the system of record: a GiST index on the footprint, a B-tree on acquisition time, and filters on cloud cover and satellite. Twenty searches a second should be within reach when queries are selective and paginated, which I would confirm with a load test using realistic polygons, so I would not add a search engine until measurements show a need, and then only as an index fed from the database through change data capture and rebuildable from it.\n\nTo keep the catalogue honest, ingestion uploads the files under new keys, verifies their checksums, and only then inserts the catalogue row as published; a crash in between leaves orphaned files that a daily sweep removes after a grace period, never a row without files. Deletion runs in reverse, with files removed after a grace period. Downloads go straight from object storage through signed links, and old scenes stay in an instant-retrieval tier. Reprocessing writes new objects and rows for a new processing level and publishes them when the period is complete, rather than overwriting. I would not add a time-series or document database: no access pattern here needs one, and each extra store is another thing to back up, secure and keep consistent.',
+    followUps: [
+      {
+        prompt: 'Search traffic grows to 500 requests per second and customers ask for free-text search over scene descriptions. What changes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Measure first: read replicas may carry the spatial queries',
+          'A search engine with geo and text support becomes justified, as derived data',
+          'Feed it by change data capture or an outbox; rebuild it from the database',
+          'PostgreSQL full-text search with a GIN index may suffice first',
+          'Reads that must be exact, such as a scene\'s availability before download, stay on the database',
+        ],
+        modelAnswer: 'I would first measure whether read replicas of the database carry the spatial and time queries. For free-text search over descriptions, PostgreSQL full-text search with a GIN index may suffice first; a search engine with geo and text support is justified when typo tolerance, relevance tuning or load exceed it. It is derived data: fed from the database by change data capture, rebuildable from it, allowed to lag by seconds, while exact reads such as a scene\'s availability before download stay on the database.',
+      },
+    ],
+    prerequisites: [
+      'Database indexes',
+      'Object storage basics',
+      'Transactional outbox',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Chapters 2 and 3: data models and storage engines',
+      },
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Part III introduction (systems of record and derived data) and Chapter 11 (keeping systems in sync)',
+      },
+      {
+        title: 'PostgreSQL documentation: GiST indexes',
+        url: 'https://www.postgresql.org/docs/current/gist.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostGIS manual: building indexes',
+        url: 'https://postgis.net/docs/using_postgis_dbmanagement.html#build-indexes',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 1200,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: '9633433e7fd30330',
+      limitations:
+        "Part 7A. Second-model review, three rounds; PostgreSQL (B-tree and LIKE, full-text search, GiST), PostGIS, S3 consistency, search-engine reindexing and DDIA (1st edition) checked from model knowledge, not fetched. Arithmetic recomputed. Findings applied, the last verbatim. Store fit and when to add a store are judgement. No human review.",
+    },
+  },
+  {
+    id: 'sysdesign-modeling-014',
+    tags: [
+      'storage-selection',
+      'data-stores',
+      'access-patterns',
+    ],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching access patterns to store families',
+    prompt: 'A fictional regional rail operator, Kestrel Rail, is listing the data needs of six systems. Match each access pattern with the store family that fits it best. Two families are not used.',
+    left: [
+      {
+        id: 'tickets',
+        text: 'Sell tickets: decrement seats and record the sale and the payment reference together, so a seat is never sold twice.',
+      },
+      {
+        id: 'session',
+        text: 'Look up a passenger\'s web session by its token on every request, about 20,000 times a second; sessions expire after 30 minutes idle.',
+      },
+      {
+        id: 'sensors',
+        text: 'Store a temperature reading from each of 5,000 axle sensors every second and chart one sensor over the last week.',
+      },
+      {
+        id: 'cctv',
+        text: 'Keep 30 days of station CCTV recordings, each a large file that is played back whole when an incident is investigated.',
+      },
+      {
+        id: 'search',
+        text: 'Let passengers search lost-property descriptions by words such as "blue rucksack", with typos tolerated and the best matches first.',
+      },
+      {
+        id: 'feed',
+        text: 'Pass every train-position change, in order per train, to five downstream systems that each read at their own pace and may replay the last day.',
+      },
+    ],
+    right: [
+      {
+        id: 'relational',
+        text: 'A relational database with transactions and constraints',
+      },
+      {
+        id: 'key-value',
+        text: 'A key-value store',
+      },
+      {
+        id: 'time-series',
+        text: 'A time-series database, or a table keyed by sensor and time',
+      },
+      {
+        id: 'object',
+        text: 'Object storage',
+      },
+      {
+        id: 'search-index',
+        text: 'A search index fed from the system of record',
+      },
+      {
+        id: 'log',
+        text: 'A partitioned, replayable log',
+      },
+      {
+        id: 'graph',
+        text: 'A graph database',
+      },
+      { id: 'document', text: 'A document store holding each aggregate as one document' },
+    ],
+    pairs: {
+      tickets: 'relational',
+      session: 'key-value',
+      sensors: 'time-series',
+      cctv: 'object',
+      search: 'search-index',
+      feed: 'log',
+    },
+    explanation: 'Each pattern names the property that decides it.\n\n- **Tickets** need an invariant (no seat sold twice) and several writes that succeed or fail together: transactions and constraints.\n- **Sessions** are read by one known key at a high rate, with per-key expiry: a key-value store.\n- **Sensor readings** are appended continuously and read by sensor and time range: a time-series database, or a table keyed by sensor and time.\n- **CCTV recordings** are large, immutable and read whole: object storage.\n- **Lost-property search** needs ranked, typo-tolerant text search: a search index, fed from the record rather than being it.\n- **Train positions** must reach several consumers in order per train, each at its own pace and able to replay: a partitioned log keyed by train, which keeps each train\'s changes in order.\n\nA graph database fits queries that traverse relationships many steps deep, and a document store fits whole aggregates read and written together; no pattern here needs either.',
+    productionImplications: 'Most systems need only two or three of these families. The matching is the start: each additional store still has to earn its operating cost.',
+    misconceptions: [
+      {
+        claim: 'Sensor data always needs a specialised time-series database.',
+        correction: 'A relational table keyed by sensor and time, partitioned by time, often serves moderate volumes; at 5,000 readings a second (over 400 million a day) a time-series database earns its place with ingest rate, compression, downsampling and retention.',
+      },
+    ],
+    modelAnswer: 'Tickets: relational, for the transaction and the constraint. Sessions: key-value, for lookups by token. Sensors: time-series, or a table keyed by sensor and time. CCTV: object storage. Lost property: a search index fed from the system of record. Train positions: a partitioned log keyed by train. Graph and document stores are not needed.',
+    followUps: [
+      {
+        prompt: 'Which of these stores would you expect to be the system of record, and which derived?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The relational database is the record for tickets',
+          'The search index is derived from the lost-property records',
+          'The log can be a record of events, with consumers deriving their own state',
+          'Sessions in a key-value store are often the only copy, and may be lost by design',
+          'Object storage and the time-series store are the only homes of recordings and readings, so they are records too, with retention as the deletion policy',
+        ],
+      },
+    ],
+    prerequisites: [
+      'Relational model',
+      'Database indexes',
+    ],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Chapter 11: partitioned logs and log-based message brokers',
+      },
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications (1st edition)',
+        kind: 'book',
+        locator: 'Chapters 2 and 3: data models and storage engines',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'f926c240edfb8b1b',
+      limitations:
+        "Part 7A. Second-model review, three rounds; PostgreSQL (B-tree and LIKE, full-text search, GiST), PostGIS, S3 consistency, search-engine reindexing and DDIA (1st edition) checked from model knowledge, not fetched. Arithmetic recomputed. Findings applied, the last verbatim. Store fit and when to add a store are judgement. No human review.",
+    },
+  },
 ])

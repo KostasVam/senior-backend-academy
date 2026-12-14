@@ -87,6 +87,15 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'sysdesign-scaling-012',
+        objective: 'hp-skew',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
+      {
+        kind: 'question',
         id: 'distsys-scaling-004',
         objective: 'hp-ring',
         dimensions: ['recognition', 'mechanism'],
@@ -171,12 +180,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '1e84933c83bb455c',
+      fingerprint: 'fa097a18c06ea39f',
       limitations:
-        "Reviewed earlier (2026-12-07); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added assessment sysdesign-scaling-012 (hp-skew); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {
@@ -227,6 +236,14 @@ export default defineKnowledge([
       { kind: 'flashcard', id: 'concept-kafka-partition-count-and-keys' },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-012',
+        objective: 'hot-mitigate',
+        dimensions: [
+          'transfer',
+        ],
+      },
       {
         kind: 'design',
         id: 'design-rate-limiter',
@@ -321,9 +338,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'b450e021724b2cda',
+      fingerprint: 'ed248226f7b96ddb',
       limitations:
-        "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
+        "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A added assessment sysdesign-scaling-012 (hot-mitigate); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {
@@ -494,6 +511,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-fraud-detection',
+        objective: 'timeout-budget',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'distsys-resilience-009',
         objective: 'timeout-kinds',
@@ -551,12 +574,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '627ff2453fff7dc1',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: separate connect, read, write and pool-acquisition timeouts (client-library specific).',
-      fingerprint: '0cb15d5555abab83',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -873,6 +896,18 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-ticket-booking',
+        objective: 'cf-load-control',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
+        kind: 'design',
+        id: 'design-notification-platform',
+        objective: 'cf-load-control',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'distsys-resilience-007',
         objective: 'cf-resources',
@@ -949,12 +984,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-08',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '487b82cf291236cc',
+      fingerprint: '85f69ea60fbe5669',
       limitations:
-        'Second-model docs review; no human expert review. The metastable-failure paper was only confirmed to exist, its body text was not read; item mappings judged from item text.',
+        "Reviewed earlier (2026-12-08); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -1294,6 +1329,18 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-vessel-tracking',
+        objective: 'kafka-skew-tradeoffs',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'design',
+        id: 'design-event-driven-ecommerce',
+        objective: 'kafka-skew-tradeoffs',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'kafka-producers-005',
         objective: 'kafka-ordering-scope',
@@ -1334,12 +1381,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '627d478fdd058696',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the murmur2 default partitioner and that adding partitions changes the key mapping.',
-      fingerprint: '0828b97c44e3d80c',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -1405,6 +1452,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'design',
+        id: 'design-notification-platform',
+        objective: 'cg-rebalance',
+        dimensions: ['troubleshooting'],
+      },
       {
         kind: 'question',
         id: 'kafka-consumers-004',
@@ -1492,12 +1545,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'cff6843be3a175b4',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that the committed offset is the next record to read; eager, cooperative and static rebalancing beyond the configuration page.',
-      fingerprint: 'cf7d1ab71ce86c3d',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -1572,6 +1625,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'design',
+        id: 'design-vessel-tracking',
+        objective: 'dg-exactly-once-effect',
+        dimensions: ['application', 'troubleshooting'],
+      },
       {
         kind: 'design',
         id: 'design-payment-processing',
@@ -1693,9 +1752,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '2bf93deef6559df0',
+      fingerprint: 'e15ba55186b5edfe',
       limitations:
-        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -1773,6 +1832,18 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'networking-api-011',
+        objective: 'idem-key-dedup',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'design',
+        id: 'design-double-entry-ledger',
+        objective: 'idem-concurrency',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
       {
         kind: 'question',
         id: 'networking-http-002',
@@ -1881,12 +1952,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '383fc7c0f3ec01a4',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: unique-constraint and key-expiry guidance (design guidance).',
-      fingerprint: '6b1dd5388cda0847',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added a design-double-entry-ledger link (idem-concurrency) and assessment networking-api-011 (idem-key-dedup); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {
@@ -1939,6 +2010,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'design',
+        id: 'design-order-management',
+        objective: 'outbox-operations',
+        dimensions: ['application'],
+      },
       {
         kind: 'design',
         id: 'design-payment-processing',
@@ -2006,9 +2083,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '552a4210534cf8d3',
+      fingerprint: '8bdc0c15ab23c267',
       limitations:
-        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -2059,6 +2136,12 @@ export default defineKnowledge([
     resources: [{ kind: 'primer', id: 'kafka/ecosystem-operations' }],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-event-driven-ecommerce',
+        objective: 'se-replay',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'kafka-operations-001',
         objective: 'se-compat-modes',
@@ -2103,12 +2186,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'bf8d7a63bbb207fd',
+      fingerprint: '7b3d95d5ad3a7028',
       limitations:
-        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -2161,6 +2244,18 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-ticket-booking',
+        objective: 'dsm-degrade',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
+        kind: 'design',
+        id: 'design-fraud-detection',
+        objective: 'dsm-degrade',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'distsys-resilience-012',
         objective: 'dsm-premise',
@@ -2194,12 +2289,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '4a70d64fbf675266',
       limitations:
-        'AWS Builders Library timeouts article fetched (a timeout does not mean side effects did not happen; retries need idempotency). Fail open, fail closed and degrade rest on the reviewed resilience primer and items. Fallacies of distributed computing (Wikipedia) and the Kleppmann chapter were not checked.',
-      fingerprint: '9f836b72aae628ac',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -2554,6 +2649,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'design',
+        id: 'design-url-shortener',
+        objective: 'rep-lag',
+        dimensions: ['application', 'troubleshooting'],
+      },
+      {
+        kind: 'design',
         id: 'design-multi-region-ferry-platform',
         objective: 'rep-failover',
         dimensions: ['application', 'transfer'],
@@ -2655,9 +2756,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '46e9b8f6d3c351a0',
+      fingerprint: '13671818ad14cd52',
       limitations:
-        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added design assessment links only (idempotency service, multi-region ferry platform); an independent model checked that each linked design assesses rep-failover. No human review.",
+        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added design assessment links only (idempotency service, multi-region ferry platform rep-failover, url-shortener rep-lag); an independent model checked that each design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -2834,6 +2935,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'design',
+        id: 'design-interest-accrual-engine',
+        objective: 'co-fencing',
+        dimensions: ['application', 'transfer', 'troubleshooting'],
+      },
+      {
+        kind: 'design',
         id: 'design-job-scheduler',
         objective: 'co-fencing',
         dimensions: ['application', 'transfer'],
@@ -2928,9 +3035,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: 'b8ad2410c7907269',
+      fingerprint: 'e429ace4605e1ac0',
       limitations:
-        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {
@@ -3083,6 +3190,12 @@ export default defineKnowledge([
         relevance: 'essential',
       },
       {
+        id: 'ch-estimate',
+        level: 3,
+        text: 'Estimate capacity from stated assumptions: separate average from peak, include replication and headroom, find the assumption the result is most sensitive to, and say what a benchmark must confirm.',
+        relevance: 'expected',
+      },
+      {
         id: 'ch-cost',
         level: 3,
         text: 'Compute cost per unit of work (request, tenant, GB) and compare scaling out, optimising and reducing headroom on cost, break-even and risk, stating which inputs are assumptions.',
@@ -3093,6 +3206,21 @@ export default defineKnowledge([
     related: ['cascading-failure', 'rate-limiting'],
     resources: [{ kind: 'primer', id: 'system-design/requirements-estimation' }],
     assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-013',
+        objective: 'ch-cost',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-017',
+        objective: 'ch-estimate',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
       {
         kind: 'question',
         id: 'sysdesign-scaling-007',
@@ -3138,12 +3266,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'fd4338d21a3e5c31',
       limitations:
-        "An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little's law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.",
-      fingerprint: 'eff4219c75c9749c',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added objective ch-estimate and assessments sysdesign-estimation-017 and sysdesign-scaling-013; an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {

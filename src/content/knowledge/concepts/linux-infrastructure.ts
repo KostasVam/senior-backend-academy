@@ -707,6 +707,15 @@ export default defineKnowledge([
       { kind: 'primer', id: 'sre/incident-recovery' },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-013',
+        objective: 'prr-blockers',
+        dimensions: [
+          'application',
+          'communication',
+        ],
+      },
       { kind: 'question', id: 'sre-targets-010', objective: 'prr-blockers', dimensions: ['recognition', 'application'] },
       { kind: 'question', id: 'sre-targets-009', objective: 'prr-blockers', dimensions: ['application', 'communication'] },
       { kind: 'question', id: 'sre-incidents-008', objective: 'prr-evidence', dimensions: ['application', 'transfer', 'communication'] },
@@ -718,11 +727,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
-      fingerprint: '2d2eb2ce247444db',
+      fingerprint: '83d394c94a6eaaea',
+      limitations:
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added assessment sysdesign-scaling-013 (prr-blockers); an independent model checked that each linked item genuinely assesses the objective at the stated dimensions. No human review.",
     },
   },
   {

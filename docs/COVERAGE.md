@@ -19,10 +19,10 @@ Flashcard concepts are listed separately and are not counted as items.
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
 | 10 | Distributed Systems | 51 |  | 3 | 54 | 40 | 135% | 5 of 5 | 7 |
-| 11 | System Design | 38 | 19 |  | 57 | 40 | 143% | 4 of 4 | 6 |
-| 12 | Software Architecture and DDD | 41 |  |  | 41 | 35 | 117% | 4 of 4 | 6 |
+| 11 | System Design | 44 | 19 |  | 63 | 40 | 158% | 4 of 4 | 6 |
+| 12 | Software Architecture and DDD | 44 |  |  | 44 | 35 | 126% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
-| 14 | Networking and API Design | 47 |  |  | 47 | 25 | 188% | 3 of 3 | 6 |
+| 14 | Networking and API Design | 50 |  |  | 50 | 25 | 200% | 3 of 3 | 6 |
 | 15 | Infrastructure and Cloud | 42 |  | 1 | 43 | 30 | 143% | 3 of 3 | 6 |
 | 16 | Security | 55 |  |  | 55 | 25 | 220% | 3 of 3 | 6 |
 | 17 | Testing and Quality | 30 |  |  | 30 | 25 | 120% | 3 of 3 | 6 |
@@ -30,7 +30,7 @@ Flashcard concepts are listed separately and are not counted as items.
 | 19 | Algorithms and Data Structures | 53 |  |  | 53 | 30 | 177% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **864** | **19** | **16** | **899** | **640** | **140%** | | **126** |
+| | **Total** | **876** | **19** | **16** | **911** | **640** | **142%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -39,27 +39,27 @@ Incidents are counted under the module whose knowledge they exercise.
 | Difficulty | Count | Share |
 |---|---|---|
 | foundational | 146 | 17% |
-| intermediate | 350 | 41% |
-| advanced | 287 | 33% |
+| intermediate | 353 | 40% |
+| advanced | 296 | 34% |
 | expert | 81 | 9% |
 
 ## Formats (questions)
 
 | Format | Count |
 |---|---|
-| single-choice | 112 |
+| single-choice | 113 |
 | multiple-choice | 90 |
+| case-study | 86 |
 | predict-output | 86 |
-| case-study | 78 |
-| open-ended | 70 |
-| match-concepts | 64 |
+| open-ended | 71 |
+| match-concepts | 65 |
 | identify-bug | 63 |
 | logs-metrics | 60 |
 | order-steps | 43 |
 | estimation | 41 |
 | true-false | 37 |
+| compare-approaches | 36 |
 | complete-code | 35 |
-| compare-approaches | 35 |
 | sql-analysis | 16 |
 | complexity | 13 |
 | concurrency-issue | 13 |
@@ -69,30 +69,30 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Interaction | Count |
 |---|---|
-| single | 310 |
-| open | 156 |
+| single | 312 |
+| open | 165 |
 | multi | 102 |
-| matching | 70 |
+| matching | 71 |
 | line-select | 61 |
 | numeric | 50 |
 | ordering | 43 |
 | boolean | 37 |
 | fill-blanks | 35 |
 
-Automatically graded questions: 708 of 864. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 711 of 876. The rest are open-ended and self-assessed against a rubric.
 
 
 ## Answer cues
 
 Cues that let a test-wise reader pick the answer without knowing the subject. Lower is better unless stated.
 
-- **Correct option is the longest** (single choice): 43%. Chance level is about 25% to 33%.
+- **Correct option is the longest** (single choice): 44%. Chance level is about 25% to 33%.
 - **Correct option is clearly the longest** (at least 25% longer than every other option): 0%, 0 questions.
 - **Multiple choice, correct options longer on average than wrong ones:** 47% of 102 questions. About 50% is neutral.
 - **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 1.00. 1.00 is neutral.
 - **Multiple choice, longest option is correct:** 54 of 102 questions; about 51 would be expected if length carried no information.
 - **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 24% of wrong options and 23% of correct ones. A large gap teaches "absolute means wrong".
-- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 257, position 2: 25, position 3: 20, position 4: 8.
+- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 259, position 2: 25, position 3: 20, position 4: 8.
 - **Option texts repeated in three or more questions:** none.
 
 How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.

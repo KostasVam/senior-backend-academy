@@ -172,6 +172,12 @@ export default defineKnowledge([
     ],
     assessments: [
       {
+        kind: 'design',
+        id: 'design-interest-accrual-engine',
+        objective: 'rm-when',
+        dimensions: ['application', 'transfer'],
+      },
+      {
         kind: 'question',
         id: 'financial-precision-004',
         objective: 'rm-define',
@@ -217,12 +223,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'd01c642e22cf326a',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the allocation part of the PoEAA locator.',
-      fingerprint: 'f451ea939043a1e8',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design's scored criteria assess the objective. No human review.",
     },
   },
   {

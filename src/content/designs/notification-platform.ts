@@ -592,6 +592,16 @@ export default defineDesign({
         'Better still, schedule the campaign in time-zone waves so that few messages need individual deferral',
       ],
     },
+    {
+      prompt: "Teams currently call email and push providers directly from their services. How do you move them onto the platform without lost or duplicated messages?",
+      difficulty: 'advanced',
+      keyPoints: [
+        "Offer the platform API behind a client library and migrate one message type at a time, starting with low-risk types",
+        "Consent, preferences, consent evidence and suppression lists move to the platform first; old paths read opt-outs from the platform (or stay synchronised both ways) until retired, so an opt-out recorded anywhere stops both paths",
+        "During the switch only one path sends each message type: a flag decides per type, evaluated once per business event and recorded with it so retries stay on the path that started, and the team's idempotency key is passed to the platform",
+        "Compare delivery and bounce rates per type before and after, and keep the old path available until the new one has handled a full campaign cycle",
+      ],
+    },
   ],
   references: [
     { title: 'Apache Kafka documentation: Consumer configs (max.poll.interval.ms, max.poll.records)', url: 'https://kafka.apache.org/documentation/#consumerconfigs', kind: 'official' },

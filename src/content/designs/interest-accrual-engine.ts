@@ -576,6 +576,16 @@ export default defineDesign({
         'Preconditions: reference data never updated in place, records append-only, calculation artefacts and their dependencies retained and still runnable, and retention longer than the audit horizon',
       ],
     },
+    {
+      prompt: "Accrual moves from the nightly batch in the core banking system to this engine. How do you prove the new engine is right before it becomes the source of truth?",
+      difficulty: 'advanced',
+      keyPoints: [
+        "Run both live through at least one month-end, ideally a capitalisation date, and replay historical periods covering a rate change, back-valued transactions, a 29 February and each day-count convention; during the parallel run only the old batch posts to the ledger",
+        "Compare per account and per day to the smallest currency unit, with rounding rules documented; differences are explained one by one",
+        "Opening accrued balances and carried rounding remainders are carried over at the cut-over date with a reference to the old figure; balance and rate history for the back-valuation horizon is loaded too, or older corrections go to a documented manual adjustment",
+        "Switch by product so that a defect in one convention affects only that product, and keep the old batch runnable until the first statements are accepted",
+      ],
+    },
   ],
   references: [
     { title: 'Martin Fowler: Bitemporal History', url: 'https://martinfowler.com/articles/bitemporal-history.html', kind: 'article' },
