@@ -41,7 +41,10 @@ def delete_namespace(name: str, *, wait: bool = True) -> None:
     labels = json.loads(r.out).get('metadata', {}).get('labels', {})
     if LABEL not in labels:
         raise ValueError(f'refusing to delete {name!r}: it has no {LABEL} label, so the lab did not create it')
-    cluster.kubectl('delete', 'namespace', name, f'--wait={"true" if wait else "false"}', timeout=300)
+    # A namespace still terminating from an earlier run can finish between the check above and this call; it is
+    # then already gone, which is what this function is for.
+    cluster.kubectl('delete', 'namespace', name, '--ignore-not-found', f'--wait={"true" if wait else "false"}',
+                    timeout=300)
 
 
 @contextlib.contextmanager

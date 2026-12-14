@@ -100,6 +100,7 @@ One variant, `empty-dockerignore`, was removed. BuildKit does not send context f
 | 49402273774 | **All eight labs passed** | Record committed |
 | 49411239569 | Lab 8: Maven Central `429`, an environment failure. The smoke test's `getByLabel('Kind')` became ambiguous after `kind` was added as a tool option | Locator made exact; the rate limit is recorded, not retried |
 | Review of 49402273774's record | One lab 4 variant rejected for the wrong reason; the cause of scenario 6; an unrelated Helm test failure | See "Why each variant was rejected"; a new full run is needed |
+| 49416630412 | The RBAC variant now rejected for its mistake. Scenario 6 read a removed container's log; a namespace that finished terminating between check and delete; `cloud`: Supabase port 54322 in use on the runner | Both logs read; `--ignore-not-found` on the namespace delete; the port recorded in BACKLOG |
 
 No retry was added and no assertion was weakened. Several checks now wait for a stated condition before they test: the routing wait, the database wait and the crash-loop back-off. Each of these waits fails with diagnostic output if its condition is not reached.
 
@@ -123,7 +124,7 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
   - the node controller evicts "a large share, but not all" Pods;
   - QoS against node-pressure eviction order;
   - a steady-traffic caveat.
-- **Records.** Each item's review record names both rounds, the sources and what was not checked. Fingerprints were recorded after the final text. A lesson that a lab finding changed later (the BuildKit build context) was checked against the BuildKit documentation and re-recorded. The project specification's record stays draft until its text has been checked against the verified lab.
+- **Records.** Each item's review record names both rounds, the sources and what was not checked. Fingerprints were recorded after the final text. A lesson that a lab finding changed later (the BuildKit build context) was checked against the BuildKit documentation and re-recorded. The project specification was then compared by a second model with the lab files, the variants and run 49402273774's record. Its 29 findings were confirmed in the code and logs, and fixed: the verified platform, what is observed and what is read, the cleanup scope, the GitHub Actions scope, and several task and mistake texts. The comparison also found the lab 4 variant that had been rejected for the wrong reason. The fixes were not re-reviewed.
 - **Not reviewed by a human.**
 
 ## Audit

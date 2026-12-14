@@ -203,7 +203,12 @@ def test_diagnosis_matches_the_reproduced_failures(broken, diagnosis):
     assert d['06-configuration']['waiting_reason'] == reason
     last_exit = ((st.get('state') or {}).get('terminated') or (st.get('lastState') or {}).get('terminated') or {})
     assert int(d['06-configuration']['exit_code']) == last_exit.get('exitCode')
-    log = cluster.kubectl('logs', pod['metadata']['name'], '-n', ns, '--previous', check=False).text
+    # The exception is in the log of the last run that exited. Which container that is depends on the state the
+    # kubelet reports (the current one if 'terminated', the previous one if 'waiting'), and the kubelet keeps only the
+    # most recent exited container, so read both.
+    name = pod['metadata']['name']
+    log = (cluster.kubectl('logs', name, '-n', ns, check=False).text
+           + cluster.kubectl('logs', name, '-n', ns, '--previous', check=False).text)
     assert str(d['06-configuration']['log_error']) in log
 
 

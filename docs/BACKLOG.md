@@ -143,7 +143,7 @@ The record is `docs/PART7A_REPORT.md`; per-gap detail is in each gap's `statusNo
 | Second-model review with fingerprints for the seven basic designs (`GAP-DESIGN-REVIEW-PROVENANCE`) | Their records are reasoning-only | Low | Best done with their enrichment |
 | A dedicated explanation and worked example for operability, security and cost as design lenses (`GAP-SD-OPERABILITY-SECURITY-COST`) | Assessed by an open question, not taught on its own | Low | None |
 | Align the saga lesson's "capture at shipment is the pivot" with order management's "dispatch of a shipment with its capture" | The two are compatible; one wording reads better across both | Low | A re-review of the lesson |
-| Cloud test fixture port 54390 (`tests/cloud/mcpServe.ts`) lies in the Linux ephemeral range; CI saw `EADDRINUSE` once (run 49268069025) | A flaky CI job | Low | None |
+| Fixed local ports in the Linux ephemeral range (32768–60999): the cloud test fixture's 54390 (`tests/cloud/mcpServe.ts`, `EADDRINUSE` in run 49268069025) and the local Supabase stack's 54322 (`address already in use` at `supabase start` on a fresh runner, run 49416630412) | A flaky CI job | Medium | A third occurrence |
 | Playwright `open()` waits 5 s for the page heading; under full-suite load two pages exceeded it once (Incident Lab smoke, `/concepts/deadlock` reflow) and passed on rerun | A flaky end-to-end run | Low | Per-module loading would also help |
 
 ## From Parts 8.0 and 8.1 (AI coach)

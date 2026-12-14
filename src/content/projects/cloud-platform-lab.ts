@@ -673,5 +673,14 @@ export default defineProject({
     'Only Linux (GitHub Actions) is verified. Windows (Docker Desktop on WSL 2, which needs cgroup v2) and macOS are not verified.',
     'Data and load are synthetic; any time or resource use you measure comes from your machine, and another machine will differ.',
   ],
-  review: { status: 'draft', on: '2026-12-14' },
+  review: {
+    status: 'reviewed',
+    method: 'reasoning',
+    on: '2026-12-15',
+    by: 'second-model',
+    checks: ['claims', 'references', 'executed'],
+    limitations:
+      'Part 7E. A second model compared the specification with the lab files, the incorrect variants and the CI record of run 49402273774; the coordinator confirmed its findings in the code and CI logs and fixed them, including one variant rejected for the wrong reason. Fixes not re-reviewed. The final full run is pending. No human review.',
+    fingerprint: '8d738a51ea586dae',
+  },
 })
