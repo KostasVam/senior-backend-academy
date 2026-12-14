@@ -28,16 +28,16 @@ production database needed no change.
 
 ## 3. Packages
 
-| Package | What                                                                                      | Commit        |
-| ------- | ----------------------------------------------------------------------------------------- | ------------- |
-| P8.3.0  | Part 8.2 checks after the release (Journeys J and L), baseline, plan and design documents | `765dbf9`     |
-| P8.3.1  | Proposal contract, validation, educational warnings, repair report, examples              | `0453a3f`     |
-| P8.3.4  | Data version 6 for the adopted plan (pulled forward so that nothing persists before it)   | `d2f286f`     |
-| P8.3.3  | The adopted plan in the daily plan; resource targets; lifecycle in the domain             | `d3bb913`     |
-| P8.3.2  | The Study plan page: import, check, adjust, adopt; entry points                           | `fbed955`     |
-| P8.3.5  | The guide for coaches, the protocol block, the production change set, scenario T          | `4fce73f`     |
-| P8.3.6  | The plan review with a copy for the coach; the guided Home                                | `8697c8e`     |
-| P8.3.7  | Review additions, §27 histories, offline test, regression, performance, documentation     | this report's |
+| Package | What                                                                                      | Commit    |
+| ------- | ----------------------------------------------------------------------------------------- | --------- |
+| P8.3.0  | Part 8.2 checks after the release (Journeys J and L), baseline, plan and design documents | `765dbf9` |
+| P8.3.1  | Proposal contract, validation, educational warnings, repair report, examples              | `0453a3f` |
+| P8.3.4  | Data version 6 for the adopted plan (pulled forward so that nothing persists before it)   | `d2f286f` |
+| P8.3.3  | The adopted plan in the daily plan; resource targets; lifecycle in the domain             | `d3bb913` |
+| P8.3.2  | The Study plan page: import, check, adjust, adopt; entry points                           | `fbed955` |
+| P8.3.5  | The guide for coaches, the protocol block, the production change set, scenario T          | `4fce73f` |
+| P8.3.6  | The plan review with a copy for the coach; the guided Home                                | `8697c8e` |
+| P8.3.7  | Review additions, §27 histories, offline test, regression, performance, documentation     | `c06e266` |
 
 The order changed from the brief's: persistence came before the page, so that no code could write a plan before the
 data version existed, and the planner came before the page, so that the preview could show the real effect on Today.
@@ -276,7 +276,7 @@ is in PERFORMANCE.md and BACKLOG. It is not built.
 - **Part 8.1 checks.** B, G and 8e, and the fresh-browser check, are still pending, unchanged (Part 8.1 closure).
 - **Coaching guide version 4.** It needs separate approval to deploy.
 
-## 13. Release proposal: `v3.6.0`
+## 13. Release: `v3.6.0`
 
 A compatible minor release:
 
@@ -284,10 +284,13 @@ A compatible minor release:
 - data version 6, with an identity migration and no data change;
 - no production database or function change.
 
-The release commit would change only `package.json`, `package-lock.json` and `src/app/version.ts`, as for `v3.5.0`.
-The tag CI then runs the six project suites.
+The release commit changes only `package.json`, `package-lock.json` and `src/app/version.ts`, as for `v3.5.0`.
+The tag CI runs the six project suites.
 
 **Upgrade note for the release text.** Every device that syncs with the same account needs the new site. An older
 open tab or installed copy stops syncing, with the "newer version" message, until it reloads. It loses nothing.
 
-The tag and the GitHub release wait for the owner's explicit approval.
+**Released.** The owner approved the release on 2026-12-14. The release commit is `b027191`; its CI passed check,
+cloud, projects and deploy. The `v3.6.0` tag's CI passed check, cloud and projects, the last including the six
+project suites; deploy is skipped on tags, as before. The GitHub release is `v3.6.0 — AI-assisted study plans`. The
+owner checks in section 12 remain pending.
