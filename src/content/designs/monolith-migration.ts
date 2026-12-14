@@ -1215,6 +1215,85 @@ export default defineDesign({
         },
       ],
     },
+    {
+      id: 'backfill-overwrites',
+      kind: 'incompatible-migration',
+      narrative:
+        'Before the data cut-over, the origination service adds a `risk_band` column that it derives from several legacy fields. New changes arrive through change data capture with the new column filled in by the anti-corruption consumer. For the 180,000 open and recent applications already copied into the service\'s database, the team runs a backfill job that reads batches of legacy rows, computes the band and writes each whole row back with `INSERT ... ON CONFLICT DO UPDATE`. The change data capture consumer keeps running. A week later the pre-cut-over reconciliation finds 312 applications whose status in the copy is older than in the legacy schema: "in review" in the copy, "declined" in Oracle.',
+      ask: 'Explain how the rows went back in time. Repair the copy, and change the backfill so that it cannot happen again. What does this mean for the cut-over date?',
+      reference:
+        '**Two writers, no order between them.** The backfill read a legacy row at one moment, the change data capture consumer then applied a newer change to the same row, and the backfill wrote its older image last. "Last write wins" picked the later arrival, not the later version. The copy had one system of record but two writers, and only one of them followed the source\'s order.\n\n**Repair from the system of record.** For the 312 keys, and for every key the backfill touched if the comparison is not exhaustive, re-read the legacy row and apply it through the same ordered path as streamed changes. Debezium\'s incremental snapshots, triggered by a signal for a set of keys, are designed for this: they read the rows in chunks interleaved with the stream, and a streamed change wins over the chunk it overlaps. Then run the full reconciliation again.\n\n**Make writes to the copy conditional on the source version.** Every row in the copy carries the source position it reflects (for Oracle, the system change number of the change, or a version column the legacy code maintains). Writes become `ON CONFLICT ... DO UPDATE ... WHERE copy.source_version < excluded.source_version`, so an older image can never replace a newer one, whoever writes it.\n\n**Narrow the backfill.** It writes only the column it adds (`UPDATE ... SET risk_band = ... WHERE id = ? AND source_version = ?`), not whole rows, and is throttled outside the nightly batch window.\n\n**Cut-over.** The cut-over is gated on clean reconciliation, so it moves until the repaired copy reconciles cleanly over several days. That is the gate working, not failing: the alternative was switching the system of record onto a copy with 312 wrong statuses.',
+      rubric: [
+        {
+          id: 'two-writers',
+          text: 'Explains that the backfill and the stream were two writers whose order was decided by arrival, not by source version',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'version-guard',
+          text: 'Makes writes to the copy conditional on the source version, whoever writes them',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'repair-from-source',
+          text: 'Repairs by re-reading the system of record through the ordered path, not by editing rows in the copy',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'narrow-backfill',
+          text: 'Limits the backfill to the columns it owns and throttles it outside the batch window',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'gate',
+          text: 'Keeps the cut-over gated on clean reconciliation and accepts the delay',
+          weight: 2,
+          level: 'senior',
+        },
+      ],
+      wrongTurns: [
+        {
+          text: 'Correct the 312 rows by hand in the copy',
+          why: 'It fixes the rows found, not the mechanism, and the comparison may not have covered every row the backfill touched.',
+        },
+        {
+          text: 'Run the backfill again, faster',
+          why: 'The race is the same; a faster job makes it rarer, not impossible, and it overwrites again whatever changed during the run.',
+        },
+        {
+          text: 'Switch the system of record on schedule and fix the stragglers afterwards',
+          why: 'After the cut-over the copy is the truth, so 312 wrong statuses become the business record, and the legacy projection would then carry them back to the batch and reports.',
+        },
+      ],
+      studio: {
+        initialState:
+          "The legacy schema is the system of record; the origination service's database is a copy kept current by change data capture; cut-over is planned for the following month.",
+        trigger:
+          'A backfill job writes whole rows read from the legacy schema while change data capture keeps applying newer changes to the same rows.',
+        symptoms:
+          '- Reconciliation reports 312 status differences, all in rows the backfill touched.\n- In each case the copy holds an older status than the legacy row.\n- No connector errors and no consumer lag.',
+        components: [
+          'Legacy Oracle schema',
+          'Change data capture connector',
+          'Anti-corruption consumer',
+          'Backfill job',
+          'Origination service database',
+          'Reconciliation',
+        ],
+        reasoning:
+          'Every difference is in a row the backfill wrote, and every one is older, not random. That points to a writer that applied an older image after a newer one, which a plain upsert allows.',
+        mitigation:
+          'Stop the backfill, re-sync the affected keys from the legacy schema through the ordered path, and reconcile again before any cut-over step.',
+        correction:
+          'A source version on every copied row with conditional writes, backfills that write only their own columns, and reconciliation of every row a backfill touched.',
+        tradeoffs:
+          'Carrying a source version on every row costs a column and a condition on every write, and needs a version the legacy side reliably provides; without it, the safe alternative is to backfill only while the stream is paused at a recorded position, which delays the copy.',
+      },
+    },
   ],
 
   followUps: [
@@ -1253,6 +1332,18 @@ export default defineDesign({
         'Schema changes to those tables follow expand and contract and are reviewed by both teams',
         'The stage has an owner and an end date, and its exit criteria are written down',
         'Its real value is that rollback is still a route flip, so it is the stage in which to move traffic',
+      ],
+    },
+    {
+      prompt:
+        'Compliance has not yet said whether closed applications older than seven years are migrated into the new service or only archived. Lay out what each choice costs and what you need from compliance to decide.',
+      difficulty: 'advanced',
+      keyPoints: [
+        'Migrating everything means a longer backfill under the same version-guard rules, and translating every legacy code, including obsolete products, but one place to read any case',
+        'Archiving leaves old cases readable only in the legacy schema or an exported archive, which must then live as long as their retention period and delays decommissioning',
+        'Ask for the retention period, who reads old cases and how often (complaints, audits, regulators), and whether an old case can be reopened',
+        'A middle path migrates cases that can still be reopened or disputed and archives the rest in a read-only, searchable export with its own access controls',
+        'Whatever the choice, deletion at the end of retention must work everywhere the data ends up',
       ],
     },
   ],
@@ -1338,11 +1429,29 @@ export default defineDesign({
         category: 'other',
         text: 'A nightly batch from 01:00 to 05:00 touches most servicing tables. Forty engineers in five teams release the monolith together every six weeks, over a weekend.',
       },
+      {
+        id: 'parallel-evidence',
+        kind: 'requirement',
+        category: 'consistency',
+        text: "Before origination decisions move, the new service's decisions are compared with the monolith's on live applications, and every difference is explained.",
+      },
+      {
+        id: 'history-scope',
+        kind: 'assumption',
+        category: 'data-volume',
+        text: 'Unresolved: whether closed applications older than seven years must be migrated into the service or only archived. Archiving them shortens the backfill and leaves old cases readable only in the legacy schema.',
+      },
+      {
+        id: 'backfill-window',
+        kind: 'constraint',
+        category: 'other',
+        text: 'Backfills and re-synchronisations run outside the 01:00 to 05:00 batch window and are throttled so that the legacy database stays within its normal load.',
+      },
     ],
     invariants: [
       "**One writer per dataset at every stage.** Before the data cut-over the legacy schema is the only system of record for origination data and the service's database is a derived copy; afterwards the roles are reversed. There is never a stage in which both sides accept writes for the same data. At cut-over the rule is enforced by revoking the monolith's grants on the legacy origination tables, not by agreement.",
       '**One approval results in at most one loan and one disbursement,** however many times `ApplicationApproved` is delivered. The unique constraint on the application id in the loan table refuses a second loan, the processed-event record (inbox) is written in the same local transaction as the booking, and the disbursement instruction carries its own idempotency key.',
-      '**No change is skipped or applied out of order for a key.** When a capture connector or consumer cannot process a change it stops and the replicated data is marked stale; it is never skipped or filled with defaults. Recovery resumes from the retained position with idempotent upserts.',
+      '**No change is skipped or applied out of order for a key.** When a capture connector or consumer cannot process a change it stops and the replicated data is marked stale; it is never skipped or filled with defaults. Recovery resumes from the retained position with writes conditional on the source position, so an older image never replaces a newer one, whoever writes it.',
       '**A decision that depends on replicated data is made only when that data is fresh enough.** Rate data carries a version and effective date, and the service prices only when it holds the version in force; otherwise the application waits.',
       '**After the data cut-over the legacy origination tables stay complete as a read-only projection** fed by the sync consumers, so the nightly batch, the reports and the monolith screens read what they always read. This holds for the whole agreed fallback window, and rollback to the old code path is offered only while it holds.',
       '**A route flip is a rollback only while the legacy schema is still the system of record.** After the data cut-over, routing writes back to the old origination code would create a second writer, so it is never done; the available levers are a toggle on the read path and fixing forward.',
@@ -1379,6 +1488,16 @@ export default defineDesign({
           'When the stream has drained past the marker, reconciliation checks row counts, checksums per table and business totals.',
           'If the checks are clean, the system of record is switched: writes are enabled in the service, the reverse projection starts and grants on the legacy origination tables are revoked. Writes are then unfrozen.',
           'During the agreed fallback window rollback is possible because the projection keeps the legacy tables complete and the old code path still exists and is tested; after the window the only direction is forward.',
+        ],
+      },
+      {
+        title: 'Backfilling a new column while the stream runs',
+        steps: [
+          'Add the column as nullable in the copy and start filling it for new changes in the anti-corruption consumer.',
+          'Record the source version on every copied row, and make every write to the copy conditional on it being newer.',
+          'Run the backfill in throttled batches outside the batch window, writing only the new column and only where the source version is unchanged.',
+          'Reconcile every row the backfill touched against the legacy schema, then all rows, before relying on the column.',
+          'Make the column required only when reconciliation is clean.',
         ],
       },
     ],
@@ -1524,11 +1643,11 @@ export default defineDesign({
   review: {
     status: 'reviewed',
     method: 'docs',
-    on: '2026-12-08',
+    on: '2026-12-14',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: '161667bd5047986e',
+    checks: ['claims', 'references', 'rubric'],
+    fingerprint: '685f1e3d71e75bbf',
     limitations:
-      'Studio additions checked against Oracle DDL commit docs, Debezium Oracle connector, FAQ and outbox router docs, and Fowler on strangler fig and parallel change. The Debezium Oracle page was only partly read.',
+      'Reviewed earlier (2026-12-08); that scope still applies. Part 7A added the backfill injection, statements, a workflow and a follow-up; an independent model checked them against Debezium incremental snapshot docs (fetched) and PostgreSQL ON CONFLICT (knowledge). No human review.',
   },
 })

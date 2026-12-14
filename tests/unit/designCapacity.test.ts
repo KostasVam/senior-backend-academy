@@ -51,6 +51,60 @@ const FORMULAS: Record<string, Record<string, (g: Given) => number>> = {
     'freeze-drain': (g) => (g('Replication lag') * g('Peak change rate')) / g('Rate at which'),
     'serial-availability': (g) => g('Length of a month') * 1440 * (1 - (g('Availability of the monolith') / 100) ** 2),
   },
+  'design-multi-region-ferry-platform': {
+    'peak-bookings': (g) => (g('Bookings on a peak') * g('Share of the day') * 0.01) / 3600,
+    'peak-searches': (g) =>
+      ((g('Bookings on a peak') * g('Share of the day') * 0.01) / 3600) * g('Searches per booking'),
+    'replication-rate': (g) =>
+      ((g('Bookings on a peak') * g('Share of the day') * 0.01) / 3600) *
+      g('Database rows changed') *
+      g('Average size of one replicated'),
+    'lost-bookings': (g) => ((g('Bookings on a peak') * g('Share of the day') * 0.01) / 3600) * g('Replication lag'),
+    'rto-budget': (g) => g('Time to confirm') + g('Time to fence') + g('Time to scale') + g('DNS record lifetime'),
+    'sync-cost': (g) => g('Commits per booking') * g('Round trip'),
+  },
+  'design-multi-tenant-fleet-saas': {
+    'avg-ingest': (g) => g('Vehicles across all tenants') / g('Seconds between position reports'),
+    'peak-ingest': (g) =>
+      (g('Vehicles across all tenants') / g('Seconds between position reports')) * g('Daytime peak'),
+    'daily-storage': (g) =>
+      ((g('Vehicles across all tenants') / g('Seconds between position reports')) *
+        DAY *
+        g('Stored size of one position')) /
+      1e9,
+    retained: (g) =>
+      ((g('Vehicles across all tenants') / g('Seconds between position reports')) *
+        DAY *
+        g('Stored size of one position') *
+        g('Raw position retention')) /
+      1e12,
+    'largest-report': (g) =>
+      (g('Vehicles of the largest tenant') *
+        (DAY / g('Seconds between position reports')) *
+        g('Days covered by a monthly')) /
+      1e6,
+    'largest-share': (g) => (g('Vehicles of the largest tenant') / g('Vehicles across all tenants')) * 100,
+  },
+  'design-enterprise-identity-platform': {
+    'peak-signins': (g) => (g('Workforce and contractor accounts') * g('Share who sign in')) / 100 / 3600,
+    'workload-tokens': (g) =>
+      g('Workloads using client credentials') /
+      (g('Lifetime of a workload access token') * 60 * (g('Share of the lifetime') / 100)),
+    'cache-factor': (g) =>
+      g('Service-to-service calls at peak') /
+      (g('Workloads using client credentials') /
+        (g('Lifetime of a workload access token') * 60 * (g('Share of the lifetime') / 100))),
+    'jwks-rate': (g) => g('Workloads using client credentials') / (g('Key-set cache lifetime') * 60),
+  },
+  'design-order-management': {
+    'peak-orders': (g) => (g('Orders on an average day') / DAY) * g('Peak-to-average'),
+    'peak-events': (g) =>
+      (g('Orders on an average day') / DAY) * g('Peak-to-average') * g('Events published per order within'),
+    // Bytes per event (the given's second figure), seven days, replication factor 3.
+    'kafka-storage': (g) =>
+      (g('Orders on an average day') * g('Events published per order over') * 1000 * g('Kafka retention') * 3) / 1e9,
+    'order-storage': (g) => (g('Orders on an average day') * 365 * g('Stored size per order') * 1000) / 1e12,
+  },
   'design-ticket-booking': {
     'poll-load': (g) => g('People in the waiting room') / g('Waiting-room status'),
     'core-load': (g) => g('Admission rate') * g('Requests per admitted'),

@@ -644,6 +644,9 @@ export const INJECTION_KINDS = [
   'incompatible-migration',
   'slow-downstream',
   'processed-not-committed',
+  'region-failure',
+  'cross-tenant-exposure',
+  'signing-key-rotation',
 ] as const
 export const InjectionKindSchema = z.enum(INJECTION_KINDS)
 export type InjectionKind = z.infer<typeof InjectionKindSchema>

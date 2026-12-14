@@ -1109,6 +1109,29 @@ export default defineDesign({
         'Agree operational controls beforehand: who may change the admission rate, pause the sale, or cancel it',
       ],
     },
+    {
+      prompt:
+        'A ferry operator asks you to adapt this design to its sailings: passengers, vehicles that take lane metres on the car deck, cabins, sailings cancelled for weather, and ports where connectivity is poor. What carries over, and what changes?',
+      difficulty: 'advanced',
+      keyPoints: [
+        'Holds with expiry, conditional updates and a database constraint as the final arbiter carry over unchanged',
+        'Capacity has several dimensions: a car booking takes lane metres and its passengers take seats, so one hold reserves all of them in one transaction for one sailing',
+        "Contention is far lower than an on-sale except on a few holiday sailings, so a waiting room is usually unnecessary, although those sailings' rows are still hot",
+        'A cancelled sailing or a smaller replacement vessel is a bulk operation: a saga that rebooks or refunds each booking, with per-booking steps and notifications, and a rule for who keeps a place when capacity shrinks',
+        'Boarding at a port with poor connectivity validates tickets against a manifest synced in advance, and resolves conflicts such as one ticket scanned twice when the port reconnects',
+      ],
+    },
+    {
+      prompt:
+        "The Academy's ferry reservation project builds the core of such a system. What does it guarantee, and what would a production system at this design's scale add?",
+      difficulty: 'intermediate',
+      keyPoints: [
+        'The project tests the capacity invariant under forced interleavings and a run of many concurrent requests in one PostgreSQL database: atomic capacity changes, holds that expire as data, and confirmations and cancellations that are idempotent',
+        'It is one application and one database with a simulated payment gateway; it has no waiting room, no cache, no replication or failover, and does not test a slow or failing payment provider',
+        "At this design's scale you add admission control for peaks, cached availability that is never the arbiter, a replicated database with tested failover, and reconciliation of charges left without a booking",
+        'The invariant and the tests that force races carry over: whatever is added in front must never become a second place that decides capacity',
+      ],
+    },
   ],
   references: [
     {
@@ -1378,11 +1401,11 @@ export default defineDesign({
   review: {
     status: 'reviewed',
     method: 'docs',
-    on: '2026-12-08',
+    on: '2026-12-14',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '825f4e027aebb5fe',
+    fingerprint: '3c84b4b89ed60e28',
     limitations:
-      'Studio additions checked against PostgreSQL docs on isolation, SKIP LOCKED, deadlocks and quorum synchronous replication, and Redis replication docs. Old-primary fencing and promoting the most advanced standby are standard practice, not from a fetched source.',
+      'Reviewed earlier (2026-12-08); that scope still applies. Part 7A added two ferry follow-ups; an independent model checked every claim about the ferry-reservation project against its definition in this repository. No human review.',
   },
 })

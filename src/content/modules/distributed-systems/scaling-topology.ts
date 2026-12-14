@@ -56,7 +56,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       {
         id: 'twenty-hundred',
         text: '`4 -> 5 nodes: 20% of keys move` and `4 -> 8 nodes: 100% of keys move`',
-        rationale: 'Both numbers are wrong: modulo placement moves 80% when adding one node, and only half the keys when the node count doubles.',
+        rationale:
+          'Both numbers are wrong: modulo placement moves 80% when adding one node, and only half the keys when the node count doubles.',
       },
     ],
     answer: 'eighty-fifty',
@@ -79,7 +80,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       'It prints 80% and 50%. A key keeps its node only if its value modulo 4 equals its value modulo 5, and that is true for 4 out of every 20 integers, so 80% move, although the new node only needs 20% of the keys. Doubling to 8 is the friendly case: keys with a residue below 4 modulo 8 stay, so exactly half move, which is the minimum anyway. That is why I avoid modulo placement for anything that scales incrementally: I would use consistent or rendezvous hashing for a cache, or a fixed number of logical partitions mapped to nodes for a datastore, so that adding a node moves whole partitions.',
     followUps: [
       {
-        prompt: 'A cache tier uses modulo placement and must grow from 4 to 5 nodes during the day. What do you expect to see, and how would you make the change safely?',
+        prompt:
+          'A cache tier uses modulo placement and must grow from 4 to 5 nodes during the day. What do you expect to see, and how would you make the change safely?',
         difficulty: 'intermediate',
         keyPoints: [
           'About 80% of lookups miss right after the change, and that load lands on the database at once',
@@ -89,7 +91,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
         ],
       },
       {
-        prompt: 'Why do many datastores use a fixed number of logical partitions mapped to nodes instead of consistent hashing of keys directly?',
+        prompt:
+          'Why do many datastores use a fixed number of logical partitions mapped to nodes instead of consistent hashing of keys directly?',
         difficulty: 'advanced',
         keyPoints: [
           'The key-to-partition function never changes, so keys are never rehashed; only partition ownership moves',
@@ -107,8 +110,16 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
         kind: 'paper',
         locator: 'Proceedings of the 29th ACM Symposium on Theory of Computing, 1997',
       },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Rebalancing Partitions: How not to do it: hash mod N' },
-      { title: 'Redis documentation: Scale with Redis Cluster', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/', kind: 'official' },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 6, Rebalancing Partitions: How not to do it: hash mod N',
+      },
+      {
+        title: 'Redis documentation: Scale with Redis Cluster',
+        url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/',
+        kind: 'official',
+      },
     ],
     hints: ['For 4 to 5, list `k % 4` and `k % 5` for k = 0 to 19 and count the matches.'],
     estimatedSeconds: 90,
@@ -121,8 +132,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     format: 'match-concepts',
     interaction: 'matching',
     title: 'Choosing a load-balancing policy for four situations',
-    prompt:
-      'Match each situation with the load-balancing policy that fits it best. One policy is not used.',
+    prompt: 'Match each situation with the load-balancing policy that fits it best. One policy is not used.',
     left: [
       {
         id: 'variable-latency',
@@ -161,18 +171,21 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     misconceptions: [
       {
         claim: 'Round robin spreads load evenly.',
-        correction: 'It spreads requests evenly. When request cost or backend speed varies, the work and the queues are uneven.',
+        correction:
+          'It spreads requests evenly. When request cost or backend speed varies, the work and the queues are uneven.',
       },
       {
         claim: 'Always sending to the least loaded backend is optimal.',
-        correction: 'With many balancers and delayed information every balancer chooses the same backend at once. Randomised choice among a few candidates avoids that herding.',
+        correction:
+          'With many balancers and delayed information every balancer chooses the same backend at once. Randomised choice among a few candidates avoids that herding.',
       },
     ],
     modelAnswer:
       'Variable request cost with occasionally slow backends calls for least outstanding requests, because it routes by in-flight work rather than by turn. The per-user cache needs affinity that survives scaling, so consistent hashing on the user id: only about one Nth of users move when a backend is added. Many balancers with stale load data are the classic herding problem, which power of two random choices solves without coordination. And uniform requests on identical backends are fine with round robin. Hashing the client IP modulo N looks like affinity but remaps most clients on every change and skews badly behind NAT.',
     followUps: [
       {
-        prompt: 'A new instance joins a pool balanced by least outstanding requests and immediately times out. What happened and what do you change?',
+        prompt:
+          'A new instance joins a pool balanced by least outstanding requests and immediately times out. What happened and what do you change?',
         difficulty: 'intermediate',
         keyPoints: [
           'The new instance has zero in-flight requests, so it looks like the best target and receives a burst',
@@ -187,7 +200,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
         keyPoints: [
           'Consistent hashing with bounded loads: a backend above a load cap passes the key to the next one on the ring',
           'Detect hot keys and replicate their state to several backends, choosing among them',
-          'Split the hot user\'s work by a secondary key where the cache permits it',
+          "Split the hot user's work by a secondary key where the cache permits it",
           'Accept that affinity and perfect evenness conflict, and decide which matters for this cache',
         ],
       },
@@ -222,7 +235,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     interaction: 'multi',
     title: 'New pricing pods stay idle after a scale-out',
     prompt:
-      'An `orders` service runs 6 replicas on Kubernetes. Each replica creates one gRPC channel to `pricing.shop.svc.cluster.local:9090`, a standard ClusterIP Service, using the default client configuration. Under load the `pricing` Deployment is scaled from 3 to 9 pods. The new pods pass their readiness probes and appear in the Service\'s EndpointSlices, yet they receive almost no traffic, while the 3 original pods stay at 90% CPU.\n\nSelect all statements that are correct.',
+      "An `orders` service runs 6 replicas on Kubernetes. Each replica creates one gRPC channel to `pricing.shop.svc.cluster.local:9090`, a standard ClusterIP Service, using the default client configuration. Under load the `pricing` Deployment is scaled from 3 to 9 pods. The new pods pass their readiness probes and appear in the Service's EndpointSlices, yet they receive almost no traffic, while the 3 original pods stay at 90% CPU.\n\nSelect all statements that are correct.",
     options: [
       {
         id: 'per-connection',
@@ -250,7 +263,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       },
       {
         id: 'dns-ttl',
-        text: 'Lowering the DNS TTL of the Service name makes the clients\' resolvers return the new pod addresses sooner, so the channels start using them.',
+        text: "Lowering the DNS TTL of the Service name makes the clients' resolvers return the new pod addresses sooner, so the channels start using them.",
         rationale:
           'The name of a ClusterIP Service resolves to one stable virtual IP that never changes when pods are added. Fresher DNS answers return the same address.',
       },
@@ -262,7 +275,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       {
         id: 'ipvs',
         text: 'Switching kube-proxy from iptables mode to IPVS mode makes it balance individual gRPC calls, because IPVS supports least-connection scheduling.',
-        rationale: 'IPVS is also a transport-layer balancer. Its scheduling algorithms, least-connection included, choose a backend per connection, and the existing connections would still stay where they are. Balancing per call needs something that understands HTTP/2.',
+        rationale:
+          'IPVS is also a transport-layer balancer. Its scheduling algorithms, least-connection included, choose a backend per connection, and the existing connections would still stay where they are. Balancing per call needs something that understands HTTP/2.',
       },
     ],
     answer: ['per-connection', 'long-lived', 'headless', 'max-age'],
@@ -273,18 +287,21 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     misconceptions: [
       {
         claim: 'A Kubernetes Service load-balances requests.',
-        correction: 'A ClusterIP Service balances connections. Per-request balancing for multiplexed protocols needs a client-side policy or a layer-7 proxy.',
+        correction:
+          'A ClusterIP Service balances connections. Per-request balancing for multiplexed protocols needs a client-side policy or a layer-7 proxy.',
       },
       {
         claim: 'If new pods are Ready and listed as endpoints, they will receive traffic.',
-        correction: 'Only new connections are spread to them. Clients that reuse existing connections keep sending everything to the pods they first reached.',
+        correction:
+          'Only new connections are spread to them. Clients that reuse existing connections keep sending everything to the pods they first reached.',
       },
     ],
     modelAnswer:
       'The Service balances connections, not calls: kube-proxy picks a pod when a connection is opened. gRPC runs everything over a few long-lived HTTP/2 connections, so the six client connections were made when there were three pods and they never move. DNS TTLs, session affinity or IPVS change nothing, because the Service IP is stable and IPVS is still per connection. To fix it I would either balance on the client, with a headless Service and the round_robin policy so each client connects to every pod, or put a layer-7 proxy in the path, and in any case set a maximum connection age on the servers so connections turn over and rebalance after scale-outs and deployments.',
     followUps: [
       {
-        prompt: 'You switch to a headless Service with `round_robin`. Pods are later scaled from 9 back to 3. What can go wrong during and after the scale-in?',
+        prompt:
+          'You switch to a headless Service with `round_robin`. Pods are later scaled from 9 back to 3. What can go wrong during and after the scale-in?',
         difficulty: 'advanced',
         keyPoints: [
           'Clients hold subchannels to terminated pods until connections fail; calls in flight on them fail unless retried',
@@ -305,10 +322,24 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       },
     ],
     prerequisites: ['Kubernetes Services', 'HTTP/2 multiplexing'],
-    versions: [{ tech: 'Kubernetes', range: 'current releases', note: 'All kube-proxy modes (iptables, IPVS, nftables) select a backend per connection.' }],
+    versions: [
+      {
+        tech: 'Kubernetes',
+        range: 'current releases',
+        note: 'All kube-proxy modes (iptables, IPVS, nftables) select a backend per connection.',
+      },
+    ],
     references: [
-      { title: 'Kubernetes documentation: Virtual IPs and Service Proxies', url: 'https://kubernetes.io/docs/reference/networking/virtual-ips/', kind: 'official' },
-      { title: 'Kubernetes documentation: Service (headless Services)', url: 'https://kubernetes.io/docs/concepts/services-networking/service/', kind: 'official' },
+      {
+        title: 'Kubernetes documentation: Virtual IPs and Service Proxies',
+        url: 'https://kubernetes.io/docs/reference/networking/virtual-ips/',
+        kind: 'official',
+      },
+      {
+        title: 'Kubernetes documentation: Service (headless Services)',
+        url: 'https://kubernetes.io/docs/concepts/services-networking/service/',
+        kind: 'official',
+      },
       { title: 'gRPC blog: gRPC Load Balancing', url: 'https://grpc.io/blog/grpc-load-balancing/', kind: 'article' },
     ],
     hints: ['At which layer does kube-proxy work, and how many connections does a gRPC channel hold?'],
@@ -326,21 +357,23 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       'A cache cluster places keys with consistent hashing. Each of its five nodes has exactly **one** position on the ring and owns the arc of keys that precedes it.\n\nStatement: when one node is removed, its keys are spread roughly evenly over the remaining four nodes.',
     answer: false,
     explanation:
-      'On a ring each key belongs to the first node clockwise from the key\'s position. If a node with a single position disappears, every key on its arc now finds the **next** node clockwise first. That one neighbour takes over the whole arc; the other three nodes are untouched.\n\nWith five nodes of equal share, the neighbour goes from about 20% of the keys to about 40%: its load and memory double at the moment the cluster is already short of capacity. In practice the shares are not even equal to begin with, because five random positions produce arcs of very different lengths.\n\nThe fix is **virtual nodes**: each physical node takes many positions (tens to hundreds) on the ring. Its arcs are then scattered, and when it leaves, each small arc goes to whichever node follows it, so the load spreads across all the survivors. Many positions also even out the initial shares and make weighting easy, since a larger machine can take more positions.\n\nWhat consistent hashing does guarantee, even with one position per node, is that **only** the removed node\'s keys move. Keys owned by the other nodes keep their owner.',
+      "On a ring each key belongs to the first node clockwise from the key's position. If a node with a single position disappears, every key on its arc now finds the **next** node clockwise first. That one neighbour takes over the whole arc; the other three nodes are untouched.\n\nWith five nodes of equal share, the neighbour goes from about 20% of the keys to about 40%: its load and memory double at the moment the cluster is already short of capacity. In practice the shares are not even equal to begin with, because five random positions produce arcs of very different lengths.\n\nThe fix is **virtual nodes**: each physical node takes many positions (tens to hundreds) on the ring. Its arcs are then scattered, and when it leaves, each small arc goes to whichever node follows it, so the load spreads across all the survivors. Many positions also even out the initial shares and make weighting easy, since a larger machine can take more positions.\n\nWhat consistent hashing does guarantee, even with one position per node, is that **only** the removed node's keys move. Keys owned by the other nodes keep their owner.",
     productionImplications:
       'A single-position ring turns one node failure into an overload of its neighbour, which can fail next and pass a double share on to its own neighbour: a cascading failure walking round the ring. Check how your client library places nodes (many default to around a hundred or more virtual positions, some to one), and size each node for the share it inherits when a peer fails. Dashboards per node, rather than cluster averages, make the uneven inheritance visible.',
     misconceptions: [
       {
         claim: 'Consistent hashing spreads load evenly whenever membership changes.',
-        correction: 'It limits how many keys move. Where they move depends on the positions; with one position per node they all go to a single neighbour.',
+        correction:
+          'It limits how many keys move. Where they move depends on the positions; with one position per node they all go to a single neighbour.',
       },
       {
         claim: 'Virtual nodes are only about balancing the initial distribution.',
-        correction: 'They also decide who inherits load on failure: with many positions the departed node\'s keys spread across all survivors.',
+        correction:
+          "They also decide who inherits load on failure: with many positions the departed node's keys spread across all survivors.",
       },
     ],
     modelAnswer:
-      'False. With one position per node, a key belongs to the next node clockwise, so when a node goes away its whole arc falls to its single successor. That neighbour roughly doubles its load while the other three see nothing, which is exactly when you can least afford it. Consistent hashing only promises that the removed node\'s keys are the only ones that move. To spread them I give each node many virtual positions, so its arcs are scattered and the survivors each take a small piece.',
+      "False. With one position per node, a key belongs to the next node clockwise, so when a node goes away its whole arc falls to its single successor. That neighbour roughly doubles its load while the other three see nothing, which is exactly when you can least afford it. Consistent hashing only promises that the removed node's keys are the only ones that move. To spread them I give each node many virtual positions, so its arcs are scattered and the survivors each take a small piece.",
     followUps: [
       {
         prompt: 'Your nodes have different memory sizes. How do you make consistent hashing respect that?',
@@ -357,7 +390,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
         difficulty: 'advanced',
         keyPoints: [
           'For each key, score every node with hash(key, node) and pick the highest; no ring structure is stored',
-          'Removing a node moves only its keys, and they spread evenly because each key\'s second choice is independent',
+          "Removing a node moves only its keys, and they spread evenly because each key's second choice is independent",
           'Lookup costs O(N) hash computations per key, fine for tens of nodes, not for thousands without a hierarchy',
           'Picking the top k scores gives a natural replica set',
         ],
@@ -366,8 +399,16 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prerequisites: ['Hash functions', 'Sharding'],
     versions: [],
     references: [
-      { title: 'Dynamo: Amazon\'s Highly Available Key-value Store (DeCandia et al.)', kind: 'paper', locator: 'SOSP 2007, section 4.2 Partitioning' },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Partitioning by Hash of Key; Rebalancing Partitions' },
+      {
+        title: "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+        kind: 'paper',
+        locator: 'SOSP 2007, section 4.2 Partitioning',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 6, Partitioning by Hash of Key; Rebalancing Partitions',
+      },
     ],
     estimatedSeconds: 45,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
@@ -382,11 +423,23 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prompt:
       'A sharded database routes each customer-id range to one shard through a routing table that every application instance reads. One range has outgrown its shard and must move to a new shard while the application keeps reading and writing. Losing a write or serving a write from two shards at once is not acceptable; a pause of a second or two for writes to that range is.\n\nPut the migration steps in order.',
     items: [
-      { id: 'snapshot', text: 'Create the target shard and copy a consistent snapshot of the range, recording the change-log position that the snapshot corresponds to.' },
-      { id: 'catch-up', text: 'Stream the source\'s changes for the range, starting at the recorded position, into the target until it is only seconds behind.' },
-      { id: 'freeze', text: 'Stop accepting writes for the range on the source and wait until the target has applied every remaining change.' },
+      {
+        id: 'snapshot',
+        text: 'Create the target shard and copy a consistent snapshot of the range, recording the change-log position that the snapshot corresponds to.',
+      },
+      {
+        id: 'catch-up',
+        text: "Stream the source's changes for the range, starting at the recorded position, into the target until it is only seconds behind.",
+      },
+      {
+        id: 'freeze',
+        text: 'Stop accepting writes for the range on the source and wait until the target has applied every remaining change.',
+      },
       { id: 'switch', text: 'Point the range at the target in the routing table and let writes resume there.' },
-      { id: 'retire', text: 'Keep the source copy unchanged for a grace period as a rollback option, then delete the range from the source.' },
+      {
+        id: 'retire',
+        text: 'Keep the source copy unchanged for a grace period as a rollback option, then delete the range from the source.',
+      },
     ],
     order: ['snapshot', 'catch-up', 'freeze', 'switch', 'retire'],
     explanation:
@@ -401,7 +454,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       },
       {
         claim: 'An online migration means writes are never paused.',
-        correction: 'A brief freeze is what guarantees a single owner. Systems that avoid it need another way to fence the old owner, such as epoch numbers checked on every write.',
+        correction:
+          'A brief freeze is what guarantees a single owner. Systems that avoid it need another way to fence the old owner, such as epoch numbers checked on every write.',
       },
     ],
     modelAnswer:
@@ -418,7 +472,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
         ],
       },
       {
-        prompt: 'How do you make rollback possible after the switch without losing writes that the target has accepted?',
+        prompt:
+          'How do you make rollback possible after the switch without losing writes that the target has accepted?',
         difficulty: 'expert',
         keyPoints: [
           'Start reverse replication from target to source at the switch, so the source stays current',
@@ -431,8 +486,16 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prerequisites: ['Sharding', 'Change data capture', 'Replication logs'],
     versions: [],
     references: [
-      { title: 'Vitess documentation: Resharding', url: 'https://vitess.io/docs/user-guides/configuration-advanced/resharding/', kind: 'official' },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Rebalancing Partitions; Chapter 11, Change Data Capture' },
+      {
+        title: 'Vitess documentation: Resharding',
+        url: 'https://vitess.io/docs/user-guides/configuration-advanced/resharding/',
+        kind: 'official',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 6, Rebalancing Partitions; Chapter 11, Change Data Capture',
+      },
     ],
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
@@ -447,15 +510,60 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prompt:
       'A B2B invoicing product stores all data in one PostgreSQL primary with read replicas. Write load and table sizes will exceed what one primary can handle within a year. There are about 40,000 tenants. Almost every request is scoped to one tenant; a few internal reports aggregate across tenants. The largest tenant holds 8% of all invoices and is growing fastest, and the 20 largest tenants hold 45%.\n\nPropose how to shard the data: the shard key, how keys map to shards, what happens to the largest tenants, how cross-tenant reports and schema changes work, and how you will add capacity later.',
     rubric: [
-      { id: 'key-choice', text: 'Chooses tenant id as the primary shard key and justifies it by the access pattern: most queries and transactions stay on one shard, and tenant-scoped joins and constraints keep working', weight: 3, level: 'must' },
-      { id: 'indirection', text: 'Maps tenants to shards through a directory or a fixed set of logical partitions, not hash modulo the shard count, so that capacity can be added by moving tenants or partitions', weight: 3, level: 'must' },
-      { id: 'big-tenants', text: 'Addresses the large tenants explicitly: dedicated shards, or a secondary key within the tenant, with the cost that tenant-wide queries then fan out', weight: 3, level: 'must' },
-      { id: 'cross-shard', text: 'Moves cross-tenant reporting off the shards: change data capture or a pipeline into a warehouse, or scatter-gather with accepted latency', weight: 2, level: 'must' },
-      { id: 'routing', text: 'Explains how requests find their shard (a routing layer or library with a cached directory) and what happens when the directory changes', weight: 2, level: 'senior' },
-      { id: 'global-data', text: 'Handles shared data and identifiers: reference tables replicated to every shard, globally unique ids that do not depend on one sequence', weight: 2, level: 'senior' },
-      { id: 'operations', text: 'Covers operating many shards: schema migrations rolled out per shard with backward-compatible changes, backups, monitoring per shard', weight: 2, level: 'senior' },
-      { id: 'moves', text: 'Describes moving a tenant between shards online (copy, catch up, brief freeze, switch) and uses it for rebalancing', weight: 2, level: 'staff' },
-      { id: 'alternatives', text: 'Weighs alternatives and timing: vertical scaling, splitting by function, an off-the-shelf distributed PostgreSQL or SQL database, and when sharding is worth its permanent cost', weight: 2, level: 'staff' },
+      {
+        id: 'key-choice',
+        text: 'Chooses tenant id as the primary shard key and justifies it by the access pattern: most queries and transactions stay on one shard, and tenant-scoped joins and constraints keep working',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'indirection',
+        text: 'Maps tenants to shards through a directory or a fixed set of logical partitions, not hash modulo the shard count, so that capacity can be added by moving tenants or partitions',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'big-tenants',
+        text: 'Addresses the large tenants explicitly: dedicated shards, or a secondary key within the tenant, with the cost that tenant-wide queries then fan out',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'cross-shard',
+        text: 'Moves cross-tenant reporting off the shards: change data capture or a pipeline into a warehouse, or scatter-gather with accepted latency',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'routing',
+        text: 'Explains how requests find their shard (a routing layer or library with a cached directory) and what happens when the directory changes',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'global-data',
+        text: 'Handles shared data and identifiers: reference tables replicated to every shard, globally unique ids that do not depend on one sequence',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'operations',
+        text: 'Covers operating many shards: schema migrations rolled out per shard with backward-compatible changes, backups, monitoring per shard',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'moves',
+        text: 'Describes moving a tenant between shards online (copy, catch up, brief freeze, switch) and uses it for rebalancing',
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'alternatives',
+        text: 'Weighs alternatives and timing: vertical scaling, splitting by function, an off-the-shelf distributed PostgreSQL or SQL database, and when sharding is worth its permanent cost',
+        weight: 2,
+        level: 'staff',
+      },
     ],
     redFlags: [
       'Shards by invoice id, so every tenant-scoped query becomes a scatter-gather',
@@ -465,13 +573,14 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       'Treats sharding as reversible or cheap',
     ],
     explanation:
-      '**Shard key.** The key should follow the unit that queries and transactions stay within. Here that is the tenant: nearly every request is tenant-scoped, so with `tenant_id` as the key, a request touches one shard, local transactions and foreign keys keep working, and tenant isolation becomes physical. Sharding by invoice id would spread every tenant over every shard and turn each tenant query into a scatter-gather.\n\n**Mapping.** Do not use `hash(tenant_id) % shards`, because adding a shard would remap most tenants. Use indirection:\n- a **directory** (tenant to shard) that a routing layer caches, which allows placing any tenant anywhere, or\n- a fixed, large number of **logical partitions** (say 4,096), with tenants hashed to partitions and partitions assigned to shards by a table. Adding capacity moves partitions.\nThe directory is more flexible for an uneven population like this one.\n\n**Large tenants.** At 8% and growing, the largest tenant will outgrow a shard of its own. Options: give the top tenants dedicated shards first; when one tenant is too big for any shard, add a second level for that tenant (for example by customer id within the tenant), accepting that tenant-wide queries for it fan out. Plan this before it is urgent, because the second-level key must exist in the schema.\n\n**Cross-tenant work.** Reports that aggregate over all tenants should read from a warehouse fed by change data capture from every shard, not run live across shards. Shared reference data (currencies, tax tables) is replicated to every shard. Identifiers must be globally unique without a central sequence: UUIDs (ideally time-ordered) or ids that embed the shard.\n\n**Operating it.** Every schema change now runs N times and must be backward compatible during the rollout. Backups, monitoring and capacity planning become per shard. Moving a tenant uses the online procedure: copy, catch up from a change stream, freeze the tenant\'s writes briefly, switch the directory entry.\n\n**Timing.** Sharding is a permanent cost. Before committing, exhaust cheaper steps (a larger primary, archiving old invoices, moving heavy reporting off the primary) and evaluate a distributed PostgreSQL extension or a distributed SQL database that does the routing and rebalancing for you.',
+      "**Shard key.** The key should follow the unit that queries and transactions stay within. Here that is the tenant: nearly every request is tenant-scoped, so with `tenant_id` as the key, a request touches one shard, local transactions and foreign keys keep working, and tenant isolation becomes physical. Sharding by invoice id would spread every tenant over every shard and turn each tenant query into a scatter-gather.\n\n**Mapping.** Do not use `hash(tenant_id) % shards`, because adding a shard would remap most tenants. Use indirection:\n- a **directory** (tenant to shard) that a routing layer caches, which allows placing any tenant anywhere, or\n- a fixed, large number of **logical partitions** (say 4,096), with tenants hashed to partitions and partitions assigned to shards by a table. Adding capacity moves partitions.\nThe directory is more flexible for an uneven population like this one.\n\n**Large tenants.** At 8% and growing, the largest tenant will outgrow a shard of its own. Options: give the top tenants dedicated shards first; when one tenant is too big for any shard, add a second level for that tenant (for example by customer id within the tenant), accepting that tenant-wide queries for it fan out. Plan this before it is urgent, because the second-level key must exist in the schema.\n\n**Cross-tenant work.** Reports that aggregate over all tenants should read from a warehouse fed by change data capture from every shard, not run live across shards. Shared reference data (currencies, tax tables) is replicated to every shard. Identifiers must be globally unique without a central sequence: UUIDs (ideally time-ordered) or ids that embed the shard.\n\n**Operating it.** Every schema change now runs N times and must be backward compatible during the rollout. Backups, monitoring and capacity planning become per shard. Moving a tenant uses the online procedure: copy, catch up from a change stream, freeze the tenant's writes briefly, switch the directory entry.\n\n**Timing.** Sharding is a permanent cost. Before committing, exhaust cheaper steps (a larger primary, archiving old invoices, moving heavy reporting off the primary) and evaluate a distributed PostgreSQL extension or a distributed SQL database that does the routing and rebalancing for you.",
     productionImplications:
       'The decisions that hurt later are the ones that cannot be changed cheaply: the shard key, the id scheme and whether a directory exists. Get those right first. Expect the tenant size distribution to stay skewed, and plan placement by measured load per tenant, not by tenant count. Build tooling for per-shard migrations and for tenant moves early, because without it rebalancing never happens and the largest shard becomes the bottleneck the project was meant to remove.',
     misconceptions: [
       {
         claim: 'A hash of the shard key spreads load evenly, so hot spots cannot occur.',
-        correction: 'Hashing spreads keys, not load. One tenant with 8% of the data is one key and lands on one shard regardless of the hash.',
+        correction:
+          'Hashing spreads keys, not load. One tenant with 8% of the data is one key and lands on one shard regardless of the hash.',
       },
       {
         claim: 'Cross-shard queries are just slower queries.',
@@ -483,7 +592,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       'I would shard by tenant id, because almost every request and transaction is scoped to a tenant, so each request stays on one shard and I keep local transactions and constraints. Tenants map to shards through a directory that the routing layer caches, not a hash modulo the shard count, so I can add a shard and move specific tenants onto it.\n\nThe distribution is very skewed, so I place by load. The biggest tenants get their own shards from the start, and for the largest one I plan a second-level key, such as customer id within the tenant, for when it outgrows a single shard; queries across that whole tenant then fan out, which I accept for one tenant.\n\nCross-tenant reports move to a warehouse fed by change data capture from every shard. Reference data is replicated to all shards, and ids become globally unique, time-ordered UUIDs rather than a sequence.\n\nOperationally, schema changes roll out per shard and must be backward compatible, and I need a tenant-move tool: copy, catch up from the change log, freeze the tenant briefly, flip the directory entry. Before all this I would check whether a bigger primary, archiving and moving reports off the primary buy another year, or whether a distributed PostgreSQL option does the routing for us, because sharding is a cost we pay forever.',
     followUps: [
       {
-        prompt: 'The directory service that maps tenants to shards becomes unavailable. What happens to requests, and how do you design for it?',
+        prompt:
+          'The directory service that maps tenants to shards becomes unavailable. What happens to requests, and how do you design for it?',
         difficulty: 'advanced',
         keyPoints: [
           'Routers cache the directory, so existing mappings keep working; the directory is off the request path',
@@ -495,7 +605,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
           'The directory must not be on the hot path. Every router keeps the full mapping in memory, since forty thousand entries is tiny, and refreshes it by watching for changes. If the directory is down, routing continues from the cache, and only new tenant creation and tenant moves wait. I would store it in a small consensus-backed store or a replicated table. The risk with caching is a stale entry after a move, so the old shard must refuse writes for a tenant it no longer owns; the router then refreshes and retries. That makes staleness a retry rather than a correctness problem.',
       },
       {
-        prompt: 'Two years later the largest tenant alone needs more write capacity than your biggest shard. Walk through splitting it.',
+        prompt:
+          'Two years later the largest tenant alone needs more write capacity than your biggest shard. Walk through splitting it.',
         difficulty: 'expert',
         keyPoints: [
           'Introduce a second-level key inside the tenant (customer or account id) that most of its queries filter on',
@@ -511,13 +622,41 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prerequisites: ['Sharding', 'Multi-tenant data models', 'Change data capture'],
     versions: [],
     references: [
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Partitioning; Skewed Workloads and Relieving Hot Spots; Request Routing' },
-      { title: 'Citus documentation: Choosing Distribution Column', url: 'https://docs.citusdata.com/en/stable/sharding/data_modeling.html', kind: 'official', locator: 'Multi-Tenant Apps, Best Practices; Table Co-Location' },
-      { title: 'Citus documentation: Cluster Management', url: 'https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html', kind: 'official', locator: 'Tenant Isolation; Shard Rebalancing' },
-      { title: 'Vitess documentation: Resharding', url: 'https://vitess.io/docs/user-guides/configuration-advanced/resharding/', kind: 'official', locator: 'Start the Reshard; Validate Correctness (VDiff); Switch Traffic' },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 6, Partitioning; Skewed Workloads and Relieving Hot Spots; Request Routing',
+      },
+      {
+        title: 'Citus documentation: Choosing Distribution Column',
+        url: 'https://docs.citusdata.com/en/stable/sharding/data_modeling.html',
+        kind: 'official',
+        locator: 'Multi-Tenant Apps, Best Practices; Table Co-Location',
+      },
+      {
+        title: 'Citus documentation: Cluster Management',
+        url: 'https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html',
+        kind: 'official',
+        locator: 'Tenant Isolation; Shard Rebalancing',
+      },
+      {
+        title: 'Vitess documentation: Resharding',
+        url: 'https://vitess.io/docs/user-guides/configuration-advanced/resharding/',
+        kind: 'official',
+        locator: 'Start the Reshard; Validate Correctness (VDiff); Switch Traffic',
+      },
     ],
     estimatedSeconds: 900,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric', 'references', 'claims'], by: 'second-model', limitations: 'Tenant key, co-location, unique constraints, tenant isolation and online shard moves were checked against Citus and Vitess docs. The directory design, id scheme and timing advice are judgement, read for balance.', fingerprint: 'c026f3f4855345ec' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      checks: ['explanation', 'rubric', 'references', 'claims'],
+      by: 'second-model',
+      limitations:
+        'Tenant key, co-location, unique constraints, tenant isolation and online shard moves were checked against Citus and Vitess docs. The directory design, id scheme and timing advice are judgement, read for balance.',
+      fingerprint: 'c026f3f4855345ec',
+    },
   },
   {
     id: 'distsys-scaling-007',
@@ -527,7 +666,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     interaction: 'single',
     title: 'Adding workers to a service whose requests take 800 ms',
     prompt:
-      'A report endpoint is served by one worker that handles one request at a time. Each request needs **800 ms** of work, and at today\'s load requests rarely wait for the worker. The team adds four identical workers behind a load balancer, five in total, with negligible balancing overhead.\n\nWhat changes?',
+      "A report endpoint is served by one worker that handles one request at a time. Each request needs **800 ms** of work, and at today's load requests rarely wait for the worker. The team adds four identical workers behind a load balancer, five in total, with negligible balancing overhead.\n\nWhat changes?",
     options: [
       {
         id: 'throughput-not-latency',
@@ -538,17 +677,20 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       {
         id: 'latency-divided',
         text: 'The latency of each request drops to about 160 ms, because five workers now share the work of every request.',
-        rationale: 'One request is still handled by one worker and still needs 800 ms. Parallel workers shorten the waiting time, not the service time of a single request.',
+        rationale:
+          'One request is still handled by one worker and still needs 800 ms. Parallel workers shorten the waiting time, not the service time of a single request.',
       },
       {
         id: 'both-same',
         text: 'Neither changes, because the work per request is the same.',
-        rationale: 'The capacity changes: five workers complete five requests at the same time, so the throughput limit is five times higher, and requests that would have queued now wait less.',
+        rationale:
+          'The capacity changes: five workers complete five requests at the same time, so the throughput limit is five times higher, and requests that would have queued now wait less.',
       },
       {
         id: 'throughput-same-latency-lower',
         text: 'Throughput stays at 1.25 requests per second, but latency improves because the requests are spread over five workers.',
-        rationale: 'The reverse is true. One worker at 800 ms per request completes at most 1.25 requests per second, five workers up to 6.25, while the time one request takes is unchanged.',
+        rationale:
+          'The reverse is true. One worker at 800 ms per request completes at most 1.25 requests per second, five workers up to 6.25, while the time one request takes is unchanged.',
       },
     ],
     answer: 'throughput-not-latency',
@@ -559,7 +701,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     misconceptions: [
       {
         claim: 'Throughput and latency are two names for performance, so improving one improves the other.',
-        correction: 'They can move independently. Batching raises throughput and often raises latency, and caching lowers latency without adding capacity.',
+        correction:
+          'They can move independently. Batching raises throughput and often raises latency, and caching lowers latency without adding capacity.',
       },
       {
         claim: 'The average latency describes what users experience.',
@@ -570,7 +713,8 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       'Throughput goes up about five times, from 1.25 to 6.25 requests per second, because five workers run in parallel. Latency for a request that does not have to wait stays around 800 ms, since one worker still does one request. It improves only if requests were queueing before. If the goal is a faster response, I would make the work cheaper or cache it, not add workers.',
     followUps: [
       {
-        prompt: 'The p99 latency was 6 seconds before the change and is 900 ms after. Is that consistent with your answer?',
+        prompt:
+          'The p99 latency was 6 seconds before the change and is 900 ms after. Is that consistent with your answer?',
         difficulty: 'intermediate',
         keyPoints: [
           'Yes: the slow tail was queueing time, which extra capacity removes',
@@ -582,9 +726,21 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     prerequisites: ['Processes and threads', 'Requests and responses'],
     versions: [],
     references: [
-      { title: 'Google SRE Book: Monitoring Distributed Systems (latency, traffic, percentiles)', url: 'https://sre.google/sre-book/monitoring-distributed-systems/', kind: 'book' },
-      { title: 'Apache Kafka documentation: Design, Efficiency (batching trades latency for throughput)', url: 'https://kafka.apache.org/42/design/design/', kind: 'official' },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 1, Describing Performance' },
+      {
+        title: 'Google SRE Book: Monitoring Distributed Systems (latency, traffic, percentiles)',
+        url: 'https://sre.google/sre-book/monitoring-distributed-systems/',
+        kind: 'book',
+      },
+      {
+        title: 'Apache Kafka documentation: Design, Efficiency (batching trades latency for throughput)',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 1, Describing Performance',
+      },
     ],
     hints: ['How many requests per second can one worker finish if each takes 0.8 s?'],
     estimatedSeconds: 90,
@@ -594,8 +750,218 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       on: '2026-12-07',
       by: 'second-model',
       checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
-      limitations: 'SRE monitoring chapter fetched: latency is the time to service a request, percentiles and histograms over means. Throughput and the 1.25 and 6.25 requests per second arithmetic are by definition. Kafka batching and the Kleppmann chapter not checked.',
+      limitations:
+        'SRE monitoring chapter fetched: latency is the time to service a request, percentiles and histograms over means. Throughput and the 1.25 and 6.25 requests per second arithmetic are by definition. Kafka batching and the Kleppmann chapter not checked.',
       fingerprint: '4ef8ab4fdb0faa74',
+    },
+  },
+  {
+    id: 'distsys-scaling-008',
+    tags: ['multi-region', 'active-active', 'replication', 'conflicts', 'rpo'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What two writable regions with last-writer-wins actually guarantee',
+    prompt:
+      'Larchmere Clinics books patient appointments. To survive a regional outage it runs the booking service in two regions. Each region accepts bookings for any clinic and writes to its own database; the databases replicate to each other asynchronously, usually within a second, and a conflict on the same slot is resolved by keeping the write with the later timestamp.\n\nThe architect says: "Every booking is now stored in two regions, so a regional outage loses nothing and double bookings are impossible." Which statement is accurate?',
+    options: [
+      {
+        id: 'loss-and-conflict',
+        text: 'A failed region loses its unreplicated bookings, and both regions can accept one slot; last-writer-wins then drops one booking.',
+        rationale:
+          'Correct. Asynchronous replication means the most recent writes exist in one region only until copied, so RPO is not zero. Two regions writing the same slot within the replication delay both succeed locally, and last-writer-wins discards one of them without telling anyone.',
+      },
+      {
+        id: 'rpo-zero',
+        text: 'The recovery point is zero, because each booking is written to both regions before the patient sees any confirmation of it.',
+        rationale:
+          'The setup confirms after the local write. The copy to the other region happens later, so writes still in flight are lost with the region.',
+      },
+      {
+        id: 'ntp-fixes',
+        text: 'Last-writer-wins is safe once both regions synchronise their clocks with NTP, since the earlier booking is then always kept.',
+        rationale:
+          'It keeps the later write, not the earlier one, and synchronised clocks only make "later" more accurate. Either way one of two patients loses a confirmed slot.',
+      },
+      {
+        id: 'partition-only',
+        text: 'Double bookings can only happen during a network partition between the two regions; in normal operation replication prevents them.',
+        rationale:
+          'Any two bookings for the same slot within the replication delay conflict, partition or not. A partition only widens the window.',
+      },
+      {
+        id: 'sync-free',
+        text: 'Switching to synchronous replication keeps both regions writable and removes the conflict at no cost in latency.',
+        rationale:
+          'Synchronous replication adds at least one round trip between regions to every write, and it does not by itself order two concurrent writers; a lock or a single owner per slot does.',
+      },
+    ],
+    answer: 'loss-and-conflict',
+    explanation:
+      "Two independent writers with asynchronous replication give neither zero data loss nor uniqueness. **Loss:** a booking confirmed in region A exists only there until it is replicated, so if A fails during that window it is gone or, at best, stranded until A returns. **Conflict:** if region A books slot 10:30 for one patient and region B books it for another before either has seen the other's write, both succeed; last-writer-wins later overwrites one of them, so a patient holding a confirmation no longer has a booking. The usual fix is **one writer per slot**: give each clinic a home region that owns its bookings, route writes there, and fail ownership over deliberately when a region is lost.",
+    productionImplications:
+      'Before accepting active-active for data with an invariant, ask which region owns each record. If the answer is "either", the design needs conflict resolution that the business accepts, and for bookings, stock or balances it usually does not. Measure replication lag in time and treat it as the window in which a regional failure loses data.',
+    misconceptions: [
+      {
+        claim: 'Two regions with replication means no data loss.',
+        correction:
+          'Only synchronous replication gives a zero recovery point, at the cost of cross-region latency on every write. Asynchronous replication loses what had not yet been copied.',
+      },
+      {
+        claim: 'Last-writer-wins resolves conflicts.',
+        correction:
+          'It chooses which write to discard, silently. That is acceptable for some data (a profile picture) and not for data with invariants.',
+      },
+    ],
+    modelAnswer:
+      'The claim is wrong on both counts. With asynchronous replication a regional outage loses the bookings confirmed there but not yet copied, so the recovery point is the replication lag at the moment of failure, not zero. And because both regions accept writes for the same slots, two patients can be confirmed for one slot within the replication delay; last-writer-wins later discards one of them without telling anyone. I would give each clinic a home region that owns its bookings, route its writes there, keep the other region as a replica for reads and failover, and move ownership deliberately during a regional outage.',
+    followUps: [
+      {
+        prompt: 'With a home region per clinic, what happens to bookings when the home region fails?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Writes for those clinics stop until ownership moves',
+          'Ownership moves to the other region after the old one is fenced, so it cannot keep accepting writes',
+          'Bookings not yet replicated are missing until the old region returns and they are reconciled',
+          'The clinic may run read-only or on a fallback process during the switch',
+        ],
+      },
+    ],
+    prerequisites: ['Leader-based replication', 'Replication lag'],
+    versions: [],
+    references: [
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications',
+        kind: 'book',
+        locator: 'Chapter 5, Replication: multi-leader replication, handling write conflicts',
+      },
+      {
+        title: 'AWS whitepaper: Disaster recovery options in the cloud',
+        url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'ede70ce79cbc7695',
+      limitations:
+        'Part 7A. An independent model checked the key and distractors against the AWS disaster recovery whitepaper (fetched) and DDIA ch. 5 (knowledge), including option lengths for answer cues. No human review.',
+    },
+  },
+  {
+    id: 'distsys-scaling-009',
+    tags: ['multi-region', 'failover', 'failback', 'rpo', 'rto', 'ownership'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Failing over and back for an e-lending platform with licence limits',
+    prompt:
+      'Folio Commons runs e-book lending for public libraries in two countries. Each library has a number of licences per title; a loan is allowed only while loans in progress for that title are fewer than the library\'s licences, and publishers audit this. Libraries in country A are served from region A and libraries in country B from region B. Each region\'s database replicates asynchronously to the other, with a lag that is usually under two seconds and reaches 20 seconds during the evening peak of about 60 loans a second per region.\n\nRegion A becomes unreachable on a Sunday evening. The business wants lending in country A back within an hour, and says losing "a few loans" is acceptable but lending beyond the licences is not.\n\nDesign the failover and the failback. Cover who decides and when, how region A is kept from accepting loans once region B takes over, what is lost and how you find it, the licence limit during and after the switch, and how you know the plan works before you need it.',
+    rubric: [
+      {
+        id: 'targets',
+        text: 'Restates the targets as an RTO of about an hour and an RPO bounded by the replication lag, and computes the worst case (20 seconds at 60 loans a second is about 1,200 loans)',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'decision',
+        text: 'Puts the failover decision with a person or a well-guarded automation that waits long enough to rule out a brief blip, with a runbook',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'fencing',
+        text: "Fences region A before region B accepts its libraries' writes (revoked credentials, routing removed, its primary stopped or demoted), so there are never two writers",
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'licence-limit',
+        text: 'Explains that loans lost in replication make region B undercount loans in progress, so it may lend beyond licences, and chooses a guard such as a temporary safety margin or holding the affected titles until reconciliation',
+        weight: 3,
+        level: 'senior',
+      },
+      {
+        id: 'failback',
+        text: 'Fails back by rebuilding region A as a replica of B, extracting the loans that never replicated, reconciling them and returning ownership in a planned window, never by simply restarting A as a primary',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'drills',
+        text: 'Proves the plan with regular drills that measure the recovery time and check dependencies such as identity, DNS and configuration in the surviving region',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'cost-simple',
+        text: 'Weighs the cost of standby capacity and says when a simpler restore-from-backup plan would meet the targets',
+        weight: 1,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Lets both regions accept loans for country A after the failover',
+      'Promotes region B automatically on the first failed health check',
+      'Restarts region A as a primary when it returns and replicates "both ways"',
+    ],
+    explanation:
+      "This is a home-region design: each library has exactly one writing region, which keeps the licence limit a local check. A regional failure forces that ownership to move. The two dangers are a second writer, if region A is not fenced, and a stale count, because region B's copy lacks the last seconds of loans. The second is easy to miss: region B believes fewer copies are on loan than really are, and a busy title can be lent beyond its licences. Failback is the riskier half of the plan and is usually skipped in drills.",
+    productionImplications:
+      'Regional failover is rare, so it fails on what nobody exercised: credentials only valid in region A, DNS records with long lifetimes, configuration that drifted. A drill twice a year that moves real libraries and back, with the recovery time measured, is what turns a diagram into a capability.',
+    misconceptions: [
+      {
+        claim: 'When the failed region comes back, replication catches up and both copies agree again.',
+        correction:
+          'The loans written in region A after its last replicated position exist only there. If region B has since accepted writes, the two histories diverge and must be reconciled, not merged automatically.',
+      },
+    ],
+    modelAnswer:
+      "The targets are an RTO of about an hour and an RPO of up to the replication lag: in the evening that is up to 20 seconds, so about 1,200 loans could be missing from region B. The on-call engineer decides, after alerts have confirmed region A unreachable for several minutes, following a runbook. Before region B takes over country A's libraries, region A is fenced: its database credentials for the application are revoked, routing to it is removed and, if reachable, its primary is stopped. Then region B's replica of A's data is promoted for those libraries. Because region B may be missing recent loans, it would undercount loans in progress, so until reconciliation each title in country A lends with a safety margin of one or two licences, or titles near their limit are held. When region A returns it is rebuilt as a replica of region B. The loans it wrote after its last replicated position are extracted and compared with what region B did; borrowers keep their loans, and any title lent beyond its licences is reported to the publisher or recalled. Ownership moves back in a planned window with the same fencing steps. The plan is proved by a drill twice a year that moves a group of libraries and back, measures the time and finds missing dependencies. If an hour is acceptable and data loss is tolerated, restoring from backups in another region might be enough, at much lower cost.",
+    followUps: [
+      {
+        prompt: 'The business now asks for an RPO of zero for loans. What does that cost?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Synchronous replication to the other region before each loan is confirmed',
+          'At least one cross-region round trip added to every loan',
+          'If the other region is unreachable, either loans stop or the system falls back to asynchronous replication and the RPO is no longer zero',
+          'Often cheaper: accept a small RPO and reconcile with publishers',
+        ],
+        modelAnswer:
+          'An RPO of zero means a loan is confirmed only after the other region has it, so every loan waits for at least one cross-region round trip. It also means deciding what happens when the other region is unreachable: either loans stop, which trades data loss for downtime, or replication falls back to asynchronous and the RPO is no longer zero during that time. For e-lending, a small RPO with reconciliation is usually the better trade.',
+      },
+    ],
+    prerequisites: ['Replication lag', 'Failover and fencing', 'RPO and RTO'],
+    versions: [],
+    references: [
+      {
+        title: 'AWS whitepaper: Disaster recovery options in the cloud',
+        url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html',
+        kind: 'official',
+      },
+      {
+        title: 'Google SRE Book, Chapter 26: Data Integrity',
+        url: 'https://sre.google/sre-book/data-integrity/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: '9813d3b06eeeffc5',
+      limitations:
+        'Part 7A. An independent model recomputed the figures (20 s at 60/s is about 1,200 loans), checked the rubric against the model answer and the claims against the AWS DR whitepaper (fetched) and the SRE book (knowledge). No human review.',
     },
   },
 ])

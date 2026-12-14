@@ -2554,6 +2554,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'design',
+        id: 'design-multi-region-ferry-platform',
+        objective: 'rep-failover',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'design',
         id: 'design-idempotency-service',
         objective: 'rep-failover',
         dimensions: ['transfer', 'troubleshooting'],
@@ -2649,9 +2655,9 @@ export default defineKnowledge([
       on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      fingerprint: '8c0b0d9a65987d8a',
+      fingerprint: '46e9b8f6d3c351a0',
       limitations:
-        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added design assessment links only; an independent model checked that each linked design assesses the objective. No human review.",
+        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added design assessment links only (idempotency service, multi-region ferry platform); an independent model checked that each linked design assesses rep-failover. No human review.",
     },
   },
   {
@@ -3138,6 +3144,204 @@ export default defineKnowledge([
       limitations:
         "An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little's law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.",
       fingerprint: 'eff4219c75c9749c',
+    },
+  },
+  {
+    id: 'sagas-and-compensation',
+    title: 'Sagas, compensation and workflow recovery',
+    aliases: [
+      'saga',
+      'saga pattern',
+      'compensating transaction',
+      'orchestration',
+      'choreography',
+      'pivot transaction',
+      'durable workflow',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'A saga runs an operation across several services as a sequence of local transactions, each with a compensating action that undoes it semantically if a later step fails. It is atomic only in the eventual sense and not isolated. Its state is persisted, steps and compensations are idempotent and retried until they succeed, and a compensation that cannot succeed goes to a person.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'transactions-messaging',
+      },
+    ],
+    objectives: [
+      {
+        id: 'saga-model',
+        level: 3,
+        text: 'Model a cross-service operation as a saga: local transactions with persisted states, a compensating action per step, and a defined end state for every path.',
+        relevance: 'essential',
+      },
+      {
+        id: 'saga-recovery',
+        level: 3,
+        text: 'Design saga recovery: durable state, timeouts, steps and compensations retried idempotently until they succeed, the pivot step after which only forward recovery is possible, and a manual path for a compensation that cannot succeed.',
+        relevance: 'expected',
+      },
+      {
+        id: 'saga-style',
+        level: 3,
+        text: 'Compare orchestration with choreography for a given flow, and say what each makes hard: visibility of state, coupling, changing the flow, and handling failures.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['transactional-outbox', 'idempotency'],
+    related: ['delivery-guarantees', 'reconciliation', 'timeouts'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'distributed-systems/transactions-messaging',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'design',
+        id: 'design-order-management',
+        objective: 'saga-recovery',
+        dimensions: ['application', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-txmsg-009',
+        objective: 'saga-recovery',
+        dimensions: ['application', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-txmsg-010',
+        objective: 'saga-model',
+        dimensions: ['transfer', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-txmsg-004',
+        objective: 'saga-style',
+        dimensions: ['application', 'communication'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Hector Garcia-Molina and Kenneth Salem, Sagas (ACM SIGMOD 1987)',
+        url: 'https://dl.acm.org/doi/10.1145/38713.38742',
+        kind: 'paper',
+      },
+      {
+        title: 'Microservices.io: Pattern: Saga',
+        url: 'https://microservices.io/patterns/data/saga.html',
+        kind: 'article',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      fingerprint: 'ddf9e85078efb322',
+      limitations:
+        'Part 7A. An independent model checked the objectives, levels and assessment mappings against the linked items, and the readings (microservices.io saga pattern fetched; the 1987 Sagas paper confirmed by search). Findings applied and re-checked. No human review.',
+    },
+  },
+  {
+    id: 'multi-region-trade-offs',
+    title: 'Multi-region trade-offs: ownership, failover and recovery targets',
+    aliases: [
+      'multi-region',
+      'active-passive',
+      'active-active',
+      'warm standby',
+      'regional failover',
+      'disaster recovery',
+      'home region',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'Running in several regions trades latency, cost and complexity for surviving a regional failure. The topology follows from recovery targets (RTO and RPO) and cost, not the other way round. Data with invariants needs one writer at a time, so active-active works by giving each key a home region, and asynchronous replication always risks losing the writes not yet copied when a region fails.',
+    modules: [
+      {
+        module: 'system-design',
+        subtopic: 'scaling-tradeoffs',
+      },
+      {
+        module: 'distributed-systems',
+        subtopic: 'scaling-topology',
+      },
+    ],
+    objectives: [
+      {
+        id: 'mr-options',
+        level: 3,
+        text: 'Choose between one region with restorable backups, active-passive with a warm standby, and active-active with a home region per key, from stated RTO and RPO targets, cost and complexity.',
+        relevance: 'expected',
+      },
+      {
+        id: 'mr-ownership',
+        level: 3,
+        text: 'Explain why data with invariants needs one writer at a time across regions, what multi-writer replication with last-writer-wins loses, and how a home region per key avoids it.',
+        relevance: 'expected',
+      },
+      {
+        id: 'mr-failover',
+        level: 3,
+        text: 'Plan a regional failover and failback: who decides, how the old region is fenced, what asynchronous replication loses and how it is reconciled, and how drills prove the plan.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['replication', 'database-backup-recovery'],
+    related: ['consistency-models', 'coordination-basics'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'system-design/scaling-tradeoffs',
+      },
+      {
+        kind: 'incident',
+        id: 'incident-stale-reads-after-failover',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'design',
+        id: 'design-multi-region-ferry-platform',
+        objective: 'mr-failover',
+        dimensions: ['application', 'troubleshooting', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-008',
+        objective: 'mr-options',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-scaling-008',
+        objective: 'mr-ownership',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-scaling-009',
+        objective: 'mr-failover',
+        dimensions: ['application', 'transfer'],
+      },
+    ],
+    readings: [
+      {
+        title: 'AWS whitepaper: Disaster recovery options in the cloud',
+        url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html',
+        kind: 'official',
+      },
+      {
+        title: 'Martin Kleppmann, Designing Data-Intensive Applications',
+        kind: 'book',
+        locator: 'Chapter 5, Replication: multi-leader replication and handling write conflicts',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-14',
     },
   },
 ])

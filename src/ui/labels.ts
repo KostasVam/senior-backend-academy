@@ -97,6 +97,9 @@ export const INJECTION_LABEL: Record<InjectionKind, string> = {
   'incompatible-migration': 'A migration introduces incompatible changes',
   'slow-downstream': 'A downstream API becomes slow',
   'processed-not-committed': 'Message processed but offset not committed',
+  'region-failure': 'A cloud region becomes unavailable',
+  'cross-tenant-exposure': "One tenant's data becomes visible to another",
+  'signing-key-rotation': 'A token signing key is rotated',
 }
 
 export const EVIDENCE_LABEL: Record<EvidenceCategory, string> = {

@@ -14,34 +14,47 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       { id: 'prepare', text: 'The coordinator sends PREPARE to both participants.' },
       { id: 'vote', text: 'Each participant durably records that it is prepared, keeps its locks and votes YES.' },
       { id: 'decide', text: 'The coordinator forces the decision COMMIT to its own log.' },
-      { id: 'partial', text: 'The coordinator sends COMMIT to `ledger-db` and crashes before sending it to `limits-db`.' },
-      { id: 'in-doubt', text: '`ledger-db` commits and releases its locks, while `limits-db` remains prepared, holding its locks and unable to decide.' },
-      { id: 'recover', text: 'The coordinator restarts, reads the decision from its log and sends COMMIT to `limits-db`, which commits.' },
+      {
+        id: 'partial',
+        text: 'The coordinator sends COMMIT to `ledger-db` and crashes before sending it to `limits-db`.',
+      },
+      {
+        id: 'in-doubt',
+        text: '`ledger-db` commits and releases its locks, while `limits-db` remains prepared, holding its locks and unable to decide.',
+      },
+      {
+        id: 'recover',
+        text: 'The coordinator restarts, reads the decision from its log and sends COMMIT to `limits-db`, which commits.',
+      },
     ],
     order: ['prepare', 'vote', 'decide', 'partial', 'in-doubt', 'recover'],
     explanation:
-      'Two-phase commit has two points of no return, and the order of the steps follows from them.\n\n1. **PREPARE.** The coordinator asks whether each participant can commit.\n2. **Vote.** A participant that votes YES gives up its right to abort. It must first make the transaction\'s changes and its prepared state durable, because it has to be able to commit even after a crash. It keeps every lock.\n3. **Decide.** The coordinator writes the decision to stable storage **before** telling anyone. This write is the commit point of the whole transaction.\n4. **Partial delivery.** The crash happens after one COMMIT has been sent.\n5. **In doubt.** `limits-db` has voted YES and heard nothing. It cannot abort: the decision may have been COMMIT, and here `ledger-db` has already committed. It cannot commit: the decision may have been ABORT. It can only wait, with its locks held, so every transaction that needs those rows waits or times out as well.\n6. **Recovery.** The decision survives in the coordinator\'s log and is delivered.\n\nThis is the **blocking** property of two-phase commit: between a participant\'s YES vote and the arrival of the decision, a coordinator failure leaves the participant stuck for as long as the coordinator is down. A participant-side timeout cannot resolve it safely. Asking other participants helps only when one of them already knows the outcome.\n\nHad the coordinator crashed *before* step 3, there would be no decision in its log. On recovery it would abort, but the prepared participants would have been blocked in the same way until then.',
+      "Two-phase commit has two points of no return, and the order of the steps follows from them.\n\n1. **PREPARE.** The coordinator asks whether each participant can commit.\n2. **Vote.** A participant that votes YES gives up its right to abort. It must first make the transaction's changes and its prepared state durable, because it has to be able to commit even after a crash. It keeps every lock.\n3. **Decide.** The coordinator writes the decision to stable storage **before** telling anyone. This write is the commit point of the whole transaction.\n4. **Partial delivery.** The crash happens after one COMMIT has been sent.\n5. **In doubt.** `limits-db` has voted YES and heard nothing. It cannot abort: the decision may have been COMMIT, and here `ledger-db` has already committed. It cannot commit: the decision may have been ABORT. It can only wait, with its locks held, so every transaction that needs those rows waits or times out as well.\n6. **Recovery.** The decision survives in the coordinator's log and is delivered.\n\nThis is the **blocking** property of two-phase commit: between a participant's YES vote and the arrival of the decision, a coordinator failure leaves the participant stuck for as long as the coordinator is down. A participant-side timeout cannot resolve it safely. Asking other participants helps only when one of them already knows the outcome.\n\nHad the coordinator crashed *before* step 3, there would be no decision in its log. On recovery it would abort, but the prepared participants would have been blocked in the same way until then.",
     productionImplications:
-      'In-doubt transactions are an operational problem, not a theoretical one. They hold row locks, and in PostgreSQL a prepared transaction also holds back vacuum and consumes a slot of `max_prepared_transactions` until someone resolves it. The coordinator\'s log is a single point of failure: lose it and the outcome of in-doubt transactions is unknown, and an operator who resolves them by hand (a heuristic commit or rollback) can break atomicity. This is why XA across heterogeneous systems is avoided in high-availability designs, why distributed databases replicate the coordinator\'s and participants\' state with consensus, and why cross-service workflows use sagas with an outbox instead.',
+      "In-doubt transactions are an operational problem, not a theoretical one. They hold row locks, and in PostgreSQL a prepared transaction also holds back vacuum and consumes a slot of `max_prepared_transactions` until someone resolves it. The coordinator's log is a single point of failure: lose it and the outcome of in-doubt transactions is unknown, and an operator who resolves them by hand (a heuristic commit or rollback) can break atomicity. This is why XA across heterogeneous systems is avoided in high-availability designs, why distributed databases replicate the coordinator's and participants' state with consensus, and why cross-service workflows use sagas with an outbox instead.",
     misconceptions: [
       {
         claim: 'A prepared participant can abort safely if it does not hear from the coordinator within a timeout.',
-        correction: 'After voting YES it has promised to commit if told to. Another participant may already have committed, so a unilateral abort can break atomicity.',
+        correction:
+          'After voting YES it has promised to commit if told to. Another participant may already have committed, so a unilateral abort can break atomicity.',
       },
       {
         claim: 'Two-phase commit only costs latency; it does not affect availability.',
-        correction: 'Every participant and the coordinator must be reachable to complete, and a coordinator failure leaves locks held on all prepared participants.',
+        correction:
+          'Every participant and the coordinator must be reachable to complete, and a coordinator failure leaves locks held on all prepared participants.',
       },
       {
         claim: 'The transaction is committed when all participants have voted YES.',
-        correction: 'It is committed when the coordinator has durably recorded the commit decision. Until then recovery leads to an abort.',
+        correction:
+          'It is committed when the coordinator has durably recorded the commit decision. Until then recovery leads to an abort.',
       },
     ],
     modelAnswer:
-      'The coordinator sends prepare. Each participant makes its changes and its prepared state durable, keeps its locks and votes yes; from that point it cannot abort on its own. The coordinator then forces the commit decision to its log, which is the real commit point, and only afterwards sends commit. Here it reaches the ledger database and crashes. The ledger commits. The limits database is in doubt: it voted yes, so it can neither abort nor commit until it learns the decision, and it holds its locks the whole time. When the coordinator restarts it reads the decision from its log and finishes. That blocking window, and the dependence on the coordinator\'s log, is why I avoid XA across services and use a saga with an outbox, or a database that replicates the coordinator with consensus.',
+      "The coordinator sends prepare. Each participant makes its changes and its prepared state durable, keeps its locks and votes yes; from that point it cannot abort on its own. The coordinator then forces the commit decision to its log, which is the real commit point, and only afterwards sends commit. Here it reaches the ledger database and crashes. The ledger commits. The limits database is in doubt: it voted yes, so it can neither abort nor commit until it learns the decision, and it holds its locks the whole time. When the coordinator restarts it reads the decision from its log and finishes. That blocking window, and the dependence on the coordinator's log, is why I avoid XA across services and use a saga with an outbox, or a database that replicates the coordinator with consensus.",
     followUps: [
       {
-        prompt: 'While the coordinator is down, `limits-db` contacts `ledger-db` directly. When does that resolve the doubt, and when does it not?',
+        prompt:
+          'While the coordinator is down, `limits-db` contacts `ledger-db` directly. When does that resolve the doubt, and when does it not?',
         difficulty: 'advanced',
         keyPoints: [
           'If any participant has already committed or aborted, the outcome is known and the others can follow it',
@@ -51,11 +64,12 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
         ],
       },
       {
-        prompt: 'Distributed SQL databases still run two-phase commit across shards. How do they avoid the blocking coordinator?',
+        prompt:
+          'Distributed SQL databases still run two-phase commit across shards. How do they avoid the blocking coordinator?',
         difficulty: 'expert',
         keyPoints: [
           'Each participant is a consensus group (Paxos or Raft), so its prepared state survives node failures',
-          'The coordinator\'s decision is also stored in a replicated group, so a coordinator crash becomes a leader election',
+          "The coordinator's decision is also stored in a replicated group, so a coordinator crash becomes a leader election",
           'Any node can then learn the decision from the replicated transaction record and resolve in-doubt participants',
           'Locks are still held between prepare and commit, and each phase costs consensus round trips, so latency rises',
         ],
@@ -64,8 +78,16 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prerequisites: ['Local ACID transactions', 'Write-ahead logging', 'Locks'],
     versions: [],
     references: [
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 9, Atomic Commit and Two-Phase Commit' },
-      { title: 'PostgreSQL documentation: PREPARE TRANSACTION', url: 'https://www.postgresql.org/docs/current/sql-prepare-transaction.html', kind: 'official' },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 9, Atomic Commit and Two-Phase Commit',
+      },
+      {
+        title: 'PostgreSQL documentation: PREPARE TRANSACTION',
+        url: 'https://www.postgresql.org/docs/current/sql-prepare-transaction.html',
+        kind: 'official',
+      },
       {
         title: 'Consensus on Transaction Commit (Gray, Lamport)',
         kind: 'paper',
@@ -85,11 +107,20 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prompt:
       'An order service must store each new order in its own PostgreSQL database and publish an `OrderPlaced` event to a message broker, and must never do one without the other. It uses a transactional outbox with a relay process. The billing service, which consumes the event, uses an inbox table.\n\nPut the steps for one order in the order in which they happen.',
     items: [
-      { id: 'local-tx', text: 'The order service opens a database transaction and inserts the order row together with an `outbox` row that holds the event and a unique event id.' },
+      {
+        id: 'local-tx',
+        text: 'The order service opens a database transaction and inserts the order row together with an `outbox` row that holds the event and a unique event id.',
+      },
       { id: 'commit', text: 'The order service commits the transaction.' },
-      { id: 'relay-read', text: 'The relay finds the new outbox row, by polling the table or by reading the database change log.' },
+      {
+        id: 'relay-read',
+        text: 'The relay finds the new outbox row, by polling the table or by reading the database change log.',
+      },
       { id: 'publish', text: 'The relay publishes the event to the broker.' },
-      { id: 'consume', text: 'The billing service receives the event and, in one transaction of its own database, inserts the event id into its `inbox` table and creates the invoice.' },
+      {
+        id: 'consume',
+        text: 'The billing service receives the event and, in one transaction of its own database, inserts the event id into its `inbox` table and creates the invoice.',
+      },
       { id: 'ack', text: 'The billing service acknowledges the message to the broker.' },
     ],
     order: ['local-tx', 'commit', 'relay-read', 'publish', 'consume', 'ack'],
@@ -105,11 +136,13 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         claim: 'The outbox delivers each event exactly once.',
-        correction: 'It guarantees that every committed event is published at least once. A relay crash after publishing causes a repeat, so consumers must deduplicate.',
+        correction:
+          'It guarantees that every committed event is published at least once. A relay crash after publishing causes a repeat, so consumers must deduplicate.',
       },
       {
         claim: 'The consumer should acknowledge as soon as it receives a message, to avoid redelivery.',
-        correction: 'Acknowledging before the effect is committed turns a crash into a lost message. Acknowledge after the commit and make the effect idempotent.',
+        correction:
+          'Acknowledging before the effect is committed turns a crash into a lost message. Acknowledge after the commit and make the effect idempotent.',
       },
     ],
     modelAnswer:
@@ -126,11 +159,12 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
         ],
       },
       {
-        prompt: 'Events for the same order must be processed in order. Where can ordering be lost in this pipeline, and how do you keep it?',
+        prompt:
+          'Events for the same order must be processed in order. Where can ordering be lost in this pipeline, and how do you keep it?',
         difficulty: 'advanced',
         keyPoints: [
           'Several relay instances or parallel publishing can reorder; publish per aggregate sequentially',
-          'Use the aggregate id as the partition or routing key so one consumer sees one order\'s events in sequence',
+          "Use the aggregate id as the partition or routing key so one consumer sees one order's events in sequence",
           'Retries and dead-letter handling on the consumer can let a later event overtake an earlier one',
           'A version number in the event lets the consumer detect gaps and stale events',
         ],
@@ -139,14 +173,26 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prerequisites: ['Local database transactions', 'Message brokers and acknowledgements'],
     versions: [],
     references: [
-      { title: 'Microservices.io: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
-      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
+      {
+        title: 'Microservices.io: Pattern: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+        kind: 'article',
+      },
+      {
+        title: 'Microservices.io: Pattern: Idempotent Consumer',
+        url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+        kind: 'article',
+      },
       {
         title: 'Debezium documentation: Outbox Event Router',
         url: 'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html',
         kind: 'official',
       },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Keeping Systems in Sync; Idempotence' },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 11, Keeping Systems in Sync; Idempotence',
+      },
     ],
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
@@ -221,7 +267,8 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     misconceptions: [
       {
         claim: 'Checking whether the event was already processed makes the handler idempotent.',
-        correction: 'Only if the check and the effect are atomic. A separate read followed by a write is a race, and separate commits leave a crash window.',
+        correction:
+          'Only if the check and the effect are atomic. A separate read followed by a write is a race, and separate commits leave a crash window.',
       },
       {
         claim: 'Exactly-once semantics in the broker removes the need for idempotent consumers.',
@@ -230,14 +277,16 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         claim: 'A Redis `SET NX` on the message id is an equivalent deduplication mechanism.',
-        correction: 'It deduplicates, but separately from the effect: a crash between claim and effect loses the message, and an expired or evicted key lets a late duplicate through.',
+        correction:
+          'It deduplicates, but separately from the effect: a crash between claim and effect loses the message, and an expired or evicted key lets a late duplicate through.',
       },
     ],
     modelAnswer:
       'There are two bugs. The credit and the processed marker are committed separately, so a crash between them leaves a credit without a marker and the redelivery credits again. And the exists check followed by the write is check-then-act, so two instances can both pass the check. I fix both by doing everything in one database transaction: insert the event id under the primary key first, and if it was already there, stop; otherwise apply the credit and commit. A crash rolls both back, and a concurrent duplicate blocks on the key and then sees it. Then I acknowledge. That is exactly-once in the only sense that exists: at-least-once delivery with an idempotent effect. Producer idempotence or broker transactions do not help here, because the side effect lives in my database.',
     followUps: [
       {
-        prompt: 'The effect is not a local database write but a call to an external payout API. How does the design change?',
+        prompt:
+          'The effect is not a local database write but a call to an external payout API. How does the design change?',
         difficulty: 'advanced',
         keyPoints: [
           'A local transaction cannot include the remote call, so atomicity with the marker is impossible',
@@ -260,15 +309,26 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prerequisites: ['At-least-once delivery', 'Database transactions and unique constraints'],
     versions: [],
     references: [
-      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Fault Tolerance: Idempotence; Chapter 12, Exactly-once execution of an operation' },
       {
-        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        title: 'Microservices.io: Pattern: Idempotent Consumer',
+        url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+        kind: 'article',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 11, Fault Tolerance: Idempotence; Chapter 12, Exactly-once execution of an operation',
+      },
+      {
+        title: "AWS Builders' Library: Making retries safe with idempotent APIs",
         url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
         kind: 'article',
       },
     ],
-    hints: ['What state is left behind if the process dies between the two commits?', 'What can two instances both observe before either has written anything?'],
+    hints: [
+      'What state is left behind if the process dies between the two commits?',
+      'What can two instances both observe before either has written anything?',
+    ],
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
@@ -282,22 +342,77 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prompt:
       'Farefield, a travel platform, has three services, each with its own database: **Booking**, **Inventory** (seat holds) and **Payments** (which calls an external card processor). Placing a booking must hold a seat, charge the card and confirm the booking.\n\nToday Booking calls the other two over synchronous HTTP within one request. When something fails midway, customers are occasionally charged without getting a booking, and seats are sometimes left held for nobody. Distributed (XA) transactions are not available.\n\nDesign the workflow so that the system always reaches a consistent outcome. Say what "consistent" can and cannot mean here.',
     rubric: [
-      { id: 'saga-model', text: 'Models the flow as a saga: a sequence of local transactions with explicit persisted states and a defined end state for every path', weight: 3, level: 'must' },
-      { id: 'compensations', text: 'Defines a compensating action per step (release the hold, void or refund the charge) and explains that compensation is a new business action, not a rollback', weight: 3, level: 'must' },
-      { id: 'no-dual-write', text: 'Makes each state change and its outgoing message atomic with an outbox, and accepts at-least-once delivery', weight: 3, level: 'must' },
-      { id: 'idempotent', text: 'Makes every step and every compensation idempotent, including an idempotency key towards the card processor', weight: 3, level: 'must' },
-      { id: 'style', text: 'Compares orchestration with choreography and justifies a choice for this flow', weight: 2, level: 'senior' },
-      { id: 'unknown-outcome', text: 'Handles unknown outcomes: a timed-out charge is neither success nor failure and is resolved by query or by retry with the same key', weight: 2, level: 'senior' },
-      { id: 'isolation', text: 'Recognises that a saga has no isolation and applies countermeasures: pending states, expiring holds, conditional updates', weight: 2, level: 'senior' },
-      { id: 'step-order', text: 'Orders steps to make compensation cheap: reversible steps first, authorise before capture, the point of no return as late as possible, only retryable steps after it', weight: 2, level: 'staff' },
-      { id: 'stuck', text: 'Covers failure of compensations and stuck sagas: retries until success, timeouts, alerting, a manual resolution path', weight: 2, level: 'staff' },
-      { id: 'operate', text: 'Plans operability: visible saga state, compensation-rate metrics, reconciliation against the processor\'s records', weight: 2, level: 'staff' },
-      { id: 'claim', text: 'States the guarantee precisely: atomic in the eventual sense (all steps done or all compensated), not isolated, and intermediate states are visible', weight: 2, level: 'staff' },
+      {
+        id: 'saga-model',
+        text: 'Models the flow as a saga: a sequence of local transactions with explicit persisted states and a defined end state for every path',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'compensations',
+        text: 'Defines a compensating action per step (release the hold, void or refund the charge) and explains that compensation is a new business action, not a rollback',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'no-dual-write',
+        text: 'Makes each state change and its outgoing message atomic with an outbox, and accepts at-least-once delivery',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'idempotent',
+        text: 'Makes every step and every compensation idempotent, including an idempotency key towards the card processor',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'style',
+        text: 'Compares orchestration with choreography and justifies a choice for this flow',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'unknown-outcome',
+        text: 'Handles unknown outcomes: a timed-out charge is neither success nor failure and is resolved by query or by retry with the same key',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'isolation',
+        text: 'Recognises that a saga has no isolation and applies countermeasures: pending states, expiring holds, conditional updates',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'step-order',
+        text: 'Orders steps to make compensation cheap: reversible steps first, authorise before capture, the point of no return as late as possible, only retryable steps after it',
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'stuck',
+        text: 'Covers failure of compensations and stuck sagas: retries until success, timeouts, alerting, a manual resolution path',
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'operate',
+        text: "Plans operability: visible saga state, compensation-rate metrics, reconciliation against the processor's records",
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'claim',
+        text: 'States the guarantee precisely: atomic in the eventual sense (all steps done or all compensated), not isolated, and intermediate states are visible',
+        weight: 2,
+        level: 'staff',
+      },
     ],
     redFlags: [
       'Proposes two-phase commit including the external card processor',
       'Retries the charge without an idempotency key',
-      'Describes compensation as rolling back the other service\'s database',
+      "Describes compensation as rolling back the other service's database",
       'Says exactly-once delivery from the broker solves the problem',
       'Treats a timeout from the payment call as a failed payment',
       'Has no answer for a compensation that fails',
@@ -305,7 +420,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     explanation:
       'The current design fails because one request performs three independent commits and has no memory. If the process dies after the charge, nothing knows that a booking is half done.\n\n**Model it as a saga.** A saga is a sequence of local transactions. Each service commits its own step; if a later step fails, earlier steps are undone by *compensating* transactions. The saga\'s state is persisted, so a crash resumes instead of forgetting.\n\nA sound sequence, ordered so that undoing is cheap:\n\n1. Booking creates the booking as `PENDING`.\n2. Inventory holds the seat with an expiry. Compensation: release the hold.\n3. Payments **authorises** the card (reserves funds). Compensation: void the authorisation.\n4. Booking marks the booking `CONFIRMED`. This is the point of no return.\n5. Payments **captures** the authorised amount, and Inventory turns the hold into a sale. These steps cannot be compensated cheaply, so they come after the point of no return and are retried until they succeed.\n\n**Orchestration or choreography.** In choreography each service reacts to the others\' events; there is no central definition of the flow. It suits two or three independent reactions. Here there are compensations, timeouts and money, so an orchestrator in Booking that holds a state machine per booking is easier to reason about, test and observe. The cost is that the orchestrator knows about every participant.\n\n**Reliability rules.**\n- *No dual writes.* Each state transition and its outgoing command or event are written in one local transaction (outbox) and delivered at least once.\n- *Idempotent steps.* Every command carries the saga id and step. Participants deduplicate, and Payments passes an idempotency key to the processor.\n- *Unknown outcomes.* A timeout from the processor means "unknown". Resolve it by querying, or by retrying with the same key, before choosing between continuing and compensating.\n- *Compensations must succeed eventually.* Retry them with backoff; after a limit, alert and route to a manual queue.\n\n**What "consistent" means.** A saga gives atomicity in the eventual sense: every booking ends either confirmed with one charge, or cancelled with no charge and no hold. It gives **no isolation**: others can see a pending booking or a held seat. Countermeasures are semantic locks (the `PENDING` state, the expiring hold) and conditional updates inside each service.',
     productionImplications:
-      'A saga exchanges a visible failure (an error to the user) for an invisible one (a workflow stuck halfway), so it has to be observable: a table or workflow engine showing each saga\'s state and age, alerts on sagas older than their deadline, and a count of compensations by cause. Reconcile against the processor\'s settlement files daily, because they are the independent record of what was really charged. Decide timeouts deliberately: the seat hold must outlive the payment step, or a slow payment confirms a booking whose seat has been released. And rehearse the manual path, since some compensations (a refund refused by the processor) end with a person.',
+      "A saga exchanges a visible failure (an error to the user) for an invisible one (a workflow stuck halfway), so it has to be observable: a table or workflow engine showing each saga's state and age, alerts on sagas older than their deadline, and a count of compensations by cause. Reconcile against the processor's settlement files daily, because they are the independent record of what was really charged. Decide timeouts deliberately: the seat hold must outlive the payment step, or a slow payment confirms a booking whose seat has been released. And rehearse the manual path, since some compensations (a refund refused by the processor) end with a person.",
     misconceptions: [
       {
         claim: 'A compensating transaction restores the previous state, like a rollback.',
@@ -314,7 +429,8 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         claim: 'A saga provides the same guarantees as a distributed transaction, only asynchronously.',
-        correction: 'It provides eventual atomicity without isolation. Intermediate states are visible to other requests and have to be designed for.',
+        correction:
+          'It provides eventual atomicity without isolation. Intermediate states are visible to other requests and have to be designed for.',
       },
       {
         claim: 'Choreography is more decoupled and therefore the better default.',
@@ -323,10 +439,11 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
     ],
     modelAnswer:
-      'The root problem is three commits in one request with no record of progress, so a failure in the middle is forgotten. I would make it a saga with persisted state, orchestrated by the Booking service, because with money, compensations and timeouts I want one place that defines the flow and shows where each booking is.\n\nThe steps are ordered so that undoing is cheap. Create the booking as pending. Hold the seat with an expiry; the compensation is releasing it. Authorise the card without capturing; the compensation is voiding it. Then confirm the booking, which is the point of no return, and after that capture the payment and convert the hold, which are only ever retried, never compensated.\n\nFor reliability, every state change and the command it triggers are written in one local transaction through an outbox, so there are no dual writes. Delivery is at least once, so every step is idempotent, keyed by saga id and step, and Payments passes an idempotency key to the processor. A timeout from the processor is an unknown outcome: I query or retry with the same key before deciding. Compensations are retried until they succeed, and after a limit they go to a manual queue with an alert.\n\nWhat I promise is eventual atomicity: every booking ends confirmed and charged once, or cancelled with nothing held and nothing charged. I do not promise isolation. People can see a pending booking or a held seat, and I handle that with the pending state, expiring holds and conditional updates. And I reconcile daily against the processor\'s records.',
+      "The root problem is three commits in one request with no record of progress, so a failure in the middle is forgotten. I would make it a saga with persisted state, orchestrated by the Booking service, because with money, compensations and timeouts I want one place that defines the flow and shows where each booking is.\n\nThe steps are ordered so that undoing is cheap. Create the booking as pending. Hold the seat with an expiry; the compensation is releasing it. Authorise the card without capturing; the compensation is voiding it. Then confirm the booking, which is the point of no return, and after that capture the payment and convert the hold, which are only ever retried, never compensated.\n\nFor reliability, every state change and the command it triggers are written in one local transaction through an outbox, so there are no dual writes. Delivery is at least once, so every step is idempotent, keyed by saga id and step, and Payments passes an idempotency key to the processor. A timeout from the processor is an unknown outcome: I query or retry with the same key before deciding. Compensations are retried until they succeed, and after a limit they go to a manual queue with an alert.\n\nWhat I promise is eventual atomicity: every booking ends confirmed and charged once, or cancelled with nothing held and nothing charged. I do not promise isolation. People can see a pending booking or a held seat, and I handle that with the pending state, expiring holds and conditional updates. And I reconcile daily against the processor's records.",
     followUps: [
       {
-        prompt: 'The authorisation request to the card processor times out. How does the orchestrator decide what to do next?',
+        prompt:
+          'The authorisation request to the card processor times out. How does the orchestrator decide what to do next?',
         difficulty: 'advanced',
         keyPoints: [
           'A timeout is an unknown outcome: the processor may or may not have authorised',
@@ -336,10 +453,11 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
           'Persist the "authorisation pending" state so a restart continues the same resolution',
         ],
         modelAnswer:
-          'I treat the timeout as unknown, not as a failure. The orchestrator stays in an authorisation-pending state, which is persisted, and retries the request with the same idempotency key. If the first request did reach the processor, the retry returns the original result instead of authorising again. If the processor offers a lookup by reference I can use that as well. Once I have a definite yes or no I continue or compensate. If I still have no answer when the saga deadline arrives, I send a void with the same reference, which is safe whether or not the authorisation exists, and cancel the booking. What I never do is assume it failed and release the seat while a charge may be sitting on the customer\'s card.',
+          "I treat the timeout as unknown, not as a failure. The orchestrator stays in an authorisation-pending state, which is persisted, and retries the request with the same idempotency key. If the first request did reach the processor, the retry returns the original result instead of authorising again. If the processor offers a lookup by reference I can use that as well. Once I have a definite yes or no I continue or compensate. If I still have no answer when the saga deadline arrives, I send a void with the same reference, which is safe whether or not the authorisation exists, and cancel the booking. What I never do is assume it failed and release the seat while a charge may be sitting on the customer's card.",
       },
       {
-        prompt: 'The refund compensation fails because the processor is unavailable for an hour. What happens to that saga?',
+        prompt:
+          'The refund compensation fails because the processor is unavailable for an hour. What happens to that saga?',
         difficulty: 'advanced',
         keyPoints: [
           'Compensations cannot be allowed to fail permanently; they are retried with backoff until they succeed',
@@ -352,7 +470,8 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
           'The saga stays in a compensating state and keeps retrying the refund with backoff, using the same idempotency key so that the retries can never refund twice. A compensation is not allowed to give up, because giving up means a customer charged for nothing. Meanwhile the booking shows as cancelled with a refund in progress, which is honest. If the saga is still compensating after a threshold, say a few hours, it raises an alert and lands in a manual queue with everything an operator needs: booking, charge reference, attempts so far. And the daily reconciliation against the processor is the backstop that proves the refund really went through.',
       },
       {
-        prompt: 'Two customers try to book the last seat at the same moment. A saga has no isolation. What prevents a double booking, and what can still go wrong with the hold?',
+        prompt:
+          'Two customers try to book the last seat at the same moment. A saga has no isolation. What prevents a double booking, and what can still go wrong with the hold?',
         difficulty: 'expert',
         keyPoints: [
           'The hold is a local ACID transaction in Inventory: a conditional update from FREE to HELD, or a unique constraint, lets exactly one saga win',
@@ -365,14 +484,27 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
           'Isolation comes from the Inventory service, not from the saga. Holding a seat is a local transaction with a conditional update from free to held, so exactly one of the two sagas succeeds, and the other fails at its first step with nothing to undo beyond marking its booking as rejected. The hold is a semantic lock, and it needs an expiry so that a dead saga cannot block the seat for ever. That expiry is where the subtle problem is: if payment is slow, the hold can lapse, a second customer can take the seat, and then the first saga confirms. So before the point of no return the saga has to check, with a conditional update on the hold id or version, that the hold still belongs to it, and extend it so that it outlives the capture; that is the same idea as a fencing token. If that check fails, the money has only been authorised, so the saga voids the authorisation and cancels. I would also size the hold to outlast the payment timeout, so that this path is rare.',
       },
     ],
-    prerequisites: ['Local ACID transactions', 'Transactional outbox', 'Idempotency keys', 'Two-phase commit and why it is avoided across services'],
+    prerequisites: [
+      'Local ACID transactions',
+      'Transactional outbox',
+      'Idempotency keys',
+      'Two-phase commit and why it is avoided across services',
+    ],
     versions: [],
     references: [
       { title: 'Sagas (Garcia-Molina, Salem)', kind: 'paper', locator: 'Proceedings of ACM SIGMOD 1987' },
-      { title: 'Microservices.io: Pattern: Saga', url: 'https://microservices.io/patterns/data/saga.html', kind: 'article' },
-      { title: 'Microservices Patterns (Richardson)', kind: 'book', locator: 'Chapter 4, Managing transactions with sagas' },
       {
-        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        title: 'Microservices.io: Pattern: Saga',
+        url: 'https://microservices.io/patterns/data/saga.html',
+        kind: 'article',
+      },
+      {
+        title: 'Microservices Patterns (Richardson)',
+        kind: 'book',
+        locator: 'Chapter 4, Managing transactions with sagas',
+      },
+      {
+        title: "AWS Builders' Library: Making retries safe with idempotent APIs",
         url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
         kind: 'article',
       },
@@ -467,7 +599,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
             id: 'get',
             text: '`.get()`',
             rationale:
-              'Correct. Waiting for the broker\'s acknowledgement makes a failed send throw, which rolls the transaction back, so the rows stay unpublished and are retried.',
+              "Correct. Waiting for the broker's acknowledgement makes a failed send throw, which rolls the transaction back, so the rows stay unpublished and are retried.",
           },
           {
             id: 'fire-forget',
@@ -486,13 +618,14 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
     ],
     explanation:
-      'Each blank protects one of the three requirements.\n\n**No event skipped: select by state.** A relay that remembers a position (the last id or the last poll time) assumes rows become visible in that order. They do not. Ids and `created_at` are fixed at insert, but rows become visible at commit, and transactions commit in a different order from the one in which they inserted. A short transaction can commit id 42 while a longer one holding id 41 is still open; the relay publishes 42, records it as the high-water mark, and never looks back at 41. Selecting `published_at IS NULL` finds every committed, unpublished row, whenever it became visible. A partial index on unpublished rows keeps that query cheap.\n\n**Per-order ordering: key by aggregate.** Kafka orders records only within a partition, and the default partitioner sends equal keys to the same partition. Keying by the order id therefore keeps one order\'s events in sequence; keying by the event id or by nothing spreads them out.\n\n**At least once: wait for the acknowledgement before marking.** The update that marks rows as published commits with the transaction. It must only commit if the sends succeeded, so the relay waits for each send\'s result. If the relay crashes after sending and before committing, the rows are sent again on the next run. That duplicate is the "at least once", and consumers deduplicate by event id.\n\nOne refinement for throughput: calling `.get()` inside the loop waits for each record in turn. Sending the whole batch first, collecting the futures, and then waiting for all of them keeps the same guarantee with far fewer round trips; with the idempotent producer, which is the default in current clients, the producer\'s own retries do not reorder or duplicate records within a partition.',
+      "Each blank protects one of the three requirements.\n\n**No event skipped: select by state.** A relay that remembers a position (the last id or the last poll time) assumes rows become visible in that order. They do not. Ids and `created_at` are fixed at insert, but rows become visible at commit, and transactions commit in a different order from the one in which they inserted. A short transaction can commit id 42 while a longer one holding id 41 is still open; the relay publishes 42, records it as the high-water mark, and never looks back at 41. Selecting `published_at IS NULL` finds every committed, unpublished row, whenever it became visible. A partial index on unpublished rows keeps that query cheap.\n\n**Per-order ordering: key by aggregate.** Kafka orders records only within a partition, and the default partitioner sends equal keys to the same partition. Keying by the order id therefore keeps one order's events in sequence; keying by the event id or by nothing spreads them out.\n\n**At least once: wait for the acknowledgement before marking.** The update that marks rows as published commits with the transaction. It must only commit if the sends succeeded, so the relay waits for each send's result. If the relay crashes after sending and before committing, the rows are sent again on the next run. That duplicate is the \"at least once\", and consumers deduplicate by event id.\n\nOne refinement for throughput: calling `.get()` inside the loop waits for each record in turn. Sending the whole batch first, collecting the futures, and then waiting for all of them keeps the same guarantee with far fewer round trips; with the idempotent producer, which is the default in current clients, the producer's own retries do not reorder or duplicate records within a partition.",
     productionImplications:
       'The relay is where outbox designs fail quietly. Alert on the age of the oldest unpublished row, not on relay errors alone, because a relay that stops polling logs nothing. Make sure only one instance is active, or the second instance will publish the same rows and can reorder events of one order; if you need parallelism, partition the outbox by aggregate and give each relay its own share. Purge published rows on a schedule, and keep the polling query on a partial index such as `WHERE published_at IS NULL`, or it slows down as the table grows. Change data capture from the WAL is the alternative when polling latency or load becomes a problem.',
     misconceptions: [
       {
         claim: 'Polling by increasing id is safe because ids come from a sequence.',
-        correction: 'Sequence order is insert order, not commit order. Rows from transactions that commit late appear behind the high-water mark and are skipped.',
+        correction:
+          'Sequence order is insert order, not commit order. Rows from transactions that commit late appear behind the high-water mark and are skipped.',
       },
       {
         claim: 'Kafka keeps all messages from one producer in order.',
@@ -500,14 +633,16 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         claim: 'Marking rows as published after calling `send` is enough.',
-        correction: '`send` is asynchronous. Unless the relay waits for the acknowledgement, the rows can be marked while the send is still pending or has failed.',
+        correction:
+          '`send` is asynchronous. Unless the relay waits for the acknowledgement, the rows can be marked while the send is still pending or has failed.',
       },
     ],
     modelAnswer:
       'The filter has to be published_at IS NULL, because ids and created_at are assigned at insert time while rows become visible at commit time; a high-water mark skips rows from transactions that commit late. The key is the aggregate id, since Kafka only orders within a partition and equal keys share one. And I wait for the send result before the update commits, so a failed send rolls back and the rows are retried; a crash after sending just republishes, which consumers deduplicate. For throughput I would send the batch, collect the futures and wait on them all instead of blocking per record.',
     followUps: [
       {
-        prompt: 'Throughput requires more than one relay instance. How do you scale out without breaking per-order ordering or publishing rows twice concurrently?',
+        prompt:
+          'Throughput requires more than one relay instance. How do you scale out without breaking per-order ordering or publishing rows twice concurrently?',
         difficulty: 'advanced',
         keyPoints: [
           'Partition the work by aggregate: each instance owns a set of hash buckets of aggregate_id',
@@ -529,10 +664,18 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     ],
     prerequisites: ['Transactional outbox', 'Kafka partitions and keys', 'Transaction visibility'],
     versions: [
-      { tech: 'Kafka clients', range: '3.0+ (including 4.x)', note: '`enable.idempotence` defaults to true, so producer-internal retries do not duplicate or reorder within a partition.' },
+      {
+        tech: 'Kafka clients',
+        range: '3.0+ (including 4.x)',
+        note: '`enable.idempotence` defaults to true, so producer-internal retries do not duplicate or reorder within a partition.',
+      },
     ],
     references: [
-      { title: 'Microservices.io: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      {
+        title: 'Microservices.io: Pattern: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+        kind: 'article',
+      },
       {
         title: 'Apache Kafka 4.0 Javadoc: KafkaProducer',
         url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',
@@ -564,11 +707,11 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         id: 'double-credit',
-        text: 'The broker redelivers a `RefundIssued` message after a consumer restart, and the customer\'s account is credited twice.',
+        text: "The broker redelivers a `RefundIssued` message after a consumer restart, and the customer's account is credited twice.",
       },
       {
         id: 'client-retry',
-        text: 'A mobile app\'s `POST /payments` times out, the app retries, and the customer is charged twice although the first request had succeeded.',
+        text: "A mobile app's `POST /payments` times out, the app retries, and the customer is charged twice although the first request had succeeded.",
       },
       {
         id: 'half-done',
@@ -595,11 +738,13 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     misconceptions: [
       {
         claim: 'Retries with backoff make it safe to retry any request.',
-        correction: 'Backoff spaces retries out. Whether a retry is safe depends on the operation being idempotent, for example through an idempotency key.',
+        correction:
+          'Backoff spaces retries out. Whether a retry is safe depends on the operation being idempotent, for example through an idempotency key.',
       },
       {
         claim: 'A broker with exactly-once settings removes the need for idempotent consumers.',
-        correction: 'Side effects outside the broker, such as a database credit, are not covered by the broker\'s guarantees and must be deduplicated by the consumer.',
+        correction:
+          "Side effects outside the broker, such as a database credit, are not covered by the broker's guarantees and must be deduplicated by the consumer.",
       },
     ],
     modelAnswer:
@@ -629,11 +774,23 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prerequisites: ['At-least-once delivery', 'Local transactions'],
     versions: [],
     references: [
-      { title: 'Microservices.io: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
-      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
-      { title: 'Microservices.io: Pattern: Saga', url: 'https://microservices.io/patterns/data/saga.html', kind: 'article' },
       {
-        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        title: 'Microservices.io: Pattern: Transactional outbox',
+        url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+        kind: 'article',
+      },
+      {
+        title: 'Microservices.io: Pattern: Idempotent Consumer',
+        url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+        kind: 'article',
+      },
+      {
+        title: 'Microservices.io: Pattern: Saga',
+        url: 'https://microservices.io/patterns/data/saga.html',
+        kind: 'article',
+      },
+      {
+        title: "AWS Builders' Library: Making retries safe with idempotent APIs",
         url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
         kind: 'article',
       },
@@ -647,7 +804,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     difficulty: 'intermediate',
     format: 'multiple-choice',
     interaction: 'multi',
-    title: 'Which identifiers can serve as a consumer\'s deduplication key',
+    title: "Which identifiers can serve as a consumer's deduplication key",
     prompt:
       'An inventory service publishes `StockAdjusted { sku, delta }` events through a transactional outbox and a relay. The relay can publish the same outbox row more than once after a crash. Identical adjustments (the same SKU and the same delta) legitimately occur many times a day. A consumer must apply each adjustment exactly once by recording a deduplication key in the same transaction as its effect.\n\nSelect every value that works as that key.',
     options: [
@@ -665,7 +822,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         id: 'outbox-pk',
-        text: 'The producing service\'s name plus the outbox row\'s primary key.',
+        text: "The producing service's name plus the outbox row's primary key.",
         rationale:
           'Correct. The primary key identifies the event row, so all copies published from it share it. The service name keeps keys from different producers apart.',
       },
@@ -684,8 +841,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       {
         id: 'send-time',
         text: 'The SKU combined with the millisecond timestamp that the relay sets when it publishes the message.',
-        rationale:
-          'A republished copy is sent at a different time, so it gets a different key and is applied again.',
+        rationale: 'A republished copy is sent at a different time, so it gets a different key and is applied again.',
       },
     ],
     answer: ['event-uuid', 'aggregate-version', 'outbox-pk'],
@@ -696,11 +852,13 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     misconceptions: [
       {
         claim: 'The broker offset uniquely identifies a message, so it is a good deduplication key.',
-        correction: 'It identifies a record in the log. A producer-side duplicate is a second record with its own offset.',
+        correction:
+          'It identifies a record in the log. A producer-side duplicate is a second record with its own offset.',
       },
       {
         claim: 'Identical messages are duplicates.',
-        correction: 'Two distinct events can have identical content. Deduplication needs an identity assigned when the event is created.',
+        correction:
+          'Two distinct events can have identical content. Deduplication needs an identity assigned when the event is created.',
       },
     ],
     modelAnswer:
@@ -717,7 +875,8 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
         ],
       },
       {
-        prompt: 'A team wants to replay all events from the start of a topic into a new consumer. What does that require of deduplication?',
+        prompt:
+          'A team wants to replay all events from the start of a topic into a new consumer. What does that require of deduplication?',
         difficulty: 'advanced',
         keyPoints: [
           'The new consumer starts with an empty deduplication store, so duplicates within the history must still be caught by their keys',
@@ -730,11 +889,26 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     prerequisites: ['Idempotent consumer', 'Transactional outbox'],
     versions: [],
     references: [
-      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 12, Exactly-once execution of an operation; Uniquely identifying requests' },
+      {
+        title: 'Microservices.io: Pattern: Idempotent Consumer',
+        url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html',
+        kind: 'article',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 12, Exactly-once execution of an operation; Uniquely identifying requests',
+      },
     ],
     estimatedSeconds: 90,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '261ec0ce8f824297', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against microservices.io Idempotent Consumer pattern and a derivation from the stated duplicate-delivery premise.' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      fingerprint: '261ec0ce8f824297',
+      limitations:
+        'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against microservices.io Idempotent Consumer pattern and a derivation from the stated duplicate-delivery premise.',
+    },
   },
   {
     id: 'distsys-txmsg-008',
@@ -785,18 +959,21 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     misconceptions: [
       {
         claim: 'An idempotency key means "return the stored response for this key", whatever the request.',
-        correction: 'Only for a repeat of the same request. A different request under the same key must be rejected, which requires storing a fingerprint.',
+        correction:
+          'Only for a repeat of the same request. A different request under the same key must be rejected, which requires storing a fingerprint.',
       },
       {
         claim: '`409 Conflict` is the right answer for any reuse of a key.',
-        correction: 'In the IETF draft, 409 signals that the original request is still being processed. A reuse with a different payload gets 422.',
+        correction:
+          'In the IETF draft, 409 signals that the original request is still being processed. A reuse with a different payload gets 422.',
       },
     ],
     modelAnswer:
       'It should reject the request with a client error, 422 in the IETF draft, saying the key was already used for a different request, and create nothing. The key stands for one intent, so the same key with a different amount is a client bug, not a retry. Replaying the stored 201 would make the client believe the 250 euro payment happened, and executing or updating defeats the key. That is why the server stores a request fingerprint with each key, to distinguish a real retry from misuse, and I would alert on these rejections because they usually mean a client is generating keys wrongly.',
     followUps: [
       {
-        prompt: 'The retry arrives while the first request is still running, for example waiting on the card processor. How should the server behave, and how do you implement that safely?',
+        prompt:
+          'The retry arrives while the first request is still running, for example waiting on the card processor. How should the server behave, and how do you implement that safely?',
         difficulty: 'intermediate',
         keyPoints: [
           'Answer 409 (or ask the client to retry later) without starting a second execution',
@@ -825,12 +1002,221 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
         kind: 'spec',
       },
       {
-        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        title: "AWS Builders' Library: Making retries safe with idempotent APIs",
         url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
         kind: 'article',
       },
     ],
     estimatedSeconds: 60,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-txmsg-009',
+    tags: ['saga', 'compensation', 'orchestration', 'recovery', 'idempotency'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A ferry booking saga whose compensation cannot complete',
+    prompt:
+      "Aegean Link, a ferry operator, books a car and a cabin with an orchestrated saga. The orchestrator persists the saga's state before each step and runs: (1) hold deck space for the car (Sailings service), (2) hold a cabin (Cabins service), (3) authorize the card (Payments service), (4) confirm the booking. Holds placed by the saga expire after 24 hours, because travel agents may hold space for a day.\n\nStep 3 is declined. The orchestrator starts compensating in reverse order. Releasing the cabin succeeds. Releasing the deck space fails: the Sailings service is down for maintenance for about 20 minutes, and every call times out.\n\nWhat should the orchestrator do?",
+    options: [
+      {
+        id: 'persist-and-retry',
+        text: 'Keep the saga compensating with the release recorded as owed, retry it with the same request id until it succeeds, and alert a person after a deadline.',
+        rationale:
+          "Correct. A compensation is a step like any other: it is retried idempotently until it succeeds, and the saga's persisted state says what is still owed. The deadline turns a compensation that can never succeed into a visible task for a person instead of a silent leak.",
+      },
+      {
+        id: 'mark-failed',
+        text: 'Mark the saga failed, tell the customer the booking did not go through, and rely on the expiry of the deck hold to free the space.',
+        rationale:
+          'Telling the customer is right, but abandoning the compensation is not. An expiring hold is a useful backstop, yet the saga now claims to be finished while capacity is still held, and nothing records that a release is owed if the hold has no expiry or a long one.',
+      },
+      {
+        id: 'new-request-id',
+        text: 'Retry the deck release with a new request id each time, so that the Sailings service does not treat the retries as duplicates and ignore them.',
+        rationale:
+          'The opposite of what is needed. The same request id lets Sailings recognise a retry of a release it may already have applied while the call timed out. A new id per attempt makes each retry a new operation. A deduplicating service does not ignore a repeat; it returns the outcome of the first attempt.',
+      },
+      {
+        id: 'direct-db',
+        text: 'Delete the hold row directly in the Sailings database, since the service is down but its database is still reachable.',
+        rationale:
+          'It bypasses the service that owns the data and its rules (capacity counters, events to other consumers). The Sailings service may also be mid-migration during the maintenance.',
+      },
+      {
+        id: 'two-phase',
+        text: 'Abort and redesign the flow with two-phase commit across the three services, so that a decline rolls back all holds at once.',
+        rationale:
+          'Two-phase commit across services that each own their database, one of which calls an external card processor, is rarely available and blocks participants while the coordinator is unavailable. It does not answer what to do now.',
+      },
+    ],
+    answer: 'persist-and-retry',
+    explanation:
+      "A saga has no rollback. Each completed step is undone by a **compensating action**, which is a new business operation that can itself fail. The orchestrator therefore treats compensations exactly like forward steps: it persists which ones are still owed, retries each with the same request id so the receiving service can deduplicate, and keeps going until they succeed. A compensation that keeps failing past a deadline is not dropped; it becomes a task for a person, with the saga's recorded state as the context. An expiring hold is a good second line of defence, because it bounds how long an abandoned hold can block capacity, but it does not replace the saga knowing what it owes. Releases that do not depend on each other can also run in parallel rather than one after another.",
+    productionImplications:
+      'Stuck sagas are found by measuring, not by customers: count sagas by state and age, alert on any in a compensating state for longer than its deadline, and give operators a screen that shows what was done, what is owed, and a way to retry or resolve a step by hand. Reconcile held capacity against active sagas daily.',
+    misconceptions: [
+      {
+        claim: "A compensation is a rollback of the other service's transaction.",
+        correction:
+          'The other service committed long ago. A compensation is a new, visible business action (release, void, refund) that can fail and must be retried.',
+      },
+      {
+        claim: 'If a compensation fails, the saga has failed and nothing more can be done automatically.',
+        correction:
+          'Most compensation failures are transient. Retrying idempotently until success handles them; only a compensation that cannot succeed needs a person.',
+      },
+    ],
+    modelAnswer:
+      "The orchestrator keeps the saga in a compensating state and records that the deck release is still owed. It retries the release with exponential backoff and the same request id, so that Sailings can recognise a release it may already have applied during a timeout. The customer is told the booking failed because the card was declined. If the release has not succeeded by a deadline, for example an hour, an alert creates a task for an operator with the saga's history. The deck hold's own expiry is a backstop, and a daily reconciliation of held capacity against active sagas catches anything both mechanisms missed.",
+    followUps: [
+      {
+        prompt: 'Step 3 did not return a decline: the call to Payments timed out. What changes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The outcome is unknown: the card may have been authorized',
+          'The orchestrator first resolves the outcome by querying Payments with the same request id, or retrying with it',
+          'Only a known decline leads to compensation; a known authorization continues the saga; if the outcome is still unknown at the step deadline, the orchestrator voids with the same id, then compensates',
+          'If the authorization is found after compensating the holds, it must be voided',
+        ],
+      },
+    ],
+    prerequisites: ['Local transactions and the transactional outbox', 'Idempotent operations'],
+    versions: [],
+    references: [
+      {
+        title: 'Microservices.io: Pattern: Saga',
+        url: 'https://microservices.io/patterns/data/saga.html',
+        kind: 'article',
+      },
+      {
+        title: 'Hector Garcia-Molina and Kenneth Salem, Sagas (ACM SIGMOD 1987)',
+        url: 'https://dl.acm.org/doi/10.1145/38713.38742',
+        kind: 'paper',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '9315c985e736e5a4',
+      limitations:
+        'Part 7A. An independent model checked the key, distractors and rationales against microservices.io (fetched) and knowledge of saga recovery, then re-checked the fixes. No human review.',
+    },
+  },
+  {
+    id: 'distsys-txmsg-010',
+    tags: ['saga', 'orchestration', 'choreography', 'compensation', 'multi-tenant', 'onboarding'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Onboarding a tenant across four systems without leaving half a customer',
+    prompt:
+      "Harbourline, a logistics SaaS for small freight forwarders, onboards a new customer company in four steps, each in a different system:\n\n1. create the tenant's schema and seed data in the application database;\n2. create an organisation in the identity provider and invite the customer's administrator by e-mail;\n3. create a subscription with an external billing provider;\n4. enable the tenant in the routing configuration so that its subdomain works.\n\nToday a single request handler calls the four in sequence. Support regularly finds half-created customers: an organisation in the identity provider with no subscription, or a subscription with no schema. Last month an administrator accepted the invitation and logged in to a tenant whose billing step had failed.\n\nDesign the onboarding as a saga. Cover the states, the compensations and which steps cannot be compensated, what happens when a compensation fails, orchestration or choreography and why, and how operators see and resolve a stuck onboarding.",
+    rubric: [
+      {
+        id: 'states',
+        text: 'Models the onboarding as persisted states with a defined end state for every path, including failure after partial completion',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'compensations',
+        text: 'Gives a compensation per step and recognises that some effects cannot be undone cleanly (an invitation already accepted, an e-mail already sent)',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'order-pivot',
+        text: 'Orders steps so that hard-to-undo ones come late: for example create billing before inviting the administrator, and send the invitation only after the point of no return',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'idempotent',
+        text: 'Makes each step and compensation idempotent with a key derived from the onboarding id, and retries them until they succeed',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'failed-compensation',
+        text: 'Handles a compensation that cannot succeed with a deadline, an alert and a manual resolution path',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'style',
+        text: 'Chooses orchestration or choreography with reasons tied to this flow (visibility, few participants, one owner)',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'operate',
+        text: 'Lets operators see onboardings by state and age, retry or resolve a step, and reconciles the four systems periodically',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Wraps the four calls in one database transaction and assumes a rollback undoes them',
+      'Retries a step with a new key on every attempt',
+      'Deletes the identity organisation without considering an administrator who has already logged in',
+    ],
+    explanation:
+      "The handler fails because it has no memory: when it crashes or a call fails, nothing records which steps completed, so nothing can finish or undo them. A saga gives the onboarding a persisted state machine. An orchestrator fits here: one team owns onboarding, there are few participants, and operators need one place to see each customer's progress. Ordering matters as much as compensation. Creating the schema and the subscription first, and inviting the administrator last, means that every step before the invitation can be compensated quietly, and the invitation becomes the point after which the saga only moves forward.",
+    productionImplications:
+      'Onboarding is rare enough that a stuck saga can go unnoticed for days, while the customer waits. A dashboard of onboardings by state and age, an alert on any stuck past a deadline, and a weekly reconciliation that lists organisations, subscriptions and schemas that do not belong to a completed onboarding are what keep it honest.',
+    misconceptions: [
+      {
+        claim: 'Every step of a saga can be compensated.',
+        correction:
+          'Some effects are visible to people and cannot be withdrawn, such as an e-mail or an accepted invitation. Put them after the point of no return, so that only forward recovery is needed for them.',
+      },
+    ],
+    modelAnswer:
+      "I would run onboarding as an orchestrated saga owned by the onboarding service, which records each onboarding's state in its own database and sends commands through an outbox. The order is: create the schema, create the subscription, create the identity organisation without inviting anyone, enable routing, and only then invite the administrator. Each command carries a key derived from the onboarding id, so retries are recognised. Until the invitation, every step has a quiet compensation: drop the schema, cancel the subscription, delete the organisation, disable routing. Compensations run in reverse and are retried until they succeed; one that fails past a deadline, for example a billing provider refusing to cancel, raises a task for an operator with the recorded history. The invitation is the pivot: after it, failures are retried forward, never compensated. Operators see onboardings by state and age, can retry or mark a step resolved, and a weekly reconciliation lists anything in the four systems that no completed onboarding accounts for. Choreography would spread this logic over four systems that are not ours to change, and would leave no single place that knows where a customer stands.",
+    followUps: [
+      {
+        prompt:
+          'The billing provider occasionally takes hours to confirm a subscription. How does that change the saga?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The step becomes asynchronous: the saga waits in a state until a webhook or a poll confirms',
+          'A timeout on that state leads either to a reminder and continued waiting or to compensation, chosen deliberately',
+          'The customer sees "being set up" rather than an error',
+        ],
+        modelAnswer:
+          "The subscription step becomes a waiting state: the saga records that the subscription was requested and moves on only when the provider's webhook, or a periodic status query, confirms it. A timer on that state decides what happens if no confirmation arrives: keep waiting with an alert, or compensate the earlier steps. The customer sees that the account is being set up, not a failure.",
+      },
+    ],
+    prerequisites: ['Transactional outbox', 'Idempotency keys'],
+    versions: [],
+    references: [
+      {
+        title: 'Microservices.io: Pattern: Saga',
+        url: 'https://microservices.io/patterns/data/saga.html',
+        kind: 'article',
+      },
+      {
+        title: 'Chris Richardson, Microservices Patterns (Manning, 2018)',
+        kind: 'book',
+        locator: 'Chapter 4, Managing transactions with sagas: compensatable, pivot and retriable transactions',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      fingerprint: 'e02c0d0560662b33',
+      limitations:
+        "Part 7A. An independent model checked the rubric against the model answer and the claims against microservices.io (fetched) and Richardson's Microservices Patterns ch. 4 (knowledge), then re-checked the fixes. No human review.",
+    },
   },
 ])

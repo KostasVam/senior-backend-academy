@@ -3,29 +3,29 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 193,
-   "design": 16,
+   "concept": 195,
+   "design": 19,
    "exercise": 42,
    "flashcard": 126,
    "incident": 16,
    "interview-scenario": 5,
-   "lesson": 73,
+   "lesson": 75,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 42,
-   "question": 859,
+   "question": 864,
    "specialization": 11,
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1436,
+  "newContent": 1448,
   "aggregators": 27,
   "questions": {
-   "total": 859,
+   "total": 864,
    "byDifficulty": {
-    "advanced": 285,
-    "expert": 78,
+    "advanced": 287,
+    "expert": 81,
     "foundational": 146,
     "intermediate": 350
    },
@@ -36,12 +36,12 @@
     "matching": 70,
     "multi": 102,
     "numeric": 50,
-    "open": 153,
+    "open": 156,
     "ordering": 43,
-    "single": 308
+    "single": 310
    },
    "byFormat": {
-    "case-study": 75,
+    "case-study": 78,
     "compare-approaches": 35,
     "complete-code": 35,
     "complexity": 13,
@@ -55,7 +55,7 @@
     "open-ended": 70,
     "order-steps": 43,
     "predict-output": 86,
-    "single-choice": 110,
+    "single-choice": 112,
     "sql-analysis": 16,
     "true-false": 37
    },
@@ -66,7 +66,7 @@
     "concurrency": 46,
     "databases": 69,
     "design-patterns": 35,
-    "distributed-systems": 47,
+    "distributed-systems": 51,
     "financial": 21,
     "infrastructure": 42,
     "java-jvm": 69,
@@ -76,30 +76,30 @@
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
-    "security": 54,
+    "security": 55,
     "spring-hibernate": 49,
     "sre": 34,
     "system-design": 38,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 706,
-    "self-assessed": 153
+    "automatic": 708,
+    "self-assessed": 156
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 275,
+    "reviewed/second-model": 280,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
    }
   },
   "designs": {
-   "standard": 8,
-   "studio": 8
+   "standard": 7,
+   "studio": 12
   },
   "incidents": {
    "lab": 16
@@ -1091,6 +1091,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:multi-region-trade-offs",
+   "kind": "concept",
+   "title": "Multi-region trade-offs: ownership, failover and recovery targets",
+   "grading": "none",
+   "review": "draft",
+   "concepts": []
+  },
+  {
    "ref": "concept:multicore-memory-ordering",
    "kind": "concept",
    "title": "Multicore processors, cache coherence and memory ordering",
@@ -1499,6 +1507,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:sagas-and-compensation",
+   "kind": "concept",
+   "title": "Sagas, compensation and workflow recovery",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:schema-evolution",
    "kind": "concept",
    "title": "Schema evolution of events: compatibility, meaning and replay",
@@ -1848,6 +1864,20 @@
    ]
   },
   {
+   "ref": "design:design-enterprise-identity-platform",
+   "kind": "design",
+   "title": "Enterprise identity platform for a group of companies",
+   "difficulty": "expert",
+   "format": "studio",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect",
+    "secrets-management"
+   ]
+  },
+  {
    "ref": "design:design-event-driven-ecommerce",
    "kind": "design",
    "title": "Event-driven e-commerce backend",
@@ -1936,6 +1966,34 @@
    ]
   },
   {
+   "ref": "design:design-multi-region-ferry-platform",
+   "kind": "design",
+   "title": "Ferry booking that survives the loss of a region",
+   "difficulty": "expert",
+   "format": "studio",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "multi-region-trade-offs",
+    "replication"
+   ]
+  },
+  {
+   "ref": "design:design-multi-tenant-fleet-saas",
+   "kind": "design",
+   "title": "Multi-tenant fleet management SaaS",
+   "difficulty": "expert",
+   "format": "studio",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization",
+    "privacy-by-design"
+   ]
+  },
+  {
    "ref": "design:design-notification-platform",
    "kind": "design",
    "title": "Multi-channel notification platform",
@@ -1951,11 +2009,13 @@
    "kind": "design",
    "title": "Order management system",
    "difficulty": "advanced",
-   "format": "standard",
+   "format": "studio",
    "grading": "blended",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "sagas-and-compensation"
+   ]
   },
   {
    "ref": "design:design-payment-processing",
@@ -4147,6 +4207,7 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
+    "multi-region-trade-offs",
     "replication"
    ]
   },
@@ -4366,6 +4427,17 @@
    ]
   },
   {
+   "ref": "lesson:distributed-multi-region-trade-offs",
+   "kind": "lesson",
+   "title": "Multi-region: recovery targets, write ownership, failover and failback",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "multi-region-trade-offs"
+   ]
+  },
+  {
    "ref": "lesson:distributed-replication-consistency-and-coordination",
    "kind": "lesson",
    "title": "Replication, consistency and coordination",
@@ -4376,6 +4448,17 @@
     "consistency-models",
     "coordination-basics",
     "replication"
+   ]
+  },
+  {
+   "ref": "lesson:distributed-sagas-and-workflow-recovery",
+   "kind": "lesson",
+   "title": "Sagas: compensation, recovery states and failed compensations",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "sagas-and-compensation"
    ]
   },
   {
@@ -5577,6 +5660,7 @@
    "concepts": [
     "delivery-guarantees",
     "idempotency",
+    "sagas-and-compensation",
     "transactional-outbox"
    ]
   },
@@ -6151,7 +6235,9 @@
    "subtopic": "scaling-tradeoffs",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "multi-region-trade-offs"
+   ]
   },
   {
    "ref": "primer:testing/async-reliability",
@@ -11104,6 +11190,38 @@
    ]
   },
   {
+   "ref": "question:distsys-scaling-008",
+   "kind": "question",
+   "title": "What two writable regions with last-writer-wins actually guarantee",
+   "module": "distributed-systems",
+   "subtopic": "scaling-topology",
+   "difficulty": "advanced",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "multi-region-trade-offs"
+   ]
+  },
+  {
+   "ref": "question:distsys-scaling-009",
+   "kind": "question",
+   "title": "Failing over and back for an e-lending platform with licence limits",
+   "module": "distributed-systems",
+   "subtopic": "scaling-topology",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "multi-region-trade-offs"
+   ]
+  },
+  {
    "ref": "question:distsys-txmsg-001",
    "kind": "question",
    "title": "Two-phase commit with a coordinator crash in the second phase",
@@ -11161,7 +11279,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "sagas-and-compensation"
+   ]
   },
   {
    "ref": "question:distsys-txmsg-005",
@@ -11226,6 +11346,38 @@
    "rev": 1,
    "concepts": [
     "idempotency"
+   ]
+  },
+  {
+   "ref": "question:distsys-txmsg-009",
+   "kind": "question",
+   "title": "A ferry booking saga whose compensation cannot complete",
+   "module": "distributed-systems",
+   "subtopic": "transactions-messaging",
+   "difficulty": "advanced",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "sagas-and-compensation"
+   ]
+  },
+  {
+   "ref": "question:distsys-txmsg-010",
+   "kind": "question",
+   "title": "Onboarding a tenant across four systems without leaving half a customer",
+   "module": "distributed-systems",
+   "subtopic": "transactions-messaging",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "sagas-and-compensation"
    ]
   },
   {
@@ -17784,6 +17936,22 @@
    ]
   },
   {
+   "ref": "question:security-identity-020",
+   "kind": "question",
+   "title": "Operating one tenant at a time in a shared school platform",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization"
+   ]
+  },
+  {
    "ref": "question:spring-container-001",
    "kind": "question",
    "title": "A prototype-scoped builder used by a singleton service",
@@ -19600,7 +19768,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "multi-region-trade-offs"
+   ]
   },
   {
    "ref": "question:sysdesign-scaling-009",

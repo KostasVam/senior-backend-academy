@@ -68,7 +68,12 @@ export default defineKnowledge([
         objective: 'sp-threat-model',
         dimensions: ['application', 'communication', 'transfer'],
       },
-      { kind: 'question', id: 'security-attacks-011', objective: 'sp-threat-rank', dimensions: ['application', 'communication', 'transfer'] },
+      {
+        kind: 'question',
+        id: 'security-attacks-011',
+        objective: 'sp-threat-rank',
+        dimensions: ['application', 'communication', 'transfer'],
+      },
     ],
     readings: [
       {
@@ -94,7 +99,8 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      limitations:
+        "Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author's judgement. No compliance claim is made. No human expert review.",
       fingerprint: '1f64077e4cd62584',
     },
   },
@@ -259,7 +265,8 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against the OWASP Password Storage Cheat Sheet and RFC 9106 (Argon2); findings applied and re-reviewed. No human expert review.',
+      limitations:
+        'Checked by an independent model against the OWASP Password Storage Cheat Sheet and RFC 9106 (Argon2); findings applied and re-reviewed. No human expert review.',
       fingerprint: '8e2009c432c74555',
     },
   },
@@ -392,6 +399,12 @@ export default defineKnowledge([
         text: 'Compare shared tables, schema per tenant and database per tenant on isolation, cost, restore and noisy neighbours, and state what row-level security needs to hold: non-owner role, FORCE, SET LOCAL, WITH CHECK.',
         relevance: 'expected',
       },
+      {
+        id: 'aa-tenant-operations',
+        level: 3,
+        text: 'Plan operations that must touch exactly one tenant or customer: restoring or deleting its data across every store, containing its load when one customer owns many tenants, and moving it to another isolation tier.',
+        relevance: 'expected',
+      },
     ],
     related: ['security-principles', 'oauth-and-openid-connect', 'request-forgery-and-replay'],
     resources: [
@@ -401,6 +414,18 @@ export default defineKnowledge([
       { kind: 'question', id: 'distsys-scaling-006' },
     ],
     assessments: [
+      {
+        kind: 'design',
+        id: 'design-multi-tenant-fleet-saas',
+        objective: 'aa-tenant-models',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'security-identity-020',
+        objective: 'aa-tenant-operations',
+        dimensions: ['application', 'transfer'],
+      },
       { kind: 'question', id: 'security-identity-004', objective: 'aa-distinguish', dimensions: ['recognition'] },
       {
         kind: 'question',
@@ -438,8 +463,18 @@ export default defineKnowledge([
         objective: 'aa-tenant-models',
         dimensions: ['recall', 'mechanism', 'application', 'communication'],
       },
-      { kind: 'question', id: 'security-attacks-014', objective: 'aa-object-level', dimensions: ['application', 'troubleshooting', 'communication'] },
-      { kind: 'exercise', id: 'exercise-py-jwt-hs256-validation', objective: 'aa-object-level', dimensions: ['application'] },
+      {
+        kind: 'question',
+        id: 'security-attacks-014',
+        objective: 'aa-object-level',
+        dimensions: ['application', 'troubleshooting', 'communication'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-jwt-hs256-validation',
+        objective: 'aa-object-level',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -467,11 +502,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
-      fingerprint: 'd1ff422210290667',
+      fingerprint: '1629e6e225257e45',
+      limitations:
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added the objective aa-tenant-operations with its assessment and a link to the fleet SaaS design; an independent model checked the wording against OWASP Multi-Tenant (fetched) and that the design assesses aa-tenant-models. No human review.",
     },
   },
   {
@@ -489,7 +525,7 @@ export default defineKnowledge([
     ],
     domain: 'security',
     summary:
-      'OAuth 2.0 lets a client obtain an access token to call an API on a user\'s behalf or its own; OpenID Connect adds an ID token that tells the client who signed in. The flow depends on the client type, and every token is validated by the party it is addressed to.',
+      "OAuth 2.0 lets a client obtain an access token to call an API on a user's behalf or its own; OpenID Connect adds an ID token that tells the client who signed in. The flow depends on the client type, and every token is validated by the party it is addressed to.",
     modules: [{ module: 'security', subtopic: 'identity-access' }],
     objectives: [
       {
@@ -531,9 +567,30 @@ export default defineKnowledge([
       { kind: 'flashcard', id: 'concept-security-token-roles' },
     ],
     assessments: [
-      { kind: 'question', id: 'security-identity-010', objective: 'oo-flows', dimensions: ['recall', 'application', 'communication'] },
-      { kind: 'question', id: 'security-identity-001', objective: 'oo-code-pkce', dimensions: ['recognition', 'mechanism'] },
-      { kind: 'question', id: 'security-identity-019', objective: 'oo-code-pkce', dimensions: ['recognition', 'mechanism'] },
+      {
+        kind: 'design',
+        id: 'design-enterprise-identity-platform',
+        objective: 'oo-validate',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'security-identity-010',
+        objective: 'oo-flows',
+        dimensions: ['recall', 'application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'security-identity-001',
+        objective: 'oo-code-pkce',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'security-identity-019',
+        objective: 'oo-code-pkce',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'security-identity-003',
@@ -570,7 +627,12 @@ export default defineKnowledge([
         objective: 'oo-distinguish',
         dimensions: ['recognition', 'application'],
       },
-      { kind: 'exercise', id: 'exercise-py-jwt-hs256-validation', objective: 'oo-validate', dimensions: ['application'] },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-jwt-hs256-validation',
+        objective: 'oo-validate',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -622,11 +684,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
-      fingerprint: '8238fe3bc2b95d62',
+      fingerprint: 'e0dd360ac4f43274',
+      limitations:
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added a link to the enterprise identity design only; an independent model checked that its scored criteria assess oo-validate. No human review.",
     },
   },
   {
@@ -724,7 +787,17 @@ export default defineKnowledge([
   {
     id: 'secrets-management',
     title: 'Secrets management',
-    aliases: ['secret rotation', 'API keys', 'vault', 'leaked credentials', 'secret sprawl', 'key rotation', 'JWKS rotation', 'signing key rotation', 'credential rotation'],
+    aliases: [
+      'secret rotation',
+      'API keys',
+      'vault',
+      'leaked credentials',
+      'secret sprawl',
+      'key rotation',
+      'JWKS rotation',
+      'signing key rotation',
+      'credential rotation',
+    ],
     domain: 'security',
     summary:
       'Secrets (keys, passwords, tokens) are stored centrally with access control and audit, delivered to the workload that needs them, never placed in source control or images, and rotated routinely and at once after suspected exposure. Rotation overlaps old and new credentials or keys so that nothing valid is rejected.',
@@ -768,6 +841,12 @@ export default defineKnowledge([
     related: ['password-storage', 'encryption-and-signatures', 'oauth-and-openid-connect'],
     resources: [{ kind: 'primer', id: 'security/cryptography-secrets' }],
     assessments: [
+      {
+        kind: 'design',
+        id: 'design-enterprise-identity-platform',
+        objective: 'sm-unknown-kid',
+        dimensions: ['application', 'troubleshooting'],
+      },
       {
         kind: 'question',
         id: 'security-crypto-012',
@@ -826,11 +905,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Objectives and assessment mappings checked by an independent model in three passes. Earlier objectives keep their earlier review scope. No human expert review.',
-      fingerprint: 'c6cb1afbd7df81cc',
+      fingerprint: '540906618fcf17b8',
+      limitations:
+        "Reviewed earlier (2026-12-11); that review's scope still applies. Part 7A added a link to the enterprise identity design only; an independent model checked that its scored criteria assess sm-unknown-kid. No human review.",
     },
   },
   {
@@ -849,7 +929,7 @@ export default defineKnowledge([
     ],
     domain: 'security',
     summary:
-      'Request-level attacks borrow trust a request carries implicitly: SSRF borrows the server\'s network position, CSRF the browser\'s automatic cookies, and replay a valid signature. CORS is not a defence against any of them: it lets a server allow other origins to read its responses, and it never authorizes a request.',
+      "Request-level attacks borrow trust a request carries implicitly: SSRF borrows the server's network position, CSRF the browser's automatic cookies, and replay a valid signature. CORS is not a defence against any of them: it lets a server allow other origins to read its responses, and it never authorizes a request.",
     modules: [{ module: 'security', subtopic: 'application-attacks' }],
     objectives: [
       {
@@ -879,18 +959,51 @@ export default defineKnowledge([
     ],
     prerequisites: ['security-principles'],
     related: ['http-cookies', 'authentication-and-authorization', 'hashing-and-macs', 'injection-and-input-validation'],
-    resources: [
-      { kind: 'primer', id: 'security/application-attacks' },
-    ],
+    resources: [{ kind: 'primer', id: 'security/application-attacks' }],
     assessments: [
-      { kind: 'question', id: 'security-attacks-003', objective: 'rf-ssrf', dimensions: ['recognition', 'troubleshooting'] },
-      { kind: 'question', id: 'security-attacks-012', objective: 'rf-ssrf', dimensions: ['application', 'troubleshooting', 'communication'] },
-      { kind: 'question', id: 'security-attacks-005', objective: 'rf-csrf', dimensions: ['recognition', 'application'] },
-      { kind: 'question', id: 'security-attacks-013', objective: 'rf-csrf', dimensions: ['application', 'communication'] },
+      {
+        kind: 'question',
+        id: 'security-attacks-003',
+        objective: 'rf-ssrf',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-012',
+        objective: 'rf-ssrf',
+        dimensions: ['application', 'troubleshooting', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-005',
+        objective: 'rf-csrf',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-013',
+        objective: 'rf-csrf',
+        dimensions: ['application', 'communication'],
+      },
       { kind: 'question', id: 'security-attacks-002', objective: 'rf-cors-authz', dimensions: ['recognition'] },
-      { kind: 'question', id: 'security-attacks-014', objective: 'rf-cors-authz', dimensions: ['application', 'troubleshooting', 'communication'] },
-      { kind: 'question', id: 'security-attacks-006', objective: 'rf-replay', dimensions: ['application', 'mechanism'] },
-      { kind: 'question', id: 'security-attacks-011', objective: 'rf-replay', dimensions: ['application', 'communication'] },
+      {
+        kind: 'question',
+        id: 'security-attacks-014',
+        objective: 'rf-cors-authz',
+        dimensions: ['application', 'troubleshooting', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-006',
+        objective: 'rf-replay',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-011',
+        objective: 'rf-replay',
+        dimensions: ['application', 'communication'],
+      },
     ],
     readings: [
       {
@@ -921,7 +1034,8 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      limitations:
+        "Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author's judgement. No compliance claim is made. No human expert review.",
       fingerprint: '4209b98298779090',
     },
   },
@@ -943,10 +1057,7 @@ export default defineKnowledge([
     domain: 'security',
     summary:
       'Supply chain security covers what a build pulls in and what it produces: dependencies pinned by lockfiles and digests, an inventory (SBOM) of each release, advisories triaged by whether the vulnerable code is present, reachable and exposed, and provenance that ties an artefact to its source and build.',
-    modules: [
-      { module: 'security', subtopic: 'application-attacks' },
-      { module: 'infrastructure' },
-    ],
+    modules: [{ module: 'security', subtopic: 'application-attacks' }, { module: 'infrastructure' }],
     objectives: [
       {
         id: 'sc-pinning',
@@ -970,9 +1081,24 @@ export default defineKnowledge([
     prerequisites: ['security-principles'],
     related: ['secrets-management'],
     assessments: [
-      { kind: 'question', id: 'infra-delivery-007', objective: 'sc-pinning', dimensions: ['recognition', 'application'] },
-      { kind: 'question', id: 'security-attacks-016', objective: 'sc-triage', dimensions: ['application', 'communication'] },
-      { kind: 'question', id: 'security-attacks-017', objective: 'sc-inventory-provenance', dimensions: ['recognition', 'mechanism'] },
+      {
+        kind: 'question',
+        id: 'infra-delivery-007',
+        objective: 'sc-pinning',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-016',
+        objective: 'sc-triage',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'security-attacks-017',
+        objective: 'sc-inventory-provenance',
+        dimensions: ['recognition', 'mechanism'],
+      },
     ],
     readings: [
       { title: 'npm Docs: npm ci', url: 'https://docs.npmjs.com/cli/v10/commands/npm-ci', kind: 'official' },
@@ -1000,7 +1126,8 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      limitations:
+        "Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author's judgement. No compliance claim is made. No human expert review.",
       fingerprint: '9df9d47d7139336c',
     },
   },
@@ -1051,9 +1178,30 @@ export default defineKnowledge([
     prerequisites: ['security-principles'],
     related: ['encryption-and-signatures', 'secrets-management', 'application-logging'],
     assessments: [
-      { kind: 'question', id: 'security-crypto-014', objective: 'pd-deletion', dimensions: ['application', 'communication'] },
-      { kind: 'question', id: 'security-crypto-015', objective: 'pd-readers', dimensions: ['recognition', 'application'] },
-      { kind: 'question', id: 'security-crypto-016', objective: 'pd-minimise', dimensions: ['recognition', 'application'] },
+      {
+        kind: 'design',
+        id: 'design-multi-tenant-fleet-saas',
+        objective: 'pd-deletion',
+        dimensions: ['application', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'security-crypto-014',
+        objective: 'pd-deletion',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'security-crypto-015',
+        objective: 'pd-readers',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'security-crypto-016',
+        objective: 'pd-minimise',
+        dimensions: ['recognition', 'application'],
+      },
       { kind: 'question', id: 'security-crypto-017', objective: 'pd-region', dimensions: ['recognition'] },
     ],
     readings: [
@@ -1068,11 +1216,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
-      fingerprint: '30d7abb047f6eb1e',
+      fingerprint: '6e2691b1b50e77e6',
+      limitations:
+        "Reviewed earlier (2026-12-12); that review's scope still applies. Part 7A added a link to the fleet SaaS design only; an independent model checked that a scored criterion of the design assesses pd-deletion. No human review.",
     },
   },
 ])

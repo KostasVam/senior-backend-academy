@@ -438,6 +438,7 @@ export default defineProject({
     { ref: { kind: 'design', id: 'design-ticket-booking' }, why: 'The same inventory problem at system design scale: holds, oversell and contention.' },
     { ref: { kind: 'design', id: 'design-payment-processing' }, why: 'Payments with idempotency keys, timeouts and reconciliation.' },
     { ref: { kind: 'design', id: 'design-vessel-tracking' }, why: 'Another maritime system, for its domain and its data.' },
+    { ref: { kind: 'design', id: 'design-multi-region-ferry-platform' }, why: 'The same ferry inventory kept correct and selling through the loss of a cloud region, with ports that board offline.' },
     { ref: { kind: 'incident', id: 'incident-postgres-deadlocks' }, why: 'What lock ordering problems look like in production.' },
     { ref: { kind: 'incident', id: 'incident-hikari-pool-exhaustion' }, why: 'What a slow call inside a transaction does to the connection pool.' },
     { ref: { kind: 'lesson', id: 'web-api-design-essentials' }, why: 'Resources, status codes and error formats for the API contract.' },
@@ -520,7 +521,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings (test hang, stage order, sweeper lock order, cancel rules, overclaims) and re-ran all artifacts. Fixes not re-reviewed. PostgreSQL pages and the ADR article fetched. No human review. Assessment list: 2026-12-11, model-checked.',
-    fingerprint: 'eb9ccf562cbfea24',
+      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings and re-ran all artifacts. Fixes not re-reviewed. PostgreSQL pages and the ADR article fetched. No human review. Assessment list model-checked 2026-12-11; a link to the multi-region ferry design added 2026-12-14.',
+    fingerprint: '24b7a684ffde7588',
   },
 })
