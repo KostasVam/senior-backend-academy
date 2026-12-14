@@ -1,0 +1,10 @@
+# Where backups are written: a volume of its own, so that losing the database's volume does not lose its backups.
+# On one node both volumes are still on the same disk; a real setup copies backups off the cluster (README).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ferry-backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 256Mi}

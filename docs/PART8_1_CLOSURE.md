@@ -34,6 +34,10 @@ Two provider facts found by the local tests with real OAuth sessions: Auth retur
   Verified through the owner's connected Claude client: `get_coaching_guide` returns `guideVersion: 3`, and a
   concept-only question search (`consumer-groups-offsets`) returns 4 questions instead of `empty-query`. No diagnostics
   endpoint was added; nothing private was exposed to check the version.
+- **Function, guide v4 (2026-12-14).** The owner redeployed `academy-mcp` from `main` after `cbe3fbf` (P7A.0, the
+  guide-only change; `git log a1d1267..HEAD -- supabase` holds nothing else). Verified the same way: a `POST` without a
+  token gives 401, `get_coaching_guide` returns `guideVersion: 4`, and `get_learner_context` still answers for the
+  owner through the connected client. Nothing else in production changed.
 - **Not changed:** signing keys, allowlists, registration policy, plan, schema, RLS and RPC restrictions, issuer and
   audience validation, Code Lab isolation, evidence and scoring.
 

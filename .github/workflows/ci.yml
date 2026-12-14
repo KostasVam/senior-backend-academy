@@ -59,6 +59,12 @@ jobs:
         run: npm run content:snippets -- --no-skip
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
+      - name: The lab pipeline workflow matches the cloud-platform-lab reference pipeline
+        run: python scripts/lab_cicd_workflow.py --check
+      - name: Infrastructure lab safety tests (fake runner; no Docker or cluster)
+        run: |
+          python -m pip install -q -r projects/cloud-platform-lab/reference/requirements-dev.txt
+          cd projects/cloud-platform-lab/reference && python -m pytest -q -p no:cacheprovider tests
       - name: Verify Code Lab exercises (runs every solution)
         run: npm run content:exercises
       - name: Check project artifacts against their verification records
@@ -175,13 +181,90 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: |
           if [ -n "$ONLY" ]; then
-            npm run content:projects -- --run --only "$ONLY"
+            npm run content:projects -- --run --skip-infrastructure --only "$ONLY"
           else
-            npm run content:projects -- --run
+            npm run content:projects -- --run --skip-infrastructure
           fi
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
           ONLY: ${{ steps.changed.outputs.only }}
+
+  # Part 7E: the infrastructure labs (projects/cloud-platform-lab) need Docker, a kind cluster and pinned tools, so
+  # they run here rather than in the projects job. Same selection as the projects job: every run on a release tag or
+  # a manual run, otherwise only when the lab or the shared artifact tooling changed. The labs run on this runner's
+  # own Docker and a throwaway kind cluster; no cloud account, credential or secret is used.
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read # to find the last successful CI run on main
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: changed
+        name: Must the infrastructure labs be verified?
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # The same base as the projects job (see there).
+          BASE=""
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE="$PR_BASE"
+          elif [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
+            if gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=100" --jq '.workflow_runs' > "$RUNNER_TEMP/runs.json"; then
+              BASE="$(node scripts/affected-projects.ts --last-verified "$RUNNER_TEMP/runs.json" main)" || BASE=""
+            fi
+          fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$BASE" HEAD; then
+            selection=all
+          else
+            git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed-paths.txt"
+            selection="$(node scripts/affected-projects.ts "$RUNNER_TEMP/changed-paths.txt")"
+          fi
+          case ",$selection," in
+            ,all, | *,cloud-platform-lab,*) echo "run=true" >> "$GITHUB_OUTPUT"; echo "selection: $selection" ;;
+            *) echo "run=false" >> "$GITHUB_OUTPUT"; echo "no infrastructure lab affected (${selection:-none})" ;;
+          esac
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: '3.11'
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Environment (cgroup version, Docker, CPUs, memory)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          docker info --format 'cgroup v{{.CgroupVersion}}, Docker {{.ServerVersion}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes'
+          df -h /
+      - name: Install the pinned lab tools (checked against their SHA-256)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          python projects/cloud-platform-lab/reference/tools.py --into "$RUNNER_TEMP/lab-tools" install
+          echo "SBA_LAB_TOOLS=$RUNNER_TEMP/lab-tools/bin" >> "$GITHUB_ENV"
+      - name: Verify the infrastructure labs (writes a fresh record, not committed)
+        if: steps.changed.outputs.run == 'true'
+        run: npm run content:projects -- --run --only-infrastructure
+      - name: Keep the verification record (to compare with, or commit after, a local run)
+        if: always() && steps.changed.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-platform-lab-verification
+          path: projects/cloud-platform-lab/verification.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove the lab cluster
+        if: always() && steps.changed.outputs.run == 'true'
+        run: python projects/cloud-platform-lab/reference/lab.py cluster down || true
 
   # Part 6.1: the cloud sync schema and API against a local Supabase stack started here, with
   # synthetic users. It never contacts a real Supabase project and needs no secret.

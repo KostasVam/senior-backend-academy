@@ -1,0 +1,13 @@
+# Review of the plan for changes/rename-service.tfvars on top of envs/dev.tfvars (README, task 6). List each
+# resource address under what the plan does to it; leave a list empty when nothing falls under it.
+change: changes/rename-service.tfvars
+replaced: []
+updated_in_place: []
+created: []
+destroyed: []
+# What the replacement does to clients while it happens, and how you would avoid an outage.
+replacement_impact:
+# Is the synthetic password in the state file? (terraform state pull)
+secret_in_state:
+# How you would protect a state file that holds secrets.
+state_protection:

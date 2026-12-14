@@ -1,0 +1,27 @@
+# The CPU-bound demo service from the Kubernetes HorizontalPodAutoscaler walkthrough (registry.k8s.io/hpa-example).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-apache
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: php-apache}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: php-apache}
+    spec:
+      containers:
+        - name: php-apache
+          image: registry.k8s.io/hpa-example@sha256:581697a37f0e136db86d6b30392f0db40ce99c8248a7044c770012f4e8491544
+          ports:
+            - {name: http, containerPort: 80}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-apache
+spec:
+  selector: {app.kubernetes.io/name: php-apache}
+  ports:
+    - {name: http, port: 80, targetPort: http}

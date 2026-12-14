@@ -1,0 +1,109 @@
+# The orders service pipeline: build once, test that exact image, publish it, promote it by digest, and render the
+# staging deployment pinned to that digest. To run it on GitHub, copy it to .github/workflows/ in a repository made
+# from this archive. Locally, python lab.py verify cicd runs its steps (see the lab's README).
+name: orders-pipeline
+
+on:
+  push:
+    branches: [main]
+    paths: ['labs/05-cicd/**']
+  pull_request:
+    paths: ['labs/05-cicd/**']
+  workflow_dispatch:
+
+# Least privilege: the token may only read the repository. Nothing here writes to GitHub; the registry is a local
+# one with no credentials. A real registry login would add one scoped permission to the publish job only.
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.sha }}
+  LAB_ARTIFACTS: ${{ github.workspace }}/.artifacts
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+      image_id: ${{ steps.build.outputs.image_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - id: build
+        run: python labs/05-cicd/ci.py build --version "$VERSION"
+      # The image itself travels to the next jobs: they test and publish these bytes, not a rebuild.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: .artifacts/image.tar
+          retention-days: 1
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: .artifacts
+      - id: load
+        run: python labs/05-cicd/ci.py load --expect-id "${{ needs.build.outputs.image_id }}"
+      - run: python labs/05-cicd/ci.py test --image "${{ steps.load.outputs.image }}"
+
+  publish:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      registry:
+        image: registry:3@sha256:478f5cb50b0be69cec368703677c25cfc92f69b47dc35ad0d79f797f461f00d2
+        ports: ['127.0.0.1:5000:5000']
+    env:
+      LAB_REGISTRY: 127.0.0.1:5000
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: .artifacts
+      - id: load
+        run: python labs/05-cicd/ci.py load --expect-id "${{ needs.build.outputs.image_id }}"
+      - id: publish
+        run: python labs/05-cicd/ci.py publish --image "${{ steps.load.outputs.image }}"
+      # The digest, never a tag: a tag can move between publish and promote; a digest names exactly what was tested.
+      - run: python labs/05-cicd/ci.py promote --digest "${{ steps.publish.outputs.digest }}" --to staging
+
+  deploy-staging:
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A protected environment can require an approval before this job starts.
+    environment: staging
+    # Never two deployments to one environment at once; a newer one waits instead of cancelling a running one.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python labs/05-cicd/ci.py render --digest "${{ needs.publish.outputs.digest }}" --to staging
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-staging
+          path: .artifacts/deploy-staging.yaml

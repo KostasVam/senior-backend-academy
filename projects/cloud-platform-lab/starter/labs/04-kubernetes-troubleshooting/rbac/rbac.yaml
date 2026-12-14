@@ -1,0 +1,17 @@
+# A first attempt at an identity for a reporting job. It works, but it can do far more than read Pods.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reporter
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reporter-edit
+subjects:
+  - kind: ServiceAccount
+    name: reporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit

@@ -1,0 +1,112 @@
+# Supplied unit tests for rules.yml: python lab.py verify observability runs them with promtool test rules.
+# Traffic is synthetic: 10 requests per second to GET /orders/{id}, observed into the request histogram.
+rule_files:
+  - rules.yml
+evaluation_interval: 15s
+
+tests:
+  - name: fast traffic is under the objective and pages nobody
+    interval: 15s
+    input_series:
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="0.025"}'
+        values: '0+0x40'
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="0.05"}'
+        values: '0+150x40'
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="0.25"}'
+        values: '0+150x40'
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="+Inf"}'
+        values: '0+150x40'
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="200"}'
+        values: '0+150x40'
+    promql_expr_test:
+      - expr: 'route:orders_request_duration_seconds:p95_1m{route="/orders/{id}"} < bool 0.05'
+        eval_time: 5m
+        exp_samples:
+          - labels: '{route="/orders/{id}"}'
+            value: 1
+      - expr: 'orders:request_errors:ratio_rate5m'
+        eval_time: 5m
+        exp_samples:
+          - labels: 'orders:request_errors:ratio_rate5m'
+            value: 0
+      - expr: 'absent(ALERTS{alertname="OrdersLatencyHigh"})'
+        eval_time: 5m
+        exp_samples:
+          - labels: '{alertname="OrdersLatencyHigh"}'
+            value: 1
+
+  - name: slow traffic pages once it has lasted 30 seconds
+    interval: 15s
+    input_series:
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="0.25"}'
+        values: '0+0x40'
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="0.4"}'
+        values: '0+150x40'
+      - series: 'orders_request_duration_seconds_bucket{job="orders",route="/orders/{id}",method="GET",code="200",le="+Inf"}'
+        values: '0+150x40'
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="200"}'
+        values: '0+150x40'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="OrdersLatencyHigh",alertstate="firing",severity="page",route="/orders/{id}"})'
+        eval_time: 3m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      # Slow, but not failing: the error-budget alert stays quiet.
+      - expr: 'absent(ALERTS{alertname="OrdersErrorBudgetBurn"})'
+        eval_time: 3m
+        exp_samples:
+          - labels: '{alertname="OrdersErrorBudgetBurn"}'
+            value: 1
+
+  - name: one request in five failing burns the budget and pages
+    interval: 15s
+    input_series:
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="200"}'
+        values: '0+120x40'
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="502"}'
+        values: '0+30x40'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="OrdersErrorBudgetBurn",alertstate="firing",severity="page"})'
+        eval_time: 6m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+  - name: errors well inside the budget page nobody
+    interval: 15s
+    input_series:
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="200"}'
+        values: '0+148x40'
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="502"}'
+        values: '0+2x40'
+    promql_expr_test:
+      - expr: 'absent(ALERTS{alertname="OrdersErrorBudgetBurn"})'
+        eval_time: 6m
+        exp_samples:
+          - labels: '{alertname="OrdersErrorBudgetBurn"}'
+            value: 1
+
+  - name: the page resolves soon after the errors stop, though the long window is still high
+    interval: 15s
+    input_series:
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="200"}'
+        values: '0+120x40 4800+150x20'
+      - series: 'orders_request_duration_seconds_count{job="orders",route="/orders/{id}",method="GET",code="502"}'
+        values: '0+30x40 1200+0x20'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="OrdersErrorBudgetBurn",alertstate="firing"})'
+        eval_time: 9m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'orders:request_errors:ratio_rate5m > bool 0.144'
+        eval_time: 11m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'absent(ALERTS{alertname="OrdersErrorBudgetBurn",alertstate="firing"})'
+        eval_time: 11m
+        exp_samples:
+          - labels: '{alertname="OrdersErrorBudgetBurn",alertstate="firing"}'
+            value: 1

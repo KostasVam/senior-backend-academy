@@ -1,0 +1,16 @@
+replicaCount: 2
+
+image:
+  repository: sba-lab/cicd-orders
+  # Past local testing, deploy by digest (sha256:…): the digest the pipeline tested and published.
+  digest: ""
+  # A tag only for a local cluster, where the image was loaded by tag (kind load).
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {memory: 128Mi}

@@ -1,0 +1,4 @@
+# TODO: a HorizontalPodAutoscaler (autoscaling/v2) for the php-apache Deployment.
+apiVersion: v1
+kind: List
+items: []

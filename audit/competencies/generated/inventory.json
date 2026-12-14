@@ -3,59 +3,59 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 196,
-   "design": 19,
+   "concept": 208,
+   "design": 20,
    "exercise": 42,
    "flashcard": 126,
    "incident": 16,
    "interview-scenario": 5,
-   "lesson": 78,
+   "lesson": 92,
    "path": 10,
    "primer": 77,
-   "project": 6,
-   "project-stage": 42,
-   "question": 876,
-   "specialization": 11,
+   "project": 7,
+   "project-stage": 50,
+   "question": 932,
+   "specialization": 12,
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1464,
-  "aggregators": 27,
+  "newContent": 1548,
+  "aggregators": 28,
   "questions": {
-   "total": 876,
+   "total": 932,
    "byDifficulty": {
-    "advanced": 296,
-    "expert": 81,
+    "advanced": 321,
+    "expert": 83,
     "foundational": 146,
-    "intermediate": 353
+    "intermediate": 382
    },
    "byInteraction": {
     "boolean": 37,
-    "fill-blanks": 35,
-    "line-select": 61,
-    "matching": 71,
-    "multi": 102,
-    "numeric": 50,
-    "open": 165,
-    "ordering": 43,
-    "single": 312
+    "fill-blanks": 38,
+    "line-select": 74,
+    "matching": 75,
+    "multi": 105,
+    "numeric": 59,
+    "open": 174,
+    "ordering": 48,
+    "single": 322
    },
    "byFormat": {
-    "case-study": 86,
-    "compare-approaches": 36,
-    "complete-code": 35,
+    "case-study": 91,
+    "compare-approaches": 37,
+    "complete-code": 38,
     "complexity": 13,
     "concurrency-issue": 13,
-    "estimation": 41,
+    "estimation": 50,
     "execution-plan": 8,
-    "identify-bug": 63,
-    "logs-metrics": 60,
-    "match-concepts": 65,
-    "multiple-choice": 90,
-    "open-ended": 71,
-    "order-steps": 43,
+    "identify-bug": 77,
+    "logs-metrics": 68,
+    "match-concepts": 69,
+    "multiple-choice": 93,
+    "open-ended": 74,
+    "order-steps": 48,
     "predict-output": 86,
-    "single-choice": 113,
+    "single-choice": 114,
     "sql-analysis": 16,
     "true-false": 37
    },
@@ -68,7 +68,7 @@
     "design-patterns": 35,
     "distributed-systems": 51,
     "financial": 21,
-    "infrastructure": 42,
+    "infrastructure": 85,
     "java-jvm": 69,
     "kafka": 42,
     "leadership": 20,
@@ -78,20 +78,20 @@
     "redis-caching": 24,
     "security": 55,
     "spring-hibernate": 49,
-    "sre": 34,
+    "sre": 47,
     "system-design": 44,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 711,
-    "self-assessed": 165
+    "automatic": 758,
+    "self-assessed": 174
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 292,
+    "reviewed/second-model": 348,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -99,7 +99,7 @@
   },
   "designs": {
    "standard": 7,
-   "studio": 12
+   "studio": 13
   },
   "incidents": {
    "lab": 16
@@ -427,9 +427,33 @@
    "concepts": []
   },
   {
+   "ref": "concept:ci-cd-pipelines",
+   "kind": "concept",
+   "title": "CI/CD pipelines and artifact promotion",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:circuit-breakers",
    "kind": "concept",
    "title": "Circuit breakers",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:cloud-identity-access",
+   "kind": "concept",
+   "title": "Cloud identity and access: principals, roles and workload identity",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:cloud-networking",
+   "kind": "concept",
+   "title": "Cloud networking: virtual networks, subnets, routing and load balancers",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -611,6 +635,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:distributed-tracing",
+   "kind": "concept",
+   "title": "Distributed tracing and telemetry pipelines",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:dns-resolution",
    "kind": "concept",
    "title": "DNS resolution and caching",
@@ -731,6 +763,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:gitops-reconciliation",
+   "kind": "concept",
+   "title": "GitOps: desired state in Git, applied by a reconciler",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:graph-fundamentals",
    "kind": "concept",
    "title": "Graphs: vertices, edges, paths, cycles, DAGs and trees",
@@ -838,6 +878,14 @@
    "ref": "concept:http-sessions",
    "kind": "concept",
    "title": "Sessions: server-side state and session tokens",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:iac-modules-environments",
+   "kind": "concept",
+   "title": "Infrastructure as code in practice: modules, environments and import",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1003,6 +1051,38 @@
    "concepts": []
   },
   {
+   "ref": "concept:kubernetes-access-control",
+   "kind": "concept",
+   "title": "Kubernetes access control: RBAC and service accounts",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:kubernetes-scheduling-resources",
+   "kind": "concept",
+   "title": "Kubernetes scheduling, resources and failure states",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:kubernetes-service-networking",
+   "kind": "concept",
+   "title": "Kubernetes Services, endpoints and network policy",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:kubernetes-workloads",
+   "kind": "concept",
+   "title": "Kubernetes workloads and reconciliation",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:latency-throughput",
    "kind": "concept",
    "title": "Latency, throughput and queueing",
@@ -1070,6 +1150,14 @@
    "ref": "concept:message-queue",
    "kind": "concept",
    "title": "Message queues",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:metrics-instrumentation",
+   "kind": "concept",
+   "title": "Metrics instrumentation: types, labels and percentiles",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1587,6 +1675,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:slo-alerting",
+   "kind": "concept",
+   "title": "SLOs, error budgets and burn-rate alerting",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:software-supply-chain",
    "kind": "concept",
    "title": "Software supply chain: pinning, SBOMs, provenance and triage",
@@ -2024,6 +2120,20 @@
    "concepts": [
     "cascading-failure",
     "consumer-groups-offsets"
+   ]
+  },
+  {
+   "ref": "design:design-observability-platform",
+   "kind": "design",
+   "title": "Internal observability platform for 400 services",
+   "difficulty": "expert",
+   "format": "studio",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "distributed-tracing",
+    "slo-alerting"
    ]
   },
   {
@@ -4339,6 +4449,41 @@
    ]
   },
   {
+   "ref": "lesson:cicd-pipelines-and-artifact-promotion",
+   "kind": "lesson",
+   "title": "CI/CD pipelines: build once, promote by digest, and keep the gates honest",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
+  },
+  {
+   "ref": "lesson:cloud-architecture-fundamentals",
+   "kind": "lesson",
+   "title": "Cloud architecture fundamentals: zones, networks and identities",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "cloud-identity-access",
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "lesson:cloud-provider-literacy",
+   "kind": "lesson",
+   "title": "Cloud provider literacy: AWS, Google Cloud and an Azure orientation",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "cloud-identity-access",
+    "cloud-networking"
+   ]
+  },
+  {
    "ref": "lesson:concurrency-synchronization-and-thread-pools",
    "kind": "lesson",
    "title": "Synchronization and thread pools: taking turns, then sizing the crowd",
@@ -4373,6 +4518,39 @@
     "deadlock",
     "executors-thread-pools",
     "thread"
+   ]
+  },
+  {
+   "ref": "lesson:container-image-engineering",
+   "kind": "lesson",
+   "title": "Container image engineering: context, cache, stages, users and secrets",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "lesson:container-networking-storage-compose",
+   "kind": "lesson",
+   "title": "Container networking, storage and Compose",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "lesson:containers-from-linux-mechanisms",
+   "kind": "lesson",
+   "title": "Containers from Linux mechanisms: namespaces, cgroups and PID 1",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "container-isolation"
    ]
   },
   {
@@ -4616,6 +4794,17 @@
    ]
   },
   {
+   "ref": "lesson:gitops-and-release-management",
+   "kind": "lesson",
+   "title": "GitOps and release management: desired state in Git, rollback by commit",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "gitops-reconciliation"
+   ]
+  },
+  {
    "ref": "lesson:hardware-integers-bits-and-overflow",
    "kind": "lesson",
    "title": "Bits, hexadecimal, two’s complement and integer overflow",
@@ -4712,6 +4901,54 @@
    "review": "reviewed/second-model",
    "concepts": [
     "persistence-context"
+   ]
+  },
+  {
+   "ref": "lesson:kubernetes-access-isolation-packaging",
+   "kind": "lesson",
+   "title": "Kubernetes access, isolation and packaging",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "kubernetes-access-control",
+    "kubernetes-service-networking",
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "lesson:kubernetes-declarative-reconciliation",
+   "kind": "lesson",
+   "title": "Kubernetes: declarative state and reconciliation",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "lesson:kubernetes-scheduling-resources-failures",
+   "kind": "lesson",
+   "title": "Kubernetes scheduling, resources and failure modes",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "kubernetes-scheduling-resources",
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "lesson:kubernetes-workloads-services-config",
+   "kind": "lesson",
+   "title": "Kubernetes workloads, Services and configuration",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "kubernetes-service-networking",
+    "kubernetes-workloads"
    ]
   },
   {
@@ -4835,6 +5072,18 @@
    "concepts": [
     "network-failure-diagnosis",
     "tls-handshake"
+   ]
+  },
+  {
+   "ref": "lesson:observability-instrumentation",
+   "kind": "lesson",
+   "title": "Observability: instrumentation, labels, traces and the telemetry pipeline",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "distributed-tracing",
+    "metrics-instrumentation"
    ]
   },
   {
@@ -5123,6 +5372,17 @@
    ]
   },
   {
+   "ref": "lesson:slo-alerting-and-dashboards",
+   "kind": "lesson",
+   "title": "SLOs, burn-rate alerts and dashboards that answer one question",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "slo-alerting"
+   ]
+  },
+  {
    "ref": "lesson:spring-startup-failure-diagnosis",
    "kind": "lesson",
    "title": "Reading Spring Boot start-up failures: cycles, missing beans, bad properties",
@@ -5153,6 +5413,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "storage-selection"
+   ]
+  },
+  {
+   "ref": "lesson:terraform-in-practice",
+   "kind": "lesson",
+   "title": "Terraform in practice: modules, environments, import and plan review in CI",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "iac-modules-environments"
    ]
   },
   {
@@ -5793,7 +6064,11 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
+    "ci-cd-pipelines",
+    "cloud-identity-access",
+    "cloud-networking",
     "deployment-strategies",
+    "iac-modules-environments",
     "infrastructure-as-code",
     "managed-service-semantics"
    ]
@@ -5809,7 +6084,11 @@
    "concepts": [
     "container-isolation",
     "cpu-scheduling",
-    "jvm-memory-areas"
+    "jvm-memory-areas",
+    "kubernetes-access-control",
+    "kubernetes-scheduling-resources",
+    "kubernetes-service-networking",
+    "kubernetes-workloads"
    ]
   },
   {
@@ -6245,7 +6524,10 @@
    "subtopic": "observability",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "distributed-tracing",
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "primer:sre/reliability-targets",
@@ -6256,7 +6538,8 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
-    "production-readiness"
+    "production-readiness",
+    "slo-alerting"
    ]
   },
   {
@@ -6349,6 +6632,81 @@
     "test-doubles",
     "test-levels"
    ]
+  },
+  {
+   "ref": "project:cloud-platform-lab",
+   "kind": "project",
+   "title": "Cloud and Platform lab",
+   "difficulty": 3,
+   "format": "infrastructure",
+   "grading": "blended",
+   "review": "draft",
+   "rev": 1,
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/capstone",
+   "kind": "project-stage",
+   "title": "Lab 8: Production readiness and recovery for the ferry service",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/containers",
+   "kind": "project-stage",
+   "title": "Lab 2: Images and containers",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/kubernetes",
+   "kind": "project-stage",
+   "title": "Lab 3: The ferry service on Kubernetes",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/network",
+   "kind": "project-stage",
+   "title": "Lab 1: Linux and network diagnosis",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/observability",
+   "kind": "project-stage",
+   "title": "Lab 7: Metrics, traces, logs and alerts",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/pipeline",
+   "kind": "project-stage",
+   "title": "Lab 5: A pipeline that promotes by digest",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/terraform",
+   "kind": "project-stage",
+   "title": "Lab 6: Terraform against the lab cluster",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
+  },
+  {
+   "ref": "project:cloud-platform-lab/troubleshooting",
+   "kind": "project-stage",
+   "title": "Lab 4: Kubernetes failures, isolation and scaling",
+   "grading": "blended",
+   "parent": "project:cloud-platform-lab",
+   "concepts": []
   },
   {
    "ref": "project:event-pipeline",
@@ -11873,7 +12231,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "container-images"
+   ]
   },
   {
    "ref": "question:infra-containers-004",
@@ -11903,7 +12263,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "container-images"
+   ]
   },
   {
    "ref": "question:infra-containers-006",
@@ -11917,7 +12279,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "container-images"
+   ]
   },
   {
    "ref": "question:infra-containers-007",
@@ -11948,7 +12312,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "container-images"
+   ]
   },
   {
    "ref": "question:infra-containers-009",
@@ -12128,6 +12494,166 @@
    ]
   },
   {
+   "ref": "question:infra-containers-020",
+   "kind": "question",
+   "title": "Bytes pushed after a change to a layered Spring Boot image",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-021",
+   "kind": "question",
+   "title": "A Gradle build whose dependency step never hits the cache",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-022",
+   "kind": "question",
+   "title": "Reviewing the image of a Python reporting service",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-023",
+   "kind": "question",
+   "title": "Diagnosing a container that ignores docker stop",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "order-steps",
+   "interaction": "ordering",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-isolation"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-024",
+   "kind": "question",
+   "title": "Choosing where a container keeps each kind of data",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-025",
+   "kind": "question",
+   "title": "OOMKilled is true and the container never restarted",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-isolation"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-026",
+   "kind": "question",
+   "title": "Completing a Compose file for an API and its database",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "complete-code",
+   "interaction": "fill-blanks",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-027",
+   "kind": "question",
+   "title": "Start order is not readiness",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-images"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-028",
+   "kind": "question",
+   "title": "The memory figure docker stats shows for a container",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-isolation"
+   ]
+  },
+  {
+   "ref": "question:infra-containers-029",
+   "kind": "question",
+   "title": "What a container looks like on Docker Desktop for Windows",
+   "module": "infrastructure",
+   "subtopic": "containers",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "container-isolation"
+   ]
+  },
+  {
    "ref": "question:infra-delivery-001",
    "kind": "question",
    "title": "Choosing a release strategy by risk and cost",
@@ -12254,7 +12780,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
   },
   {
    "ref": "question:infra-delivery-009",
@@ -12268,7 +12796,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
   },
   {
    "ref": "question:infra-delivery-010",
@@ -12303,6 +12833,280 @@
    ]
   },
   {
+   "ref": "question:infra-delivery-012",
+   "kind": "question",
+   "title": "A triage workflow for pull requests from forks",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-013",
+   "kind": "question",
+   "title": "Reviewing a pipeline that \"has always worked\"",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-014",
+   "kind": "question",
+   "title": "One test that fails now and then on main",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "ci-cd-pipelines"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-015",
+   "kind": "question",
+   "title": "Pushing to a cluster or pulling from Git",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "gitops-reconciliation"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-016",
+   "kind": "question",
+   "title": "Promoting a release through environments with GitOps",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "order-steps",
+   "interaction": "ordering",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "gitops-reconciliation"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-017",
+   "kind": "question",
+   "title": "What reverting the release commit will and will not undo",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "gitops-reconciliation"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-018",
+   "kind": "question",
+   "title": "A permissions policy for a receipts worker",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-identity-access"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-019",
+   "kind": "question",
+   "title": "A worker in a private subnet cannot reach an external API",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-020",
+   "kind": "question",
+   "title": "The monthly cost of traffic between zones",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-021",
+   "kind": "question",
+   "title": "The trust policy of a production deployment role",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-identity-access"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-022",
+   "kind": "question",
+   "title": "The same building blocks on three providers",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-identity-access",
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-023",
+   "kind": "question",
+   "title": "Where the network scopes differ between providers",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-024",
+   "kind": "question",
+   "title": "New VMs in a second region cannot reach a partner API",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cloud-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-025",
+   "kind": "question",
+   "title": "Completing a small Terraform module and its caller",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "intermediate",
+   "format": "complete-code",
+   "interaction": "fill-blanks",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "iac-modules-environments"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-026",
+   "kind": "question",
+   "title": "A refactor that plans to destroy the production database",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "iac-modules-environments",
+    "infrastructure-as-code"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-027",
+   "kind": "question",
+   "title": "Bringing a hand-built production estate under Terraform",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "iac-modules-environments"
+   ]
+  },
+  {
+   "ref": "question:infra-delivery-028",
+   "kind": "question",
+   "title": "A CI check that lets a database replacement through",
+   "module": "infrastructure",
+   "subtopic": "delivery-cloud",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "iac-modules-environments"
+   ]
+  },
+  {
    "ref": "question:infra-kubernetes-001",
    "kind": "question",
    "title": "Reading a Pod that is stuck in CrashLoopBackOff",
@@ -12314,7 +13118,10 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-scheduling-resources",
+    "kubernetes-workloads"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-002",
@@ -12346,7 +13153,8 @@
    "rev": 1,
    "concepts": [
     "container-isolation",
-    "cpu-scheduling"
+    "cpu-scheduling",
+    "kubernetes-scheduling-resources"
    ]
   },
   {
@@ -12361,7 +13169,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-workloads"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-005",
@@ -12377,7 +13187,8 @@
    "rev": 1,
    "concepts": [
     "application-configuration",
-    "environment-variables"
+    "environment-variables",
+    "kubernetes-workloads"
    ]
   },
   {
@@ -12392,7 +13203,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-workloads"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-007",
@@ -12406,7 +13219,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-workloads"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-008",
@@ -12420,7 +13235,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-009",
@@ -12434,7 +13251,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-service-networking"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-010",
@@ -12448,7 +13267,10 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-access-control",
+    "kubernetes-workloads"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-011",
@@ -12462,7 +13284,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
   },
   {
    "ref": "question:infra-kubernetes-012",
@@ -12476,7 +13300,266 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-013",
+   "kind": "question",
+   "title": "What the control plane does when a node disappears",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "order-steps",
+   "interaction": "ordering",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-014",
+   "kind": "question",
+   "title": "Replicas drop on every deployment",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-015",
+   "kind": "question",
+   "title": "Relabelling one Pod of a Deployment",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-016",
+   "kind": "question",
+   "title": "A Service with ready endpoints that refuses connections",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-service-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-017",
+   "kind": "question",
+   "title": "Checking a Service hop by hop",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "order-steps",
+   "interaction": "ordering",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-service-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-018",
+   "kind": "question",
+   "title": "Three probes for a slow-starting service",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "complete-code",
+   "interaction": "fill-blanks",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-019",
+   "kind": "question",
+   "title": "An Ingress that never gets an address",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-service-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-020",
+   "kind": "question",
+   "title": "From a Pod's status to the next step",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-021",
+   "kind": "question",
+   "title": "How many more Pods fit on a node",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-022",
+   "kind": "question",
+   "title": "Unavailable Pods during a rolling update",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "deployment-strategies",
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-023",
+   "kind": "question",
+   "title": "A stuck rollout and the limits of rollout undo",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-024",
+   "kind": "question",
+   "title": "An autoscaler that reports unknown utilisation",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-025",
+   "kind": "question",
+   "title": "Helm or Kustomize for one service in two environments",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "compare-approaches",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-workloads"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-026",
+   "kind": "question",
+   "title": "Restart, replacement, endpoint removal and eviction",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-scheduling-resources"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-027",
+   "kind": "question",
+   "title": "A NetworkPolicy that lets every Pod in",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-service-networking"
+   ]
+  },
+  {
+   "ref": "question:infra-kubernetes-028",
+   "kind": "question",
+   "title": "A read-only reporter that can do far more",
+   "module": "infrastructure",
+   "subtopic": "kubernetes",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "kubernetes-access-control"
+   ]
   },
   {
    "ref": "question:java-contracts-001",
@@ -18922,7 +20005,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "slo-alerting"
+   ]
   },
   {
    "ref": "question:sre-incidents-004",
@@ -19097,7 +20182,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "question:sre-observability-002",
@@ -19111,7 +20198,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "distributed-tracing"
+   ]
   },
   {
    "ref": "question:sre-observability-003",
@@ -19125,7 +20214,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "distributed-tracing"
+   ]
   },
   {
    "ref": "question:sre-observability-004",
@@ -19139,7 +20230,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "question:sre-observability-005",
@@ -19153,7 +20246,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "question:sre-observability-006",
@@ -19183,7 +20278,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "question:sre-observability-008",
@@ -19197,7 +20294,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "metrics-instrumentation"
+   ]
   },
   {
    "ref": "question:sre-observability-009",
@@ -19211,7 +20310,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "distributed-tracing"
+   ]
   },
   {
    "ref": "question:sre-observability-010",
@@ -19246,6 +20347,150 @@
    ]
   },
   {
+   "ref": "question:sre-observability-012",
+   "kind": "question",
+   "title": "Instrumenting a shop service with prometheus_client",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "intermediate",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "metrics-instrumentation"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-013",
+   "kind": "question",
+   "title": "Series created by one request histogram",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "metrics-instrumentation"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-014",
+   "kind": "question",
+   "title": "A fleet p95 from the buckets of two instances",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "advanced",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "metrics-instrumentation"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-015",
+   "kind": "question",
+   "title": "An OpenTelemetry Collector configuration for traces and logs",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "distributed-tracing"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-016",
+   "kind": "question",
+   "title": "Recording rules for the catalog service",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "metrics-instrumentation"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-017",
+   "kind": "question",
+   "title": "One request, two traces",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "distributed-tracing"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-018",
+   "kind": "question",
+   "title": "Memory for a tail-sampling Collector tier",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "advanced",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "distributed-tracing"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-019",
+   "kind": "question",
+   "title": "From a latency page to the request that explains it",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "intermediate",
+   "format": "order-steps",
+   "interaction": "ordering",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "slo-alerting"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-020",
+   "kind": "question",
+   "title": "Rolling out tracing to forty services",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "distributed-tracing"
+   ]
+  },
+  {
    "ref": "question:sre-targets-001",
    "kind": "question",
    "title": "Error budget consumed by a partial outage",
@@ -19273,7 +20518,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "availability-redundancy"
+   ]
   },
   {
    "ref": "question:sre-targets-003",
@@ -19287,7 +20534,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "slo-alerting"
+   ]
   },
   {
    "ref": "question:sre-targets-004",
@@ -19301,7 +20550,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "slo-alerting"
+   ]
   },
   {
    "ref": "question:sre-targets-005",
@@ -19331,7 +20582,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "slo-alerting"
+   ]
   },
   {
    "ref": "question:sre-targets-007",
@@ -19359,7 +20612,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "slo-alerting"
+   ]
   },
   {
    "ref": "question:sre-targets-009",
@@ -19391,6 +20646,70 @@
    "rev": 1,
    "concepts": [
     "production-readiness"
+   ]
+  },
+  {
+   "ref": "question:sre-targets-011",
+   "kind": "question",
+   "title": "Hours left in an error budget at the current burn rate",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "slo-alerting"
+   ]
+  },
+  {
+   "ref": "question:sre-targets-012",
+   "kind": "question",
+   "title": "Burn-rate alert rules for a 99.9% objective",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "advanced",
+   "format": "identify-bug",
+   "interaction": "line-select",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "slo-alerting"
+   ]
+  },
+  {
+   "ref": "question:sre-targets-013",
+   "kind": "question",
+   "title": "Replacing a percentile threshold page with SLO alerts",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "expert",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "slo-alerting"
+   ]
+  },
+  {
+   "ref": "question:sre-targets-014",
+   "kind": "question",
+   "title": "More requests in flight while the request rate stays flat",
+   "module": "sre",
+   "subtopic": "reliability-targets",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "slo-alerting"
    ]
   },
   {
@@ -20567,6 +21886,16 @@
    "concepts": [
     "regression-tests"
    ]
+  },
+  {
+   "ref": "specialization:cloud-platform-engineering",
+   "kind": "specialization",
+   "title": "Cloud and platform engineering",
+   "format": "track",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "aggregator": true,
+   "concepts": []
   },
   {
    "ref": "specialization:cs-foundations",

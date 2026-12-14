@@ -201,6 +201,7 @@ Database, cloud and configured end-to-end tests ran only against the local Supab
 ### Intermittent failures seen, not fixed
 
 - **CI cloud job, `EADDRINUSE 0.0.0.0:54390`** (run 49268069025 for `5f7d364`). The cloud tests' fixture server uses the fixed port 54390 (`tests/cloud/mcpServe.ts`), which lies inside the Linux ephemeral port range, so another socket can hold it. A rerun of the failed job passed. This flake predates Part 7A and is in the backlog.
+- **Playwright, `verification.spec.ts:34` heading timeout** (one full local run before the release commit `3dba41a`). It passed three times when rerun; the same class of first-render timeout as the next entry. Nothing was changed.
 - **Playwright, page heading not visible within 5 s** (two tests, one full run for `1ef9d59`: the Incident Lab smoke test and the 320 px reflow test for `/concepts/deadlock`). Both passed when rerun alone, and the next two full runs passed. Under parallel load the first render of a page that waits for the full content load can exceed the 5 s expectation. No timeout or assertion was changed; the flake is in the backlog.
 
 ## Performance
@@ -226,7 +227,7 @@ Database, cloud and configured end-to-end tests ran only against the local Supab
 
 - **Local.** Guide v4 passed `test:cloud` and the configured coach, consent and security e2e on the local stack. The cloud test checks that the served function reports this checkout's guide version.
 - **Deploy diff.** `git log a1d1267..HEAD -- supabase` contains only the guide change, so the deploy ships nothing else. No other change in Part 7A touches `supabase/`, and `mcp:shared --check` stays clean, so new content needs no function redeploy.
-- **Not deployed yet.** On 2026-12-14 the production connector still reported `guideVersion: 3`. The owner deploys with `npx supabase functions deploy academy-mcp --no-verify-jwt`. After that, check that `get_coaching_guide` reports `guideVersion: 4` and that an unauthenticated POST still returns 401.
+- **Deployed and verified (2026-12-14).** The owner deployed with `npx supabase functions deploy academy-mcp --no-verify-jwt`. Afterwards `get_coaching_guide` reported `guideVersion: 4`, an unauthenticated POST still returned 401, and `get_learner_context` still answered for the owner through the connected client.
 - **Nothing else in production changed.** No database, OAuth, RLS, function or configuration change was made.
 
 ## Unresolved limitations
@@ -245,10 +246,14 @@ None of these is marked as passed:
 
 - Part 8.3: scenario X; adoption across devices in production.
 - Part 8.1: B (consent page content), G (revocation), step 8e (delayed mobile sync), the fresh-browser check.
-- Part 7A: deploying guide v4 and confirming `guideVersion: 4`.
 
-## Release proposal
+## Release
 
-The proposal is `v3.7.0`: Part 7A, at the commit that carries this report once CI and deploy succeed. It is a compatible minor release: there is no persistence or data-version change, and one content revision (above).
+The owner accepted Part 7A and approved `v3.7.0` on 2026-12-14.
 
-It is **not tagged**: tagging and the GitHub release need the owner's approval.
+- **Release commit** `3dba41a` (`Release 3.7.0`): only `package.json`, `package-lock.json` and `src/app/version.ts`. CI run 49312236651: check, projects, cloud and deploy succeeded.
+- **Tag** `v3.7.0`, annotated, at `3dba41a`. Tag run: 49320586482 (check, projects and cloud succeeded).
+- **GitHub release** `v3.7.0`: https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.7.0.
+- **Live site.** After the main deploy, the site's `coach/version.json` reports `appVersion` 3.7.0, the same constant the Settings page shows (checked 2026-12-14).
+- **Payment-processing revision.** `design-payment-processing` is at revision 2. Earlier attempts remain in the learner's history but no longer contribute to current mastery for that revised design. No other historical evidence was revised.
+- **Next.** Part 7E (cloud, DevOps and platform engineering), then Part 7C, then Part 9.

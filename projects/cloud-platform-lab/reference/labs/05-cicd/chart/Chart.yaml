@@ -1,0 +1,6 @@
+apiVersion: v2
+name: orders
+description: The orders service from lab 5, packaged for Kubernetes.
+type: application
+version: 0.1.0
+appVersion: "1"

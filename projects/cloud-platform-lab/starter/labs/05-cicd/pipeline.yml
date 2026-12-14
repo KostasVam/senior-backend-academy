@@ -1,0 +1,21 @@
+# The orders service pipeline, as it was before you. It works, in the sense that an image reaches the registry.
+# Rework it (README, task 1).
+name: orders-pipeline
+
+on: [push, pull_request]
+
+permissions: write-all
+
+jobs:
+  everything:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: build
+        run: python labs/05-cicd/ci.py build --version latest
+      - id: publish
+        run: python labs/05-cicd/ci.py publish --image sba-lab/cicd-orders:latest
+      - run: python labs/05-cicd/ci.py test --image sba-lab/cicd-orders:latest

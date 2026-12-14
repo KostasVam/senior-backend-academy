@@ -29,12 +29,18 @@ export const LIMITS = {
   allArchives: 10 * 1024 * 1024,
 }
 
+// Part 7E adds infrastructure sources: Terraform (.tf, .terraform.lock.hcl, and .tfvars files of
+// non-secret per-environment settings), Helm templates (.tpl, .helmignore), .dockerignore and a
+// Jenkinsfile. Secrets reach Terraform only through TF_VAR_ environment variables, and every file is
+// still scanned for secret patterns below. Terraform state and saved plans, which hold the values of
+// sensitive variables in plain text, and the .terraform directory stay forbidden: a run produces
+// them, nobody authors them.
 const ALLOWED_NAME =
-  /(\.(java|py|lua|md|xml|toml|txt|yml|yaml|json|properties|sql|cfg|ini|csv)|^\.gitignore|^\.editorconfig|^Dockerfile|^LICENSE|^NOTICE|^Makefile)$/
+  /(\.(java|py|lua|md|xml|toml|txt|yml|yaml|json|properties|sql|cfg|ini|csv|tf|tfvars|hcl|tpl)|^\.gitignore|^\.editorconfig|^\.dockerignore|^\.helmignore|^Dockerfile|^Jenkinsfile|^LICENSE|^NOTICE|^Makefile)$/
 const FORBIDDEN_PART =
-  /^(target|build|out|node_modules|\.git|\.idea|\.vscode|\.venv|venv|__pycache__|\.pytest_cache|\.mvn|\.gradle|\.DS_Store)$/
+  /^(target|build|out|node_modules|\.git|\.idea|\.vscode|\.venv|venv|__pycache__|\.pytest_cache|\.mvn|\.gradle|\.DS_Store|\.terraform|\.tools|secrets)$/
 const FORBIDDEN_NAME =
-  /(\.(class|jar|war|zip|exe|dll|so|pyc|iml|env|pem|key|p12|jks)|^\.env(\..*)?|^id_(rsa|ed25519)|^mvnw(\.cmd)?|^gradlew(\.bat)?)$/
+  /(\.(class|jar|war|zip|exe|dll|so|pyc|iml|env|pem|key|p12|jks|tfstate|tfplan)|\.tfstate\.backup|^\.env(\..*)?|^id_(rsa|ed25519)|^mvnw(\.cmd)?|^gradlew(\.bat)?|^kubeconfig|\.kubeconfig)$/
 
 /** Patterns of real secrets and personal data. Templates use only obviously fake local values. */
 const SECRET_PATTERNS: [RegExp, string][] = [

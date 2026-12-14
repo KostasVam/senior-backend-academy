@@ -538,10 +538,22 @@ export default defineKnowledge([
   {
     id: 'container-images',
     title: 'Container images, layers and Dockerfile instructions',
-    aliases: ['image layers', 'Dockerfile', 'layer cache', 'writable layer', 'CMD and ENTRYPOINT'],
+    aliases: [
+      'image layers',
+      'Dockerfile',
+      'layer cache',
+      'writable layer',
+      'CMD and ENTRYPOINT',
+      'multi-stage build',
+      'image digest',
+      'build secrets',
+      'Docker networks',
+      'volumes and bind mounts',
+      'Docker Compose',
+    ],
     domain: 'linux-infrastructure',
     summary:
-      'An image is a stack of read-only layers, one per instruction that changes files, and a running container adds a thin writable layer. The builder caches each layer and, once an instruction misses the cache, rebuilds all later ones, so a Dockerfile orders instructions from least to most frequently changing.',
+      'An image is a stack of read-only layers, one per instruction that changes files; the builder caches each layer and rebuilds everything after the first miss. A running container adds a thin writable layer and gets its network and storage from the runtime: networks with name resolution, published ports, volumes and bind mounts.',
     modules: [{ module: 'infrastructure', subtopic: 'containers' }],
     objectives: [
       {
@@ -562,10 +574,30 @@ export default defineKnowledge([
         text: 'Order Dockerfile instructions for the layer cache and find the instruction that invalidates the dependency layer on every build.',
         relevance: 'expected',
       },
+      {
+        id: 'cont-image-hardening',
+        level: 3,
+        text: 'Build a minimal runtime image with a multi-stage build, a non-root user, an exec-form entrypoint that makes the application PID 1 and a base pinned by digest, and keep secrets out of layers, configuration and history.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cont-network-publish',
+        level: 2,
+        text: 'Explain how containers reach each other and the host: user-defined networks with embedded DNS, localhost as the container itself, and published ports bound to all interfaces unless restricted to 127.0.0.1.',
+        relevance: 'expected',
+      },
+      {
+        id: 'cont-storage-compose',
+        level: 2,
+        text: 'Choose between a named volume, a bind mount, tmpfs and the writable layer for the data of a service, and use Compose health checks and depends_on conditions while knowing that start order is not readiness.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['process'],
-    related: ['container-isolation', 'package-management', 'environment-variables'],
-    resources: [{ kind: 'primer', id: 'infrastructure/containers' }],
+    related: ['container-isolation', 'package-management', 'environment-variables', 'software-supply-chain', 'secrets-management'],
+    resources: [
+      { kind: 'primer', id: 'infrastructure/containers' },
+    ],
     assessments: [
       {
         kind: 'question',
@@ -585,6 +617,66 @@ export default defineKnowledge([
         objective: 'cont-layer-cache',
         dimensions: ['troubleshooting', 'application'],
       },
+      {
+        kind: 'question',
+        id: 'infra-containers-020',
+        objective: 'cont-layer-cache',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-021',
+        objective: 'cont-layer-cache',
+        dimensions: ['troubleshooting', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-003',
+        objective: 'cont-image-hardening',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-006',
+        objective: 'cont-image-hardening',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-008',
+        objective: 'cont-image-hardening',
+        dimensions: ['troubleshooting', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-022',
+        objective: 'cont-image-hardening',
+        dimensions: ['troubleshooting', 'transfer', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-005',
+        objective: 'cont-network-publish',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-026',
+        objective: 'cont-network-publish',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-024',
+        objective: 'cont-storage-compose',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-027',
+        objective: 'cont-storage-compose',
+        dimensions: ['mechanism', 'transfer', 'communication'],
+      },
     ],
     readings: [
       {
@@ -602,16 +694,56 @@ export default defineKnowledge([
         url: 'https://docs.docker.com/reference/dockerfile/',
         kind: 'official',
       },
+      {
+        title: 'Docker documentation: Build cache invalidation',
+        url: 'https://docs.docker.com/build/cache/invalidation/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Multi-stage builds',
+        url: 'https://docs.docker.com/build/building/multi-stage/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Build secrets',
+        url: 'https://docs.docker.com/build/building/secrets/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Building best practices',
+        url: 'https://docs.docker.com/build/building/best-practices/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Networking overview',
+        url: 'https://docs.docker.com/engine/network/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Port publishing and mapping',
+        url: 'https://docs.docker.com/engine/network/port-publishing/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Storage (volumes, bind mounts, tmpfs mounts)',
+        url: 'https://docs.docker.com/engine/storage/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Control startup and shutdown order in Compose',
+        url: 'https://docs.docker.com/compose/how-tos/startup-order/',
+        kind: 'official',
+      },
     ],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '449ac79c3205e20e',
       limitations:
-        'Layer and writable-layer claims rest on the reviewed containers primer; CMD, ENTRYPOINT (exec form), EXPOSE and ARG checked against the Dockerfile reference. Not verified: layer-cache rules beyond the existing items. Instruction is split between the containers primer and the Linux lesson.',
-      fingerprint: '0fd4ed2dd2c9d3ac',
+        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
     },
   },
   {
@@ -655,6 +787,12 @@ export default defineKnowledge([
         objective: 'deploy-rolling-settings',
         dimensions: ['application', 'mechanism'],
       },
+      {
+        kind: 'question',
+        id: 'infra-kubernetes-022',
+        objective: 'deploy-rolling-settings',
+        dimensions: ['mechanism'],
+      },
     ],
     readings: [
       {
@@ -666,12 +804,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '5d5346f3abe4ae52',
       limitations:
-        'maxSurge, maxUnavailable, defaults, rounding, minReadySeconds and Recreate checked against the Kubernetes Deployment page. Blue-green and canary come from the reviewed delivery primer and are not tied to a fetched source. Plain-host deployment is only touched on.',
-      fingerprint: '981f0b69e18c31c1',
+        "Reviewed 2026-12-07 (rolling-update settings, defaults and rounding checked against the Kubernetes Deployment page); that scope still applies. Part 7E mapped infra-kubernetes-022 to deploy-rolling-settings as mechanism; an independent model checked fit and dimension. No human review.",
     },
   },
   {
@@ -766,6 +904,7 @@ export default defineKnowledge([
     assessments: [
       { kind: 'question', id: 'infra-delivery-005', objective: 'iac-state-drift', dimensions: ['recognition', 'mechanism'] },
       { kind: 'question', id: 'infra-delivery-010', objective: 'iac-plan-review', dimensions: ['application', 'troubleshooting', 'communication'] },
+      { kind: 'question', id: 'infra-delivery-026', objective: 'iac-plan-review', dimensions: ['troubleshooting', 'application'] },
     ],
     readings: [
       { title: 'Terraform documentation: terraform plan command', url: 'https://developer.hashicorp.com/terraform/cli/commands/plan', kind: 'official' },
@@ -777,11 +916,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-12',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against Fowler (BoundedContext, DDD_Aggregate), the SRE book chapters 27 and 32, Terraform and AWS provider docs, AWS RDS and SQS docs and Supabase docs, and the repository sync docs; findings applied and re-reviewed twice. No human expert review.',
-      fingerprint: 'c9dd30f92864805c',
+      fingerprint: 'ab37b35401f977bb',
+      limitations:
+        "Reviewed 2026-12-12 (Terraform, AWS and SRE book sources; findings re-reviewed twice); that scope still applies. Part 7E mapped infra-delivery-026 to iac-plan-review; an independent model checked the fit (it tests an address change, not a replacing attribute). No human review.",
     },
   },
   {

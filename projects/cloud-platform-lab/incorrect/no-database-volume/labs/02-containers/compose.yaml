@@ -1,0 +1,58 @@
+# Lab 02: the ferry service and PostgreSQL. Run only as Compose project sba-containers:
+#   docker compose -p sba-containers -f labs/02-containers/compose.yaml up -d --build --wait
+# The database password is a file you generate (secrets/db_password.txt, never committed); both
+# PostgreSQL and the service read it as a mounted secret, so it is in no image and no environment variable.
+name: sba-containers
+
+services:
+  db:
+    image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+    environment:
+      POSTGRES_DB: ferry
+      POSTGRES_USER: ferry
+      POSTGRES_PASSWORD_FILE: /run/secrets/spring.datasource.password
+    secrets:
+      - source: db_password
+        target: spring.datasource.password
+    networks: [backend]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ferry -d ferry"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ../../app
+    image: sba-lab/containers-ferry:1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ferry
+      SPRING_DATASOURCE_USERNAME: ferry
+    secrets:
+      - source: db_password
+        target: spring.datasource.password
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1::8080"
+    networks: [backend]
+    mem_limit: 768m
+    cpus: 1.5
+    stop_grace_period: 30s
+    healthcheck:
+      # The runtime image has bash but no curl: ask the readiness group over a plain TCP connection.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 3s
+      timeout: 3s
+      start_period: 60s
+      retries: 40
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+networks:
+  backend:
+    name: sba-containers

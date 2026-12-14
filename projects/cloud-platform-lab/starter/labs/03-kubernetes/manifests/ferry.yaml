@@ -1,0 +1,36 @@
+# The ferry service. A first attempt: it is missing several things the checks need (README, lab 03).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ferry
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: ferry}
+  template:
+    metadata:
+      labels: {app: ferry}
+    spec:
+      containers:
+        - name: ferry
+          image: sba-lab/kubernetes-ferry:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: SPRING_DATASOURCE_URL, value: "jdbc:postgresql://postgres:5432/ferry"}
+            - {name: SPRING_DATASOURCE_USERNAME, value: ferry}
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: ferry-db, key: password}
+          # TODO: probes, resources, a security context
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ferry
+spec:
+  selector: {app.kubernetes.io/name: ferry}
+  ports:
+    - port: 80
+      targetPort: 8080

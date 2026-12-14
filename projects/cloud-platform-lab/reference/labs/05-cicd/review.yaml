@@ -1,0 +1,30 @@
+# Review of review/inherited-workflow.yml. One finding per problem: the line it is on, its issue id (from the list
+# in the README), and the change you would make, in your own words (at least six words).
+findings:
+  - line: 5
+    issue: untrusted-code-with-privileges
+    fix: Use pull_request for untrusted contributions; pull_request_target with a checkout of the head runs their code with secrets and a write token.
+  - line: 9
+    issue: excessive-permissions
+    fix: Set permissions to contents read at the top and grant a job only the one extra scope it needs.
+  - line: 19
+    issue: script-injection
+    fix: Pass the title through an environment variable and quote it; never interpolate event text into a script.
+  - line: 22
+    issue: tests-do-not-gate
+    fix: Remove continue-on-error so a failing test stops the image job and everything after it.
+  - line: 30
+    issue: secret-on-command-line
+    fix: Pipe the token to docker login --password-stdin from an environment variable, or use a short-lived OIDC credential.
+  - line: 34
+    issue: mutable-tag
+    fix: Push a tag that names the commit and deploy by the digest the push returns, never latest.
+  - line: 42
+    issue: rebuilt-for-production
+    fix: Promote the image that was built and tested by its digest instead of building a new one for production.
+  - line: 44
+    issue: unpinned-third-party-action
+    fix: Pin the third-party action to a full commit SHA after reviewing it, with the version in a comment.
+  - line: 36
+    issue: no-deploy-concurrency
+    fix: Add a concurrency group for production deployments with cancel-in-progress false so two runs never deploy at once.

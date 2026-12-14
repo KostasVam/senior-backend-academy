@@ -1,0 +1,47 @@
+# A workflow inherited from another team, for review only. Never run it: it is deliberately unsafe.
+name: release
+
+on:
+  pull_request_target:
+  push:
+    branches: [main]
+
+permissions: write-all
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Announce
+        run: echo "Testing ${{ github.event.pull_request.title }}"
+      - name: Unit tests
+        run: make test
+        continue-on-error: true
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Log in
+        run: docker login registry.example.com -u ci -p "${{ secrets.REGISTRY_TOKEN }}"
+      - name: Build and push
+        run: |
+          docker build -t registry.example.com/orders:latest .
+          docker push registry.example.com/orders:latest
+
+  production:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rebuild for production
+        run: docker build -t registry.example.com/orders:prod . && docker push registry.example.com/orders:prod
+      - uses: example-org/kube-deploy-action@main
+        with:
+          image: registry.example.com/orders:latest
+          token: ${{ secrets.CLUSTER_TOKEN }}

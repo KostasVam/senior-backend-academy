@@ -172,6 +172,7 @@
    "question:arch-styles-009",
    "question:infra-delivery-001",
    "question:infra-delivery-002",
+   "question:infra-kubernetes-022",
    "question:leadership-delivery-003",
    "question:leadership-delivery-005",
    "question:leadership-ownership-004",
@@ -1186,6 +1187,7 @@
    "question:kafka-replication-002",
    "question:kafka-replication-004",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004",
    "question:sysdesign-modeling-008"
   ],
@@ -1230,7 +1232,8 @@
    "lesson:linux-shell-files-and-host-tools",
    "primer:infrastructure/delivery-cloud",
    "question:infra-delivery-001",
-   "question:infra-delivery-002"
+   "question:infra-delivery-002",
+   "question:infra-kubernetes-022"
   ],
   "C-DEL-OWNERSHIP": [],
   "C-DEL-OUTCOMES": [],
@@ -1266,6 +1269,7 @@
    "question:networking-transport-008",
    "question:spring-web-040",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004"
   ],
   "C-DIST-CONSISTENCY-AVAILABILITY": [
@@ -1284,6 +1288,7 @@
    "question:distsys-resilience-013",
    "question:infra-delivery-004",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004"
   ],
   "C-DIST-REPLICATION-QUORUMS": [
@@ -1754,6 +1759,9 @@
    "concept:jvm-memory-areas",
    "flashcard:concept-infra-requests-vs-limits",
    "incident:incident-k8s-oomkilled",
+   "lesson:container-image-engineering",
+   "lesson:container-networking-storage-compose",
+   "lesson:containers-from-linux-mechanisms",
    "lesson:linux-shell-files-and-host-tools",
    "lesson:os-kernel-signals-and-scheduling",
    "lesson:processes-threads-and-jvm-memory",
@@ -1762,11 +1770,25 @@
    "primer:java-jvm/jvm-runtime",
    "question:infra-containers-001",
    "question:infra-containers-002",
+   "question:infra-containers-003",
    "question:infra-containers-004",
+   "question:infra-containers-005",
+   "question:infra-containers-006",
    "question:infra-containers-007",
+   "question:infra-containers-008",
    "question:infra-containers-009",
    "question:infra-containers-012",
    "question:infra-containers-013",
+   "question:infra-containers-020",
+   "question:infra-containers-021",
+   "question:infra-containers-022",
+   "question:infra-containers-023",
+   "question:infra-containers-024",
+   "question:infra-containers-025",
+   "question:infra-containers-026",
+   "question:infra-containers-027",
+   "question:infra-containers-028",
+   "question:infra-containers-029",
    "question:infra-kubernetes-003",
    "question:java-runtime-001",
    "question:java-runtime-006",
@@ -1786,6 +1808,7 @@
    "question:distsys-scaling-003",
    "question:infra-delivery-001",
    "question:infra-delivery-002",
+   "question:infra-kubernetes-022",
    "question:networking-transport-003",
    "question:networking-transport-009",
    "question:networking-transport-015",
@@ -1822,6 +1845,7 @@
    "question:infra-delivery-001",
    "question:infra-delivery-002",
    "question:infra-kubernetes-005",
+   "question:infra-kubernetes-022",
    "question:security-crypto-003",
    "question:spring-container-010"
   ],
@@ -1865,6 +1889,7 @@
    "question:infra-delivery-004",
    "question:redis-ha-004",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004",
    "question:sysdesign-scaling-011"
   ],
@@ -2876,6 +2901,7 @@
    "question:distsys-scaling-003",
    "question:infra-delivery-001",
    "question:infra-delivery-002",
+   "question:infra-kubernetes-022",
    "question:networking-transport-003",
    "question:networking-transport-009",
    "question:networking-transport-015",
@@ -3148,6 +3174,7 @@
    "question:sre-incidents-012",
    "question:sre-incidents-013",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004"
   ],
   "C-REL-OBSERVABILITY-SIGNALS": [
@@ -3172,6 +3199,7 @@
    "question:infra-delivery-004",
    "question:kafka-producers-002",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004",
    "question:sysdesign-estimation-006",
    "question:sysdesign-estimation-007",
@@ -3331,6 +3359,7 @@
    "question:kafka-replication-004",
    "question:redis-ha-004",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004",
    "question:sysdesign-modeling-008",
    "question:sysdesign-scaling-011"
@@ -3518,6 +3547,7 @@
    "question:spring-web-003",
    "question:spring-web-040",
    "question:sre-targets-001",
+   "question:sre-targets-002",
    "question:sysdesign-estimation-004",
    "question:sysdesign-estimation-006"
   ],
@@ -3761,13 +3791,25 @@
   "C-SEC-SUPPLY-CHAIN-SECURITY": [
    "concept:container-images",
    "concept:package-management",
+   "lesson:container-image-engineering",
+   "lesson:container-networking-storage-compose",
    "lesson:linux-shell-files-and-host-tools",
    "primer:infrastructure/containers",
    "question:infra-containers-001",
+   "question:infra-containers-003",
    "question:infra-containers-004",
+   "question:infra-containers-005",
+   "question:infra-containers-006",
    "question:infra-containers-007",
+   "question:infra-containers-008",
    "question:infra-containers-018",
-   "question:infra-containers-019"
+   "question:infra-containers-019",
+   "question:infra-containers-020",
+   "question:infra-containers-021",
+   "question:infra-containers-022",
+   "question:infra-containers-024",
+   "question:infra-containers-026",
+   "question:infra-containers-027"
   ],
   "C-SEC-PRIVACY-BY-DESIGN": [
    "concept:application-logging",

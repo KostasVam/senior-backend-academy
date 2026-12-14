@@ -1,0 +1,22 @@
+# Review of the plan for changes/rename-service.tfvars on top of envs/dev.tfvars (README, task 6). List each
+# resource address under what the plan does to it; leave a list empty when nothing falls under it.
+change: changes/rename-service.tfvars
+replaced:
+  - module.web.kubernetes_service_v1.web
+updated_in_place:
+  - module.web.kubernetes_config_map_v1.site
+  - module.web.kubernetes_deployment_v1.web
+created: []
+destroyed: []
+# What the replacement does to clients while it happens, and how you would avoid an outage.
+replacement_impact: >-
+  The old Service is deleted before the new one is created, so for a moment neither name resolves; clients that
+  still use the old name fail from then on. Create the new Service alongside the old one first, move clients, then
+  remove the old one in a later change.
+# Is the synthetic password in the state file? (terraform state pull)
+secret_in_state: true
+# How you would protect a state file that holds secrets.
+state_protection: >-
+  sensitive only hides the value in plan output. Keep state in a remote backend with encryption at rest, access
+  limited to the pipeline's identity, locking and versioning, and keep secrets in a secret manager referenced at
+  run time where the provider allows it.

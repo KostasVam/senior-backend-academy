@@ -1,0 +1,325 @@
+import { defineLessons } from '../define'
+
+export default defineLessons([
+  {
+    id: 'kubernetes-scheduling-resources-failures',
+    title: 'Kubernetes scheduling, resources and failure modes',
+    objectives: [
+      { concept: 'kubernetes-scheduling-resources', objective: 'k8s-requests-limits' },
+      { concept: 'kubernetes-scheduling-resources', objective: 'k8s-failure-states' },
+      { concept: 'kubernetes-scheduling-resources', objective: 'k8s-scaling-disruption' },
+      { concept: 'kubernetes-workloads', objective: 'k8s-rollout' },
+    ],
+    level: 3,
+    prerequisites: ['kubernetes-workloads', 'host-resource-monitoring', 'cpu-scheduling', 'unix-signals'],
+    minutes: 80,
+    segments: [
+      {
+        id: 'before-you-start',
+        type: 'prerequisites',
+        title: 'What this lesson builds on',
+        concepts: ['kubernetes-workloads', 'host-resource-monitoring', 'cpu-scheduling', 'unix-signals'],
+      },
+      {
+        id: 'quick-check',
+        type: 'diagnostic',
+        title: 'Quick check: what requests and limits do to a running container',
+        items: [{ kind: 'question', id: 'infra-kubernetes-003' }],
+      },
+      {
+        id: 'resources',
+        type: 'explanation',
+        title: 'Requests, limits and quality of service',
+        depths: {
+          refresher: [
+            '- **Requests** are what the scheduler reserves: a Pod fits a node if, for each resource, the requests already there plus its own stay within the node’s **allocatable** capacity. Actual usage is ignored.',
+            '- **Limits** are enforced by the kernel. Over the CPU limit, the container is held back until the next period (throttled); over the memory limit, the kernel kills a process (`OOMKilled`, exit code 137) and the container is restarted.',
+            '- **QoS class**: `Guaranteed` when every container has CPU and memory requests equal to limits; `BestEffort` when no container sets any; `Burstable` otherwise.',
+            '- Under node memory pressure the kubelet evicts `BestEffort` first, then `Burstable`, then `Guaranteed`; only Pods using more than their requests are candidates.',
+            '- Limits can add up to more than the node has; requests cannot.',
+          ].join('\n'),
+          foundational: [
+            'A container in Kubernetes has two numbers per resource, and they are read by different components for different purposes.',
+            '',
+            '**Requests are a reservation.** The scheduler places a Pod only on a node where, for CPU and for memory, the sum of the requests of the Pods already there plus the new Pod’s requests is within the node’s allocatable capacity, which is its capacity minus what the system daemons keep. The documentation stresses that the scheduler refuses a Pod when this check fails *even if actual usage on the node is very low*. A node can be full while idle, or overloaded while it still looks empty to the scheduler. At run time the CPU request also becomes a relative weight, which decides how CPU is shared when the node is busy.',
+            '',
+            '**Limits are a ceiling.** The kernel enforces them through the container’s cgroup, as the lesson "The kernel, system calls, signals, scheduling and deadlock" explains. For CPU, a container that has used its quota in a scheduling period waits until the next one: it is throttled, which shows as latency, never as a crash. For memory there is nothing to slow down: when the container tries to allocate beyond its limit, the kernel’s out-of-memory handling kills a process in it. If that is the container’s main process, the container ends with reason `OOMKilled` and exit code 137, and the kubelet restarts it. For a JVM the limit covers the whole process, not only the heap, which is the subject of the lesson "Processes, threads and JVM memory" and of the incident "Pods restart every few hours although the Java heap is never full".',
+            '',
+            '**Quality of service.** From the two numbers Kubernetes derives a class per Pod. `Guaranteed` needs every container to have CPU and memory requests equal to its limits; `BestEffort` means no container has any request or limit; everything else is `Burstable`. The class matters when a node runs short of memory: the kubelet evicts `BestEffort` Pods first, then `Burstable`, then `Guaranteed`, and only Pods that use more than they requested are candidates.',
+            '',
+            '**Common misconceptions.** "The scheduler looks at how busy nodes are": it adds up requests. "A container is guaranteed its limit": it is guaranteed its request; the limit is a maximum. "Exceeding the CPU limit kills the container": it throttles it.',
+          ].join('\n'),
+          production: [
+            '- **Set requests from measured use** under normal load, and memory limits from the real working set with margin. Requests too low pack nodes until they contend; too high leave nodes idle and Pods Pending.',
+            '- **Set the memory request equal to the limit** for services that must not be evicted early; consider leaving CPU limits off, or generous, for latency-sensitive services and watching throttling.',
+            '- **Never run production Pods as BestEffort.** They have no reservation and are evicted first.',
+            '- **Compare requested with used** per node in dashboards; the gap is either waste or hidden risk.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Ephemeral storage, extended resources, Pod-level resources and the CPU manager are left out.',
+          'Node-pressure eviction thresholds and the order within a class are not described in detail.',
+        ],
+      },
+      {
+        id: 'worked-pending',
+        type: 'worked-example',
+        title: 'Worked example: a replica that stays Pending on a half-idle cluster',
+        problem:
+          'The Deployment `reports` is scaled from 3 to 4 replicas. The fourth Pod stays `Pending` with the event `0/3 nodes are available: 3 Insufficient cpu.` (illustrative, constructed for this example), while `kubectl top nodes` shows every node between 25% and 40% CPU use. Each node has 3800m allocatable CPU. `kubectl describe node` reports CPU requests of 3100m on node-a, 2950m on node-b and 3400m on node-c. The Pod requests `cpu: 1000m` and `memory: 1Gi`; memory is plentiful. Explain the event and choose a fix.',
+        assumptions: [
+          'No taints, affinity or topology constraints apply.',
+          'Measured CPU use of a `reports` Pod at its busiest is about 450m.',
+        ],
+        steps: [
+          {
+            text: 'Put the usage figures aside. The scheduler compares requests with allocatable capacity, not with what `kubectl top` shows.',
+            why: 'This is the most common misreading of a Pending Pod: idle nodes can still be fully reserved.',
+          },
+          {
+            text: 'Compute the unrequested CPU per node: node-a 3800 − 3100 = 700m, node-b 3800 − 2950 = 850m, node-c 3800 − 3400 = 400m.',
+            why: 'The Pod needs one node with at least 1000m unrequested. The event says three nodes failed on CPU, so this is the number to check.',
+            state: 'largest free CPU: 850m on node-b, below the 1000m request',
+            learnerCompletes: true,
+          },
+          {
+            text: 'Compare the request with real use: the Pod asks for 1000m but uses about 450m at its busiest.',
+            why: 'The request is far above need. Lowering it to the measured need with margin, for example 600m, would fit on node-a or node-b and still reserve what the Pod uses.',
+            state: 'request 600m fits node-a (700m free) and node-b (850m free)',
+          },
+          {
+            text: 'Apply the change through the Deployment’s Pod template, then watch the new Pods schedule and become ready.',
+            why: 'Changing the template rolls all replicas to the corrected request, so the reservations on the nodes shrink too, not only for the Pending Pod.',
+          },
+        ],
+        result:
+          'The Pod was Pending because no node had 1000m of CPU left unrequested, although no node was busy. Right-sizing the request from measured use fixes it; if the measured use had been close to 1000m, the right fix would be another node, not a smaller request.',
+        incorrectApproach: {
+          approach: 'Remove the CPU request so that the Pod fits anywhere.',
+          whyItFails:
+            'Without any request or limit the Pod becomes BestEffort: it is placed with no reservation, competes for CPU with no share when the node is busy, and is evicted first under memory pressure. Removing a request also breaks CPU-based autoscaling. And if a limit stays, the request defaults to the limit, which makes the Pod harder to place, not easier.',
+        },
+      },
+      {
+        id: 'apply-capacity',
+        type: 'application',
+        title: 'Application: how many more Pods fit on a node',
+        item: { kind: 'question', id: 'infra-kubernetes-021' },
+      },
+      {
+        id: 'failures',
+        type: 'explanation',
+        title: 'Reading a failing Pod: status, events and logs',
+        depths: {
+          refresher: [
+            '- `Pending` with no node: the scheduler could not place it. The `FailedScheduling` event gives a reason per node: insufficient resources, untolerated taints, affinity, volumes.',
+            '- `ContainerCreating`, `ErrImagePull`, `ImagePullBackOff`: scheduled, but the kubelet cannot start it; usually the image. The back-off between pulls grows to 300 seconds.',
+            '- `CrashLoopBackOff`: the container keeps terminating; restarts are delayed 10 s, 20 s, 40 s … up to 300 s, reset after 10 minutes of running. The **Last State** says why it ended.',
+            '- Last State `OOMKilled`, 137: the memory limit. `Error`, 143 with a `Killing` event: the kubelet stopped it, often after failed liveness or startup probes. `Error`, 1: the program failed by itself; read `kubectl logs --previous`.',
+            '- `Running` but `READY 0/1`: readiness fails; nothing restarts, the Pod gets no Service traffic.',
+          ].join('\n'),
+          foundational: [
+            'A Pod’s status names the stage it is stuck in, and the stage tells you which component to question.',
+            '',
+            '**Not scheduled.** `Pending` without a node means the scheduler found no node that fits. Its event lists why each node was rejected, for example insufficient CPU or memory for the requests, a taint the Pod does not tolerate, or affinity rules. The documentation’s advice is direct: delete Pods, adjust requests or add nodes.',
+            '',
+            '**Scheduled but not started.** A Pod waiting with `ErrImagePull` or `ImagePullBackOff` was placed, but the kubelet cannot pull its image: a wrong name or tag, an image never pushed, or a private registry without a pull secret. The kubelet keeps retrying with a growing delay up to five minutes. The application has not run, so its logs are empty.',
+            '',
+            '**Started and ending.** `CrashLoopBackOff` is not a cause but the waiting time between restarts of a container that keeps terminating: 10 s, 20 s, 40 s and so on, capped at five minutes, and reset once the container has run for ten minutes. The cause is in the container’s **Last State** and the **events**:',
+            '',
+            '- `Reason: OOMKilled`, `Exit Code: 137`: the kernel killed it at the memory limit.',
+            '- `Reason: Error`, `Exit Code: 143` with an event `Container … failed liveness probe, will be restarted`: the kubelet sent SIGTERM because a probe failed, often a slow start without a startup probe.',
+            '- `Reason: Error`, `Exit Code: 1` (or another small number): the program exited by itself; `kubectl logs --previous` shows its last words, often a configuration error.',
+            '',
+            '**Running but not ready.** `READY 0/1` with no restarts means the readiness probe fails; the event shows its answer, for example a 503. The Pod is out of the Service’s endpoints and the container keeps running.',
+            '',
+            '**The commands, in order:** `kubectl get pods -o wide` (status, restarts, node), `kubectl describe pod` (Last State, events, probes, resources), `kubectl get events --sort-by=.lastTimestamp` (what happened around it), `kubectl logs --previous` (the last run’s output), and for traffic problems `kubectl get endpointslices`.',
+            '',
+            '**Common misconceptions.** "CrashLoopBackOff means the application crashes": the kubelet may be killing it. "Exit code 137 always means out of memory": 137 is any SIGKILL; only the reason `OOMKilled` names the OOM killer. "Deleting the Pod fixes it": the replacement has the same spec and fails the same way.',
+          ].join('\n'),
+          production: [
+            '- **Alert on reasons**, not on "Pod unhealthy": kube-state-metrics exposes waiting and terminated reasons per container.',
+            '- **Look at each container separately** in multi-container Pods: restart counts and reasons are per container.',
+            '- **Read before you change.** Lab 4 of the cloud-platform-lab asks you to reproduce six broken workloads (a failing readiness probe, an impossible request, a wrong Service port, a memory limit below the working set, a rollout that never completes and a configuration that crashes the process) and to record each one’s status, event and log line before repairing it.',
+            '- **For memory kills of JVM services**, work through the incident "Pods restart every few hours although the Java heap is never full", which follows the same evidence from the JVM’s side.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Init containers, sidecar containers declared as init containers, and volume mount failures are left out.',
+          'Event messages differ slightly between versions; the reasons named here are the stable part.',
+        ],
+      },
+      {
+        id: 'guided-crashloop',
+        type: 'guided',
+        title: 'Guided practice: reading a Pod that is stuck in CrashLoopBackOff',
+        item: { kind: 'question', id: 'infra-kubernetes-001' },
+        support:
+          'Skip the CrashLoopBackOff line and read three things in order: the Last State reason and exit code, the events that mention the container, and how long the last run lasted compared with the probe settings. Hints are available.',
+      },
+      {
+        id: 'apply-status',
+        type: 'application',
+        title: 'Application: from a Pod’s status to the next step',
+        item: { kind: 'question', id: 'infra-kubernetes-020' },
+      },
+      {
+        id: 'termination-rollouts',
+        type: 'explanation',
+        title: 'Graceful termination and rollouts',
+        depths: {
+          refresher: [
+            '- Deleting a Pod marks it; the kubelet runs any `preStop` hook, then sends SIGTERM; SIGKILL follows when `terminationGracePeriodSeconds` (30 by default) runs out. A preStop hook still running at the deadline gets a one-off 2-second extension.',
+            '- In parallel the endpoint is marked not ready, so proxies stop sending new connections. A short preStop delay covers the propagation.',
+            '- A rolling update keeps at least `replicas − maxUnavailable` Pods available (maxUnavailable rounds down) and at most `replicas + maxSurge` in total (maxSurge rounds up). Both default to 25%.',
+            '- After `progressDeadlineSeconds` (600 by default) without progress, the Deployment reports `Progressing=False`, `reason: ProgressDeadlineExceeded`. Kubernetes takes no other action.',
+            '- `kubectl rollout undo` restores the Pod template of an earlier revision, nothing else.',
+          ].join('\n'),
+          foundational: [
+            '**Graceful termination.** Every voluntary removal of a Pod, whether a deletion, an eviction or a rollout step, follows the same sequence. The API server records a deletion timestamp and a grace period. The kubelet runs the container’s `preStop` hook if there is one, then has the runtime send SIGTERM to the main process. At the same time, and independently, the control plane reports the Pod’s endpoints as terminating and not ready, so proxies stop opening new connections to it. When the grace period, 30 seconds by default, has passed, whatever still runs gets SIGKILL. If the preStop hook is still running at that moment, the kubelet grants a one-off extension of 2 seconds. The lesson on kernel signals explains why the process must be PID 1 or forward the signal; the ordering question `infra-kubernetes-002` walks through the sequence.',
+            '',
+            '**Rolling updates.** Changing a Deployment’s Pod template starts a rollout: a new ReplicaSet is scaled up and the old one down, within two limits. `maxUnavailable` caps how many of the desired Pods may be unavailable; as a percentage it rounds down. `maxSurge` caps how many extra Pods may exist; it rounds up. With 10 replicas and the 25% defaults, at least 8 stay available and at most 13 exist.',
+            '',
+            '**Stalled rollouts.** If the new Pods never become available, the rollout stops making progress. The old Pods are kept as far as `maxUnavailable` requires, so with `maxUnavailable: 0` the old version keeps serving in full. After `progressDeadlineSeconds` the Deployment gets the condition `Progressing=False` with reason `ProgressDeadlineExceeded`, and `kubectl rollout status` exits non-zero. The documentation is explicit that Kubernetes takes no further action on a stalled Deployment: the controller keeps retrying, and rolling back is for a person or a higher-level tool to decide.',
+            '',
+            '**What undo restores.** A revision is created only when the Pod template changes, and rolling back restores only the Pod template of the earlier revision. It does not revert a ConfigMap edited in place, a database migration, a Service, an autoscaler or the replica count. Whether undo is safe depends on whether the old version can run against everything that changed outside the template.',
+            '',
+            '**Common misconceptions.** "Kubernetes rolls back a failed rollout": it reports it. "rollout undo returns to the previous state": it returns to the previous Pod template. "A disruption budget slows a rollout": the documentation states that workload controllers are not limited by budgets during rolling updates.',
+          ].join('\n'),
+          production: [
+            '- **Size the shutdown budget**: preStop delay plus the application’s drain time, with margin, below the grace period.',
+            '- **Choose surge and unavailability from capacity**: `maxUnavailable: 0` with a surge the nodes can host for services without spare capacity.',
+            '- **Fail the pipeline on `rollout status`** and decide deliberately between undo and rolling forward.',
+            '- **Version configuration with the template**, and keep schema changes backward compatible, so that undo is safe when you need it.',
+            '- Lab 4 asks you to observe what happened to release 1 while release 2 was stuck, and to write down when you would undo and when you would roll forward.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'minReadySeconds, paused rollouts and the Recreate strategy are left out.',
+          'Long-lived connections (keep-alive, HTTP/2, message consumers) need more than the sequence described here.',
+        ],
+      },
+      {
+        id: 'apply-surge',
+        type: 'application',
+        title: 'Application: unavailable Pods during a rolling update',
+        item: { kind: 'question', id: 'infra-kubernetes-022' },
+      },
+      {
+        id: 'apply-stuck-rollout',
+        type: 'application',
+        title: 'Application: a stuck rollout and the limits of rollout undo',
+        item: { kind: 'question', id: 'infra-kubernetes-023' },
+      },
+      {
+        id: 'scaling-disruption',
+        type: 'explanation',
+        title: 'Autoscaling, disruption budgets and five different "restarts"',
+        depths: {
+          refresher: [
+            '- The **HPA** reads the resource metrics API (`metrics.k8s.io`), usually served by metrics-server, which is installed separately.',
+            '- A CPU `Utilization` target is a percentage of the **request**; if any container of the Pod lacks the request, utilisation is undefined and the HPA does nothing for that metric.',
+            '- `desired = ceil(current × currentMetric / target)`, skipped within a 10% tolerance. Scale-up: no stabilisation, at most +100% or +4 Pods per 15 s, whichever is more. Scale-down: 300-second stabilisation window.',
+            '- A **PodDisruptionBudget** limits voluntary disruptions that go through the **eviction API** (drains). It does not prevent node failures, does not apply to direct deletions, and does not limit rollouts.',
+            '- Container restart, Pod replacement, removal from endpoints, eviction and "rescheduling" are five different things; a running Pod is never moved.',
+          ].join('\n'),
+          foundational: [
+            '**Horizontal Pod autoscaling.** The HPA controller periodically compares a metric with a target and sets the replica count of a Deployment or StatefulSet through its scale subresource; it cannot scale a DaemonSet. For CPU it reads the `metrics.k8s.io` API, which the documentation says is usually provided by metrics-server, an add-on that must be launched separately. A `Utilization` target is relative to the Pods’ **requests**: 600m used against a 500m request is 120%. If some containers of the Pod have no CPU request, utilisation is not defined and the HPA takes no action for that metric. The desired count is the current count times the ratio of current to target, rounded up, ignored when the ratio is within 10% of 1. By default it scales up at once, by up to 100% or 4 Pods every 15 seconds, whichever is larger, and scales down only after a 300-second stabilisation window. New Pods still have to start and become ready, so autoscaling reacts in minutes, not seconds. Leave `spec.replicas` out of the manifest once an HPA manages it.',
+            '',
+            '**Disruption budgets.** A PodDisruptionBudget says how many Pods of an application must stay available (`minAvailable`) or may be unavailable (`maxUnavailable`) during **voluntary** disruptions. Tools that respect it, such as `kubectl drain`, use the **eviction API**: the API server checks the budget and answers `429 Too Many Requests` if the eviction would break it, otherwise it deletes the Pod gracefully. A Pod counts as healthy when its Ready condition is true. Budgets have firm limits, all stated in the documentation: involuntary disruptions such as a node crash cannot be prevented by them (although they count against the budget); deleting Pods or Deployments directly bypasses them; and rolling updates are not limited by them. Percentages round up, for `minAvailable` and for `maxUnavailable` alike. By default, Pods that are running but not ready can be evicted only while the application meets its budget; the policy `unhealthyPodEvictionPolicy: AlwaysAllow` lets drains remove them anyway.',
+            '',
+            '**Five things called "restart".** A *container restart* happens inside the same Pod after a crash, an OOM kill or a failed liveness probe: same name, IP and `emptyDir`, new process. *Removal from endpoints* follows a failed readiness probe: nothing restarts. A *deleted Pod* is replaced by its controller with a new Pod, new name and usually new IP, without consulting any budget. An *eviction* deletes a Pod through the eviction API, after checking budgets, during a drain; taint-based and node-pressure evictions also remove Pods, outside the drain path. *Rescheduling* never moves a running Pod: the documentation says a Pod is scheduled once in its lifetime, and "rescheduled" always means a replacement was created and placed.',
+            '',
+            '**Common misconceptions.** "Installing an HPA is enough": it needs the metrics API and requests on every container. "A budget keeps my service up during a node failure": it cannot prevent involuntary disruptions; it governs voluntary evictions through the eviction API. "maxUnavailable 0 in a budget is the safest": it blocks every drain.',
+          ].join('\n'),
+          production: [
+            '- **Check the HPA’s metrics column**: `<unknown>` means it is not scaling. Alert on it.',
+            '- **Choose the target with start-up time in mind**: slow starters need more headroom.',
+            '- **Give every replicated service a budget that permits one disruption**, spread replicas across nodes, and keep capacity for evicted Pods.',
+            '- **Diagnose by name and restart count**: same name and rising restarts is the container; new names are replacements or evictions; READY 0/1 without restarts is readiness.',
+            '- In the cloud-platform-lab, lab 4 installs metrics-server into the kind cluster and asks you to make an autoscaler scale a CPU-bound workload; lab 8 asks you to add a budget to the ferry service and try two evictions, the second of which must be refused. The labs have not been run for this lesson, so no timings are given.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Custom and external metrics, the vertical Pod autoscaler and the cluster autoscaler are left out.',
+          'How not-ready Pods and missing metrics dampen the HPA’s calculation is only mentioned.',
+        ],
+      },
+      {
+        id: 'actions-table',
+        type: 'diagram',
+        title: 'Restart, replacement, endpoint removal, eviction and rescheduling',
+        purpose:
+          'Read down each column: only the container restart keeps the Pod’s identity and its emptyDir, only readiness keeps the process, and only an eviction asks the disruption budget. The last row is empty on purpose: there is no operation that moves a Pod.',
+        exhibit: {
+          id: 'actions',
+          kind: 'table',
+          title: 'What each action does to one Pod',
+          columns: ['Action', 'Typical trigger', 'Same Pod name and IP', 'emptyDir kept', 'New process', 'Checks the disruption budget'],
+          rows: [
+            ['Container restart', 'crash, OOM kill, failed liveness probe', 'yes', 'yes', 'yes', 'no'],
+            ['Removal from endpoints', 'failed readiness probe', 'yes', 'yes', 'no', 'no'],
+            ['Pod deleted and replaced', 'kubectl delete pod, rollout step', 'no', 'no', 'yes', 'no'],
+            ['Eviction through the API', 'kubectl drain', 'no (replacement)', 'no', 'yes', 'yes'],
+            ['"Rescheduling"', 'node loss, eviction', 'never the same Pod: a replacement is created and placed', '-', '-', '-'],
+          ],
+          caption: 'Summarised from the Pod lifecycle, probes, API-initiated eviction and disruptions documentation.',
+        },
+        alt: 'A table of five actions. A container restart, triggered by a crash, an OOM kill or a failed liveness probe, keeps the Pod name, IP and emptyDir, starts a new process and does not check any disruption budget. Removal from endpoints, triggered by a failed readiness probe, keeps name, IP, emptyDir and the process, and checks no budget. A Pod deleted and replaced, by kubectl delete pod or a rollout step, gets a new name and IP, loses emptyDir, starts a new process and checks no budget. An eviction through the API, as in kubectl drain, also leads to a replacement with a new name, loses emptyDir and starts a new process, but it checks the disruption budget. Rescheduling never moves the same Pod: a replacement is created and placed.',
+      },
+      {
+        id: 'recall-actions',
+        type: 'recall',
+        title: 'Recall: restart, replacement, endpoint removal and eviction',
+        item: { kind: 'question', id: 'infra-kubernetes-026' },
+      },
+      {
+        id: 'apply-hpa',
+        type: 'application',
+        title: 'Application: an autoscaler that reports unknown utilisation',
+        item: { kind: 'question', id: 'infra-kubernetes-024' },
+      },
+      {
+        id: 'transfer-drain',
+        type: 'transfer',
+        title: 'Transfer: keeping services available while nodes are drained',
+        item: { kind: 'question', id: 'infra-kubernetes-011' },
+        shift:
+          'Instead of diagnosing one Pod, you set a standard for every service on a platform, weighing availability during node maintenance against drains that get stuck.',
+      },
+      {
+        id: 'remember',
+        type: 'summary',
+        title: 'What to remember',
+        points: [
+          'Requests are reserved and decide scheduling; limits are enforced by the kernel: CPU throttles, memory kills.',
+          'QoS comes from requests and limits and decides eviction order under node pressure; never ship BestEffort.',
+          'Read a failing Pod by stage: Pending is the scheduler, image errors are the kubelet, Last State and events explain CrashLoopBackOff, READY 0/1 is readiness.',
+          'Termination is preStop, SIGTERM, then SIGKILL at the grace period, while endpoints are removed in parallel.',
+          'A stalled rollout is reported, not rolled back; rollout undo restores only the Pod template.',
+          'The HPA needs the metrics API and requests on every container; a PodDisruptionBudget governs only voluntary evictions through the eviction API.',
+          'A Pod is never moved: restarts keep it, replacements and evictions create a new one.',
+        ],
+      },
+    ],
+    completion: {
+      attempt: ['quick-check', 'apply-capacity', 'apply-status', 'apply-surge', 'apply-stuck-rollout', 'recall-actions', 'apply-hpa', 'transfer-drain'],
+    },
+    resources: [
+      { kind: 'primer', id: 'infrastructure/kubernetes' },
+      { kind: 'incident', id: 'incident-k8s-oomkilled' },
+      { kind: 'project', id: 'cloud-platform-lab/troubleshooting' },
+      { kind: 'project', id: 'cloud-platform-lab/capstone' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-14',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      fingerprint: '3010cac9105c8638',
+      limitations:
+        "Part 7E. Second-model review, one round, against fetched Kubernetes (concepts, tasks, RBAC, kubectl, KEP-950) and Helm docs; arithmetic and line numbers recomputed; constructed output labelled. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
+    },
+  },
+])

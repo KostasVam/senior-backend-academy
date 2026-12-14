@@ -1,0 +1,9 @@
+# Lab 7 findings: values you observed in your own run (README, task 7), read from Prometheus or Grafana.
+# p95 of GET /orders/{id} under load, before and after adding 300 ms of latency to the inventory proxy, in ms.
+baseline_p95_ms:
+degraded_p95_ms:
+# The alert that fired while inventory was slow, and the one that fired while it timed out.
+latency_alert:
+error_alert:
+# Which signal showed where the time went, and how (the metric or the span you read).
+where_the_time_went:

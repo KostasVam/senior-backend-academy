@@ -1,0 +1,506 @@
+[
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "lesson:cicd-pipelines-and-artifact-promotion",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Stages, reproducible builds, caching, least-privilege permissions, pinned actions, build once and promote by digest, flaky-test handling and a Jenkinsfile comparison, with a worked pipeline review.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-012",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Finds the unsafe lines in a fork-triggered workflow: pull_request_target with untrusted checkout, script injection and an unpinned action.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-013",
+    "dimensions": [
+      "G",
+      "I",
+      "F"
+    ],
+    "teaches": "Open review of a long-lived pipeline: rebuilt artifacts per environment, mutable tags, broad permissions and missing gates, with a written remediation order.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-014",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Classifies an intermittent test failure on main and chooses quarantine with an owner over blind retries.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "project:cloud-platform-lab/pipeline",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "The learner writes and repairs a GitHub Actions pipeline checked by actionlint and policy tests (permissions, pinned SHAs, needs order, no secret echo) and runs its build, test, publish and promote steps against a local registry; promotion must point at the tested digest.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification)."
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "lesson:gitops-and-release-management",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Push against pull delivery, reconciliation, promotion through environments by commit, and what reverting a release commit does and does not undo, with a worked example.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-delivery-017",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open item on what a GitOps revert undoes, leaving a migration Job and schema change to handle deliberately.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-kubernetes-023",
+    "dimensions": [
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "A stuck rollout: reads progress-deadline evidence and explains the limits of rollout undo against data changes.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "lesson:terraform-in-practice",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Providers, modules, state and locking, drift, import, moved blocks, replacement and prevent_destroy, environments and sensitive values in state, with a worked plan review.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-026",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Reads a plan that replaces the production database after a refactor and chooses a moved block as the safe fix.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-027",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open plan for bringing a hand-built estate under Terraform: import order, state layout, locking and environment parity.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-028",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the flaw in a CI check over terraform show JSON that lets a delete-and-create of a database pass.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "project:cloud-platform-lab/terraform",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "The learner writes a Terraform module for the local kind cluster; tests check a plan, a blocked unsafe replacement, drift shown by a plan, an import and a plan-review file that must match the real plan JSON. No cloud credentials.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification)."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "lesson:containers-from-linux-mechanisms",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Namespaces, cgroup v2 files, PID 1 and signals, and reading container memory and CPU limits, with a worked memory accounting example.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-025",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Interprets OOMKilled and memory events for a container whose worker process was killed.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-028",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes the memory figure docker stats shows from cgroup v2 memory.current and inactive_file.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "project:cloud-platform-lab/containers",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "The learner writes a multi-stage Dockerfile, .dockerignore and Compose file for the ferry service; tests check layer caching, non-root user, SIGTERM reaching the JVM, health, persistent data and image size.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification)."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "lesson:kubernetes-workloads-services-config",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Workload kinds, labels and selectors, Services and EndpointSlices, configuration and Secrets, requests and limits and the three probes, with a worked deployment.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "lesson:kubernetes-scheduling-resources-failures",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Scheduling, QoS and eviction, OOM, HPA and PDB, graceful termination and rollouts, keeping restart, replacement, endpoint removal and eviction distinct.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-020",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Maps Pod status evidence (CrashLoopBackOff, Pending, OOMKilled, ImagePullBackOff) to the next diagnostic step.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-016",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the targetPort mismatch behind a Service whose endpoints are ready but refuse connections.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-024",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Diagnoses an HPA reporting unknown utilisation from missing CPU requests.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "project:cloud-platform-lab/troubleshooting",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "Six real failures repaired on a local kind cluster (readiness, unschedulable request, selector mismatch, OOM, failed rollout, configuration restart loop), plus a NetworkPolicy deny, an HPA scale-up and RBAC can-i checks.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification)."
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:infra-kubernetes-028",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the RBAC rules that give a read-only reporter far more than logs and Pod reads.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "lesson:cloud-architecture-fundamentals",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Provider-neutral regions and zones, networks and NAT, security controls, IAM and workload identity, shared responsibility and cost, with a worked subnet and egress design.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "question:infra-delivery-019",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Diagnoses a private-subnet worker that cannot reach an external API (missing NAT route).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "question:infra-delivery-020",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Estimates the monthly cost of cross-zone traffic with labelled illustrative prices.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "lesson:observability-instrumentation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Counters, gauges and histograms, label cardinality, RED and USE, OpenTelemetry SDK and agent, the Collector and trace-log correlation, with a worked series count.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-015",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the defects in a Collector configuration (processor order, personal data exported).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-017",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Explains one request appearing as two traces from a propagation mismatch.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-020",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open plan for rolling out tracing to forty services: propagation, sampling, Collector tiers and cost.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:cloud-platform-lab/observability",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "The learner fixes a cardinality problem, writes recording and alert rules tested by promtool and against live firing, a dashboard whose queries return data, and joins logs to traces; a toxiproxy delay must show in p95, spans and alerts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification)."
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "lesson:slo-alerting-and-dashboards",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "SLIs from metrics, multi-window burn-rate alerts, precision and recall of alerts, and dashboards built around one diagnostic question, with worked burn-rate numbers.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "question:sre-targets-012",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the faults in burn-rate alert rules for a 99.9% objective.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "question:sre-targets-013",
+    "dimensions": [
+      "G",
+      "I",
+      "F"
+    ],
+    "teaches": "Replaces a percentile threshold page with SLO burn-rate alerts and explains why the old rules missed a slowdown.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes the hours left in an error budget at the current burn rate.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sre-observability-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Sizes memory for a tail-sampling Collector tier from trace rate, wait time and span size.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sre-observability-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Counts the series one request histogram creates across labels and buckets.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "design:design-observability-platform",
+    "dimensions": [
+      "G",
+      "D",
+      "F"
+    ],
+    "teaches": "Studio scenario for an observability platform: ingestion and backpressure, tail sampling, cardinality limits per tenant, retention tiers and cost, SLO burn alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "design:design-observability-platform",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Studio scenario for an observability platform: ingestion and backpressure, tail sampling, cardinality limits per tenant, retention tiers and cost, SLO burn alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "design:design-observability-platform",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Studio scenario for an observability platform: ingestion and backpressure, tail sampling, cardinality limits per tenant, retention tiers and cost, SLO burn alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "design:design-observability-platform",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Studio scenario for an observability platform: ingestion and backpressure, tail sampling, cardinality limits per tenant, retention tiers and cost, SLO burn alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Studio scenario self-assessed against rubrics; no running system. Second-model review only, no human expert review."
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "project:cloud-platform-lab/capstone",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "A real pg_dump and restore into a fresh StatefulSet on kind, a separate correctness check on booking invariants, and reconciliation of bookings lost after the backup; READINESS states what a single-node lab lacks.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites not yet executed (awaiting verification). A single-node lab is not high availability."
+  }
+]

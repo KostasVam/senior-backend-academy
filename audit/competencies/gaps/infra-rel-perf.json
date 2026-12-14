@@ -352,7 +352,7 @@
   },
   {
     "phase": "7D",
-    "status": "partially-addressed",
+    "status": "awaiting-verification",
     "dependsOn": [],
     "id": "GAP-INFRA-IAC-THIN",
     "title": "Infrastructure as code rests on one question and one primer bullet",
@@ -396,15 +396,20 @@
     "complexity": "small",
     "confidence": "inspected",
     "delivered": [
-      "lesson:infrastructure-as-code-and-managed-services",
-      "question:infra-delivery-010",
-      "primer:infrastructure/delivery-cloud"
+      "project:cloud-platform-lab/terraform",
+      "lesson:terraform-in-practice",
+      "concept:iac-modules-environments",
+      "question:infra-delivery-025",
+      "question:infra-delivery-026",
+      "question:infra-delivery-027",
+      "question:infra-delivery-028"
     ],
-    "statusNote": "Part 7D (P7D.6): the lesson explains state, locking, plans and drift, and infra-delivery-010 asks for a review of a plan that replaces the production database, with guards, a migration and environment parity. Identifying destroy-and-recreate and proposing parity are assessed; explaining state locking is taught but only appears in one staff-level rubric clause, and E (a plan-reading exercise) is not delivered."
+    "statusNote": "Part 7E: a Terraform lesson (state, locking, drift, import, moved, replacement, environments), four items including a plan that replaces a database and a CI check over plan JSON, and lab 6 with a Terraform module on a local kind cluster (blocked replacement, drift, import, plan review). Awaiting verification: the lab suite has not yet been executed. Second-model review only.",
+    "home": "7E"
   },
   {
     "phase": "backlog",
-    "status": "confirmed",
+    "status": "awaiting-verification",
     "dependsOn": [],
     "id": "GAP-INFRA-CICD-PRACTICE",
     "title": "Pipeline design is assessed on paper only",
@@ -441,7 +446,16 @@
     "acceptance": "A pipeline definition is exercised with a defined pass criterion and a rubric covering immutability, staging and flaky-test handling.",
     "verification": "Pipeline file linted and run in a test harness or reviewed against GitHub Actions documentation.",
     "complexity": "medium",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "home": "7E",
+    "delivered": [
+      "project:cloud-platform-lab/pipeline",
+      "lesson:cicd-pipelines-and-artifact-promotion",
+      "question:infra-delivery-012",
+      "question:infra-delivery-013",
+      "question:infra-delivery-014"
+    ],
+    "statusNote": "Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Awaiting verification: the lab suite has not yet been executed. Second-model review only."
   },
   {
     "phase": "7D",

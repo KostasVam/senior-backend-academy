@@ -1,0 +1,9 @@
+replicaCount: 2
+
+image:
+  repository: sba-lab/cicd-orders
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80

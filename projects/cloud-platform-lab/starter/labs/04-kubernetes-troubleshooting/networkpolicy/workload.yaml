@@ -1,0 +1,73 @@
+# The ledger API and two clients. Supplied; not to be changed. Only "frontend" Pods may call the ledger.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  labels: {app.kubernetes.io/name: ledger}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: ledger}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: ledger}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: ledger
+          image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python", "-m", "http.server", "8080", "--directory", "/tmp"]
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+spec:
+  selector: {app.kubernetes.io/name: ledger}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  labels: {role: frontend}
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: curl
+      image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+      command: ["sleep", "3600"]
+      securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intruder
+  labels: {role: batch}
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: curl
+      image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+      command: ["sleep", "3600"]
+      securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}

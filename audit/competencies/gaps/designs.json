@@ -266,7 +266,7 @@
     ],
     "proposal": "Consider an observability platform scenario after the high-priority designs, and first check whether a lesson on cardinality and alert design closes most of the gap.",
     "phase": "7A",
-    "status": "deferred",
+    "status": "addressed",
     "dependsOn": [
       "GAP-PROJECT-TRACING-LOGGING"
     ],
@@ -275,7 +275,16 @@
     "complexity": "medium",
     "limitations": "Existing resource-saturation injection can stand in for a cardinality explosion only loosely.",
     "confidence": "sampled",
-    "statusNote": "Deferred in Part 7A (P7A.7, wave 2). Re-checked: still confirmed. Not built because designing the telemetry pipeline (sampling, cardinality, retention) overlaps the planned Part 7E observability work, and a scenario now would have to be reworked against it. Candidate for 7E."
+    "statusNote": "Part 7E: an observability platform design with capacity, tail sampling, per-tenant cardinality limits, retention tiers and cost, burn-rate alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs; lessons on instrumentation and SLO alerting and items on series counts, sampler memory and burn-rate alert design. Second-model review only.",
+    "home": "7E",
+    "delivered": [
+      "design:design-observability-platform",
+      "lesson:observability-instrumentation",
+      "lesson:slo-alerting-and-dashboards",
+      "question:sre-observability-013",
+      "question:sre-observability-018",
+      "question:sre-targets-013"
+    ]
   },
   {
     "id": "GAP-DESIGN-SEARCH-INDEXING",

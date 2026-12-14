@@ -1,0 +1,30 @@
+# Lab 02: the ferry service and PostgreSQL. Run only as Compose project sba-containers:
+#   docker compose -p sba-containers -f labs/02-containers/compose.yaml up -d --build --wait
+# A first attempt: it starts, but data, secrets, health and exposure all need work (README, lab 02).
+name: sba-containers
+
+services:
+  db:
+    image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+    environment:
+      POSTGRES_DB: ferry
+      POSTGRES_USER: ferry
+      POSTGRES_PASSWORD: ferry
+    networks: [backend]
+
+  app:
+    build:
+      context: ../../app
+    image: sba-lab/containers-ferry:1
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ferry
+      SPRING_DATASOURCE_USERNAME: ferry
+      SPRING_DATASOURCE_PASSWORD: ferry
+    depends_on: [db]
+    ports:
+      - "8080:8080"
+    networks: [backend]
+
+networks:
+  backend:
+    name: sba-containers

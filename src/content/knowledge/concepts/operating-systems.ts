@@ -751,9 +751,21 @@ export default defineKnowledge([
         text: 'Explain that cgroups limit and account the resources of a group of processes, that exceeding a memory limit gets a process killed by the kernel while exceeding a CPU limit throttles it, and read an OOMKilled restart accordingly.',
         relevance: 'expected',
       },
+      {
+        id: 'iso-cgroup-evidence',
+        level: 3,
+        text: 'Read container limits and use from cgroup v2 files, docker stats and docker inspect, tell a container OOM kill from a kill of one of its processes, and say what free shows in a container and on Docker Desktop.',
+        relevance: 'expected',
+      },
+      {
+        id: 'iso-pid1-duties',
+        level: 3,
+        text: 'Diagnose a container that ignores SIGTERM or accumulates zombie processes by finding what PID 1 is and whether it handles signals, and choose between exec, a signal handler and an init process.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['process'],
-    related: ['kernel-user-space', 'cpu-scheduling', 'virtual-memory', 'file-descriptor'],
+    related: ['kernel-user-space', 'cpu-scheduling', 'virtual-memory', 'file-descriptor', 'unix-signals', 'host-resource-monitoring'],
     resources: [
       { kind: 'primer', id: 'infrastructure/containers' },
       { kind: 'primer', id: 'infrastructure/kubernetes' },
@@ -783,6 +795,30 @@ export default defineKnowledge([
         objective: 'iso-cgroups',
         dimensions: ['troubleshooting', 'application'],
       },
+      {
+        kind: 'question',
+        id: 'infra-containers-028',
+        objective: 'iso-cgroup-evidence',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-029',
+        objective: 'iso-cgroup-evidence',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-025',
+        objective: 'iso-cgroup-evidence',
+        dimensions: ['troubleshooting', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-023',
+        objective: 'iso-pid1-duties',
+        dimensions: ['troubleshooting', 'application'],
+      },
     ],
     readings: [
       {
@@ -805,16 +841,36 @@ export default defineKnowledge([
         url: 'https://man7.org/linux/man-pages/man7/pid_namespaces.7.html',
         kind: 'official',
       },
+      {
+        title: 'Docker CLI reference: docker container stats (memory usage calculation)',
+        url: 'https://docs.docker.com/reference/cli/docker/container/stats/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Resource constraints',
+        url: 'https://docs.docker.com/engine/containers/resource_constraints/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker CLI reference: docker container run (--init, --stop-timeout)',
+        url: 'https://docs.docker.com/reference/cli/docker/container/run/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker Desktop documentation: Networking',
+        url: 'https://docs.docker.com/desktop/features/networking/',
+        kind: 'official',
+      },
     ],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'c552c83334cdccf1',
       limitations:
-        'Checked against namespaces(7), cgroups(7), pid_namespaces(7) and the cgroup v2 memory.max text. Not verified: private views of mounts and network are assessed only indirectly (infra-containers-002 tests PID 1, -012 the shared kernel). No I/O or PID limits. Taught by the containers and kubernetes primers.',
-      fingerprint: '8b8e363091235fee',
+        "Part 7E. Second-model review, one round, against fetched Docker, Compose, Linux cgroup v2, man7, Python and Spring Boot docs and Debian dash patches; arithmetic and line numbers recomputed. The reviewer applied its findings; not re-reviewed. Lab behaviour not yet observed in a lab run. No human review.",
     },
   },
   {

@@ -5,6 +5,8 @@
  *   npm run content:projects -- --run           build and test them for real, then write projects/<id>/verification.json
  *   npm run content:projects -- --run --only lru-cache
  *   npm run content:projects -- --run --only rest-api,ferry-reservation   (several; CI passes the affected ones)
+ *   npm run content:projects -- --run --skip-infrastructure   (CI's projects job: code projects only)
+ *   npm run content:projects -- --run --only-infrastructure   (CI's infra job: Docker, kind and Terraform labs)
  *
  * The check (no arguments) needs no toolchain. It fails when a template has a forbidden file,
  * a secret or a personal path; when an archive is over budget or has an unsafe entry; when a
@@ -38,10 +40,15 @@ import {
 
 interface Spec extends ProjectSpec {
   acceptance: { id: string; tests: string[] }[]
+  language: 'java' | 'python' | 'infrastructure'
 }
 
 const args = process.argv.slice(2)
 const run = args.includes('--run')
+// Infrastructure labs need Docker, a kind cluster and the pinned tools (projects/cloud-platform-lab), so CI runs
+// them in their own job. Either flag limits which projects are run; every project is still checked.
+const skipInfrastructure = args.includes('--skip-infrastructure')
+const onlyInfrastructure = args.includes('--only-infrastructure')
 const only = parseOnly(args)
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -127,7 +134,11 @@ function exec(command: string, commandArgs: string[], cwd: string, env: NodeJS.P
   return { status: r.status, output: `${r.stdout ?? ''}${r.stderr ?? ''}` }
 }
 
+/** The pinned infrastructure-lab tools (kind, kubectl, terraform, helm, actionlint, promtool), see projects/cloud-platform-lab. */
+const LAB_TOOLS = process.env.SBA_LAB_TOOLS ?? join(root, '.tools', 'bin')
+
 function toolEnv(spec: Spec): NodeJS.ProcessEnv {
+  if (spec.language === 'infrastructure') return { ...process.env, SBA_LAB_TOOLS: LAB_TOOLS, PYTHONIOENCODING: 'utf-8' }
   if (spec.runner !== 'maven') return { ...process.env }
   const home = process.env.JAVA21_HOME
   if (!home) throw new Error('JAVA21_HOME must point to a JDK 21 to run Maven projects')
@@ -143,6 +154,12 @@ function runFiles(
   spec: Spec,
   files: readonly ArtifactFile[],
   label: string,
+  /**
+   * pytest only: run just the test modules these tests (`module.test_name`) belong to, for an infrastructure
+   * lab's incorrect variant. The whole module runs, because a lab's later tests depend on state its earlier
+   * tests set up (a backup before a restore).
+   */
+  select: readonly string[] = [],
 ): { compiled: boolean; tests: TestResult[]; output: string } {
   const dir = mkdtempSync(join(tmpdir(), `sba-${spec.id}-${label}-`))
   try {
@@ -172,7 +189,8 @@ function runFiles(
     // need (on Windows, pywin32 for the Docker SDK that Testcontainers uses).
     const deps = join(dir, '.deps').replaceAll('\\', '/')
     const report = join(dir, 'reports', 'junit.xml').replaceAll('\\', '/')
-    const code = `import site, sys; site.addsitedir('${deps}'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '--junitxml', '${report}']))`
+    const only = select.length ? `, '-k', '${[...new Set(select.map((s) => s.split('.')[0]))].join(' or ')}'` : ''
+    const code = `import site, sys; site.addsitedir('${deps}'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '--junitxml', '${report}'${only}]))`
     const r = exec(
       python,
       [
@@ -210,6 +228,14 @@ function environment(spec: Spec): Record<string, string> {
     out.java = version('java', ['-version'], env, /version "([^"]+)"/)
     out.maven = version('mvn', ['-v'], env, /Apache Maven (\S+)/)
   } else out.python = version(process.env.PYTHON ?? 'python', ['--version'], env, /Python (\S+)/)
+  if (spec.language === 'infrastructure') {
+    const bin = (name: string) => join(LAB_TOOLS, process.platform === 'win32' ? `${name}.exe` : name)
+    out.docker = version('docker', ['version', '--format', 'engine {{.Server.Version}}'], env, /engine (\S+)/)
+    out.kind = version(bin('kind'), ['version'], env, /kind (v\S+)/)
+    out.kubectl = version(bin('kubectl'), ['version', '--client'], env, /Client Version: (v\S+)/)
+    out.terraform = version(bin('terraform'), ['version'], env, /Terraform (v\S+)/)
+    out.helm = version(bin('helm'), ['version', '--short'], env, /(v\d\S+)/)
+  }
   return out
 }
 
@@ -241,9 +267,11 @@ function verify(
   const wrong = [...incorrect].map(([id, files]) => {
     console.log(`${spec.id}: running incorrect implementation ${id}…`)
     const all = overlay(reference, files)
-    const result = runFiles(spec, all, id)
-    const failed = new Set(result.tests.filter((t) => t.outcome === 'failed').map((t) => t.name))
     const expected = spec.incorrect.find((x) => x.id === id)?.rejectedBy ?? []
+    // An infrastructure lab builds images and clusters, so a variant runs only the lab modules of the tests named
+    // to reject it; those tests must fail, and the module's other tests may pass or fail.
+    const result = runFiles(spec, all, id, spec.language === 'infrastructure' ? expected : [])
+    const failed = new Set(result.tests.filter((t) => t.outcome === 'failed').map((t) => t.name))
     const rejected = result.compiled && expected.every((t) => failed.has(t))
     return { id, ...record(files, result, ['compiled', 'tested', 'incorrect-rejected']), rejected: rejected }
   })
@@ -344,7 +372,10 @@ for (const spec of specs) {
       incorrect.set(id, t.files)
       fileProblems.push(...t.problems.map((p) => `incorrect/${id}/${p}`))
     }
-  if (run && fileProblems.length === 0) {
+  const infrastructure = spec.language === 'infrastructure'
+  const runThis = run && !(skipInfrastructure && infrastructure) && !(onlyInfrastructure && !infrastructure)
+  if (run && !runThis) console.log(`${spec.id}: not run here (${infrastructure ? 'infrastructure lab' : 'code project'})`)
+  if (runThis && fileProblems.length === 0) {
     const rec = verify(spec, starter.files, reference.files, incorrect)
     writeFileSync(join(dir, 'verification.json'), `${JSON.stringify(rec, null, 2)}\n`)
   }

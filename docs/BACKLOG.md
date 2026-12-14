@@ -158,7 +158,7 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | A study with learners of the guided flows | The journeys are automated checks, not evidence that the flows help people learn | Medium | Participants and consent; no tracking |
 | The CI `projects` job on a release tag took 39.5 of its 45 minutes for the six project suites (`v3.5.0`, run 49161113470) | A release run that does not time out as projects grow | Medium | Splitting the job per project, or caching the toolchains' dependencies |
 | The coach sees an adopted study plan only as Today's plan activities and one note (Part 8.3, within coach context schema version 1) | A coach that can review the whole plan and its progress | Low | A `studyPlan` section in coach context version 2: a payload allow-list change and a function redeploy, both needing the owner's approval (`docs/PRODUCTION_CHANGE_SET_8_3.md`) |
-| The coaching guide (version 3) does not describe study-plan proposals | Coaches without the copied request know the format | Low | Guide version 4, prepared in `docs/PRODUCTION_CHANGE_SET_8_3.md`; a function redeploy with the owner's approval |
+| The coaching guide (version 3) does not describe study-plan proposals | Coaches without the copied request know the format | Low | Done: guide version 4 deployed on 2026-12-14 (`docs/PRODUCTION_CHANGE_SET_8_3.md`) |
 
 ## Cloud sync (from Part 6.1)
 

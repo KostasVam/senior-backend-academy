@@ -155,6 +155,51 @@ const FORMULAS: Record<string, Record<string, (g: Given) => number>> = {
     'lease-ops': (g) => g('Largest partner key') / g('Token lease batch'),
     'lease-burst': (g) => g('Gateway instances') * g('Token lease batch'),
   },
+  'design-observability-platform': {
+    'active-series': (g) => g('Running instances') * g('Active metric series per instance'),
+    'samples-per-second': (g) =>
+      (g('Running instances') * g('Active metric series per instance')) / g('Metric scrape interval'),
+    'metric-raw-storage': (g) =>
+      ((g('Running instances') * g('Active metric series per instance')) / g('Metric scrape interval')) *
+      DAY *
+      g('Stored bytes per metric sample') *
+      g('Raw metric retention') /
+      1e12,
+    'log-stored-per-day': (g) =>
+      (g('Log lines per second') * g('Average log line size') * DAY) / g('Log compression ratio') / 1e9,
+    // Peak log bytes for the buffer target (minutes), before compression.
+    'log-buffer': (g) =>
+      (g('Log lines per second') *
+        g('Peak factor') *
+        g('Average log line size') *
+        g('Collector buffer target') *
+        60) /
+      1e9,
+    'unsampled-span-volume': (g) =>
+      (g('Requests per second entering') * g('Spans per trace') * g('Encoded size of one span') * DAY) / 1e12,
+    'traces-in-flight': (g) => g('Requests per second entering') * g('Peak factor') * g('Tail-sampling decision wait'),
+    'sampler-buffer': (g) =>
+      (g('Requests per second entering') *
+        g('Peak factor') *
+        g('Spans per trace') *
+        g('Encoded size of one span') *
+        g('Tail-sampling decision wait')) /
+      1e9,
+    'trace-storage-cost': (g) =>
+      ((g('Requests per second entering') *
+        g('Spans per trace') *
+        g('Encoded size of one span') *
+        DAY *
+        (g('Share of traces kept') / 100) *
+        g('Trace retention')) /
+        1e9) *
+      g('Fictional object storage price'),
+    'customer-label-series': (g) =>
+      g('Series per label combination') * g('Endpoints labelled') * g('Distinct customer ids'),
+    'alerting-error-budget': (g) => g('SLO window') * 1440 * (1 - g('SLO of the alerting path') / 100),
+    'expensive-query-samples': (g) =>
+      (g('Series matched by the expensive') * ((g('Range of the expensive') * DAY) / g('Metric scrape interval'))) / 1e6,
+  },
 }
 
 describe('capacity answers are recomputed from the givens', async () => {
