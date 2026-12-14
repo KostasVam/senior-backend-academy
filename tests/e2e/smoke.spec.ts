@@ -537,7 +537,7 @@ test('Search: an abbreviation resolves to its meaning first, and filters narrow 
   await open(page, '/search?q=isr')
   const first = page.getByRole('listitem').filter({ hasText: 'ISR: In-sync replicas' }).first()
   await expect(first).toBeVisible()
-  await page.getByLabel('Kind').selectOption('concept')
+  await page.getByRole('combobox', { name: 'Kind', exact: true }).selectOption('concept')
   await expect(page).toHaveURL(/kind=concept/)
   await expect(page.getByText('ISR: In-sync replicas')).toHaveCount(0)
 })

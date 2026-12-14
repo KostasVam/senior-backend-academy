@@ -108,7 +108,7 @@ To use `kubectl` yourself, point it at the lab file, never at your own configura
 
 ## 5. Resources
 
-Measured figures per lab are in the lab archive's `README.md` and in `INFRASTRUCTURE_LAB_VERIFICATION.md`, with the machine they were measured on. Yours will differ.
+Measured figures per lab, from a GitHub Actions Linux runner (4 CPUs, 16 GB), are in `INFRASTRUCTURE_LAB_VERIFICATION.md`: the peak rise in used memory was 0.6 to 1.7 GiB and the disk taken by images and the cluster 0.3 to 6.4 GiB, depending on the lab. These fit within the 4 CPUs, 6 GB of memory and 15 GB of disk in section 1 (a lab's images stay until `python lab.py down <lab>`, so keeping several labs' images adds up). Docker Desktop's VM needs memory of its own. Yours will differ; Windows figures are not measured yet.
 
 ## 6. Troubleshooting
 

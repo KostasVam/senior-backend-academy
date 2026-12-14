@@ -47,6 +47,8 @@ The residual risk: a project of the lab's name with **no** containers, whose vol
 
 Nothing else is listed for deletion. The cluster itself is removed only by `python lab.py cluster down`.
 
+**What cleanup leaves, observed.** In CI run 49402273774 each lab was followed by `python lab.py down <lab>` and `python lab.py cluster down`, then a listing: no container, volume or kind cluster was left. Two things remain by design. The `kind` Docker network, which kind creates for all of its clusters and does not delete with one; the lab leaves it because another kind cluster may use it (`docker network rm kind` removes it once no cluster uses it). And the image `sba-lab/kubernetes-ferry:1` after lab 8, which builds it under lab 3's name because it deploys lab 3's manifests; `python lab.py down kubernetes` removes it.
+
 **Kubernetes namespaces** (`labkit/k8s.py`). Each check creates its namespace `sba-<lab>[-suffix]` with the label `academy.lab=<lab>`, and deletes it by exact name. A namespace without the label is never deleted, even if its name starts with `sba-`.
 
 **Secrets.** Lab passwords are generated into a `secrets/` folder in the lab at run time. Archives built from the lab refuse `secrets/`, `.terraform/`, `.tools/`, Terraform state (`*.tfstate`, `*.tfstate.backup`), saved plans (`*.tfplan`) and kubeconfig files (`build/archive.ts`). Non-secret environment variables files (`envs/*.tfvars`) are allowed; secrets reach Terraform only through `TF_VAR_` environment variables.

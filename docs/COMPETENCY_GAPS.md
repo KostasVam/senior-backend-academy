@@ -18,10 +18,10 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 | confirmed | 36 |
 | in-progress | 0 |
 | partially-addressed | 29 |
-| addressed | 39 |
+| addressed | 41 |
 | withdrawn | 2 |
 | deferred | 7 |
-| awaiting-verification | 2 |
+| awaiting-verification | 0 |
 
 | Implemented in | Gaps |
 | --- | --- |
@@ -1488,11 +1488,12 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `primer:infrastructure/delivery-cloud`, `question:infra-delivery-005`, `flashcard:concept-infra-iac-drift`, `question:infra-delivery-009` (confidence: inspected)
 - **Why this priority:** Important senior competency with a single recognition-level question; not essential, but the thinnest INFRA entry.
 - **Intervention:** extend-concept, improve-primer, add-transfer-question. Extend the primer and concept for state, plan review and destructive changes and add a plan-reading question with an exhibit showing a replacement that would drop a database.
-- **Status:** awaiting-verification. Part 7E: a Terraform lesson (state, locking, drift, import, moved, replacement, environments), four items including a plan that replaces a database and a CI check over plan JSON, and lab 6 with a Terraform module on a local kind cluster (blocked replacement, drift, import, plan review). Awaiting verification: the lab suite has not yet been executed. Second-model review only.
+- **Status:** addressed. Part 7E: a Terraform lesson (state, locking, drift, import, moved, replacement, environments), four items including a plan that replaces a database and a CI check over plan JSON, and lab 6 with a Terraform module on a local kind cluster (blocked replacement, drift, import, state lock, plan review). Lab 6 verified on Linux in CI run 49402273774: reference passed, starter failed, all four incorrect variants rejected by their named tests (docs/INFRASTRUCTURE_LAB_VERIFICATION.md). Second-model review only.
 - **Delivered:** `project:cloud-platform-lab/terraform`, `lesson:terraform-in-practice`, `concept:iac-modules-environments`, `question:infra-delivery-025`, `question:infra-delivery-026`, `question:infra-delivery-027`, `question:infra-delivery-028`
 - **Phase:** proposed in 7D, implemented in 7E
 - **Done when:** Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.
 - **Verification:** Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation. Authoring complexity: small.
+- **Limitations:** Executed on a GitHub Actions Linux runner only; Windows through WSL 2 not yet verified. Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery.
 
 ### GAP-PROJECT-TRACING-LOGGING: Observability in the projects is counters only: no structured logs, correlation or trace propagation
 
@@ -1967,11 +1968,12 @@ Part 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a
 - **Inspected:** `question:infra-delivery-007`, `question:infra-delivery-008`, `question:infra-delivery-009`, `question:infra-containers-017`, `primer:infrastructure/delivery-cloud` (confidence: inspected)
 - **Why this priority:** Design and diagnosis are covered; implementation is a nice-to-have for a mid-level important competency and the project agents may already supply it.
 - **Intervention:** extend-project, add-written-exercise. Add a CI definition to an existing project stage, or a review exercise on a faulty pipeline file with a flakiness and branching-strategy discussion.
-- **Status:** awaiting-verification. Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Awaiting verification: the lab suite has not yet been executed. Second-model review only.
+- **Status:** addressed. Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49402273774: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow (run 49336799938, build and test). Second-model review only.
 - **Delivered:** `project:cloud-platform-lab/pipeline`, `lesson:cicd-pipelines-and-artifact-promotion`, `question:infra-delivery-012`, `question:infra-delivery-013`, `question:infra-delivery-014`
 - **Phase:** proposed in backlog, implemented in 7E
 - **Done when:** A pipeline definition is exercised with a defined pass criterion and a rubric covering immutability, staging and flaky-test handling.
 - **Verification:** Pipeline file linted and run in a test harness or reviewed against GitHub Actions documentation. Authoring complexity: medium.
+- **Limitations:** The real workflow's publish and promote jobs run only on a push to main and have not run on GitHub Actions; lab 5 runs those steps through a local runner. Windows through WSL 2 not yet verified. Lab completion is self-reported.
 
 ### GAP-INFRA-MANAGED-FAILURE-SEMANTICS: Limits, quotas and failure behaviour of managed services are not taught
 
