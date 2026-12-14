@@ -62,6 +62,9 @@ jobs:
       - name: The lab pipeline workflow matches the cloud-platform-lab reference pipeline
         run: python scripts/lab_cicd_workflow.py --check
       - name: Infrastructure lab safety tests (fake runner; no Docker or cluster)
+        # No bytecode: the project check that follows refuses __pycache__ inside an artifact.
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
         run: |
           python -m pip install -q -r projects/cloud-platform-lab/reference/requirements-dev.txt
           cd projects/cloud-platform-lab/reference && python -m pytest -q -p no:cacheprovider tests
@@ -266,10 +269,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/lab-logs"
           nohup sh -c 'while true; do echo "$(date +%s) $(free -m | awk "/^Mem:/{print \$3}") $(df -m / | awk "NR==2{print \$3}")"; sleep 5; done' \
             > "$RUNNER_TEMP/lab-logs/resources.txt" 2>&1 &
+          echo $! > "$RUNNER_TEMP/sampler.pid"
           echo "baseline (MiB used, disk MiB used): $(free -m | awk '/^Mem:/{print $3}') $(df -m / | awk 'NR==2{print $3}')"
       - name: Verify lab ${{ matrix.lab }} (writes its record, not committed)
         if: steps.changed.outputs.run == 'true'
-        run: npm run content:projects -- --run --only-infrastructure --lab ${{ matrix.lab }}
+        timeout-minutes: 55
+        # If the run is still going after 45 minutes, the process tree is printed once, so a hang leaves evidence.
+        run: |
+          npm run content:projects -- --run --only-infrastructure --lab ${{ matrix.lab }} &
+          run=$!
+          ( sleep 2700; echo "still running after 45 minutes:"; ps -eo pid,ppid,stat,wchan:32,etime,args --forest ) &
+          watcher=$!
+          rc=0; wait "$run" || rc=$?
+          kill "$watcher" 2>/dev/null || true
+          exit "$rc"
       # The learner's cleanup, then the record of what is still there: the listing below shows whether it worked.
       - name: Clean up the lab (lab.py down, then cluster down)
         if: always() && steps.changed.outputs.run == 'true'
@@ -280,6 +293,7 @@ jobs:
       - name: Peak memory and disk, and what was left after the cleanup
         if: always() && steps.changed.outputs.run == 'true'
         run: |
+          kill "$(cat "$RUNNER_TEMP/sampler.pid")" 2>/dev/null || true
           r="$RUNNER_TEMP/lab-logs/resources.txt"
           echo "samples: $(wc -l < "$r"); peak memory used (MiB): $(awk '{print $2}' "$r" | sort -n | tail -1); peak disk used (MiB): $(awk '{print $3}' "$r" | sort -n | tail -1)" | tee "$RUNNER_TEMP/lab-logs/summary.txt"
           {

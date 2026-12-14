@@ -32,6 +32,20 @@ spec:
       securityContext:
         runAsNonRoot: true
         seccompProfile: {type: RuntimeDefault}
+      # Kubernetes starts Pods in no order. The service exits if PostgreSQL does not answer at startup, which would
+      # count as a restart; it waits here instead, for as long as the rollout allows.
+      initContainers:
+        - name: wait-for-database
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432 -t 2; do sleep 2; done"]
+          securityContext:
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 32Mi}
       containers:
         - name: ferry
           image: sba-lab/kubernetes-ferry:1

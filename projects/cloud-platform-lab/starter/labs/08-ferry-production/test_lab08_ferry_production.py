@@ -117,13 +117,9 @@ def test_evictions_stop_at_the_budget(ns):
 
 def test_only_clients_reach_the_database(ns):
     def probe(labels: str) -> int:
-        name = f'sba-dbprobe-{secrets.token_hex(3)}'
-        r = cluster.kubectl('run', name, '-n', ns, '--rm', '-i', '--restart=Never', '--quiet', f'--image={POSTGRES}',
-                            f'--labels={labels}', '--pod-running-timeout=120s', '--command', '--', 'sh', '-c',
-                            'pg_isready -h postgres -p 5432 -t 4; echo "exit=$?"', check=False, timeout=180)
-        marker = [l for l in r.out.splitlines() if l.startswith('exit=')]
-        assert marker, r.text
-        return int(marker[-1].split('=')[1])
+        r = k8s.probe_pod(ns, ['pg_isready', '-h', 'postgres', '-p', '5432', '-t', '4'], image=POSTGRES,
+                          name=f'sba-dbprobe-{secrets.token_hex(3)}', timeout_s=120, labels=labels)
+        return r.code
     assert probe('academy.lab/role=db-client') == 0, 'a backup job must reach the database'
     assert probe('app.kubernetes.io/name=debug') != 0, 'any other Pod must not reach the database'
 

@@ -119,9 +119,22 @@ def port_forward(target: str, ns: str, remote_port: int) -> Iterator[int]:
             proc.kill()
 
 
-def probe_pod(ns: str, command: list[str], *, image: str, name: str = 'sba-probe', timeout_s: int = 90) -> sh.Result:
-    """Runs a short-lived Pod in the namespace and returns its output (used to test in-cluster networking)."""
+def probe_pod(ns: str, command: list[str], *, image: str, name: str = 'sba-probe', timeout_s: int = 90,
+              labels: str = '') -> sh.Result:
+    """Runs a short-lived Pod in the namespace and returns its exit code and output (used to test in-cluster
+    networking). The Pod is created, waited for until it has finished, read and deleted. `kubectl run -i --rm` is
+    not used: it attaches after the container has started and loses the output of a command that ends first."""
     cluster.kubectl('delete', 'pod', name, '-n', ns, '--ignore-not-found', '--wait=true', timeout=120)
-    return cluster.kubectl('run', name, '-n', ns, '--rm', '-i', '--restart=Never', '--quiet', f'--image={image}',
-                           f'--labels={LABEL}=probe', f'--pod-running-timeout={timeout_s}s', '--', *command,
-                           check=False, timeout=timeout_s + 60)
+    all_labels = f'{LABEL}=probe' + (f',{labels}' if labels else '')
+    cluster.kubectl('run', name, '-n', ns, '--restart=Never', f'--image={image}', f'--labels={all_labels}',
+                    '--command', '--', *command)
+    try:
+        def finished():
+            pod = get('pod', ns, name)
+            return pod if pod.get('status', {}).get('phase') in ('Succeeded', 'Failed') else None
+        pod = wait_for(finished, timeout_s, 1, f'probe Pod {name} to finish')
+        state = pod['status']['containerStatuses'][0]['state'].get('terminated') or {}
+        logs = cluster.kubectl('logs', name, '-n', ns, check=False)
+        return sh.Result(int(state.get('exitCode', 1)), logs.out, logs.err)
+    finally:
+        cluster.kubectl('delete', 'pod', name, '-n', ns, '--ignore-not-found', '--wait=false', check=False)

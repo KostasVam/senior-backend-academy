@@ -219,7 +219,10 @@ def test_network_policy_is_enforced(lab):
     assert deployment_ok(ns, 'ledger')
     cluster.kubectl('wait', '--for=condition=Ready', 'pod/frontend', 'pod/intruder', '-n', ns, '--timeout=120s',
                     timeout=150)
-    assert exec_curl(ns, 'intruder', 'http://ledger/') == 0, 'without a policy every Pod reaches the ledger'
+    # A ready Pod is routed through the Service only once kube-proxy has programmed its endpoint; until then the
+    # Service IP refuses connections (curl exit 7). Wait for that, with no policy in place, before testing the policy.
+    k8s.wait_for(lambda: exec_curl(ns, 'intruder', 'http://ledger/') == 0, 60, 2,
+                 'without a policy every Pod reaches the ledger')
     k8s.apply(LAB / 'networkpolicy' / 'policy.yaml', ns)
     k8s.wait_for(lambda: exec_curl(ns, 'intruder', 'http://ledger/') != 0, 60, 3,
                  'the intruder blocked (if this never happens, the cluster network does not enforce NetworkPolicy)')

@@ -43,7 +43,7 @@ It holds only the lab cluster. Your own `~/.kube/config` is left alone.
 3. **Rewrite `manifests/postgres.yaml`.** Use a StatefulSet with a `volumeClaimTemplates` claim, a headless Service and a readiness probe. Pass the password as a mounted file (`POSTGRES_PASSWORD_FILE`), not as an environment value.
 
 4. **Rewrite `manifests/ferry.yaml`.**
-   - **Workload:** a Deployment with 2 replicas, a ConfigMap for the connection settings, and the password mounted as the file `/run/secrets/spring.datasource.password`. Set `automountServiceAccountToken: false` on the Pod: the service never calls the Kubernetes API, and in this image `/var/run` is a link to `/run`, so the token's mount point (`/var/run/secrets/kubernetes.io/serviceaccount`) would fall inside your read-only `/run/secrets` mount and the container would not start (`mkdirat ... read-only file system`).
+   - **Workload:** a Deployment with 2 replicas, a ConfigMap for the connection settings, and the password mounted as the file `/run/secrets/spring.datasource.password`. Set `automountServiceAccountToken: false` on the Pod: the service never calls the Kubernetes API, and in this image `/var/run` is a link to `/run`, so the token's mount point (`/var/run/secrets/kubernetes.io/serviceaccount`) would fall inside your read-only `/run/secrets` mount and the container would not start (`mkdirat ... read-only file system`). Kubernetes starts Pods in no particular order and the service exits if PostgreSQL does not answer when it starts, so let an init container wait for the database (`pg_isready`); otherwise the first start counts as a restart.
    - **Probes:**
      - startup, on `/actuator/health/liveness`;
      - readiness, on `/actuator/health/readiness`;
