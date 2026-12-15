@@ -1,0 +1,10 @@
+# A voluntary disruption (a node drain, a cluster upgrade) may take down at most one ferry Pod at a time, so the
+# service keeps answering. It does not protect against crashes or node failures: those are involuntary.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ferry
+spec:
+  minAvailable: 0
+  selector:
+    matchLabels: {app.kubernetes.io/name: ferry}

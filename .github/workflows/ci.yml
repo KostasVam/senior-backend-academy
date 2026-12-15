@@ -59,6 +59,15 @@ jobs:
         run: npm run content:snippets -- --no-skip
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
+      - name: The lab pipeline workflow matches the cloud-platform-lab reference pipeline
+        run: python scripts/lab_cicd_workflow.py --check
+      - name: Infrastructure lab safety tests (fake runner; no Docker or cluster)
+        # No bytecode: the project check that follows refuses __pycache__ inside an artifact.
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -m pip install -q -r projects/cloud-platform-lab/reference/requirements-dev.txt
+          cd projects/cloud-platform-lab/reference && python -m pytest -q -p no:cacheprovider tests
       - name: Verify Code Lab exercises (runs every solution)
         run: npm run content:exercises
       - name: Check project artifacts against their verification records
@@ -175,13 +184,184 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: |
           if [ -n "$ONLY" ]; then
-            npm run content:projects -- --run --only "$ONLY"
+            npm run content:projects -- --run --skip-infrastructure --only "$ONLY"
           else
-            npm run content:projects -- --run
+            npm run content:projects -- --run --skip-infrastructure
           fi
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
           ONLY: ${{ steps.changed.outputs.only }}
+
+  # Part 7E: the infrastructure labs (projects/cloud-platform-lab) need Docker, a kind cluster and pinned tools, so
+  # they run here rather than in the projects job. Same selection as the projects job: every run on a release tag or
+  # a manual run, otherwise only when the lab or the shared artifact tooling changed. The labs run on this runner's
+  # own Docker and a throwaway kind cluster; no cloud account, credential or secret is used.
+  # Part 7E: the infrastructure labs (projects/cloud-platform-lab), one lab per runner, each with its own kind
+  # cluster and Compose projects. Each job verifies its lab (reference, starter, the variants that lab's tests must
+  # reject), samples memory and disk, lists what was left behind, and uploads its record and full logs.
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: ['01', '02', '03', '04', '05', '06', '07', '08']
+    permissions:
+      contents: read
+      actions: read # to find the last successful CI run on main
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - id: changed
+        name: Must the infrastructure labs be verified?
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # The same base as the projects job (see there).
+          BASE=""
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE="$PR_BASE"
+          elif [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
+            if gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=100" --jq '.workflow_runs' > "$RUNNER_TEMP/runs.json"; then
+              BASE="$(node scripts/affected-projects.ts --last-verified "$RUNNER_TEMP/runs.json" main)" || BASE=""
+            fi
+          fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$BASE" HEAD; then
+            selection=all
+          else
+            git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed-paths.txt"
+            selection="$(node scripts/affected-projects.ts "$RUNNER_TEMP/changed-paths.txt")"
+          fi
+          case ",$selection," in
+            ,all, | *,cloud-platform-lab,*) echo "run=true" >> "$GITHUB_OUTPUT"; echo "selection: $selection" ;;
+            *) echo "run=false" >> "$GITHUB_OUTPUT"; echo "no infrastructure lab affected (${selection:-none})" ;;
+          esac
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: '3.11'
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Environment (cgroup version, Docker, CPUs, memory)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          docker info --format 'cgroup v{{.CgroupVersion}}, Docker {{.ServerVersion}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes'
+          df -h /
+          free -m
+      - name: Install the pinned lab tools (checked against their SHA-256)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          python projects/cloud-platform-lab/reference/tools.py --into "$RUNNER_TEMP/lab-tools" install
+          echo "SBA_LAB_TOOLS=$RUNNER_TEMP/lab-tools/bin" >> "$GITHUB_ENV"
+          echo "SBA_LAB_LOGS=$RUNNER_TEMP/lab-logs" >> "$GITHUB_ENV"
+      - name: Sample memory and disk every 5 s while the lab runs
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/lab-logs"
+          nohup sh -c 'while true; do echo "$(date +%s) $(free -m | awk "/^Mem:/{print \$3}") $(df -m / | awk "NR==2{print \$3}")"; sleep 5; done' \
+            > "$RUNNER_TEMP/lab-logs/resources.txt" 2>&1 &
+          echo $! > "$RUNNER_TEMP/sampler.pid"
+          echo "baseline (MiB used, disk MiB used): $(free -m | awk '/^Mem:/{print $3}') $(df -m / | awk 'NR==2{print $3}')"
+      - name: Verify lab ${{ matrix.lab }} (writes its record, not committed)
+        if: steps.changed.outputs.run == 'true'
+        timeout-minutes: 55
+        # Node has hung after its last line (main thread in a futex wait, no child process left). The runner writes its
+        # exit code to SBA_EXIT_FILE just before exiting; if the process is still there 3 minutes later, its threads are
+        # printed, it is stopped and the written code is the result. Without that file, a hang stays a failure.
+        env:
+          SBA_EXIT_FILE: ${{ runner.temp }}/lab-exit-code
+        run: |
+          npm run content:projects -- --run --only-infrastructure --lab ${{ matrix.lab }} &
+          run=$!
+          waited=0
+          while kill -0 "$run" 2>/dev/null; do
+            sleep 10
+            if [ -f "$SBA_EXIT_FILE" ]; then waited=$((waited + 10)); fi
+            if [ "$waited" -ge 180 ]; then
+              echo "the runner wrote its result $(cat "$SBA_EXIT_FILE") but did not exit within 3 minutes:"
+              for pid in $(pgrep -f 'node scripts/projects.ts'); do
+                for task in /proc/"$pid"/task/*; do echo "  thread $(cat "$task/comm") waiting in $(cat "$task/wchan")"; done
+              done
+              pkill -TERM -f 'node scripts/projects.ts' || true
+              break
+            fi
+          done
+          wait "$run" 2>/dev/null || true
+          if [ ! -f "$SBA_EXIT_FILE" ]; then echo "the runner wrote no result"; exit 1; fi
+          exit "$(cat "$SBA_EXIT_FILE")"
+      # The learner's cleanup, then the record of what is still there: the listing below shows whether it worked.
+      - name: Clean up the lab (lab.py down, then cluster down)
+        if: always() && steps.changed.outputs.run == 'true'
+        run: |
+          lab=$(ls projects/cloud-platform-lab/reference/labs | grep '^${{ matrix.lab }}-' | cut -d- -f2-)
+          python projects/cloud-platform-lab/reference/lab.py down "$lab" 2>&1 | tee "$RUNNER_TEMP/lab-logs/cleanup.txt" || true
+          python projects/cloud-platform-lab/reference/lab.py cluster down 2>&1 | tee -a "$RUNNER_TEMP/lab-logs/cleanup.txt" || true
+      - name: Peak memory and disk, and what was left after the cleanup
+        if: always() && steps.changed.outputs.run == 'true'
+        run: |
+          kill "$(cat "$RUNNER_TEMP/sampler.pid")" 2>/dev/null || true
+          r="$RUNNER_TEMP/lab-logs/resources.txt"
+          echo "samples: $(wc -l < "$r"); peak memory used (MiB): $(awk '{print $2}' "$r" | sort -n | tail -1); peak disk used (MiB): $(awk '{print $3}' "$r" | sort -n | tail -1)" | tee "$RUNNER_TEMP/lab-logs/summary.txt"
+          {
+            echo "containers:"; docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}'
+            echo "volumes:"; docker volume ls --format '{{.Name}} {{.Labels}}'
+            echo "networks (non-default):"; docker network ls --format '{{.Name}}' | grep -vxE 'bridge|host|none' || true
+            echo "kind clusters:"; "$SBA_LAB_TOOLS/kind" get clusters 2>&1 || true
+            echo "images:"; docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+          } | tee -a "$RUNNER_TEMP/lab-logs/summary.txt"
+          cp projects/cloud-platform-lab/verification.lab-${{ matrix.lab }}.json "$RUNNER_TEMP/lab-logs/" 2>/dev/null || true
+      - name: Keep the lab record and logs
+        if: always() && steps.changed.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-${{ matrix.lab }}
+          path: ${{ runner.temp }}/lab-logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Joins the eight lab records into projects/cloud-platform-lab/verification.json, which is uploaded to be
+  # committed; it fails unless every lab produced a record.
+  infra-record:
+    needs: infra
+    if: always() && needs.infra.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lab-*
+          path: ${{ runner.temp }}/labs
+      - name: Join the lab records
+        run: |
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/labs/lab-*/verification.lab-*.json)
+          if [ ${#files[@]} -eq 0 ]; then echo "no lab records (the labs were not affected, or none ran)"; exit 0; fi
+          cp "${files[@]}" projects/cloud-platform-lab/
+          npm run content:projects -- --merge-labs --only cloud-platform-lab
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cloud-platform-lab-verification
+          path: projects/cloud-platform-lab/verification.json
+          if-no-files-found: ignore
+          retention-days: 30
 
   # Part 6.1: the cloud sync schema and API against a local Supabase stack started here, with
   # synthetic users. It never contacts a real Supabase project and needs no secret.

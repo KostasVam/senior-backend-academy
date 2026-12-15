@@ -38,3 +38,7 @@ supabase/functions/.env
 supabase/functions/*.env*
 # The local stack's private JWT signing key (P8.1.1, docs/MCP_SETUP.md): never committed
 supabase/signing_keys.json
+
+# Pinned infrastructure-lab tools (projects/cloud-platform-lab/reference/tools.py)
+/.tools/
+/projects/*/verification.lab-*.json

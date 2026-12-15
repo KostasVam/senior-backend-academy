@@ -7,7 +7,11 @@ export const PROJECT_LEVEL_LABEL: Record<ProjectMeta['level'], string> = {
   3: 'Senior engineering',
 }
 
-export const PROJECT_LANGUAGE_LABEL: Record<ProjectMeta['language'], string> = { java: 'Java', python: 'Python' }
+export const PROJECT_LANGUAGE_LABEL: Record<ProjectMeta['language'], string> = {
+  java: 'Java',
+  python: 'Python',
+  infrastructure: 'Infrastructure (Docker, Kubernetes, Terraform)',
+}
 
 export function hoursLabel(h: { min: number; max: number }): string {
   return h.min === h.max ? `about ${h.min} hours` : `${h.min} to ${h.max} hours`

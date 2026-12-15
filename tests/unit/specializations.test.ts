@@ -1,7 +1,7 @@
 /**
  * Part 6 (P6.11): specializations over the shared curriculum. The validator refuses anything
  * that does not exist or cannot be assessed, progress comes from evidence only, and the
- * shipped set is ten tracks and one extension, each stating its limits.
+ * shipped set is eleven tracks (the eleventh, Cloud and platform engineering, from Part 7E) and one extension, each stating its limits.
  */
 import { describe, expect, it } from 'vitest'
 import type { RawContent } from '@/content/repository'
@@ -146,8 +146,8 @@ describe('the shipped specializations', () => {
   const files = import.meta.glob('@/content/specializations/*.ts', { eager: true, import: 'default' }) as Record<string, Specialization>
   const all = Object.values(files)
 
-  it('are ten tracks and one extension, each stating its limits', () => {
-    expect(all.filter((s) => s.kind === 'track')).toHaveLength(10)
+  it('are eleven tracks and one extension, each stating its limits', () => {
+    expect(all.filter((s) => s.kind === 'track')).toHaveLength(11)
     expect(all.filter((s) => s.kind === 'extension')).toHaveLength(1)
     for (const s of all) expect(s.boundaries.length).toBeGreaterThan(0)
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length)

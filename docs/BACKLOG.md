@@ -25,7 +25,6 @@ selects it; this list does not schedule anything. Priorities are editorial judge
 | Part 7D leftover: JDK-checked model answers for the two locking-design questions (`GAP-CONC-LOCKING-DESIGN-ASSESSMENT`)                                                                                                                                                                                                  | Their answers are arguments, so the acceptance on JDK 21 checking is not met                             | Low      | None                                                                               |
 | Part 7D leftover: an exercise for keys and secrets; worked examples for CSRF, CORS, deserialization and replay; rate limiting; no login or session built (`GAP-SEC-NO-EXECUTABLE-PRACTICE`, `GAP-SEC-ATTACK-CLASSES-NOT-TAUGHT`)                                                                                         | Completes executable and worked security practice                                                        | Medium   | Further small exercises                                                            |
 | Part 7D leftover: assessed item on how a query count is measured, its threshold and data volume (`GAP-FWK-ORM-REGRESSION-GUARD`); key choice and column types, a schema-critique item (`GAP-DB-SCHEMA-DESIGN-PRACTICE`); graded before and after, redundant-index judgement, five queries (`GAP-DB-INDEX-PLAN-HANDS-ON`) | Closes the parts of the persistence and schema gaps that are supplied or explained but not assessed      | Medium   | None; the PGlite and rest-api work exist                                           |
-| Part 7D leftover: an executable plan-reading exercise and a state-locking question (`GAP-INFRA-IAC-THIN`)                                                                                                                                                                                                                | Gives implementation evidence for infrastructure as code                                                 | Low      | None                                                                               |
 | Python Code Lab `exercise.test.ts`: a `beforeAll` timeout seen once under load (`docs/verification/part7d/flaky-tests.md`); not fixed                                                                                                                                                                                    | Removes an intermittent failure in the full check                                                        | Low      | Investigation under CPU load                                                       |
 | The shared reference-list renderer does not break very long unbroken titles at 320 px; one title was shortened instead                                                                                                                                                                                                   | Avoids horizontal overflow on narrow screens for any long title                                          | Low      | None                                                                               |
 
@@ -112,6 +111,26 @@ The records are in `docs/PART7B_REPORT.md` and `docs/verification/part7b/`.
 | Intermittent tests seen once under full-suite load and not reproduced: `tests/integration/flows.test.tsx` ("daily plan"), `tests/integration/incidentLeadership.test.tsx` (4 timeouts in one run), and one failed load of the `contentMeta` unit file. No retry was added | Removes intermittent failures from the full check | Low | Investigation under CPU load, with the 7D `exercise.test.ts` timeout above |
 | Integration tests that wait for lazily loaded pages used the 1 s default wait and failed under full-suite load. Commit `257d18a` aligned the leadership integration test (`tests/integration/incidentLeadership.test.tsx`) with the repository's existing `{ timeout: 5000 }` first-render convention. With the P8.0.3 catalogue tests added, `routes.test.tsx` (`/projects/lru-cache renders a detail page`, already at 5 s) failed once under full-suite load and passed on rerun; no retry was added. The Part 7D `exercise.test.ts` timeout remains | Removes intermittent failures from the full check | Low | Investigation under CPU load |
 
+## From Part 7E
+
+The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`.
+
+| Item | Educational value | Priority | Depends on |
+| --- | --- | --- | --- |
+| Run the eight labs on Windows with Docker Desktop on WSL 2 and record the result separately from Linux | Most learners on Windows use this path; Linux CI says nothing about it | High | The owner's WSL update (cgroup v2) |
+| Confirm the lab 4 scenario 6 fix (the kubelet's back-off read from the status or its `BackOff` event) holds over several runs; it passed in all four lab 4 runs of run 49423425804 | It failed twice before the cause was found | Medium | Later runs |
+| Find why `scripts/projects.ts` sometimes does not exit after its last line in CI (twice, no child process left) | CI reads the written exit code as a stopgap | Low | A recurrence |
+| Run the lab 5 reference workflow's publish and promote jobs on GitHub Actions | Only build and test have run as a real workflow | Low | The merge into `main` |
+| Reword `infra-kubernetes-011`: it says node failures are not limited by any budget, while the Kubernetes Nodes page says the node controller evicts through the API (which respects disruption budgets) | Avoids an overstatement found during the Part 7E review (the item predates 7E) | Medium | None |
+| Playwright: the System Design Studio decision test timed out once at its 5 s heading check during a full local run (the page was still loading content); it passed alone and in CI | A timing-dependent end-to-end test | Low | A recurrence |
+| Measure the labs' resources on Windows and macOS | The README figures come from a Linux runner | Low | The Windows run above |
+
+## Resolved in Part 7E
+
+- **Infrastructure as code practice** (`GAP-INFRA-IAC-THIN`, previously a Part 7D leftover): lab 6, verified on Linux.
+- **Observability platform design** (`GAP-DESIGN-OBSERVABILITY-PLATFORM`): `design-observability-platform`.
+- **Pipeline practice** (`GAP-INFRA-CICD-PRACTICE`): lab 5, verified on Linux.
+
 ## From Part 7A
 
 The record is `docs/PART7A_REPORT.md`; per-gap detail is in each gap's `statusNote`.
@@ -119,13 +138,12 @@ The record is `docs/PART7A_REPORT.md`; per-gap detail is in each gap's `statusNo
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
 | Feature flag platform design (`GAP-DESIGN-ROLLOUT-CONFIG`): polling, push or hybrid delivery, stale configuration, flags versus secrets and configuration | Configuration distribution and rollout safety have no scenario | Medium | A new injection kind `stale-configuration` |
-| Observability platform design (`GAP-DESIGN-OBSERVABILITY-PLATFORM`): sampling, cardinality, retention | Observability is taught only as a consumer | Medium | Part 7E, to avoid rework |
 | Search indexing pipeline design (`GAP-DESIGN-SEARCH-INDEXING`): relevance, freshness targets, backfill under load | The storage lesson covers an index as derived data, not its pipeline at scale | Low | None |
 | Migration content for `bank-transfer` and `ticket-booking` (`GAP-DESIGN-MIGRATION-THIN`) | The two designs without any migration or rollout element | Low | None |
 | Second-model review with fingerprints for the seven basic designs (`GAP-DESIGN-REVIEW-PROVENANCE`) | Their records are reasoning-only | Low | Best done with their enrichment |
 | A dedicated explanation and worked example for operability, security and cost as design lenses (`GAP-SD-OPERABILITY-SECURITY-COST`) | Assessed by an open question, not taught on its own | Low | None |
 | Align the saga lesson's "capture at shipment is the pivot" with order management's "dispatch of a shipment with its capture" | The two are compatible; one wording reads better across both | Low | A re-review of the lesson |
-| Cloud test fixture port 54390 (`tests/cloud/mcpServe.ts`) lies in the Linux ephemeral range; CI saw `EADDRINUSE` once (run 49268069025) | A flaky CI job | Low | None |
+| Fixed local ports in the Linux ephemeral range (32768–60999): the cloud test fixture's 54390 (`tests/cloud/mcpServe.ts`, `EADDRINUSE` in run 49268069025) and the local Supabase stack's 54322 (`address already in use` at `supabase start` on a fresh runner, run 49416630412) | A flaky CI job | Medium | A third occurrence |
 | Playwright `open()` waits 5 s for the page heading; under full-suite load two pages exceeded it once (Incident Lab smoke, `/concepts/deadlock` reflow) and passed on rerun | A flaky end-to-end run | Low | Per-module loading would also help |
 
 ## From Parts 8.0 and 8.1 (AI coach)
@@ -158,7 +176,7 @@ The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/
 | A study with learners of the guided flows | The journeys are automated checks, not evidence that the flows help people learn | Medium | Participants and consent; no tracking |
 | The CI `projects` job on a release tag took 39.5 of its 45 minutes for the six project suites (`v3.5.0`, run 49161113470) | A release run that does not time out as projects grow | Medium | Splitting the job per project, or caching the toolchains' dependencies |
 | The coach sees an adopted study plan only as Today's plan activities and one note (Part 8.3, within coach context schema version 1) | A coach that can review the whole plan and its progress | Low | A `studyPlan` section in coach context version 2: a payload allow-list change and a function redeploy, both needing the owner's approval (`docs/PRODUCTION_CHANGE_SET_8_3.md`) |
-| The coaching guide (version 3) does not describe study-plan proposals | Coaches without the copied request know the format | Low | Guide version 4, prepared in `docs/PRODUCTION_CHANGE_SET_8_3.md`; a function redeploy with the owner's approval |
+| The coaching guide (version 3) does not describe study-plan proposals | Coaches without the copied request know the format | Low | Done: guide version 4 deployed on 2026-12-14 (`docs/PRODUCTION_CHANGE_SET_8_3.md`) |
 
 ## Cloud sync (from Part 6.1)
 

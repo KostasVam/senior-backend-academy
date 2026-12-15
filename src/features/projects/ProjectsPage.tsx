@@ -18,6 +18,7 @@ const DOMAIN_LABEL: Record<(typeof PROJECT_DOMAINS)[number], string> = {
   foundations: 'Foundations',
   maritime: 'Maritime',
   telemetry: 'Telemetry',
+  platform: 'Cloud and platform',
 }
 const EFFORT = {
   short: { label: 'Up to 12 hours', test: (h: ProjectMeta['hours']) => h.max <= 12 },

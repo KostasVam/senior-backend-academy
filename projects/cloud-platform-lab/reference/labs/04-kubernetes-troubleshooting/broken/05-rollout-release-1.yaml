@@ -1,0 +1,46 @@
+# Scenario 5, release 1: the running version before the update. Not to be changed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  labels: {app.kubernetes.io/name: shop}
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 45
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app.kubernetes.io/name: shop}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: shop}
+      annotations: {academy.lab/release: "1"}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: shop
+          image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python", "-m", "http.server", "8080", "--directory", "/tmp"]
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector: {app.kubernetes.io/name: shop}
+  ports:
+    - {name: http, port: 80, targetPort: http}

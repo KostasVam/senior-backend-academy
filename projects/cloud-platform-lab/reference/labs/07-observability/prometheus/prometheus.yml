@@ -1,0 +1,16 @@
+# Supplied. Short intervals so that the lab's experiments show within a minute or two; production scrapes every
+# 15 to 60 seconds.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - rules.yml
+
+scrape_configs:
+  - job_name: orders
+    static_configs:
+      - targets: ["orders:8080"]
+  - job_name: inventory
+    static_configs:
+      - targets: ["inventory:8080"]

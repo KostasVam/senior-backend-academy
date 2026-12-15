@@ -1,0 +1,45 @@
+# Lab 7 rules: yours. The names below are the contract the tests, the dashboard and the README use.
+# SLOs for GET /orders/{id}: 99% of requests succeed (no 5xx), and the 95th percentile stays under 250 ms.
+groups:
+  - name: orders-recording
+    rules:
+      # Quantiles must be computed from summed bucket rates, per route: averaging per-instance quantiles is wrong.
+      - record: route:orders_request_duration_seconds:p95_1m
+        expr: histogram_quantile(0.95, sum by (le, route) (rate(orders_request_duration_seconds_bucket{job="orders"}[1m])))
+      # A series exists only once something was observed with its labels: until the first 5xx there is no error
+      # series, and a plain ratio would have no value at all (a dashboard shows "No data", not 0). Hence or vector(0).
+      - record: orders:request_errors:ratio_rate1m
+        expr: |
+          (sum(rate(orders_request_duration_seconds_count{job="orders", route="/orders/{id}", code=~"5.."}[1m])) or vector(0))
+          /
+          sum(rate(orders_request_duration_seconds_count{job="orders", route="/orders/{id}"}[1m]))
+      - record: orders:request_errors:ratio_rate5m
+        expr: |
+          (sum(rate(orders_request_duration_seconds_count{job="orders", route="/orders/{id}", code=~"5.."}[5m])) or vector(0))
+          /
+          sum(rate(orders_request_duration_seconds_count{job="orders", route="/orders/{id}"}[5m]))
+
+  - name: orders-alerts
+    rules:
+      - alert: OrdersLatencyHigh
+        expr: route:orders_request_duration_seconds:p95_1m{route="/orders/{id}"} > 0.25
+        for: 30s
+        labels:
+          severity: page
+        annotations:
+          summary: "p95 latency of {{ $labels.route }} is {{ $value | humanizeDuration }}, above the 250 ms objective"
+          runbook: "Check orders_dependency_duration_seconds: is inventory slow? Then traces of slow requests."
+      # A 99% objective leaves an error budget of 1%. Burning at 14.4 times that rate spends 2% of a 30-day budget
+      # in an hour: page. Both windows must agree: the long one shows it is significant, the short one that it is
+      # still happening, so the alert resolves soon after a fix. (Production uses 1 h and 5 min; the lab, 5 min and
+      # 1 min, so that it fires within minutes.)
+      - alert: OrdersErrorBudgetBurn
+        expr: |
+          orders:request_errors:ratio_rate5m > (14.4 * 0.01)
+          and
+          orders:request_errors:ratio_rate1m > (14.4 * 0.01)
+        labels:
+          severity: page
+        annotations:
+          summary: "GET /orders/{id} is failing at {{ $value | humanizePercentage }} (1m), burning the error budget"
+          runbook: "Look at orders_dependency_errors_total and the logs of failed requests (by trace_id)."

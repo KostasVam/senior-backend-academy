@@ -181,7 +181,7 @@ export const INTERVENTIONS = [
 ] as const
 export const PHASES = ['7A', '7B', '7C', '7D', 'backlog', 'none'] as const
 /** Where a gap is implemented. Part 7.0 delivers the prerequisites shared by several phases. */
-export const HOMES = ['7.0', ...PHASES] as const
+export const HOMES = ['7.0', '7A', '7B', '7C', '7D', '7E', 'backlog', 'none'] as const
 /** Lifecycle of a gap after Part 6.2 (Part 7 specification, section 46). */
 export const GAP_STATUSES = [
   'confirmed',

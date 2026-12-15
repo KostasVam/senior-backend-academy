@@ -1,0 +1,43 @@
+# Lab 04 diagnosis. Reproduce each broken scenario (broken/), read the evidence with kubectl, and record it here.
+# The checks reproduce the same failures and compare your values with what the cluster reports.
+
+scenarios:
+  01-readiness:
+    # The HTTP status the readiness probe got (kubectl describe pod, Events).
+    probe_status_code: 
+    # How many ready endpoints the Service had (kubectl get endpointslices).
+    ready_endpoints: 
+  02-scheduling:
+    # The reason of the Pod's scheduling event, and the resource the node lacked.
+    event_reason: 
+    insufficient_resource: 
+  03-service-port:
+    # The exit code of curl to the Service from a Pod in the namespace, and the port in the EndpointSlice.
+    curl_exit_code: 
+    endpoint_port: 
+  04-memory:
+    # The container's last terminated state.
+    last_state_reason: 
+    exit_code: 
+  05-rollout:
+    # The Deployment's Progressing condition after the deadline, and whether release 1 kept serving meanwhile.
+    progressing_reason: 
+    release_1_kept_serving: 
+  06-configuration:
+    # The container's waiting reason, its last exit code, and the exception in its log.
+    waiting_reason: 
+    exit_code: 
+    log_error: 
+
+# What each action does to a Pod. true or false for every field.
+#   new_pod_name / new_pod_ip: a different Pod object, with a different name and IP
+#   emptydir_kept: an emptyDir volume's contents survive
+#   new_process: the application process is started again
+#   honours_disruption_budget: the action is refused if it would break a PodDisruptionBudget
+actions:
+  container-restart: {new_pod_name: , new_pod_ip: , emptydir_kept: , new_process: , honours_disruption_budget: }
+  pod-deleted-and-replaced: {new_pod_name: , new_pod_ip: , emptydir_kept: , new_process: , honours_disruption_budget: }
+  removed-from-endpoints: {new_pod_name: , new_pod_ip: , emptydir_kept: , new_process: , honours_disruption_budget: }
+  evicted: {new_pod_name: , new_pod_ip: , emptydir_kept: , new_process: , honours_disruption_budget: }
+# Does Kubernetes ever move a running Pod to another node? (true or false)
+rescheduling_moves_the_same_pod: 

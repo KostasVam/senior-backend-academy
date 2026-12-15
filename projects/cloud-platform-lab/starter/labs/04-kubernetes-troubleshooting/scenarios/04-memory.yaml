@@ -1,0 +1,26 @@
+# Scenario 4: the container keeps restarting a few seconds after it starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cruncher
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: cruncher}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: cruncher}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: cruncher
+          image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          # Builds a 150 MB working set (every page written), then waits.
+          command: ["python", "-c", "import time; data = b'x' * (150 * 1024 * 1024); print('loaded', len(data), flush=True); time.sleep(3600)"]
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 64Mi}

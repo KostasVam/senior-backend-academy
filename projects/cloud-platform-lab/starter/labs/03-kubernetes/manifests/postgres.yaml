@@ -1,0 +1,35 @@
+# PostgreSQL for the lab. A first attempt: it runs, but it is not ready for the checks (README, lab 03).
+# The password comes from the Secret "ferry-db" (key "password"), which you create from a generated file:
+#   kubectl create secret generic ferry-db --from-file=password=labs/03-kubernetes/secrets/db_password.txt
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: postgres}
+  ports:
+    - port: 5432
+---
+# TODO: a Deployment with no volume keeps the data in the container. Use a StatefulSet with a volume claim template.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          env:
+            - {name: POSTGRES_DB, value: ferry}
+            - {name: POSTGRES_USER, value: ferry}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: ferry-db, key: password}

@@ -1,0 +1,98 @@
+# The ferry service: two replicas behind a ClusterIP Service, configured from a ConfigMap and the Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ferry-config
+  labels: {app.kubernetes.io/name: ferry, academy.lab: kubernetes}
+data:
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ferry
+  SPRING_DATASOURCE_USERNAME: ferry
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ferry
+  labels: {app.kubernetes.io/name: ferry, academy.lab: kubernetes}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: ferry}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: ferry, academy.lab: kubernetes}
+    spec:
+      # The service never calls the Kubernetes API, so it gets no API token. It would also collide with the
+      # password mount: the image's /var/run is a link to /run, and the token's mount point
+      # (/var/run/secrets/kubernetes.io/serviceaccount) would fall inside the read-only /run/secrets mount.
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      # Kubernetes starts Pods in no order. The service exits if PostgreSQL does not answer at startup, which would
+      # count as a restart; it waits here instead, for as long as the rollout allows.
+      initContainers:
+        - name: wait-for-database
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432 -U ferry -d ferry -t 2; do sleep 2; done"]
+          # The image's own postgres user (uid 999): libpq looks the current user up, and an unknown uid has no entry.
+          securityContext:
+            runAsUser: 999
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 32Mi}
+      containers:
+        - name: ferry
+          image: sba-lab/kubernetes-ferry:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          envFrom:
+            - configMapRef: {name: ferry-config}
+          volumeMounts:
+            # Spring Boot reads spring.datasource.password from this file (configtree), not from an env var.
+            - {name: db-secret, mountPath: /run/secrets, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          # Liveness: restart only a process that is stuck, never for a slow dependency.
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            # Give endpoint removal time to reach every node before the JVM stops accepting connections.
+            preStop:
+              sleep: {seconds: 5}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 768Mi}
+      volumes:
+        - name: db-secret
+          secret:
+            secretName: ferry-db
+            items:
+              - {key: password, path: spring.datasource.password}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ferry
+  labels: {app.kubernetes.io/name: ferry, academy.lab: kubernetes}
+spec:
+  selector: {app.kubernetes.io/name: ferry}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

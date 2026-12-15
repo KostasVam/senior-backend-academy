@@ -1,0 +1,39 @@
+# Restores latest.dump into the (new, empty) ferry database. It refuses to run into a database that already has
+# tables: a restore must never be applied on top of live data by accident.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ferry-restore
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels: {academy.lab/role: db-client}
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      containers:
+        - name: pg-restore
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          command:
+            - bash
+            - -ceu
+            - |
+              export PGPASSWORD="$(cat /run/secrets/db/password)"
+              tables="$(psql --host=postgres --username=ferry --dbname=ferry -tAc "select count(*) from pg_tables where schemaname = 'public'")"
+              if [ "$tables" != "0" ]; then echo "refusing to restore: the database already has $tables tables"; exit 1; fi
+              pg_restore --host=postgres --username=ferry --dbname=ferry --no-owner --exit-on-error /backups/latest.dump
+              echo "restore complete"
+          volumeMounts:
+            - {name: backups, mountPath: /backups, readOnly: true}
+            - {name: db-secret, mountPath: /run/secrets/db, readOnly: true}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: backups
+          persistentVolumeClaim: {claimName: ferry-backups}
+        - name: db-secret
+          secret: {secretName: ferry-db}

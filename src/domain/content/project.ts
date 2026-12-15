@@ -30,8 +30,10 @@ export const PROJECT_DOMAINS = [
   'event-driven',
   'maritime',
   'telemetry',
+  'platform',
 ] as const
-export const PROJECT_LANGUAGES = ['java', 'python'] as const
+/** `infrastructure`: Dockerfiles, manifests, pipelines and Terraform, checked by pytest harnesses that drive real tools (Part 7E). */
+export const PROJECT_LANGUAGES = ['java', 'python', 'infrastructure'] as const
 /** 1: foundations and applied data structures; 2: applied backend; 3: senior engineering. */
 export const PROJECT_LEVELS = [1, 2, 3] as const
 export const ASSISTANCE_LEVELS = ['guided', 'independent', 'challenge'] as const

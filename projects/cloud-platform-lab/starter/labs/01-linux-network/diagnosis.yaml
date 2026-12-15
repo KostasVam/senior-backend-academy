@@ -1,0 +1,35 @@
+# Lab 01 diagnosis. Fill this in from what you observed with the tools, BEFORE you fix compose.yaml.
+# Classifications: dns-failure, connection-refused, slow-response, ok.
+# The checks compare the measured values below with the running system, so copy them from real output.
+
+clients:
+  client-orders:
+    classification: ""
+    # The exact line or status you saw. Example source: dig orders-api (from the toolbox), or curl's error.
+    evidence: ""
+  client-health:
+    classification: ""
+    evidence: ""
+  client-report:
+    classification: ""
+    evidence: ""
+
+# Measured inside the API's namespaces (the debug service) or from its cgroup.
+measured:
+  # The resolver the containers use (from /etc/resolv.conf in any container on the lab network).
+  resolver: 
+  # TCP ports the API process listens on (ss -ltn, from the debug service). A list of numbers.
+  # ss shows one more listener in this namespace that is not the API; name its address below.
+  listening_ports: []
+  # The local address of that other listener, and what it is.
+  other_listener_address: 
+  other_listener_is: ""
+  # The API container's memory limit in bytes, read from its own cgroup, inside the API container
+  # (docker compose exec api cat /sys/fs/cgroup/memory.max). The debug service shares the API's network and
+  # PID namespaces but not its cgroup namespace, so reading it there shows the debug container's own limit.
+  memory_max_bytes: 
+  # The command of PID 1 in the API container (ps -o pid,args from the debug service).
+  pid1_command: 
+  # Seconds between connection established and first byte for /report, measured with a long --max-time
+  # against the original configuration (curl -w '%{time_starttransfer}' minus '%{time_connect}').
+  report_server_wait_seconds: 

@@ -544,6 +544,15 @@ const handbook: HandbookEntry[] = [
       'resilience-circuit-breakers-and-cascading-failure/worked-cascade-numbers',
     ],
   },
+  // Part 7E
+  { concept: 'metrics-instrumentation', segments: ['observability-instrumentation/metrics', 'observability-instrumentation/series-cost', 'observability-instrumentation/worked-fleet-p95'] },
+  { concept: 'distributed-tracing', segments: ['observability-instrumentation/traces-and-pipeline', 'observability-instrumentation/collector-pipeline'] },
+  { concept: 'kubernetes-workloads', segments: ['kubernetes-workloads-services-config/workloads', 'kubernetes-workloads-services-config/probes-config', 'kubernetes-scheduling-resources-failures/termination-rollouts', 'kubernetes-access-isolation-packaging/packaging'] },
+  { concept: 'kubernetes-service-networking', segments: ['kubernetes-workloads-services-config/services', 'kubernetes-access-isolation-packaging/network-policy', 'kubernetes-access-isolation-packaging/ingress-gateway'] },
+  { concept: 'kubernetes-scheduling-resources', segments: ['kubernetes-scheduling-resources-failures/resources', 'kubernetes-scheduling-resources-failures/failures', 'kubernetes-scheduling-resources-failures/scaling-disruption'] },
+  { concept: 'kubernetes-access-control', segments: ['kubernetes-access-isolation-packaging/rbac'] },
+  { concept: 'cloud-networking', segments: ['cloud-architecture-fundamentals/network', 'cloud-architecture-fundamentals/flow-table', 'cloud-architecture-fundamentals/worked-layout', 'cloud-provider-literacy/networks', 'cloud-provider-literacy/worked-translate'] },
+  { concept: 'cloud-identity-access', segments: ['cloud-architecture-fundamentals/identity', 'cloud-provider-literacy/networks'] },
 ]
 
 export default handbook

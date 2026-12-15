@@ -1,0 +1,69 @@
+# Lab 01: a synthetic network with one API and three clients. Run it only as Compose project sba-linux-network:
+#   docker compose -p sba-linux-network -f labs/01-linux-network/compose.yaml up -d --build
+# The reference: every client reaches the API, the port is published on 127.0.0.1 only, and a debug container
+# shares the API's network and process namespaces.
+name: sba-linux-network
+
+services:
+  api:
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    command: ["python", "/app/server.py"]
+    volumes:
+      - ./app:/app:ro
+    environment:
+      PORT: "8080"
+      REPORT_DELAY_MS: "50"
+    user: "10001"
+    mem_limit: 128m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1::8080"
+    networks:
+      lab:
+        aliases: [orders-api]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # The three clients run once and exit: 0 when the call succeeded, curl's exit code otherwise.
+  client-orders:
+    image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+    command: ["-sS", "--max-time", "1", "-o", "/dev/null", "-w", "%{http_code} connect=%{time_connect} total=%{time_total}\n", "http://orders-api:8080/orders"]
+    networks: [lab]
+    profiles: [clients]
+
+  client-health:
+    image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+    command: ["-sS", "--max-time", "1", "-o", "/dev/null", "-w", "%{http_code} connect=%{time_connect} total=%{time_total}\n", "http://api:8080/health"]
+    networks: [lab]
+    profiles: [clients]
+
+  client-report:
+    image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+    command: ["-sS", "--max-time", "1", "-o", "/dev/null", "-w", "%{http_code} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\n", "http://api:8080/report"]
+    networks: [lab]
+    profiles: [clients]
+
+  # Joins the API container's network and PID namespaces: ss and ps here see the API's sockets and processes.
+  debug:
+    build: ./toolbox
+    image: sba-lab/linux-network-toolbox:1
+    network_mode: "service:api"
+    pid: "service:api"
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles: [debug]
+
+  # A general toolbox on the lab network, for dig and curl from outside the API's namespaces.
+  toolbox:
+    build: ./toolbox
+    image: sba-lab/linux-network-toolbox:1
+    networks: [lab]
+    profiles: [debug]
+
+networks:
+  lab:
+    name: sba-linux-network

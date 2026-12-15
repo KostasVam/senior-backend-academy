@@ -583,7 +583,7 @@ function gapsDocument(data: AuditData): string {
     '',
     table(
       ['Implemented in', 'Gaps'],
-      ['7.0', '7A', '7B', '7C', '7D', 'backlog', 'none'].map((h) => [
+      ['7.0', '7A', '7B', '7C', '7D', '7E', 'backlog', 'none'].map((h) => [
         h,
         data.gaps.filter((g) => (g.home ?? g.phase) === h).length,
       ]),

@@ -1,0 +1,11 @@
+# Lab 02 report. Fill in from your own measurements; the checks compare them with the real image.
+# Reference values: measured by the lab check in CI run 49364720722 (GitHub Actions ubuntu-latest, Docker Engine with
+# the containerd image store). On another machine or image store the sizes can differ: record your own.
+
+# docker image inspect sba-lab/containers-ferry:1 --format '{{.Size}}'  (bytes; divide by 1,000,000)
+image_size_mb: 141.2
+# The same for the build stage alone, to see what the second stage saved:
+#   docker build --target build -t sba-lab/containers-ferry-build:1 app
+build_stage_size_mb: 296.5
+# What a smaller or non-root image does NOT prove. One or two sentences.
+not_proven_by_size_or_user: "A small image and a non-root user do not prove the dependencies are free of known vulnerabilities, that the image was built from the reviewed source, or that the application itself is secure; they only shrink what an attacker finds and can do."

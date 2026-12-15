@@ -1,0 +1,36 @@
+# Lab 7: the OpenTelemetry Collector between the services and Jaeger. Yours.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # First: refuse data before the Collector runs out of memory, rather than be killed and lose everything queued.
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  # Personal data never leaves the Collector: the services set customer.email on spans, the backend must not get it.
+  attributes/strip-personal-data:
+    actions:
+      - key: customer.email
+        action: delete
+
+exporters:
+  otlphttp/jaeger:
+    endpoint: http://jaeger:4318
+    # Send in batches, not one request per span. Collector v0.167.0 deprecates the batch processor in favour of
+    # batching in the exporter's sending queue; the queue sizes requests by default, so count spans explicitly.
+    sending_queue:
+      batch:
+        flush_timeout: 1s
+        min_size: 512
+        sizer: items
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/strip-personal-data]
+      exporters: [otlphttp/jaeger]

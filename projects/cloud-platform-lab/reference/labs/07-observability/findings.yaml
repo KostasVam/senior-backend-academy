@@ -1,0 +1,11 @@
+# Lab 7 findings: values you observed in your own run (README, task 7), read from Prometheus or Grafana.
+# Reference values: printed by the lab check in CI run 49364720722 (GitHub Actions ubuntu-latest), the degraded value
+# when OrdersLatencyHigh fired. Your own run will differ: record what you see.
+# p95 of GET /orders/{id} under load, before and after adding 300 ms of latency to the inventory proxy, in ms.
+baseline_p95_ms: 5
+degraded_p95_ms: 386
+# The alert that fired while inventory was slow, and the one that fired while it timed out.
+latency_alert: OrdersLatencyHigh
+error_alert: OrdersErrorBudgetBurn
+# Which signal showed where the time went, and how (the metric or the span you read).
+where_the_time_went: "orders_dependency_duration_seconds{dependency=\"inventory\"}: its p95 was above 250 ms while OrdersLatencyHigh fired, so the time was spent waiting for inventory (checked by the lab test; the traces were not inspected in that run)."

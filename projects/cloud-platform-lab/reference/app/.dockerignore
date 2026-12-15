@@ -1,0 +1,11 @@
+# Only pom.xml and src/ are needed to build. Everything else stays out of the build context, so it
+# cannot leak into the image or invalidate the cache.
+target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+secrets/

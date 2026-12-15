@@ -1,0 +1,35 @@
+# Lab 01 diagnosis. Fill this in from what you observed with the tools, BEFORE you fix compose.yaml.
+# Classifications: dns-failure, connection-refused, slow-response, ok.
+# The checks compare the measured values below with the running system, so copy them from real output.
+
+clients:
+  client-orders:
+    classification: dns-failure
+    # The exact line or status you saw. Example source: dig orders-api (from the toolbox), or curl's error.
+    evidence: "dig orders-api: status: NXDOMAIN; curl: (6) Could not resolve host: orders-api"
+  client-health:
+    classification: connection-refused
+    evidence: "curl: (7) Failed to connect to api port 9090: Connection refused; ss -ltn shows only :8080"
+  client-report:
+    classification: slow-response
+    evidence: "curl -w: connect=0.0007 ttfb timed out at 1.0 s; with --max-time 5, ttfb=2.51"
+
+# Measured inside the API's namespaces (the debug service) or from its cgroup.
+measured:
+  # The resolver the containers use (from /etc/resolv.conf in any container on the lab network).
+  resolver: 127.0.0.11
+  # TCP ports the API process listens on (ss -ltn, from the debug service). A list of numbers.
+  # ss shows one more listener in this namespace that is not the API; name its address below.
+  listening_ports: [8080]
+  # The local address of that other listener, and what it is.
+  other_listener_address: 127.0.0.11
+  other_listener_is: "Docker's embedded DNS resolver for the container's user-defined network"
+  # The API container's memory limit in bytes, read from its own cgroup, inside the API container
+  # (docker compose exec api cat /sys/fs/cgroup/memory.max). The debug service shares the API's network and
+  # PID namespaces but not its cgroup namespace, so reading it there shows the debug container's own limit.
+  memory_max_bytes: 134217728
+  # The command of PID 1 in the API container (ps -o pid,args from the debug service).
+  pid1_command: "python /app/server.py"
+  # Seconds between connection established and first byte for /report, measured with a long --max-time
+  # against the original configuration (curl -w '%{time_starttransfer}' minus '%{time_connect}').
+  report_server_wait_seconds: 2.5

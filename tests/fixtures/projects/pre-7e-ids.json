@@ -1,0 +1,688 @@
+{
+  "event-pipeline": {
+    "rev": 2,
+    "starter": "1.1.0",
+    "reference": "1.1.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "failure-points",
+          "visualizers"
+        ],
+        "acceptance": []
+      },
+      "outbox": {
+        "tasks": [
+          "operations",
+          "append",
+          "rollback"
+        ],
+        "acceptance": [
+          "ac-atomic"
+        ]
+      },
+      "relay": {
+        "tasks": [
+          "round",
+          "failures",
+          "crash"
+        ],
+        "acceptance": [
+          "ac-relay",
+          "ac-retry"
+        ]
+      },
+      "consumer": {
+        "tasks": [
+          "apply",
+          "key",
+          "same-transaction"
+        ],
+        "acceptance": [
+          "ac-idempotent",
+          "ac-observable"
+        ]
+      },
+      "failures": {
+        "tasks": [
+          "two-relays",
+          "offset-order",
+          "crash-experiment"
+        ],
+        "acceptance": [
+          "ac-order",
+          "ac-recovery"
+        ]
+      },
+      "poison": {
+        "tasks": [
+          "handler",
+          "default"
+        ],
+        "acceptance": [
+          "ac-isolation"
+        ]
+      },
+      "operate": {
+        "tasks": [
+          "traceparent",
+          "context",
+          "carry",
+          "consume",
+          "library",
+          "levels",
+          "scope",
+          "outage",
+          "alerts",
+          "guarantees",
+          "review"
+        ],
+        "acceptance": [
+          "ac-correlation",
+          "ac-trace-context",
+          "ac-redaction"
+        ]
+      }
+    },
+    "acceptance": [
+      "ac-atomic",
+      "ac-relay",
+      "ac-retry",
+      "ac-order",
+      "ac-idempotent",
+      "ac-recovery",
+      "ac-isolation",
+      "ac-observable",
+      "ac-correlation",
+      "ac-trace-context",
+      "ac-redaction"
+    ],
+    "incorrect": [
+      "dual-write",
+      "outbox-own-transaction",
+      "mark-before-send",
+      "skip-failed-event",
+      "retry-forever",
+      "parks-during-outage",
+      "parallel-relays",
+      "not-idempotent",
+      "dedupe-by-order",
+      "poison-retried-forever",
+      "drop-relay-headers",
+      "log-raw-payload",
+      "listener-leaks-context"
+    ],
+    "interview": [
+      "dual-write",
+      "exactly-once",
+      "offset-order",
+      "polling-vs-cdc",
+      "ordering",
+      "trace-across-kafka",
+      "backlog"
+    ]
+  },
+  "ferry-reservation": {
+    "rev": 1,
+    "starter": "1.0.0",
+    "reference": "1.0.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "race-table",
+          "visualizers",
+          "style"
+        ],
+        "acceptance": []
+      },
+      "model": {
+        "tasks": [
+          "model",
+          "states",
+          "schema",
+          "contract"
+        ],
+        "acceptance": []
+      },
+      "reserve": {
+        "tasks": [
+          "inventory",
+          "operations",
+          "boundary"
+        ],
+        "acceptance": [
+          "ac-flow",
+          "ac-refusals"
+        ]
+      },
+      "expire": {
+        "tasks": [
+          "sweep",
+          "strategies"
+        ],
+        "acceptance": [
+          "ac-expiry",
+          "ac-states",
+          "ac-api"
+        ]
+      },
+      "concurrency": {
+        "tasks": [
+          "races",
+          "how-forced",
+          "locking-adr",
+          "race-experiment"
+        ],
+        "acceptance": [
+          "ac-races",
+          "ac-load"
+        ]
+      },
+      "recovery": {
+        "tasks": [
+          "points",
+          "tests",
+          "kill-experiment"
+        ],
+        "acceptance": [
+          "ac-recovery"
+        ]
+      },
+      "architecture": {
+        "tasks": [
+          "diagram",
+          "monolith",
+          "payment-adr",
+          "notifications",
+          "review"
+        ],
+        "acceptance": []
+      }
+    },
+    "acceptance": [
+      "ac-flow",
+      "ac-refusals",
+      "ac-states",
+      "ac-expiry",
+      "ac-races",
+      "ac-load",
+      "ac-recovery",
+      "ac-api"
+    ],
+    "incorrect": [
+      "lost-update-inventory",
+      "no-row-lock",
+      "expiry-ignores-status",
+      "confirm-ignores-expiry",
+      "payment-key-per-attempt",
+      "confirm-not-idempotent",
+      "inventory-own-transaction",
+      "cancel-keeps-capacity"
+    ],
+    "interview": [
+      "last-seat",
+      "expiry",
+      "double-charge",
+      "payment-in-transaction",
+      "monolith",
+      "optimistic-or-pessimistic"
+    ]
+  },
+  "lru-cache": {
+    "rev": 1,
+    "starter": "1.1.0",
+    "reference": "1.1.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "hash",
+          "list"
+        ],
+        "acceptance": []
+      },
+      "contract": {
+        "tasks": [
+          "read-tests",
+          "invariants",
+          "constructor",
+          "null-checks"
+        ],
+        "acceptance": [
+          "ac-contract"
+        ]
+      },
+      "core-structure": {
+        "tasks": [
+          "node",
+          "link",
+          "get-put"
+        ],
+        "acceptance": [
+          "ac-get-put",
+          "ac-recency"
+        ]
+      },
+      "eviction": {
+        "tasks": [
+          "evict",
+          "remove",
+          "model"
+        ],
+        "acceptance": [
+          "ac-eviction",
+          "ac-remove",
+          "ac-structure"
+        ]
+      },
+      "concurrency": {
+        "tasks": [
+          "design",
+          "implement",
+          "experiment"
+        ],
+        "acceptance": [
+          "ac-concurrency"
+        ]
+      },
+      "metrics": {
+        "tasks": [
+          "stats",
+          "measure",
+          "explain",
+          "profile"
+        ],
+        "acceptance": [
+          "ac-stats",
+          "ac-performance"
+        ]
+      }
+    },
+    "acceptance": [
+      "ac-contract",
+      "ac-get-put",
+      "ac-recency",
+      "ac-eviction",
+      "ac-remove",
+      "ac-structure",
+      "ac-concurrency",
+      "ac-stats",
+      "ac-performance"
+    ],
+    "incorrect": [
+      "evicts-most-recent",
+      "get-does-not-refresh",
+      "update-adds-duplicate",
+      "holds-one-too-few",
+      "remove-leaves-node",
+      "linked-hash-map"
+    ],
+    "interview": [
+      "why-two-structures",
+      "why-not-linkedhashmap",
+      "read-is-write",
+      "scale-contention",
+      "lru-limits"
+    ]
+  },
+  "rate-limiter": {
+    "rev": 1,
+    "starter": "1.0.0",
+    "reference": "1.0.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "algorithms",
+          "eval"
+        ],
+        "acceptance": []
+      },
+      "bucket": {
+        "tasks": [
+          "state",
+          "take",
+          "call"
+        ],
+        "acceptance": [
+          "ac-capacity",
+          "ac-metrics",
+          "ac-keys"
+        ]
+      },
+      "refill": {
+        "tasks": [
+          "refill",
+          "clock",
+          "boundaries"
+        ],
+        "acceptance": [
+          "ac-refill",
+          "ac-time"
+        ]
+      },
+      "expiry": {
+        "tasks": [
+          "ttl",
+          "why-safe"
+        ],
+        "acceptance": [
+          "ac-expiry"
+        ]
+      },
+      "concurrency": {
+        "tasks": [
+          "read-test",
+          "experiment",
+          "hot-key"
+        ],
+        "acceptance": [
+          "ac-atomic"
+        ]
+      },
+      "failure": {
+        "tasks": [
+          "policy",
+          "noscript",
+          "choose"
+        ],
+        "acceptance": [
+          "ac-failure"
+        ]
+      },
+      "operate": {
+        "tasks": [
+          "two-instances",
+          "clock-choice",
+          "guarantees",
+          "review"
+        ],
+        "acceptance": []
+      }
+    },
+    "acceptance": [
+      "ac-capacity",
+      "ac-metrics",
+      "ac-refill",
+      "ac-time",
+      "ac-keys",
+      "ac-expiry",
+      "ac-atomic",
+      "ac-failure"
+    ],
+    "incorrect": [
+      "read-decide-write",
+      "no-expiry",
+      "fixed-window",
+      "whole-tokens",
+      "lagging-clock-refills",
+      "one-bucket-for-all",
+      "no-failure-policy",
+      "always-fail-open",
+      "no-script-reload"
+    ],
+    "interview": [
+      "algorithm-choice",
+      "atomicity",
+      "fail-open-closed",
+      "clocks",
+      "scale",
+      "guarantees"
+    ]
+  },
+  "rest-api": {
+    "rev": 2,
+    "starter": "1.1.0",
+    "reference": "1.1.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "request",
+          "sql"
+        ],
+        "acceptance": []
+      },
+      "schema": {
+        "tasks": [
+          "migration",
+          "index",
+          "entities"
+        ],
+        "acceptance": [
+          "ac-schema",
+          "ac-constraints"
+        ]
+      },
+      "create-and-read": {
+        "tasks": [
+          "layers",
+          "validate",
+          "errors"
+        ],
+        "acceptance": [
+          "ac-create",
+          "ac-validation",
+          "ac-duplicate",
+          "ac-missing"
+        ]
+      },
+      "list": {
+        "tasks": [
+          "page",
+          "limits",
+          "queries"
+        ],
+        "acceptance": [
+          "ac-pagination"
+        ]
+      },
+      "update-and-retire": {
+        "tasks": [
+          "update",
+          "version",
+          "retire"
+        ],
+        "acceptance": [
+          "ac-update",
+          "ac-concurrent-update",
+          "ac-retire"
+        ]
+      },
+      "batch": {
+        "tasks": [
+          "endpoint",
+          "boundary"
+        ],
+        "acceptance": [
+          "ac-batch"
+        ]
+      },
+      "tenant-isolation": {
+        "tasks": [
+          "identity",
+          "migration",
+          "scope",
+          "client-tenant",
+          "passwords"
+        ],
+        "acceptance": [
+          "ac-test-identity",
+          "ac-tenant-scope",
+          "ac-tenant-from-identity",
+          "ac-tenant-unique",
+          "ac-passwords"
+        ]
+      },
+      "persistence": {
+        "tasks": [
+          "restart",
+          "query-budget",
+          "failure",
+          "review"
+        ],
+        "acceptance": [
+          "ac-restart",
+          "ac-query-budget"
+        ]
+      }
+    },
+    "acceptance": [
+      "ac-schema",
+      "ac-constraints",
+      "ac-create",
+      "ac-validation",
+      "ac-duplicate",
+      "ac-missing",
+      "ac-pagination",
+      "ac-update",
+      "ac-concurrent-update",
+      "ac-retire",
+      "ac-batch",
+      "ac-restart",
+      "ac-query-budget",
+      "ac-test-identity",
+      "ac-tenant-scope",
+      "ac-tenant-from-identity",
+      "ac-tenant-unique",
+      "ac-passwords"
+    ],
+    "incorrect": [
+      "validation-only-in-application",
+      "duplicate-is-server-error",
+      "missing-is-server-error",
+      "unbounded-page-size",
+      "batch-not-atomic",
+      "last-write-wins",
+      "no-input-validation",
+      "hibernate-owns-schema",
+      "retire-loses-race",
+      "no-fetch-plan",
+      "trusts-client-tenant",
+      "missing-tenant-check-on-update",
+      "global-asset-tag",
+      "fast-password-hash",
+      "weak-hash-cost"
+    ],
+    "interview": [
+      "validation-where",
+      "status-codes",
+      "lost-update",
+      "transaction-boundaries",
+      "entities-or-dtos",
+      "cross-tenant-status",
+      "password-hash",
+      "query-guard",
+      "when-to-split"
+    ]
+  },
+  "satellite-telemetry": {
+    "rev": 1,
+    "starter": "1.0.0",
+    "reference": "1.0.0",
+    "stages": {
+      "background": {
+        "tasks": [
+          "visualizers",
+          "times"
+        ],
+        "acceptance": []
+      },
+      "contract": {
+        "tasks": [
+          "schema",
+          "validate",
+          "compat",
+          "generator"
+        ],
+        "acceptance": [
+          "ac-schema",
+          "ac-generator"
+        ]
+      },
+      "store": {
+        "tasks": [
+          "process",
+          "gaps",
+          "policies"
+        ],
+        "acceptance": [
+          "ac-store",
+          "ac-dedup",
+          "ac-late"
+        ]
+      },
+      "pipeline": {
+        "tasks": [
+          "ingest",
+          "consume",
+          "key-adr"
+        ],
+        "acceptance": [
+          "ac-pipeline",
+          "ac-invalid",
+          "ac-metrics",
+          "ac-restart"
+        ]
+      },
+      "failures": {
+        "tasks": [
+          "retries",
+          "broker",
+          "outage"
+        ],
+        "acceptance": [
+          "ac-db-recovery",
+          "ac-broker",
+          "ac-backpressure"
+        ]
+      },
+      "load": {
+        "tasks": [
+          "lag",
+          "little"
+        ],
+        "acceptance": []
+      },
+      "review": {
+        "tasks": [
+          "diagram",
+          "adrs",
+          "operate",
+          "review"
+        ],
+        "acceptance": []
+      }
+    },
+    "acceptance": [
+      "ac-schema",
+      "ac-generator",
+      "ac-store",
+      "ac-dedup",
+      "ac-late",
+      "ac-pipeline",
+      "ac-invalid",
+      "ac-metrics",
+      "ac-restart",
+      "ac-db-recovery",
+      "ac-broker",
+      "ac-backpressure"
+    ],
+    "incorrect": [
+      "commit-before-processing",
+      "arrival-time-as-event-time",
+      "reject-out-of-order",
+      "invalid-stops-consumer",
+      "alert-on-every-reading",
+      "no-deduplication",
+      "accept-unknown-versions",
+      "lateness-by-wall-clock",
+      "drop-when-queue-full"
+    ],
+    "interview": [
+      "event-time",
+      "duplicates",
+      "partition-key",
+      "poison",
+      "outage",
+      "schema"
+    ]
+  }
+}

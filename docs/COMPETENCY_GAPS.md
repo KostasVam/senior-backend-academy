@@ -15,22 +15,23 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 37 |
+| confirmed | 36 |
 | in-progress | 0 |
-| partially-addressed | 30 |
-| addressed | 38 |
+| partially-addressed | 29 |
+| addressed | 41 |
 | withdrawn | 2 |
-| deferred | 8 |
+| deferred | 7 |
 | awaiting-verification | 0 |
 
 | Implemented in | Gaps |
 | --- | --- |
 | 7.0 | 8 |
-| 7A | 18 |
+| 7A | 17 |
 | 7B | 26 |
 | 7C | 18 |
-| 7D | 27 |
-| backlog | 15 |
+| 7D | 26 |
+| 7E | 3 |
+| backlog | 14 |
 | none | 3 |
 
 | Gap type | Gaps |
@@ -938,8 +939,9 @@ Part 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepar
 - **Inspected:** `design:design-vessel-tracking`, `design:design-job-scheduler`, `design:design-rate-limiter`, `design:design-fraud-detection`, `design:design-payment-processing` (confidence: sampled)
 - **Why this priority:** Signal choice is already taught from failure modes; the platform design is a smaller gap and part of the competency may be better served by lessons and the incident lab.
 - **Intervention:** add-design, add-lesson. Consider an observability platform scenario after the high-priority designs, and first check whether a lesson on cardinality and alert design closes most of the gap.
-- **Status:** deferred. Deferred in Part 7A (P7A.7, wave 2). Re-checked: still confirmed. Not built because designing the telemetry pipeline (sampling, cardinality, retention) overlaps the planned Part 7E observability work, and a scenario now would have to be reworked against it. Candidate for 7E.
-- **Phase:** proposed in 7A; depends on GAP-PROJECT-TRACING-LOGGING
+- **Status:** addressed. Part 7E: an observability platform design with capacity, tail sampling, per-tenant cardinality limits, retention tiers and cost, burn-rate alerting and meta-monitoring, with injections on a cardinality explosion, a slow log store and personal data in logs; lessons on instrumentation and SLO alerting and items on series counts, sampler memory and burn-rate alert design. Second-model review only.
+- **Delivered:** `design:design-observability-platform`, `lesson:observability-instrumentation`, `lesson:slo-alerting-and-dashboards`, `question:sre-observability-013`, `question:sre-observability-018`, `question:sre-targets-013`
+- **Phase:** proposed in 7A, implemented in 7E; depends on GAP-PROJECT-TRACING-LOGGING
 - **Done when:** Scenario or lesson covering the pipeline for metrics, logs and traces, a cardinality explosion and an SLO-based alert design.
 - **Verification:** Review against documentation of the chosen time-series and tracing approaches; capacity numbers recomputed. Authoring complexity: medium.
 - **Limitations:** Existing resource-saturation injection can stand in for a cardinality explosion only loosely.
@@ -1486,11 +1488,12 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `primer:infrastructure/delivery-cloud`, `question:infra-delivery-005`, `flashcard:concept-infra-iac-drift`, `question:infra-delivery-009` (confidence: inspected)
 - **Why this priority:** Important senior competency with a single recognition-level question; not essential, but the thinnest INFRA entry.
 - **Intervention:** extend-concept, improve-primer, add-transfer-question. Extend the primer and concept for state, plan review and destructive changes and add a plan-reading question with an exhibit showing a replacement that would drop a database.
-- **Status:** partially-addressed. Part 7D (P7D.6): the lesson explains state, locking, plans and drift, and infra-delivery-010 asks for a review of a plan that replaces the production database, with guards, a migration and environment parity. Identifying destroy-and-recreate and proposing parity are assessed; explaining state locking is taught but only appears in one staff-level rubric clause, and E (a plan-reading exercise) is not delivered.
-- **Delivered:** `lesson:infrastructure-as-code-and-managed-services`, `question:infra-delivery-010`, `primer:infrastructure/delivery-cloud`
-- **Phase:** proposed in 7D
+- **Status:** addressed. Part 7E: a Terraform lesson (state, locking, drift, import, moved, replacement, environments), four items including a plan that replaces a database and a CI check over plan JSON, and lab 6 with a Terraform module on a local kind cluster (blocked replacement, drift, import, state lock, plan review). Lab 6 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests (docs/INFRASTRUCTURE_LAB_VERIFICATION.md). Second-model review only.
+- **Delivered:** `project:cloud-platform-lab/terraform`, `lesson:terraform-in-practice`, `concept:iac-modules-environments`, `question:infra-delivery-025`, `question:infra-delivery-026`, `question:infra-delivery-027`, `question:infra-delivery-028`
+- **Phase:** proposed in 7D, implemented in 7E
 - **Done when:** Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.
 - **Verification:** Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation. Authoring complexity: small.
+- **Limitations:** Executed on a GitHub Actions Linux runner only; Windows through WSL 2 not yet verified. Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery.
 
 ### GAP-PROJECT-TRACING-LOGGING: Observability in the projects is counters only: no structured logs, correlation or trace propagation
 
@@ -1965,10 +1968,12 @@ Part 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a
 - **Inspected:** `question:infra-delivery-007`, `question:infra-delivery-008`, `question:infra-delivery-009`, `question:infra-containers-017`, `primer:infrastructure/delivery-cloud` (confidence: inspected)
 - **Why this priority:** Design and diagnosis are covered; implementation is a nice-to-have for a mid-level important competency and the project agents may already supply it.
 - **Intervention:** extend-project, add-written-exercise. Add a CI definition to an existing project stage, or a review exercise on a faulty pipeline file with a flakiness and branching-strategy discussion.
-- **Status:** confirmed
-- **Phase:** proposed in backlog
+- **Status:** addressed. Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow (run 49336799938, build and test). Second-model review only.
+- **Delivered:** `project:cloud-platform-lab/pipeline`, `lesson:cicd-pipelines-and-artifact-promotion`, `question:infra-delivery-012`, `question:infra-delivery-013`, `question:infra-delivery-014`
+- **Phase:** proposed in backlog, implemented in 7E
 - **Done when:** A pipeline definition is exercised with a defined pass criterion and a rubric covering immutability, staging and flaky-test handling.
 - **Verification:** Pipeline file linted and run in a test harness or reviewed against GitHub Actions documentation. Authoring complexity: medium.
+- **Limitations:** The real workflow's publish and promote jobs run only on a push to main and have not run on GitHub Actions; lab 5 runs those steps through a local runner. Windows through WSL 2 not yet verified. Lab completion is self-reported.
 
 ### GAP-INFRA-MANAGED-FAILURE-SEMANTICS: Limits, quotas and failure behaviour of managed services are not taught
 

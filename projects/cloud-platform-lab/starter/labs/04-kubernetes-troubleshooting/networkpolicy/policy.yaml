@@ -1,0 +1,5 @@
+# TODO: deny all ingress in the namespace, then allow the ledger to be called by frontend Pods on its HTTP port only.
+# Until you write it, this file declares nothing.
+apiVersion: v1
+kind: List
+items: []

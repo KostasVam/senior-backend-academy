@@ -21,6 +21,10 @@ approval.
 
 ## Proposed change: coaching guide version 4
 
+**Status (2026-12-14): deployed.** Committed in `cbe3fbf` (Part 7A, P7A.0) and deployed by the owner. Verified: a
+`POST` without a token gives 401, `get_coaching_guide` returns `guideVersion: 4`, and `get_learner_context` still
+answers for the owner. The rest of this section is the proposal as written.
+
 **Why.** `get_coaching_guide` (version 3) says nothing about study-plan proposals. A coach that has not been given
 the request from the Academy's Study plan page would not know the format. The request the learner copies carries the
 format anyway, so this change is a convenience, not a requirement.

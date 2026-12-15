@@ -1,0 +1,43 @@
+# Lab 04 diagnosis. Reproduce each broken scenario (broken/), read the evidence with kubectl, and record it here.
+# The checks reproduce the same failures and compare your values with what the cluster reports.
+
+scenarios:
+  01-readiness:
+    # The HTTP status the readiness probe got (kubectl describe pod, Events).
+    probe_status_code: 404
+    # How many ready endpoints the Service had (kubectl get endpointslices).
+    ready_endpoints: 0
+  02-scheduling:
+    # The reason of the Pod's scheduling event, and the resource the node lacked.
+    event_reason: FailedScheduling
+    insufficient_resource: cpu
+  03-service-port:
+    # The exit code of curl to the Service from a Pod in the namespace, and the port in the EndpointSlice.
+    curl_exit_code: 7
+    endpoint_port: 8081
+  04-memory:
+    # The container's last terminated state.
+    last_state_reason: OOMKilled
+    exit_code: 137
+  05-rollout:
+    # The Deployment's Progressing condition after the deadline, and whether release 1 kept serving meanwhile.
+    progressing_reason: ProgressDeadlineExceeded
+    release_1_kept_serving: true
+  06-configuration:
+    # The container's waiting reason, its last exit code, and the exception in its log.
+    waiting_reason: CrashLoopBackOff
+    exit_code: 1
+    log_error: ValueError
+
+# What each action does to a Pod. true or false for every field.
+#   new_pod_name / new_pod_ip: a different Pod object, with a different name and IP
+#   emptydir_kept: an emptyDir volume's contents survive
+#   new_process: the application process is started again
+#   honours_disruption_budget: the action is refused if it would break a PodDisruptionBudget
+actions:
+  container-restart:      {new_pod_name: false, new_pod_ip: false, emptydir_kept: true,  new_process: true,  honours_disruption_budget: false}
+  pod-deleted-and-replaced: {new_pod_name: true,  new_pod_ip: true,  emptydir_kept: false, new_process: true,  honours_disruption_budget: false}
+  removed-from-endpoints: {new_pod_name: false, new_pod_ip: false, emptydir_kept: true,  new_process: false, honours_disruption_budget: false}
+  evicted:                {new_pod_name: true,  new_pod_ip: true,  emptydir_kept: false, new_process: true,  honours_disruption_budget: true}
+# Does Kubernetes ever move a running Pod to another node? (true or false)
+rescheduling_moves_the_same_pod: false

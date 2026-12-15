@@ -1,0 +1,61 @@
+# PostgreSQL for the lab: one replica with its own volume claim, reached through a headless Service.
+# The password comes from the Secret "ferry-db" (key "password"), which you create from a generated file:
+#   kubectl create secret generic ferry-db --from-file=password=labs/03-kubernetes/secrets/db_password.txt
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels: {app.kubernetes.io/name: postgres, academy.lab: kubernetes}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: postgres}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels: {app.kubernetes.io/name: postgres, academy.lab: kubernetes}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: postgres, academy.lab: kubernetes}
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          ports:
+            - {name: postgres, containerPort: 5432}
+          env:
+            - {name: POSTGRES_DB, value: ferry}
+            - {name: POSTGRES_USER, value: ferry}
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/db/password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: db-secret, mountPath: /run/secrets/db, readOnly: true}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "ferry", "-d", "ferry"]
+            periodSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: db-secret
+          secret:
+            secretName: ferry-db
+        - name: data
+          emptyDir: {}

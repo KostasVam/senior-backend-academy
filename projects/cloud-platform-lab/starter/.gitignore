@@ -1,0 +1,8 @@
+.tools/
+__pycache__/
+.pytest_cache/
+secrets/
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan

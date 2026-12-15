@@ -2562,6 +2562,12 @@ export default defineKnowledge([
         objective: 'av-compose',
         dimensions: ['recognition', 'application'],
       },
+      {
+        kind: 'question',
+        id: 'sre-targets-002',
+        objective: 'av-compose',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -2574,12 +2580,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-14',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'a8a74e5f093f445a',
       limitations:
-        'Google SRE Embracing Risk fetched (availability as request success rate, 99.99 percent is 52.56 minutes per year). Series, parallel and error budget arithmetic recomputed in Python; the series rule and independence assumption are probability, not from a source. Failure domain advice is judgement.',
-      fingerprint: 'b3652ad0626d2ba5',
+        "Reviewed 2026-12-07 (SRE Embracing Risk fetched; series, parallel and budget arithmetic recomputed); that scope still applies. Part 7E mapped sre-targets-002 to av-compose; an independent model checked the fit (series and replica half of the objective). No human review.",
     },
   },
   {

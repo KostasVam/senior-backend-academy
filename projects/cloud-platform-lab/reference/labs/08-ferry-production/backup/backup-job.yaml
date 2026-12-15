@@ -1,0 +1,41 @@
+# One logical backup of the ferry database: pg_dump in the custom format, which pg_restore can restore selectively
+# and in parallel. Written to a timestamped file and to latest.dump, then checked by listing its contents.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ferry-backup
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels: {academy.lab/role: db-client}
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      containers:
+        - name: pg-dump
+          image: postgres:17.6@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+          command:
+            - bash
+            - -ceu
+            - |
+              export PGPASSWORD="$(cat /run/secrets/db/password)"
+              stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+              pg_dump --host=postgres --username=ferry --dbname=ferry --format=custom --file="/backups/ferry-$stamp.dump"
+              pg_restore --list "/backups/ferry-$stamp.dump" > /dev/null
+              cp "/backups/ferry-$stamp.dump" /backups/latest.dump.tmp
+              mv /backups/latest.dump.tmp /backups/latest.dump
+              echo "backup complete: ferry-$stamp.dump"
+          volumeMounts:
+            - {name: backups, mountPath: /backups}
+            - {name: db-secret, mountPath: /run/secrets/db, readOnly: true}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: backups
+          persistentVolumeClaim: {claimName: ferry-backups}
+        - name: db-secret
+          secret: {secretName: ferry-db}
