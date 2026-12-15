@@ -2,7 +2,7 @@
   "format": "sba-project-verification",
   "project": "cloud-platform-lab",
   "specRev": 1,
-  "ranAt": "2026-12-14T22:32:57.507Z",
+  "ranAt": "2026-12-15T00:24:03.419Z",
   "environment": {
     "os": "Linux 7.0.0-1020-azure",
     "node": "24.22.3",
@@ -16,7 +16,7 @@
   },
   "runner": "pytest",
   "starter": {
-    "fingerprint": "add502156836021a0a63e8d455010e13af6308d673800663f4c6595671a2f649",
+    "fingerprint": "32708361bf79a59808609c0226e5b044bae86ff22354f37318634e1353c5928c",
     "checks": [
       "compiled",
       "tested"
@@ -57,6 +57,10 @@
       },
       {
         "name": "test_lab_safety.test_cluster_down_deletes_only_the_lab_cluster",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_lab_safety.test_cluster_wide_objects_are_deleted_by_label_and_exact_sba_name",
         "outcome": "passed"
       },
       {
@@ -141,7 +145,7 @@
       {
         "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
         "outcome": "failed",
-        "seconds": 19
+        "seconds": 22
       },
       {
         "name": "test_lab02_containers.test_data_survives_container_recreation",
@@ -150,17 +154,17 @@
       {
         "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
         "outcome": "failed",
-        "seconds": 21
+        "seconds": 20
       },
       {
         "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
         "outcome": "failed",
-        "seconds": 18
+        "seconds": 20
       },
       {
         "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
         "outcome": "passed",
-        "seconds": 7
+        "seconds": 6
       },
       {
         "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -219,7 +223,7 @@
       {
         "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
         "outcome": "failed",
-        "seconds": 46
+        "seconds": 41
       },
       {
         "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -237,12 +241,12 @@
       {
         "name": "test_lab04_troubleshooting.test_configuration_repaired_worker_runs",
         "outcome": "failed",
-        "seconds": 119
+        "seconds": 113
       },
       {
         "name": "test_lab04_troubleshooting.test_diagnosis_matches_the_reproduced_failures",
         "outcome": "failed",
-        "seconds": 66
+        "seconds": 65
       },
       {
         "name": "test_lab04_troubleshooting.test_memory_repaired_container_stays_up",
@@ -257,7 +261,7 @@
       {
         "name": "test_lab04_troubleshooting.test_readiness_repaired_service_has_ready_endpoints",
         "outcome": "failed",
-        "seconds": 224
+        "seconds": 222
       },
       {
         "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
@@ -275,12 +279,12 @@
       {
         "name": "test_lab04_troubleshooting.test_service_port_repaired_connections_succeed",
         "outcome": "failed",
-        "seconds": 3
+        "seconds": 4
       },
       {
         "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
         "outcome": "failed",
-        "seconds": 2
+        "seconds": 1
       },
       {
         "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -301,7 +305,7 @@
       {
         "name": "test_lab05_cicd.test_main_pipeline_succeeds",
         "outcome": "failed",
-        "seconds": 3
+        "seconds": 2
       },
       {
         "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -346,8 +350,8 @@
       },
       {
         "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
-        "outcome": "passed",
-        "seconds": 80
+        "outcome": "failed",
+        "seconds": 101
       },
       {
         "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -426,7 +430,7 @@
       {
         "name": "test_lab07_observability.test_metric_labels_stay_bounded",
         "outcome": "failed",
-        "seconds": 71
+        "seconds": 68
       },
       {
         "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -484,12 +488,12 @@
       {
         "name": "test_lab08_ferry_production.test_two_replicas_and_a_disruption_budget",
         "outcome": "failed",
-        "seconds": 37
+        "seconds": 36
       }
     ]
   },
   "reference": {
-    "fingerprint": "8ff4f78b987a0fcc8b6b746502eab5ca5ae28220288da5c81969f20de32da977",
+    "fingerprint": "c364285d2f7d2caab09715b5d96fd4630ff44169865146fd34dacf10d12a28cb",
     "checks": [
       "compiled",
       "tested",
@@ -531,6 +535,10 @@
       },
       {
         "name": "test_lab_safety.test_cluster_down_deletes_only_the_lab_cluster",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_lab_safety.test_cluster_wide_objects_are_deleted_by_label_and_exact_sba_name",
         "outcome": "passed"
       },
       {
@@ -588,7 +596,7 @@
       {
         "name": "test_lab01_network.test_debug_container_sees_the_api_sockets_and_processes",
         "outcome": "passed",
-        "seconds": 10
+        "seconds": 13
       },
       {
         "name": "test_lab01_network.test_diagnosis_classifies_each_fault",
@@ -601,7 +609,7 @@
       {
         "name": "test_lab01_network.test_every_client_reaches_the_api",
         "outcome": "passed",
-        "seconds": 9
+        "seconds": 15
       },
       {
         "name": "test_lab01_network.test_measurements_match_the_running_system",
@@ -615,17 +623,17 @@
       {
         "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
         "outcome": "passed",
-        "seconds": 69
+        "seconds": 83
       },
       {
         "name": "test_lab02_containers.test_data_survives_container_recreation",
         "outcome": "passed",
-        "seconds": 14
+        "seconds": 9
       },
       {
         "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
         "outcome": "passed",
-        "seconds": 6
+        "seconds": 5
       },
       {
         "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
@@ -634,7 +642,7 @@
       {
         "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
         "outcome": "passed",
-        "seconds": 6
+        "seconds": 5
       },
       {
         "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -660,12 +668,12 @@
       {
         "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
         "outcome": "passed",
-        "seconds": 12
+        "seconds": 7
       },
       {
         "name": "test_lab03_kubernetes.test_database_state_survives_pod_replacement",
         "outcome": "passed",
-        "seconds": 35
+        "seconds": 18
       },
       {
         "name": "test_lab03_kubernetes.test_password_is_not_in_the_pod_spec_or_environment",
@@ -687,7 +695,7 @@
       {
         "name": "test_lab03_kubernetes.test_rolling_update_serves_every_request",
         "outcome": "passed",
-        "seconds": 22
+        "seconds": 18
       },
       {
         "name": "test_lab03_kubernetes.test_scaling_to_three_adds_an_endpoint",
@@ -697,7 +705,7 @@
       {
         "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
         "outcome": "passed",
-        "seconds": 132
+        "seconds": 136
       },
       {
         "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -710,7 +718,7 @@
       {
         "name": "test_lab04_troubleshooting.test_autoscaler_scales_out_under_load",
         "outcome": "passed",
-        "seconds": 56
+        "seconds": 63
       },
       {
         "name": "test_lab04_troubleshooting.test_configuration_repaired_worker_runs",
@@ -720,7 +728,7 @@
       {
         "name": "test_lab04_troubleshooting.test_diagnosis_matches_the_reproduced_failures",
         "outcome": "passed",
-        "seconds": 162
+        "seconds": 71
       },
       {
         "name": "test_lab04_troubleshooting.test_memory_repaired_container_stays_up",
@@ -735,7 +743,7 @@
       {
         "name": "test_lab04_troubleshooting.test_readiness_repaired_service_has_ready_endpoints",
         "outcome": "passed",
-        "seconds": 64
+        "seconds": 54
       },
       {
         "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
@@ -752,12 +760,12 @@
       {
         "name": "test_lab04_troubleshooting.test_service_port_repaired_connections_succeed",
         "outcome": "passed",
-        "seconds": 4
+        "seconds": 3
       },
       {
         "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
         "outcome": "passed",
-        "seconds": 3
+        "seconds": 2
       },
       {
         "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -778,7 +786,7 @@
       {
         "name": "test_lab05_cicd.test_main_pipeline_succeeds",
         "outcome": "passed",
-        "seconds": 18
+        "seconds": 13
       },
       {
         "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -795,7 +803,7 @@
       {
         "name": "test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing",
         "outcome": "passed",
-        "seconds": 4
+        "seconds": 2
       },
       {
         "name": "test_lab05_cicd.test_staging_points_at_the_published_digest",
@@ -824,7 +832,7 @@
       {
         "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
         "outcome": "passed",
-        "seconds": 101
+        "seconds": 106
       },
       {
         "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -860,7 +868,7 @@
       {
         "name": "test_lab06_terraform.test_formatting_and_validation",
         "outcome": "passed",
-        "seconds": 47
+        "seconds": 48
       },
       {
         "name": "test_lab06_terraform.test_prevent_destroy_blocks_replacing_the_volume",
@@ -886,12 +894,12 @@
       {
         "name": "test_lab07_observability.test_a_failing_dependency_burns_the_error_budget",
         "outcome": "passed",
-        "seconds": 150
+        "seconds": 160
       },
       {
         "name": "test_lab07_observability.test_a_slow_dependency_pages_and_shows_where_the_time_goes",
         "outcome": "passed",
-        "seconds": 45
+        "seconds": 50
       },
       {
         "name": "test_lab07_observability.test_findings_record_what_was_observed",
@@ -905,7 +913,7 @@
       {
         "name": "test_lab07_observability.test_metric_labels_stay_bounded",
         "outcome": "passed",
-        "seconds": 66
+        "seconds": 58
       },
       {
         "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -914,7 +922,7 @@
       {
         "name": "test_lab07_observability.test_the_collector_configuration_is_valid",
         "outcome": "passed",
-        "seconds": 9
+        "seconds": 7
       },
       {
         "name": "test_lab07_observability.test_the_dashboard_answers_with_data",
@@ -923,12 +931,12 @@
       {
         "name": "test_lab07_observability.test_traces_cross_both_services_without_personal_data",
         "outcome": "passed",
-        "seconds": 4
+        "seconds": 2
       },
       {
         "name": "test_lab08_ferry_production.test_backup_is_taken",
         "outcome": "passed",
-        "seconds": 22
+        "seconds": 21
       },
       {
         "name": "test_lab08_ferry_production.test_evictions_stop_at_the_budget",
@@ -943,7 +951,7 @@
       {
         "name": "test_lab08_ferry_production.test_only_clients_reach_the_database",
         "outcome": "passed",
-        "seconds": 10
+        "seconds": 9
       },
       {
         "name": "test_lab08_ferry_production.test_reconciliation_finds_every_paid_booking_the_restore_lost",
@@ -952,7 +960,7 @@
       {
         "name": "test_lab08_ferry_production.test_restore_after_losing_the_volume",
         "outcome": "passed",
-        "seconds": 29
+        "seconds": 28
       },
       {
         "name": "test_lab08_ferry_production.test_restore_refuses_a_live_database",
@@ -970,7 +978,7 @@
       {
         "name": "test_lab08_ferry_production.test_two_replicas_and_a_disruption_budget",
         "outcome": "passed",
-        "seconds": 121
+        "seconds": 134
       }
     ]
   },
@@ -988,7 +996,7 @@
         {
           "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
           "outcome": "passed",
-          "seconds": 4
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -1009,7 +1017,7 @@
         {
           "name": "test_lab05_cicd.test_main_pipeline_succeeds",
           "outcome": "passed",
-          "seconds": 5
+          "seconds": 3
         },
         {
           "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -1026,7 +1034,7 @@
         {
           "name": "test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing",
           "outcome": "passed",
-          "seconds": 4
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_staging_points_at_the_published_digest",
@@ -1054,8 +1062,8 @@
         },
         {
           "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
-          "outcome": "failed",
-          "seconds": 31
+          "outcome": "passed",
+          "seconds": 90
         },
         {
           "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -1094,7 +1102,7 @@
         {
           "name": "test_lab06_terraform.test_drift_is_detected_and_reconciled",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 2
         },
         {
           "name": "test_lab06_terraform.test_each_environment_plans_from_its_own_variables",
@@ -1156,8 +1164,8 @@
         },
         {
           "name": "test_lab04_troubleshooting.test_diagnosis_matches_the_reproduced_failures",
-          "outcome": "failed",
-          "seconds": 192
+          "outcome": "passed",
+          "seconds": 71
         },
         {
           "name": "test_lab04_troubleshooting.test_memory_repaired_container_stays_up",
@@ -1167,12 +1175,12 @@
         {
           "name": "test_lab04_troubleshooting.test_network_policy_is_enforced",
           "outcome": "passed",
-          "seconds": 8
+          "seconds": 9
         },
         {
           "name": "test_lab04_troubleshooting.test_readiness_repaired_service_has_ready_endpoints",
           "outcome": "passed",
-          "seconds": 45
+          "seconds": 47
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
@@ -1232,12 +1240,12 @@
         {
           "name": "test_lab08_ferry_production.test_backup_is_taken",
           "outcome": "passed",
-          "seconds": 21
+          "seconds": 22
         },
         {
           "name": "test_lab08_ferry_production.test_evictions_stop_at_the_budget",
           "outcome": "failed",
-          "seconds": 61
+          "seconds": 60
         },
         {
           "name": "test_lab08_ferry_production.test_metrics_are_exposed",
@@ -1247,7 +1255,7 @@
         {
           "name": "test_lab08_ferry_production.test_only_clients_reach_the_database",
           "outcome": "passed",
-          "seconds": 10
+          "seconds": 12
         },
         {
           "name": "test_lab08_ferry_production.test_reconciliation_finds_every_paid_booking_the_restore_lost",
@@ -1256,7 +1264,7 @@
         {
           "name": "test_lab08_ferry_production.test_restore_after_losing_the_volume",
           "outcome": "passed",
-          "seconds": 28
+          "seconds": 33
         },
         {
           "name": "test_lab08_ferry_production.test_restore_refuses_a_live_database",
@@ -1274,7 +1282,7 @@
         {
           "name": "test_lab08_ferry_production.test_two_replicas_and_a_disruption_budget",
           "outcome": "passed",
-          "seconds": 48
+          "seconds": 27
         }
       ],
       "rejected": true
@@ -1307,7 +1315,7 @@
         {
           "name": "test_lab08_ferry_production.test_only_clients_reach_the_database",
           "outcome": "passed",
-          "seconds": 10
+          "seconds": 9
         },
         {
           "name": "test_lab08_ferry_production.test_reconciliation_finds_every_paid_booking_the_restore_lost",
@@ -1316,7 +1324,7 @@
         {
           "name": "test_lab08_ferry_production.test_restore_after_losing_the_volume",
           "outcome": "passed",
-          "seconds": 34
+          "seconds": 28
         },
         {
           "name": "test_lab08_ferry_production.test_restore_refuses_a_live_database",
@@ -1334,7 +1342,7 @@
         {
           "name": "test_lab08_ferry_production.test_two_replicas_and_a_disruption_budget",
           "outcome": "passed",
-          "seconds": 56
+          "seconds": 51
         }
       ],
       "rejected": true
@@ -1352,17 +1360,17 @@
         {
           "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
           "outcome": "passed",
-          "seconds": 20
+          "seconds": 14
         },
         {
           "name": "test_lab02_containers.test_data_survives_container_recreation",
           "outcome": "passed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
           "outcome": "failed",
-          "seconds": 6
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
@@ -1371,7 +1379,7 @@
         {
           "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 4
         },
         {
           "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -1397,7 +1405,7 @@
         {
           "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 7
         }
       ],
       "rejected": true
@@ -1415,7 +1423,7 @@
         {
           "name": "test_lab03_kubernetes.test_database_state_survives_pod_replacement",
           "outcome": "failed",
-          "seconds": 130
+          "seconds": 133
         },
         {
           "name": "test_lab03_kubernetes.test_password_is_not_in_the_pod_spec_or_environment",
@@ -1428,7 +1436,7 @@
         {
           "name": "test_lab03_kubernetes.test_reconciliation_replaces_a_deleted_pod",
           "outcome": "passed",
-          "seconds": 11
+          "seconds": 7
         },
         {
           "name": "test_lab03_kubernetes.test_resources_give_a_burstable_or_guaranteed_pod",
@@ -1437,17 +1445,17 @@
         {
           "name": "test_lab03_kubernetes.test_rolling_update_serves_every_request",
           "outcome": "passed",
-          "seconds": 18
+          "seconds": 17
         },
         {
           "name": "test_lab03_kubernetes.test_scaling_to_three_adds_an_endpoint",
           "outcome": "passed",
-          "seconds": 11
+          "seconds": 7
         },
         {
           "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
           "outcome": "passed",
-          "seconds": 31
+          "seconds": 29
         },
         {
           "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -1474,7 +1482,7 @@
         {
           "name": "test_lab08_ferry_production.test_evictions_stop_at_the_budget",
           "outcome": "passed",
-          "seconds": 11
+          "seconds": 6
         },
         {
           "name": "test_lab08_ferry_production.test_metrics_are_exposed",
@@ -1484,7 +1492,7 @@
         {
           "name": "test_lab08_ferry_production.test_only_clients_reach_the_database",
           "outcome": "failed",
-          "seconds": 5
+          "seconds": 7
         },
         {
           "name": "test_lab08_ferry_production.test_reconciliation_finds_every_paid_booking_the_restore_lost",
@@ -1493,7 +1501,7 @@
         {
           "name": "test_lab08_ferry_production.test_restore_after_losing_the_volume",
           "outcome": "passed",
-          "seconds": 32
+          "seconds": 40
         },
         {
           "name": "test_lab08_ferry_production.test_restore_refuses_a_live_database",
@@ -1511,7 +1519,7 @@
         {
           "name": "test_lab08_ferry_production.test_two_replicas_and_a_disruption_budget",
           "outcome": "passed",
-          "seconds": 56
+          "seconds": 51
         }
       ],
       "rejected": true
@@ -1529,12 +1537,12 @@
         {
           "name": "test_lab07_observability.test_a_failing_dependency_burns_the_error_budget",
           "outcome": "passed",
-          "seconds": 150
+          "seconds": 145
         },
         {
           "name": "test_lab07_observability.test_a_slow_dependency_pages_and_shows_where_the_time_goes",
           "outcome": "passed",
-          "seconds": 50
+          "seconds": 45
         },
         {
           "name": "test_lab07_observability.test_findings_record_what_was_observed",
@@ -1548,7 +1556,7 @@
         {
           "name": "test_lab07_observability.test_metric_labels_stay_bounded",
           "outcome": "passed",
-          "seconds": 40
+          "seconds": 37
         },
         {
           "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -1666,7 +1674,7 @@
         {
           "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
           "outcome": "failed",
-          "seconds": 336
+          "seconds": 339
         },
         {
           "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -1688,12 +1696,12 @@
         {
           "name": "test_lab07_observability.test_a_failing_dependency_burns_the_error_budget",
           "outcome": "passed",
-          "seconds": 150
+          "seconds": 125
         },
         {
           "name": "test_lab07_observability.test_a_slow_dependency_pages_and_shows_where_the_time_goes",
           "outcome": "passed",
-          "seconds": 50
+          "seconds": 45
         },
         {
           "name": "test_lab07_observability.test_findings_record_what_was_observed",
@@ -1707,7 +1715,7 @@
         {
           "name": "test_lab07_observability.test_metric_labels_stay_bounded",
           "outcome": "passed",
-          "seconds": 40
+          "seconds": 38
         },
         {
           "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -1724,7 +1732,7 @@
         {
           "name": "test_lab07_observability.test_traces_cross_both_services_without_personal_data",
           "outcome": "passed",
-          "seconds": 2
+          "seconds": 4
         }
       ],
       "rejected": true
@@ -1746,7 +1754,7 @@
         {
           "name": "test_lab06_terraform.test_apply_serves_the_configured_page",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 11
         },
         {
           "name": "test_lab06_terraform.test_drift_is_detected_and_reconciled",
@@ -1800,17 +1808,17 @@
         {
           "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
           "outcome": "passed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_data_survives_container_recreation",
           "outcome": "failed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
@@ -1819,7 +1827,7 @@
         {
           "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 4
         },
         {
           "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -1828,7 +1836,7 @@
         {
           "name": "test_lab02_containers.test_report_matches_the_measured_image",
           "outcome": "passed",
-          "seconds": 2
+          "seconds": 1
         },
         {
           "name": "test_lab02_containers.test_runs_as_non_root",
@@ -1845,7 +1853,7 @@
         {
           "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 7
         }
       ],
       "rejected": true
@@ -1863,7 +1871,7 @@
         {
           "name": "test_lab03_kubernetes.test_database_state_survives_pod_replacement",
           "outcome": "passed",
-          "seconds": 17
+          "seconds": 38
         },
         {
           "name": "test_lab03_kubernetes.test_password_is_not_in_the_pod_spec_or_environment",
@@ -1885,7 +1893,7 @@
         {
           "name": "test_lab03_kubernetes.test_rolling_update_serves_every_request",
           "outcome": "failed",
-          "seconds": 17
+          "seconds": 14
         },
         {
           "name": "test_lab03_kubernetes.test_scaling_to_three_adds_an_endpoint",
@@ -1895,7 +1903,7 @@
         {
           "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
           "outcome": "failed",
-          "seconds": 27
+          "seconds": 28
         },
         {
           "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -1917,7 +1925,7 @@
         {
           "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
           "outcome": "passed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_data_survives_container_recreation",
@@ -1927,7 +1935,7 @@
         {
           "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
@@ -1936,7 +1944,7 @@
         {
           "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -1962,7 +1970,7 @@
         {
           "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 7
         }
       ],
       "rejected": true
@@ -1998,7 +2006,7 @@
         {
           "name": "test_lab07_observability.test_metric_labels_stay_bounded",
           "outcome": "failed",
-          "seconds": 71
+          "seconds": 63
         },
         {
           "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -2033,12 +2041,12 @@
         {
           "name": "test_lab07_observability.test_a_failing_dependency_burns_the_error_budget",
           "outcome": "passed",
-          "seconds": 125
+          "seconds": 165
         },
         {
           "name": "test_lab07_observability.test_a_slow_dependency_pages_and_shows_where_the_time_goes",
           "outcome": "passed",
-          "seconds": 45
+          "seconds": 50
         },
         {
           "name": "test_lab07_observability.test_findings_record_what_was_observed",
@@ -2052,7 +2060,7 @@
         {
           "name": "test_lab07_observability.test_metric_labels_stay_bounded",
           "outcome": "passed",
-          "seconds": 40
+          "seconds": 38
         },
         {
           "name": "test_lab07_observability.test_rules_are_valid_and_pass_their_unit_tests",
@@ -2069,7 +2077,7 @@
         {
           "name": "test_lab07_observability.test_traces_cross_both_services_without_personal_data",
           "outcome": "failed",
-          "seconds": 4
+          "seconds": 2
         }
       ],
       "rejected": true
@@ -2101,7 +2109,7 @@
         {
           "name": "test_lab04_troubleshooting.test_diagnosis_matches_the_reproduced_failures",
           "outcome": "passed",
-          "seconds": 145
+          "seconds": 71
         },
         {
           "name": "test_lab04_troubleshooting.test_memory_repaired_container_stays_up",
@@ -2111,7 +2119,7 @@
         {
           "name": "test_lab04_troubleshooting.test_network_policy_is_enforced",
           "outcome": "failed",
-          "seconds": 68
+          "seconds": 66
         },
         {
           "name": "test_lab04_troubleshooting.test_readiness_repaired_service_has_ready_endpoints",
@@ -2145,7 +2153,7 @@
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 4
         },
         {
           "name": "test_lab04_troubleshooting.test_rollout_repaired_release_2_completes",
@@ -2176,7 +2184,7 @@
         {
           "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
           "outcome": "failed",
-          "seconds": 4
+          "seconds": 3
         },
         {
           "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -2197,7 +2205,7 @@
         {
           "name": "test_lab05_cicd.test_main_pipeline_succeeds",
           "outcome": "passed",
-          "seconds": 5
+          "seconds": 3
         },
         {
           "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -2214,7 +2222,7 @@
         {
           "name": "test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_staging_points_at_the_published_digest",
@@ -2243,7 +2251,7 @@
         {
           "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
           "outcome": "passed",
-          "seconds": 84
+          "seconds": 82
         },
         {
           "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -2324,7 +2332,7 @@
         {
           "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -2345,7 +2353,7 @@
         {
           "name": "test_lab05_cicd.test_main_pipeline_succeeds",
           "outcome": "passed",
-          "seconds": 7
+          "seconds": 3
         },
         {
           "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -2362,7 +2370,7 @@
         {
           "name": "test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing",
           "outcome": "failed",
-          "seconds": 4
+          "seconds": 3
         },
         {
           "name": "test_lab05_cicd.test_staging_points_at_the_published_digest",
@@ -2391,7 +2399,7 @@
         {
           "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
           "outcome": "passed",
-          "seconds": 81
+          "seconds": 96
         },
         {
           "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -2421,7 +2429,7 @@
         {
           "name": "test_lab05_cicd.test_a_failing_test_stops_publication",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_actionlint_accepts_the_pipeline",
@@ -2442,7 +2450,7 @@
         {
           "name": "test_lab05_cicd.test_main_pipeline_succeeds",
           "outcome": "passed",
-          "seconds": 6
+          "seconds": 4
         },
         {
           "name": "test_lab05_cicd.test_no_privileged_trigger",
@@ -2459,7 +2467,7 @@
         {
           "name": "test_lab05_cicd.test_pull_requests_build_and_test_but_publish_nothing",
           "outcome": "passed",
-          "seconds": 3
+          "seconds": 2
         },
         {
           "name": "test_lab05_cicd.test_staging_points_at_the_published_digest",
@@ -2488,7 +2496,7 @@
         {
           "name": "test_lab05_cicd.test_the_release_installs_passes_its_test_and_rolls_back",
           "outcome": "passed",
-          "seconds": 80
+          "seconds": 96
         },
         {
           "name": "test_lab05_cicd.test_the_review_finds_every_problem",
@@ -2507,7 +2515,7 @@
     },
     {
       "id": "reporter-bound-cluster-wide",
-      "fingerprint": "089eecd5475c1bf5edabe797deeb61d52bfccd292dd68163d97bbe02d648ad1d",
+      "fingerprint": "9a41a0b0d6eed5a2d6e3e69684df57b06a01d733fd59e049f9e3964d62679aa0",
       "checks": [
         "compiled",
         "tested",
@@ -2522,7 +2530,7 @@
         {
           "name": "test_lab04_troubleshooting.test_autoscaler_scales_out_under_load",
           "outcome": "passed",
-          "seconds": 22
+          "seconds": 33
         },
         {
           "name": "test_lab04_troubleshooting.test_configuration_repaired_worker_runs",
@@ -2532,7 +2540,7 @@
         {
           "name": "test_lab04_troubleshooting.test_diagnosis_matches_the_reproduced_failures",
           "outcome": "passed",
-          "seconds": 152
+          "seconds": 71
         },
         {
           "name": "test_lab04_troubleshooting.test_memory_repaired_container_stays_up",
@@ -2551,15 +2559,15 @@
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
-          "outcome": "failed"
+          "outcome": "passed"
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
-          "outcome": "failed"
+          "outcome": "passed"
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
-          "outcome": "failed"
+          "outcome": "passed"
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
@@ -2575,8 +2583,8 @@
         },
         {
           "name": "test_lab04_troubleshooting.test_reporter_identity_has_only_read_access",
-          "outcome": "passed",
-          "seconds": 3
+          "outcome": "failed",
+          "seconds": 4
         },
         {
           "name": "test_lab04_troubleshooting.test_rollout_repaired_release_2_completes",
@@ -2622,7 +2630,7 @@
         {
           "name": "test_lab08_ferry_production.test_only_clients_reach_the_database",
           "outcome": "passed",
-          "seconds": 10
+          "seconds": 9
         },
         {
           "name": "test_lab08_ferry_production.test_reconciliation_finds_every_paid_booking_the_restore_lost",
@@ -2631,7 +2639,7 @@
         {
           "name": "test_lab08_ferry_production.test_restore_after_losing_the_volume",
           "outcome": "passed",
-          "seconds": 34
+          "seconds": 28
         },
         {
           "name": "test_lab08_ferry_production.test_restore_refuses_a_live_database",
@@ -2667,7 +2675,7 @@
         {
           "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
           "outcome": "passed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_data_survives_container_recreation",
@@ -2695,7 +2703,7 @@
         {
           "name": "test_lab02_containers.test_report_matches_the_measured_image",
           "outcome": "passed",
-          "seconds": 1
+          "seconds": 2
         },
         {
           "name": "test_lab02_containers.test_runs_as_non_root",
@@ -2712,7 +2720,7 @@
         {
           "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 7
         }
       ],
       "rejected": true
@@ -2752,17 +2760,17 @@
         {
           "name": "test_lab03_kubernetes.test_rolling_update_serves_every_request",
           "outcome": "failed",
-          "seconds": 155
+          "seconds": 154
         },
         {
           "name": "test_lab03_kubernetes.test_scaling_to_three_adds_an_endpoint",
           "outcome": "failed",
-          "seconds": 423
+          "seconds": 422
         },
         {
           "name": "test_lab03_kubernetes.test_service_routes_to_the_service_and_the_database",
           "outcome": "failed",
-          "seconds": 59
+          "seconds": 54
         },
         {
           "name": "test_lab03_kubernetes.test_two_ready_replicas_are_the_service_endpoints",
@@ -2784,17 +2792,17 @@
         {
           "name": "test_lab02_containers.test_app_is_healthy_and_reaches_the_database_by_service_name",
           "outcome": "passed",
-          "seconds": 14
+          "seconds": 9
         },
         {
           "name": "test_lab02_containers.test_data_survives_container_recreation",
           "outcome": "passed",
-          "seconds": 34
+          "seconds": 29
         },
         {
           "name": "test_lab02_containers.test_dependency_layer_survives_a_source_change",
           "outcome": "passed",
-          "seconds": 7
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_ignored_files_do_not_reach_the_build",
@@ -2803,7 +2811,7 @@
         {
           "name": "test_lab02_containers.test_misconfiguration_fails_fast_and_says_why",
           "outcome": "failed",
-          "seconds": 6
+          "seconds": 5
         },
         {
           "name": "test_lab02_containers.test_published_only_on_loopback",
@@ -2812,7 +2820,7 @@
         {
           "name": "test_lab02_containers.test_report_matches_the_measured_image",
           "outcome": "passed",
-          "seconds": 22
+          "seconds": 21
         },
         {
           "name": "test_lab02_containers.test_runs_as_non_root",
@@ -2829,7 +2837,7 @@
         {
           "name": "test_lab02_containers.test_sigterm_reaches_the_jvm_and_shutdown_is_graceful",
           "outcome": "failed",
-          "seconds": 42
+          "seconds": 37
         }
       ],
       "rejected": true
@@ -2851,7 +2859,7 @@
         {
           "name": "test_lab06_terraform.test_apply_serves_the_configured_page",
           "outcome": "passed",
-          "seconds": 12
+          "seconds": 11
         },
         {
           "name": "test_lab06_terraform.test_drift_is_detected_and_reconciled",
@@ -2866,7 +2874,7 @@
         {
           "name": "test_lab06_terraform.test_formatting_and_validation",
           "outcome": "passed",
-          "seconds": 46
+          "seconds": 42
         },
         {
           "name": "test_lab06_terraform.test_prevent_destroy_blocks_replacing_the_volume",

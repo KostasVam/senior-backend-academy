@@ -57,7 +57,7 @@
     "teaches": "The learner writes and repairs a GitHub Actions pipeline checked by actionlint and policy tests (permissions, pinned SHAs, needs order, no secret echo) and runs its build, test, publish and promote steps against a local registry; promotion must point at the tested digest.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified."
   },
   {
     "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
@@ -153,7 +153,7 @@
     "teaches": "The learner writes a Terraform module for the local kind cluster; tests check a plan, a blocked unsafe replacement, drift shown by a plan, an import and a plan-review file that must match the real plan JSON. No cloud credentials.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified."
   },
   {
     "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
@@ -199,7 +199,7 @@
     "teaches": "The learner writes a multi-stage Dockerfile, .dockerignore and Compose file for the ferry service; tests check layer caching, non-root user, SIGTERM reaching the JVM, health, persistent data and image size.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified."
   },
   {
     "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
@@ -268,7 +268,7 @@
     "teaches": "Six real failures repaired on a local kind cluster (readiness, unschedulable request, selector mismatch, OOM, failed rollout, configuration restart loop), plus a NetworkPolicy deny, an HPA scale-up and RBAC can-i checks.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified."
   },
   {
     "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
@@ -371,7 +371,7 @@
     "teaches": "The learner fixes a cardinality problem, writes recording and alert rules tested by promtool and against live firing, a dashboard whose queries return data, and joins logs to traces; a toxiproxy delay must show in p95, spans and alerts.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified."
   },
   {
     "competency": "C-REL-ALERTING-DESIGN",
@@ -501,6 +501,6 @@
     "teaches": "A real pg_dump and restore into a fresh StatefulSet on kind, a separate correctness check on booking invariants, and reconciliation of bookings lost after the backup; READINESS states what a single-node lab lacks.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49402273774; Windows not yet verified. A single-node lab is not high availability."
+    "limits": "Lab completion is reported by the learner; the Academy cannot see or run it. Lab suites verified on Linux in CI run 49423425804; Windows not yet verified. A single-node lab is not high availability."
   }
 ]

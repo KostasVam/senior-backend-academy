@@ -10,7 +10,7 @@ No human has reviewed this part. Every review below was done by a second model, 
 
 ## Summary
 
-- **Status.** Content built and reviewed in two rounds. In run 49402273774 all eight labs passed on Linux in GitHub Actions. A check of that record against the variants' logs then found one variant, in lab 4, rejected for the wrong reason, and the cause of lab 4's intermittent failure. Both are fixed, and **one more full run is needed** before the Linux verification is complete. Windows through WSL 2 is **not** verified, because the maintainer's Docker Desktop still runs on cgroup v1. Part 7E is not presented as complete.
+- **Status.** Content built and reviewed in two rounds. All eight executable labs are verified on Linux in GitHub Actions, in run 49423425804. An earlier passing run (49402273774) was not accepted: a check of its record found one lab 4 variant rejected for the wrong reason. Windows through WSL 2 is **not** verified, because the maintainer's Docker Desktop still runs on cgroup v1. Part 7E is therefore complete for Linux only. It awaits the owner's acceptance, and it is not presented as complete on Windows.
 - **Teaching.** The new material is added to the existing `infrastructure` and `sre` modules:
   - 14 lessons;
   - 52 questions, about three quarters of them not multiple choice;
@@ -31,7 +31,7 @@ No human has reviewed this part. Every review below was done by a second model, 
   - a ferry production capstone.
 
   It has 29 incorrect variants. The labs run on Docker, a local kind cluster, Terraform, Helm, Prometheus, Grafana, the OpenTelemetry Collector and Jaeger. No cloud account is used.
-- **Verification.** In CI run 49402273774, every reference test passed, every starter failed, and each of the 29 variants failed the tests named for it. That record (`projects/cloud-platform-lab/verification.json`) is not final: see "Why each variant was rejected". Five earlier runs failed: each one, its cause and its fix are listed in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`. A run after that, on the same lab code, failed for two reasons described under "Checks".
+- **Verification.** In CI run 49423425804 (commit `8e22200`), every reference test passed, every starter failed, and each of the 29 variants failed the tests named for it, and only tests that follow from its mistake. The record is `projects/cloud-platform-lab/verification.json`. The runs before it, what each found and its fix are listed below and in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`.
 - **Learner data.** `DATA_VERSION` stays 6. No persistence, sync, coach-context, authorisation, Supabase or production change was made. The only domain change adds `infrastructure` and `platform` to the project language and domain lists.
 
 ## Commits
@@ -50,18 +50,18 @@ The commit after these adds this report, the documentation updates and the smoke
 
 ## Labs: results
 
-The per-lab table is in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results per lab". It gives tests passed, the starter's failures, the variants rejected, durations, peak memory, disk and what cleanup left. In short:
+The per-lab table is in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results per lab". It gives, for run 49423425804, tests passed, the starter's failures, the variants rejected, durations, peak memory, disk and what cleanup left. In short:
 
 | Lab | Reference | Variants rejected | Memory rise | Checks, one run |
 | --- | --- | --- | --- | --- |
-| 1 network | 47/47 | 1/1 | 0.6 GiB | 40 s |
-| 2 containers | 49/49 | 5/5 | 0.7 GiB | 110 s |
-| 3 kubernetes | 47/47 | 4/4 | 1.4 GiB | 203 s |
-| 4 troubleshooting | 55/55 | 3/3, one for the wrong reason | 1.7 GiB | 328 s |
-| 5 pipeline | 58/58 | 4/4 | 1.1 GiB | 126 s |
-| 6 terraform | 48/48 | 4/4 | 0.9 GiB | 77 s |
-| 7 observability | 47/47 | 4/4 | 0.9 GiB | 295 s |
-| 8 capstone | 48/48 | 4/4 | 1.5 GiB | 193 s |
+| 1 network | 48/48 | 1/1 | 0.5 GiB | 51 s |
+| 2 containers | 50/50 | 5/5 | 0.6 GiB | 113 s |
+| 3 kubernetes | 48/48 | 4/4 | 1.7 GiB | 187 s |
+| 4 troubleshooting | 56/56 | 3/3 | 1.6 GiB | 235 s |
+| 5 pipeline | 59/59 | 4/4 | 1.2 GiB | 123 s |
+| 6 terraform | 49/49 | 4/4 | 0.7 GiB | 82 s |
+| 7 observability | 48/48 | 4/4 | 1.1 GiB | 299 s |
+| 8 capstone | 49/49 | 4/4 | 1.7 GiB | 204 s |
 
 Environment: GitHub Actions `ubuntu-latest` with 4 CPUs, 16 GB and cgroup v2. Tools:
 - Docker 29.4.2;
@@ -77,10 +77,12 @@ Environment: GitHub Actions `ubuntu-latest` with 4 CPUs, 16 GB and cgroup v2. To
 - in labs 3 and 8, the Pods never started;
 - in lab 5, `publish` failed on the image index.
 
-A check of run 49402273774's record against each variant's log, done afterwards with a second model and confirmed in the logs, found three more cases where "failed its named tests" did not show the cause:
+A check of run 49402273774's record against each variant's log, done afterwards with a second model and confirmed in the logs, found three more cases where "failed its named tests" did not show the cause. That record was therefore not accepted:
 - **`reporter-bound-cluster-wide`: wrong reason.** An invalid `roleRef.labels` field made the API server refuse the binding. The reporter could read nothing, and the check that shows the mistake (listing Pods in `kube-system`) passed. The field is removed. The lab now deletes the cluster-wide roles it labelled, both in its fixture and in its cleanup, with a new safety test.
 - **`actions-pinned-by-tag`: an unrelated Helm test failure.** Likely cause, inferred because no Pod log was kept: the Service was not yet routed. The test now waits for routing before `helm test` and prints the test Pod's log.
 - **`autoscaler-without-cpu-request`: the lab 4 scenario 6 failure again.** This time the diagnostic showed the cause: the kubelet kept reporting the container as `terminated` through its whole back-off, never `waiting`. The check now accepts the back-off from the status or from the kubelet's `BackOff` event for that Pod. It compares the learner's answers exactly as before.
+
+In run 49423425804, `reporter-bound-cluster-wide` failed only its `kube-system` check, and the other two failed only their named tests. Every variant's failures were compared with the earlier record, and these were the only differences.
 
 One variant, `empty-dockerignore`, was removed. BuildKit does not send context files that no instruction uses, so an empty `.dockerignore` caused no defect that this Dockerfile could show. The lesson and the README now explain this.
 
@@ -97,10 +99,12 @@ One variant, `empty-dockerignore`, was removed. BuildKit does not send context f
 | 49364720722 | Pods restarted when the service started before PostgreSQL; the Service was not yet routed; `kubectl run -i --rm` lost output; Node hung after exiting | Init container, routing wait, probe Pods read from their logs, exit-code file |
 | 49381301615 | The init container's uid had no passwd entry (likely cause; no log was kept); Node hung again | The image's postgres user; containers' logs in the failure output |
 | 49393184862 | One lab 4 timeout without a stated cause | The check now prints the Pod's status and events |
-| 49402273774 | **All eight labs passed** | Record committed |
+| 49402273774 | All eight labs passed | Record committed, later not accepted (next rows) |
 | 49411239569 | Lab 8: Maven Central `429`, an environment failure. The smoke test's `getByLabel('Kind')` became ambiguous after `kind` was added as a tool option | Locator made exact; the rate limit is recorded, not retried |
+| 49414665770 | Documentation only: `check` passed with the fixed smoke test; lab 8 rate-limited by Maven Central again; cancelled by the next push | None |
 | Review of 49402273774's record | One lab 4 variant rejected for the wrong reason; the cause of scenario 6; an unrelated Helm test failure | See "Why each variant was rejected"; a new full run is needed |
 | 49416630412 | The RBAC variant now rejected for its mistake. Scenario 6 read a removed container's log; a namespace that finished terminating between check and delete; `cloud`: Supabase port 54322 in use on the runner | Both logs read; `--ignore-not-found` on the namespace delete; the port recorded in BACKLOG |
+| 49423425804 | **All eight labs passed; every variant rejected only for its mistake** | Record committed |
 
 No retry was added and no assertion was weakened. Several checks now wait for a stated condition before they test: the routing wait, the database wait and the crash-loop back-off. Each of these waits fails with diagnostic output if its condition is not reached.
 
@@ -146,14 +150,14 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
 
 - **Local `npm run check`:** exit 0. 2212 of 2212 unit tests passed, validation reported 0 errors and 1 warning that predates this part, the audit reported 0 errors, and the build succeeded.
 - **Project suites.** `content:projects` reports 0 problems for all seven projects. The six code projects ran in CI's `projects` job on each push since `84a9eb9`, and all passed.
-- **Lab safety tests:** 38 of 38 passed locally and in CI.
+- **Lab safety tests:** 39 of 39 passed locally and in CI.
 - **Playwright, run locally in full:** 120 passed, 2 failed and 13 skipped. The skipped tests need the local Supabase stack.
   - **Search smoke test.** It failed because `getByLabel('Kind')` also matched the "Language or tool" filter once `kind` became a tool option. It now selects the combobox by its exact accessible name.
   - **System Design Studio decision test.** The page was still "Loading the content…" at the 5 s heading check while all workers ran. It passed alone and in CI. It is recorded as a timing failure under load and is not retried.
   - **Rerun.** Both tests passed when run again on their own.
 - **Supabase stack tests.** The local stack tests were not run in this part; Part 7E changed no database, sync or cloud code.
 - **Intermittent problems seen and not fixed:**
-  - lab 4 scenario 6 (twice; cause found and fixed, not yet run);
+  - lab 4 scenario 6 (twice; cause found and fixed; it passed in all four lab 4 runs of the final run, more runs needed);
   - Node not exiting after its last line, twice;
   - the Maven Central rate limit;
   - the Studio decision test timing out under a fully parallel local run.
@@ -178,10 +182,8 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
 
 ## Unresolved limitations
 
-- **The final Linux run has not happened yet.** The fixes above, and the measured README figures, need one more full run. That run's record replaces the current one.
-
 - **Windows through WSL 2 is not verified.** The update procedure is in `docs/INFRASTRUCTURE_LAB_SETUP.md`. Native Windows containers are not supported, and macOS is not verified.
-- **Lab README resource figures.** The README now shows the figures measured in run 49402273774, which the final run will cover.
+- **Lab README resource figures.** The README shows the figures measured in run 49402273774. Run 49423425804, which covers that README, measured within 0.3 GiB of them.
 - **Reference values.** The reference lab 2 report and lab 7 findings hold the values measured on a GitHub runner, labelled with the run.
 - **Real cloud.** Clouds are taught from their documentation, read on 2026-12-14. Nothing runs against a real cloud.
 

@@ -118,7 +118,7 @@ The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
 | Run the eight labs on Windows with Docker Desktop on WSL 2 and record the result separately from Linux | Most learners on Windows use this path; Linux CI says nothing about it | High | The owner's WSL update (cgroup v2) |
-| Confirm the lab 4 scenario 6 fix (the kubelet's back-off read from the status or its `BackOff` event) holds over several runs | It failed twice before the cause was found | Medium | The final run, then later runs |
+| Confirm the lab 4 scenario 6 fix (the kubelet's back-off read from the status or its `BackOff` event) holds over several runs; it passed in all four lab 4 runs of run 49423425804 | It failed twice before the cause was found | Medium | Later runs |
 | Find why `scripts/projects.ts` sometimes does not exit after its last line in CI (twice, no child process left) | CI reads the written exit code as a stopgap | Low | A recurrence |
 | Run the lab 5 reference workflow's publish and promote jobs on GitHub Actions | Only build and test have run as a real workflow | Low | The merge into `main` |
 | Reword `infra-kubernetes-011`: it says node failures are not limited by any budget, while the Kubernetes Nodes page says the node controller evicts through the API (which respects disruption budgets) | Avoids an overstatement found during the Part 7E review (the item predates 7E) | Medium | None |
