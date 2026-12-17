@@ -1493,7 +1493,7 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Phase:** proposed in 7D, implemented in 7E
 - **Done when:** Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.
 - **Verification:** Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation. Authoring complexity: small.
-- **Limitations:** Executed on a GitHub Actions Linux runner only; Windows through WSL 2 not yet verified. Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery.
+- **Limitations:** Executed on a GitHub Actions Linux runner and on Windows through WSL 2 (by the maintainer, not in CI). Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery.
 
 ### GAP-PROJECT-TRACING-LOGGING: Observability in the projects is counters only: no structured logs, correlation or trace propagation
 
@@ -1968,12 +1968,12 @@ Part 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a
 - **Inspected:** `question:infra-delivery-007`, `question:infra-delivery-008`, `question:infra-delivery-009`, `question:infra-containers-017`, `primer:infrastructure/delivery-cloud` (confidence: inspected)
 - **Why this priority:** Design and diagnosis are covered; implementation is a nice-to-have for a mid-level important competency and the project agents may already supply it.
 - **Intervention:** extend-project, add-written-exercise. Add a CI definition to an existing project stage, or a review exercise on a faulty pipeline file with a flakiness and branching-strategy discussion.
-- **Status:** addressed. Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow (run 49336799938, build and test). Second-model review only.
+- **Status:** addressed. Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow on main (run 49502241500): build, test, publish to the runner's registry and staging rendered by digest. Second-model review only.
 - **Delivered:** `project:cloud-platform-lab/pipeline`, `lesson:cicd-pipelines-and-artifact-promotion`, `question:infra-delivery-012`, `question:infra-delivery-013`, `question:infra-delivery-014`
 - **Phase:** proposed in backlog, implemented in 7E
 - **Done when:** A pipeline definition is exercised with a defined pass criterion and a rubric covering immutability, staging and flaky-test handling.
 - **Verification:** Pipeline file linted and run in a test harness or reviewed against GitHub Actions documentation. Authoring complexity: medium.
-- **Limitations:** The real workflow's publish and promote jobs run only on a push to main and have not run on GitHub Actions; lab 5 runs those steps through a local runner. Windows through WSL 2 not yet verified. Lab completion is self-reported.
+- **Limitations:** The real workflow publishes only to a registry service on the runner and renders, never applies, the staging manifest. Lab 5 itself runs the steps through a local runner. Windows run by the maintainer, not in CI. Lab completion is self-reported.
 
 ### GAP-INFRA-MANAGED-FAILURE-SEMANTICS: Limits, quotas and failure behaviour of managed services are not taught
 

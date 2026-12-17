@@ -117,16 +117,20 @@ The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/
 
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
-| Run the eight labs on Windows with Docker Desktop on WSL 2 and record the result separately from Linux | Most learners on Windows use this path; Linux CI says nothing about it | High | The owner's WSL update (cgroup v2) |
 | Confirm the lab 4 scenario 6 fix (the kubelet's back-off read from the status or its `BackOff` event) holds over several runs; it passed in all four lab 4 runs of run 49423425804 | It failed twice before the cause was found | Medium | Later runs |
 | Find why `scripts/projects.ts` sometimes does not exit after its last line in CI (twice, no child process left) | CI reads the written exit code as a stopgap | Low | A recurrence |
-| Run the lab 5 reference workflow's publish and promote jobs on GitHub Actions | Only build and test have run as a real workflow | Low | The merge into `main` |
 | Reword `infra-kubernetes-011`: it says node failures are not limited by any budget, while the Kubernetes Nodes page says the node controller evicts through the API (which respects disruption budgets) | Avoids an overstatement found during the Part 7E review (the item predates 7E) | Medium | None |
+| `probe_pod` (lab helper) raises without the Pod's status or events when the probe Pod does not finish; lab 5's routing probe timed out once on `main` (run 49502241636, attempt 1) with no stated cause | A check that fails without saying why cannot be judged | Medium | A change to the lab's shared code, which needs a new verification run |
+| Maven Central answered `429` in three CI runs (labs 3 and 8), failing the lab before any check: cache the Maven repository between CI runs or use a mirror | A red `main` that says nothing about the lab | Medium | None |
+| Lab 2's reference report holds Linux's image sizes, so on Windows the reference fails that one check: decide whether the reference keeps one platform's values (documented) or the check needs no fixed reference values | The Windows result has one expected failure | Low | None |
+| `scripts/projects.ts` crashes when it cannot delete its working copy (Windows, `EPERM`), losing the lab's result: report the leftover folder instead | A runner crash hides a finished result | Low | None |
+| Measure the labs' resources on macOS | Only Linux and Windows are measured | Low | A macOS machine |
 | Playwright: the System Design Studio decision test timed out once at its 5 s heading check during a full local run (the page was still loading content); it passed alone and in CI | A timing-dependent end-to-end test | Low | A recurrence |
-| Measure the labs' resources on Windows and macOS | The README figures come from a Linux runner | Low | The Windows run above |
 
 ## Resolved in Part 7E
 
+- **Windows through WSL 2:** the eight labs ran on 2026-12-15 and 2026-12-17 (`docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results on Windows").
+- **The reference workflow's publish and promote jobs:** they ran on GitHub Actions after the merge (run 49502241500).
 - **Infrastructure as code practice** (`GAP-INFRA-IAC-THIN`, previously a Part 7D leftover): lab 6, verified on Linux.
 - **Observability platform design** (`GAP-DESIGN-OBSERVABILITY-PLATFORM`): `design-observability-platform`.
 - **Pipeline practice** (`GAP-INFRA-CICD-PRACTICE`): lab 5, verified on Linux.

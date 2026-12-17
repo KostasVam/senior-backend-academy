@@ -24,7 +24,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
 | Part 7A  | Advanced System Design scenarios                                        | Accepted; released in `v3.7.0` (release commit `3dba41a`, CI run 49312236651; `docs/PART7A_REPORT.md`) |
-| Part 7E  | Cloud, DevOps and Platform Engineering                                  | In progress (2026-12-15): content built, two rounds of second-model review; the eight labs verified on Linux in CI, Windows not yet verified; awaiting owner acceptance (`docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
+| Part 7E  | Cloud, DevOps and Platform Engineering                                  | Merged into `main` (2026-12-15, `894ed12`); labs verified on Linux in CI and on Windows through WSL 2; the reference pipeline's four jobs ran on `main`; release `v3.8.0` awaits approval (`docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
@@ -263,11 +263,17 @@ by their named tests (`projects/cloud-platform-lab/verification.json`). An earli
 was not accepted: a check of its record against the variants' logs found one lab 4 variant rejected for the
 wrong reason. Eight runs failed or were superseded; each
 failure, its cause and its fix are in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`. The lab 5 reference
-pipeline ran as a real GitHub Actions workflow through a draft pull request (run 49336799938; build and
-test only, as publish and promote run only on `main`).
+pipeline ran as a real GitHub Actions workflow: build and test through the pull request (run 49336799938),
+and all four jobs on `main` after the merge (run 49502241500), publishing only to the runner's own registry and
+rendering, not applying, the staging manifest.
 
-**Not done.** Windows through WSL 2: Docker Desktop still runs on cgroup v1, which the kind node image
-refuses, until the owner updates WSL. Owner acceptance and the merge into `main`; no `v3.8.0` tag or release.
+**Windows.** All eight labs ran on Windows 11 through Docker Desktop on WSL 2 (cgroup v2) on 2026-12-15 and
+2026-12-17: every starter failed and all 29 variants were rejected by their named tests; 406 of 407 reference
+test cases passed, the exception being lab 2's report, whose reference sizes were measured on Linux. Docker
+Desktop's own CLI must come first on `PATH` (a Chocolatey shim left `docker logs -f` running).
+
+**Merged.** Into `main` with the owner's approval on 2026-12-15 (pull request #1, merge commit `894ed12`).
+**Not done.** No `v3.8.0` tag or release: it awaits the owner's approval. macOS is not verified.
 No paid or real cloud resource is used.
 
 ## Part 7A — Advanced System Design scenarios
