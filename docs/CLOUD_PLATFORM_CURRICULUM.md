@@ -48,6 +48,6 @@ Each lab's README lists its tasks, its checks and its expected CPU, memory, disk
 
 - **One local node.** A single-node kind cluster teaches Kubernetes mechanisms. It does not teach high availability, real load balancers, cloud identity or multi-zone storage, and the lab never presents it as production.
 - **No real cloud.** AWS, Google Cloud and Azure are taught from their documentation, read on 2026-12-14. Provider features and prices change; the versions notes on each item give dates.
-- **Platforms.** The labs target Windows 11 with Docker Desktop (WSL 2, cgroup v2) and Linux. All eight are verified on Linux (GitHub Actions, run 49423425804; `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`). Windows through WSL 2 is not yet verified, native Windows containers are not supported, and macOS is not verified.
+- **Platforms.** The labs target Windows 11 with Docker Desktop (WSL 2, cgroup v2) and Linux. All eight are verified on Linux (GitHub Actions, run 49423425804) and on Windows through WSL 2 by the maintainer, where lab 2's reference report does not match Docker Desktop's image sizes (`docs/INFRASTRUCTURE_LAB_VERIFICATION.md`). Native Windows containers are not supported, and macOS is not verified.
 - **Review.** All content had two rounds of second-model review against fetched primary documentation: the second re-checked each correction of the first at its source. There has been no human expert review.
 - **Evidence.** Lab completion is reported by the learner and never counts as mastery; the questions, diagnosis items and design rubrics do.

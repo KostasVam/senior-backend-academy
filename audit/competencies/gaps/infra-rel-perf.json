@@ -406,7 +406,7 @@
     ],
     "statusNote": "Part 7E: a Terraform lesson (state, locking, drift, import, moved, replacement, environments), four items including a plan that replaces a database and a CI check over plan JSON, and lab 6 with a Terraform module on a local kind cluster (blocked replacement, drift, import, state lock, plan review). Lab 6 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests (docs/INFRASTRUCTURE_LAB_VERIFICATION.md). Second-model review only.",
     "home": "7E",
-    "limitations": "Executed on a GitHub Actions Linux runner only; Windows through WSL 2 not yet verified. Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery."
+    "limitations": "Executed on a GitHub Actions Linux runner and on Windows through WSL 2 (by the maintainer, not in CI). Terraform manages a local kind cluster, never a cloud account. Lab completion is self-reported and never counts as mastery."
   },
   {
     "phase": "backlog",
@@ -456,8 +456,8 @@
       "question:infra-delivery-013",
       "question:infra-delivery-014"
     ],
-    "statusNote": "Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow (run 49336799938, build and test). Second-model review only.",
-    "limitations": "The real workflow's publish and promote jobs run only on a push to main and have not run on GitHub Actions; lab 5 runs those steps through a local runner. Windows through WSL 2 not yet verified. Lab completion is self-reported."
+    "statusNote": "Part 7E: lab 5 has the learner write and repair a GitHub Actions pipeline checked by actionlint, policy tests and a local run of its build, test, publish and promote steps against a local registry; a lesson and three items cover immutability, staging, flaky tests and workflow security. Lab 5 verified on Linux in CI run 49423425804: reference passed, starter failed, all four incorrect variants rejected by their named tests. The reference pipeline also ran as a real GitHub Actions workflow on main (run 49502241500): build, test, publish to the runner's registry and staging rendered by digest. Second-model review only.",
+    "limitations": "The real workflow publishes only to a registry service on the runner and renders, never applies, the staging manifest. Lab 5 itself runs the steps through a local runner. Windows run by the maintainer, not in CI. Lab completion is self-reported."
   },
   {
     "phase": "7D",

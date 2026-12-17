@@ -22,6 +22,14 @@ The labs run on **Windows through WSL 2**: the Python checks run as ordinary Win
 - Running the checks **inside a WSL distribution** (Ubuntu, for example) is a Linux setup, covered by the Linux path, not by the Windows one.
 - Verification on Linux (CI) does not show that the Windows path works; `INFRASTRUCTURE_LAB_VERIFICATION.md` records each platform separately.
 
+### Which `docker` command runs
+
+The labs, and kind, run whatever `docker` comes first on `PATH`. Use **Docker Desktop's own CLI** (`C:\Program Files\Docker\Docker\resources\bin\docker.exe`, installed with Docker Desktop and the same version as its engine).
+
+A Docker CLI installed by Chocolatey (`choco install docker-cli`) puts a shim, `C:\ProgramData\chocolatey\bin\docker.exe`, ahead of it on `PATH`. The shim starts the real `docker.exe` as a child process. When kind creates the cluster, it follows the node's log with `docker logs -f` and stops that command when the node is up; with the shim it stops only the shim, and the real `docker logs -f` keeps running until the cluster is deleted. In the maintainer's Windows run this held the folder the lab ran in, so that folder could not be deleted (`EPERM`) until `python lab.py cluster down`.
+
+Check with `where docker`: Docker Desktop's path should come first. To change it for one PowerShell session only: `$env:PATH = "C:\Program Files\Docker\Docker\resources\bin;" + $env:PATH`. Changing the system `PATH` or removing the Chocolatey package is your choice; the lab does not need either.
+
 ### cgroup v2: why it is required
 
 - Kubernetes 1.35 and later: the kubelet setting `failCgroupV1` defaults to `true`, so "the kubelet does not start on a cgroup v1 node by default" ([kubernetes.io, About cgroup v2](https://kubernetes.io/docs/concepts/architecture/cgroups/); [kubelet configuration reference](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)). The lab's node image runs Kubernetes 1.37.
@@ -108,13 +116,15 @@ To use `kubectl` yourself, point it at the lab file, never at your own configura
 
 ## 5. Resources
 
-Measured figures per lab, from a GitHub Actions Linux runner (4 CPUs, 16 GB), are in `INFRASTRUCTURE_LAB_VERIFICATION.md`: the peak rise in used memory was 0.6 to 1.7 GiB and the disk taken by images and the cluster 0.3 to 6.4 GiB, depending on the lab. These fit within the 4 CPUs, 6 GB of memory and 15 GB of disk in section 1 (a lab's images stay until `python lab.py down <lab>`, so keeping several labs' images adds up). Docker Desktop's VM needs memory of its own. Yours will differ; Windows figures are not measured yet.
+Measured figures per lab, from a GitHub Actions Linux runner (4 CPUs, 16 GB), are in `INFRASTRUCTURE_LAB_VERIFICATION.md`: the peak rise in used memory was 0.6 to 1.7 GiB and the disk taken by images and the cluster 0.3 to 6.4 GiB, depending on the lab. These fit within the 4 CPUs, 6 GB of memory and 15 GB of disk in section 1 (a lab's images stay until `python lab.py down <lab>`, so keeping several labs' images adds up). Docker Desktop's VM needs memory of its own. On the maintainer's Windows machine (Docker Desktop on WSL 2) the Docker VM's used memory rose by 0.1 to 1.4 GiB per lab; the disk figures there are smaller because most images were already present. Yours will differ.
 
 ## 6. Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
 | The kind node never becomes ready; the kubelet log mentions cgroup v1 | Update WSL (section 1). |
+| Windows: a lab folder cannot be deleted (`EPERM`, "Device or resource busy") while the cluster exists, and `docker logs -f sba-lab-control-plane` is still running | A Chocolatey `docker` shim comes first on `PATH` (section 1, "Which `docker` command runs"). `python lab.py cluster down` ends it. |
+| Windows: lab 2's image sizes differ from a Linux machine's | Docker Desktop's default `overlay2` store reports the uncompressed image size in `docker image inspect`; a containerd image store reported much smaller figures on the Linux CI runner. Record what your own machine reports: the check compares your report with your own image. |
 | "refusing to run: the kubeconfig holds another context" | The lab only uses its own kubeconfig. Do not copy other contexts into it. |
 | A port is already in use | Another lab is still running: `python lab.py down <lab>`. Published ports are chosen by Docker on 127.0.0.1. |
 | Image pulls fail | The first run downloads every pinned image; check the network and free disk, then run again. |

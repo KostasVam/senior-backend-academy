@@ -1,16 +1,16 @@
 # Part 7E report: cloud, DevOps and platform engineering
 
-Date: 2026-12-15. Branch `part7e-labs`, draft pull request #1 (verification only, not merged).
+Date: 2026-12-15, updated 2026-12-17. Merged into `main` with the owner's approval on 2026-12-15: pull request #1, merge commit `894ed12` (the tree of `6a84a23`).
 
 **Baseline.** v3.7.0: release commit `3dba41a`, `DATA_VERSION` 6. The plan is in `docs/PART7E_PLAN.md`.
 
-**Scope as directed.** The owner's Part 7E brief and the "Verification and Acceptance Continuation" brief. Parts 7C and 9 and the content-loading maintenance phase were not started. No tag or release was created. Part 7E is not merged into `main`; that needs the owner's approval.
+**Scope as directed.** The owner's Part 7E brief and the "Verification and Acceptance Continuation" brief. Then the owner's "Merge Approval and Final Acceptance" brief. Parts 7C and 9 and the content-loading maintenance phase were not started. No tag or release was created.
 
 No human has reviewed this part. Every review below was done by a second model, and none is described as human or expert review.
 
 ## Summary
 
-- **Status.** Content built and reviewed in two rounds. All eight executable labs are verified on Linux in GitHub Actions, in run 49423425804. An earlier passing run (49402273774) was not accepted: a check of its record found one lab 4 variant rejected for the wrong reason. Windows through WSL 2 is **not** verified, because the maintainer's Docker Desktop still runs on cgroup v1. Part 7E is therefore complete for Linux only. It awaits the owner's acceptance, and it is not presented as complete on Windows.
+- **Status.** Content built and reviewed in two rounds, merged into `main`. All eight executable labs are verified on Linux in GitHub Actions (run 49423425804) and on Windows through Docker Desktop on WSL 2 (the maintainer's machine, 2026-12-15 and 2026-12-17), with one documented difference on Windows: lab 2's reference report holds Linux's image sizes. An earlier passing Linux run (49402273774) was not accepted: a check of its record found one lab 4 variant rejected for the wrong reason. The reference pipeline's four jobs ran on `main`. macOS is not verified.
 - **Teaching.** The new material is added to the existing `infrastructure` and `sre` modules:
   - 14 lessons;
   - 52 questions, about three quarters of them not multiple choice;
@@ -105,12 +105,26 @@ One variant, `empty-dockerignore`, was removed. BuildKit does not send context f
 | Review of 49402273774's record | One lab 4 variant rejected for the wrong reason; the cause of scenario 6; an unrelated Helm test failure | See "Why each variant was rejected"; a new full run is needed |
 | 49416630412 | The RBAC variant now rejected for its mistake. Scenario 6 read a removed container's log; a namespace that finished terminating between check and delete; `cloud`: Supabase port 54322 in use on the runner | Both logs read; `--ignore-not-found` on the namespace delete; the port recorded in BACKLOG |
 | 49423425804 | **All eight labs passed; every variant rejected only for its mistake** | Record committed |
+| 49430633037 | Confirmation on the record's commit `6a84a23`: every job passed, the labs a second time | None |
+| 49502241636 (`main`, the merge) | Attempt 1: lab 3 failed before any check (Maven Central `429`); lab 5's reference failed once, when the routing probe Pod did not finish in 90 s and the helper gave no reason. Everything else passed, including the site's deploy. Attempt 2 (the failed jobs, run once by hand): passed | The missing diagnostic and the rate limit are in BACKLOG |
 
 No retry was added and no assertion was weakened. Several checks now wait for a stated condition before they test: the routing wait, the database wait and the crash-loop back-off. Each of these waits fails with diagnostic output if its condition is not reached.
 
+## Windows (WSL 2)
+
+Run on the maintainer's machine, with the same command as CI, one lab at a time: Windows 11, WSL 3.0.5.0 with kernel 6.18.58.1 (cgroup v2), Docker Desktop 4.95.0 with Engine 29.8.2, Python 3.11.2. Per-lab results, measurements and the comparison with Linux are in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results on Windows"; the records are in `docs/verification/cloud-platform-lab-windows-2026-12.json`.
+
+- **Result.** Every starter failed and all 29 variants were rejected by their named tests. 406 of 407 reference test cases passed.
+- **The one reference failure: lab 2's report check.** The reference report holds the sizes measured on the Linux runner (141.2 MB). Docker Desktop's `overlay2` store reports the same image as 348.3 MB, because `docker image inspect` gives the uncompressed size there; the runner's containerd store gave a much smaller figure, most likely the compressed size. A learner's own report is compared with their own image, so learners are not affected; the fixed reference value is. The decision is in `docs/BACKLOG.md`.
+- **Variants that fail differently.** 27 of 29 fail exactly the tests they fail on Linux. In lab 2 each variant also fails the report check above. Lab 5's `rebuilt-in-every-job` fails only its named test: on Docker Desktop the rebuild came from the cache with the same image ID, so the two identity checks cannot see it.
+- **Which `docker` runs.** With a Chocolatey Docker CLI shim first on `PATH`, every kind lab passed its reference checks and then the runner stopped: kind's `docker logs -f` outlived the shim and held the working folder (`EPERM`). The recorded run put Docker Desktop's own CLI first, for that run only. The requirement and the check are in `docs/INFRASTRUCTURE_LAB_SETUP.md`.
+- **Runs that do not count.** The shim run above; a run refused because a hand-run cleanup left a `__pycache__` folder in the lab; and lab 8's first run, whose last variant could not start Windows processes (`0xC0000142`) while the machine was low on memory. Lab 8 was run again on 2026-12-17.
+- **A runner fix.** On Windows the runner recorded the Docker version as `unknown`, because `cmd.exe` split the `--format` value at its space. Fixed in `scripts/projects.ts`.
+- **The owner's Docker state.** A listing before the first run and after the last: the owner's container ran throughout; no volume was added or removed; no image of the owner's was removed; no lab container or kind cluster was left. The `kind` network remains, as kind leaves it.
+
 ## CI/CD: what ran on GitHub Actions
 
-- **Real workflow.** `lab-cicd-reference.yml` ran through draft pull request #1 (run 49336799938, and on every later push). Only `build` and `test` ran. `publish` and `deploy-staging` run only on a push to `main`, so they have **not** run on GitHub Actions. No change to `main` was made to enable `workflow_dispatch`.
+- **Real workflow.** `lab-cicd-reference.yml` ran `build` and `test` through pull request #1 (run 49336799938 and later), and **all four jobs on `main`** after the merge (run 49502241500). `build` produced image ID `sha256:57748c95…`. `test` and `publish` loaded that artifact with `--expect-id` set to the same ID, so the image tested and published is the image built. `publish` pushed it to a `registry:3` service on the runner (127.0.0.1:5000) as digest `sha256:484860ad…`, and `promote` moved the `staging` tag to that digest. `deploy-staging` only rendered `deploy-staging.yaml` with `image: sba-lab/cicd-orders@sha256:484860ad…` and uploaded it as an artifact. Nothing was deployed, and the workflow's token is `contents: read`.
 - **Equivalent commands.** Lab 5's checks run the pipeline's steps through a local workflow runner (`labkit/workflow.py`) against a local registry. This is reported as running equivalent commands. It is never described as a GitHub Actions run.
 - **Secrets.** No secret or deployment credential is used.
 
@@ -144,7 +158,7 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
 - **Kubernetes.** Every command goes to the lab's own kubeconfig and the local `kind-sba-lab` context.
 - **Docker.** There are no privileged containers and the host Docker socket is never mounted.
 - **Data and credentials.** Data and passwords are synthetic. No production credential is used.
-- **Owner's machine.** No Docker workload was touched, and no prune or reset was run. The audiobookshelf container was not touched. No local Docker command was run while WSL is on cgroup v1.
+- **Owner's machine.** No prune, reset or broad cleanup was run, and no Docker workload of the owner's was touched; the audiobookshelf container ran throughout the Windows run. Local Docker was used only after the owner's WSL update (cgroup v2), and only through the lab's own scoped cleanup.
 
 ## Checks
 
@@ -155,14 +169,18 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
   - **Search smoke test.** It failed because `getByLabel('Kind')` also matched the "Language or tool" filter once `kind` became a tool option. It now selects the combobox by its exact accessible name.
   - **System Design Studio decision test.** The page was still "Loading the content…" at the 5 s heading check while all workers ran. It passed alone and in CI. It is recorded as a timing failure under load and is not retried.
   - **Rerun.** Both tests passed when run again on their own.
-- **Supabase stack tests.** The local stack tests were not run in this part; Part 7E changed no database, sync or cloud code.
+- **Supabase stack tests.** The local stack tests were not run locally in this part; Part 7E changed no database, sync or cloud code. CI's `cloud` job, which runs them on a local stack, passed on `main`.
+- **Learner data.** `main` holds no change to persistence, sync, study plans, Supabase or any other project's files since `v3.7.0`; `DATA_VERSION` is 6. Existing workspaces, study plans and progress are untouched.
+- **Coaching guide v4.** Deployed on 2026-12-14 (Part 7A); production `get_coaching_guide` reported `guideVersion: 4` again on 2026-12-15.
 - **Intermittent problems seen and not fixed:**
   - lab 4 scenario 6 (twice; cause found and fixed; it passed in all four lab 4 runs of the final run, more runs needed);
-  - Node not exiting after its last line, twice;
-  - the Maven Central rate limit;
+  - Node not exiting after its last line, twice in CI; the cause is unknown, and CI reads the written exit code;
+  - the Maven Central rate limit, in three CI runs (labs 3 and 8);
+  - lab 5's routing probe timing out once on `main`, without a stated cause;
+  - the local Supabase stack's port 54322 already in use on a fresh runner (`cloud`, once), like the fixture port 54390 before;
   - the Studio decision test timing out under a fully parallel local run.
 
-  All three are open points in the verification page and in `docs/BACKLOG.md`.
+  Each is an open point in the verification page or in `docs/BACKLOG.md`.
 
 ## Performance
 
@@ -182,7 +200,9 @@ No retry was added and no assertion was weakened. Several checks now wait for a 
 
 ## Unresolved limitations
 
-- **Windows through WSL 2 is not verified.** The update procedure is in `docs/INFRASTRUCTURE_LAB_SETUP.md`. Native Windows containers are not supported, and macOS is not verified.
+- **Windows.** Verified on one machine, by the maintainer, not in CI. Lab 2's reference report does not match Docker Desktop's sizes, and Docker Desktop's own CLI must come first on `PATH`. Native Windows containers are not supported, and macOS is not verified.
+- **No human review.** Every review in this part was a second model's.
+- **`probe_pod` gives no reason when it times out.** Adding it changes the lab's shared code and needs a new verification run.
 - **Lab README resource figures.** The README shows the figures measured in run 49402273774. Run 49423425804, which covers that README, measured within 0.3 GiB of them.
 - **Reference values.** The reference lab 2 report and lab 7 findings hold the values measured on a GitHub runner, labelled with the run.
 - **Real cloud.** Clouds are taught from their documentation, read on 2026-12-14. Nothing runs against a real cloud.
@@ -196,4 +216,4 @@ From earlier parts, unchanged and not marked passed:
 
 ## Release
 
-Not created. Merging Part 7E into `main` and any `v3.8.0` release need the owner's approval.
+Merged into `main` with the owner's approval (2026-12-15). No `v3.8.0` tag or release has been created: it needs the owner's explicit approval.

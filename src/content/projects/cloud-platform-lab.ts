@@ -58,8 +58,8 @@ export default defineProject({
     { tool: 'PostgreSQL (container image)', version: '17.6' },
   ],
   environments: {
-    tested: ['Linux, GitHub Actions ubuntu-latest (4 CPUs, 16 GB, cgroup v2), Python 3.11.18, Docker Engine 29.4.2'],
-    expected: ['Windows 11 with Docker Desktop on WSL 2 (cgroup v2): not verified', 'macOS with Docker Desktop: not verified'],
+    tested: ['Linux, GitHub Actions ubuntu-latest (4 CPUs, 16 GB, cgroup v2), Python 3.11.18, Docker Engine 29.4.2', 'Windows 11, Docker Desktop 4.95.0 on WSL 2 (cgroup v2), Engine 29.8.2, Python 3.11.2'],
+    expected: ['macOS with Docker Desktop: not verified'],
     resources:
       'Docker with at least 4 CPUs and 6 GB of memory, and about 15 GB of free disk for images. Labs 3 to 6 and 8 run a one-node kind cluster. On a GitHub runner, labs 3, 4 and 8 used the most memory (up to 1.7 GiB more) and labs 3 and 8 the most disk (up to 6.4 GiB). Every published port binds to 127.0.0.1. The first run of each lab downloads images and, for lab 2, Maven dependencies.',
   },
@@ -320,7 +320,7 @@ export default defineProject({
   ],
   setup: {
     prerequisites:
-      'Install Python 3.11 or newer and Docker (Docker Desktop with the WSL 2 backend on Windows, or Docker Engine on Linux) with at least 4 CPUs and 6 GB of memory. On Windows, `docker info --format \'{{.CgroupVersion}}\'` must print `2`; if it prints `1`, run `wsl --update` and `wsl --shutdown` and start Docker Desktop again. Unpack the starter archive into a new folder, create a virtual environment and install the tools:\n\n```\npython -m venv .venv\n# activate it: .venv\\Scripts\\activate on Windows, source .venv/bin/activate elsewhere\npython -m pip install -r requirements-dev.txt\npython tools.py install\n```\n\n`tools.py` downloads pinned kind, kubectl, Terraform, Helm, actionlint and promtool into `.tools/bin` and checks each against its published SHA-256. Nothing is installed system-wide.',
+      'Install Python 3.11 or newer and Docker (Docker Desktop with the WSL 2 backend on Windows, or Docker Engine on Linux) with at least 4 CPUs and 6 GB of memory. On Windows, `docker info --format \'{{.CgroupVersion}}\'` must print `2`; if it prints `1`, run `wsl --update` and `wsl --shutdown` and start Docker Desktop again. `where docker` must list Docker Desktop\'s own CLI first. Unpack the starter archive into a new folder, create a virtual environment and install the tools:\n\n```\npython -m venv .venv\n# activate it: .venv\\Scripts\\activate on Windows, source .venv/bin/activate elsewhere\npython -m pip install -r requirements-dev.txt\npython tools.py install\n```\n\n`tools.py` downloads pinned kind, kubectl, Terraform, Helm, actionlint and promtool into `.tools/bin` and checks each against its published SHA-256. Nothing is installed system-wide.',
     check: '```\npython tools.py versions\ndocker version\npython -m pytest tests\n```\n\nThe versions must match the toolchain list, `docker version` must show a running server, and the safety tests must pass.',
     run: '```\npython lab.py cluster up            # labs 3 to 6 and 8\npython lab.py verify containers     # one lab, by its directory name without the number\n```\n\nMost checks fail on the starter. One check: `python -m pytest labs/03-kubernetes -k rolling`.',
     cleanup:
@@ -670,7 +670,7 @@ export default defineProject({
     'Everything runs on one machine and one kind node: no high availability, real load balancer, ingress, cloud identity or multi-zone storage is shown.',
     'No cloud provider is used. AWS, GCP and Azure appear only in the lessons, from their documentation.',
     'The pipeline lab runs the workflow with a local runner that implements a subset of GitHub Actions. A separate copy of the reference pipeline has run on GitHub Actions, build and test only; publish and promote have not run there.',
-    'Only Linux (GitHub Actions) is verified. Windows (Docker Desktop on WSL 2, which needs cgroup v2) and macOS are not verified.',
+    'Verified on Linux (GitHub Actions) and on Windows through Docker Desktop on WSL 2 (cgroup v2). On Windows the reference report of lab 2 does not match, because Docker Desktop measures image sizes differently, and Docker Desktop\'s own docker CLI must come first on PATH. macOS is not verified.',
     'Data and load are synthetic; any time or resource use you measure comes from your machine, and another machine will differ.',
   ],
   review: {
@@ -680,7 +680,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'Part 7E. A second model compared the specification with the lab files, the incorrect variants and the CI record of run 49402273774; the coordinator confirmed its findings in the code and CI logs and fixed them, including one variant rejected for the wrong reason. Fixes not re-reviewed. The final full run is pending. No human review.',
-    fingerprint: '8d738a51ea586dae',
+      'Part 7E. A second model compared the specification with the lab files, the incorrect variants and the CI record of run 49402273774; the coordinator confirmed its findings in the code and CI logs and fixed them, including one variant rejected for the wrong reason. Fixes not re-reviewed. Platform lines updated 2026-12-17 from the Windows run, not reviewed. No human review.',
+    fingerprint: '8f7b70cae4309631',
   },
 })

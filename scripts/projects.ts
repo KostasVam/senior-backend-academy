@@ -261,7 +261,8 @@ function environment(spec: Spec): Record<string, string> {
   } else out.python = version(process.env.PYTHON ?? 'python', ['--version'], env, /Python (\S+)/)
   if (spec.language === 'infrastructure') {
     const bin = (name: string) => join(LAB_TOOLS, process.platform === 'win32' ? `${name}.exe` : name)
-    out.docker = version('docker', ['version', '--format', 'engine {{.Server.Version}}'], env, /engine (\S+)/)
+    // No space in the format: on Windows the command runs through cmd.exe (shell), which would split it.
+    out.docker = version('docker', ['version', '--format', '{{.Server.Version}}'], env, /^(\d[\w.+-]*)\s*$/m)
     out.kind = version(bin('kind'), ['version'], env, /kind (v\S+)/)
     out.kubectl = version(bin('kubectl'), ['version', '--client'], env, /Client Version: (v\S+)/)
     out.terraform = version(bin('terraform'), ['version'], env, /Terraform (v\S+)/)
