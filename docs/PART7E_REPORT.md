@@ -177,7 +177,7 @@ Run on the maintainer's machine, with the same command as CI, one lab at a time:
   - Node not exiting after its last line, twice in CI; the cause is unknown, and CI reads the written exit code;
   - the Maven Central rate limit, in three CI runs (labs 3 and 8);
   - lab 5's routing probe timing out once on `main`, without a stated cause;
-  - fixed ports already in use on a fresh runner (`cloud`): the local Supabase stack's 54322 once, and the fixture's 54390 again in run 50189039734 (pull request #3), its third occurrence;
+  - fixed ports already in use on a fresh runner (`cloud`): the local Supabase stack's 54322 in runs 49416630412 and 50190673916, and the fixture's 54390 in run 50189039734; the last two were consecutive runs of pull request #3;
   - the Studio decision test timing out under a fully parallel local run.
 
   Each is an open point in the verification page or in `docs/BACKLOG.md`.
