@@ -19,7 +19,7 @@ import {
   endpoint,
   serveFunction,
   siteRequestsWithAuthorization,
-  SITE_URL,
+  siteUrl,
   startFixtureServer,
   stopFixtureServer,
   stopServe,
@@ -212,7 +212,7 @@ describe('private coaching tools with real OAuth tokens (local stack)', () => {
       expect(JSON.parse(r.content[0]!.text!), name).toEqual(r.structuredContent)
       const found = urls(r.structuredContent)
       expect(found.length, name).toBeGreaterThan(0)
-      for (const u of found) expect(u.startsWith(`${SITE_URL}#/`), `${name}: ${u}`).toBe(true)
+      for (const u of found) expect(u.startsWith(`${siteUrl()}#/`), `${name}: ${u}`).toBe(true)
     }
     const context = results.get_learner_context!.structuredContent
     expect(JSON.stringify(context)).toContain(A_MARKER)

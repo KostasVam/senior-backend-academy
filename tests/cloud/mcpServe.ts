@@ -14,10 +14,17 @@ import { fileURLToPath } from 'node:url'
 import { stack } from './helpers'
 import { issuerUrl, resourceUrl } from './oauth'
 
-export const FIXTURE_PORT = 54390
 const FIXTURE_ROOT = fileURLToPath(new URL('../fixtures/coach-site/', import.meta.url))
-/** The address the edge runtime container reaches the host at. */
-export const SITE_URL = `http://host.docker.internal:${FIXTURE_PORT}/`
+
+/**
+ * The fixture site's address as the edge runtime container reaches the host. The port is chosen by
+ * the system when the server starts (port 0): a fixed port can already be in use on a CI runner.
+ */
+let fixtureSite: string | undefined
+export function siteUrl(): string {
+  if (!fixtureSite) throw new Error('the fixture server is not started')
+  return fixtureSite
+}
 
 export const endpoint = () => `${stack().url}/functions/v1/academy-mcp`
 
@@ -37,7 +44,12 @@ export function startFixtureServer(): Promise<Server> {
   const host = process.platform === 'linux' ? '0.0.0.0' : '127.0.0.1'
   return new Promise((resolve, reject) => {
     server.once('error', reject)
-    server.listen(FIXTURE_PORT, host, () => resolve(server))
+    server.listen(0, host, () => {
+      const address = server.address()
+      if (!address || typeof address === 'string') return reject(new Error('the fixture server has no port'))
+      fixtureSite = `http://host.docker.internal:${address.port}/`
+      resolve(server)
+    })
   })
 }
 
@@ -45,6 +57,7 @@ export function startFixtureServer(): Promise<Server> {
 export let siteRequestsWithAuthorization = 0
 
 export async function stopFixtureServer(server: Server | undefined) {
+  fixtureSite = undefined
   server?.closeAllConnections()
   await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()))
 }
@@ -70,7 +83,7 @@ export async function serveFunction(env: ServeEnv, ready: () => Promise<boolean>
   writeFileSync(
     envFile,
     [
-      `ACADEMY_SITE_URL=${SITE_URL}`,
+      `ACADEMY_SITE_URL=${siteUrl()}`,
       `MCP_RESOURCE_URL=${env.resource ?? resourceUrl()}`,
       `MCP_AUTH_ISSUER=${env.issuer ?? issuerUrl()}`,
       `MCP_ALLOWED_CLIENT_IDS=${env.allowedClients.join(',')}`,

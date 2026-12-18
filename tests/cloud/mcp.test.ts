@@ -3,8 +3,8 @@
  * official MCP client SDK, against the local stack only (globalSetup refuses anything that is not
  * localhost).
  *
- * The test serves tests/fixtures/coach-site (a subset of a real build's coach/ files) on port
- * FIXTURE_PORT. Since P8.1.1 every request needs an OAuth access token: the test registers a client,
+ * The test serves tests/fixtures/coach-site (a subset of a real build's coach/ files) on a port
+ * the system chooses (siteUrl()). Since P8.1.1 every request needs an OAuth access token: the test registers a client,
  * gets a real token for a synthetic user (tests/cloud/oauth.ts), and runs
  * `supabase functions serve academy-mcp --env-file <temp file>` with both on the allowlists
  * (tests/cloud/mcpServe.ts). As `supabase start` serves the function without that configuration,
@@ -16,7 +16,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { testUser } from './helpers'
 import { GUIDE_VERSION } from '../../supabase/functions/academy-mcp/guide.ts'
-import { endpoint, serveFunction, SITE_URL, startFixtureServer, stopFixtureServer, stopServe } from './mcpServe'
+import { endpoint, serveFunction, siteUrl, startFixtureServer, stopFixtureServer, stopServe } from './mcpServe'
 import { allowClient, authorizeAndExchange, registerClient } from './oauth'
 
 const QUESTION = 'question:leadership-collab-001'
@@ -159,7 +159,7 @@ describe('academy-mcp over Streamable HTTP', () => {
     const r = await timedCall(client, 'search_curriculum q=leadership', 'search_curriculum', { q: 'leadership' })
     expect(r.isError).toBeFalsy()
     expect(r.structuredContent.results).toHaveLength(10)
-    expect(r.structuredContent.results[0].url).toBe(`${SITE_URL}#${r.structuredContent.results[0].route}`)
+    expect(r.structuredContent.results[0].url).toBe(`${siteUrl()}#${r.structuredContent.results[0].route}`)
     expect(JSON.parse(r.content[0]!.text!)).toEqual(r.structuredContent)
     const max = await timedCall(client, 'search_curriculum limit=25', 'search_curriculum', {
       q: 'leadership',
@@ -173,7 +173,7 @@ describe('academy-mcp over Streamable HTTP', () => {
     const client = await connect('modern')
     const r = await timedCall(client, 'get_resource (default)', 'get_resource', { ref: QUESTION })
     expect(r.isError).toBeFalsy()
-    expect(r.structuredContent.url).toBe(`${SITE_URL}#/question/leadership-collab-001`)
+    expect(r.structuredContent.url).toBe(`${siteUrl()}#/question/leadership-collab-001`)
     expect(r.structuredContent.public.length).toBeGreaterThan(0)
     expect(r.structuredContent.spoiler.length).toBeGreaterThan(0)
     for (const s of r.structuredContent.spoiler) expect(s).toMatchObject({ withheld: true })

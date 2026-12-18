@@ -369,6 +369,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # The local stack publishes fixed host ports 54320-54329 (supabase/config.jsonc), inside Linux's
+      # ephemeral range (32768-60999). An outgoing connection made earlier in the job (npm, image
+      # pulls) can be given one of them, and `supabase start` then fails with "address already in
+      # use" (runs 49416630412, 50190673916). Reserving them stops the kernel from handing them out;
+      # an explicit bind, as Docker's, still works. First, before any network use.
+      - name: Keep the local stack's ports out of the ephemeral range
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          sysctl net.ipv4.ip_local_reserved_ports
+          if ss -Htan 'sport >= :54320 and sport <= :54329' | grep .; then
+            echo "::error::a local stack port is already in use before the job started"
+            exit 1
+          fi
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
