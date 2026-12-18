@@ -24,7 +24,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
 | Part 7A  | Advanced System Design scenarios                                        | Accepted; released in `v3.7.0` (release commit `3dba41a`, CI run 49312236651; `docs/PART7A_REPORT.md`) |
-| Part 7E  | Cloud, DevOps and Platform Engineering                                  | Merged into `main` (2026-12-15, `894ed12`); labs verified on Linux in CI and on Windows through WSL 2; the reference pipeline's four jobs ran on `main`; release `v3.8.0` awaits approval (`docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
+| Part 7E  | Cloud, DevOps and Platform Engineering                                  | Merged into `main` (2026-12-15, `894ed12`); labs verified on Linux in CI and on Windows through WSL 2; the reference pipeline's four jobs ran on `main`; released in `v3.8.0` (release commit `0913dd0`, CI run 50152987960; `docs/PART7E_REPORT.md`, `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`) |
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
@@ -250,7 +250,8 @@ guide version 4 was deployed on 2026-12-14 during Part 7A (`docs/PRODUCTION_CHAN
 ## Part 7E — Cloud, DevOps and Platform Engineering
 
 **Status.** Authorised by the owner on 2026-12-14, after the `v3.7.0` release; packages P7E.0 to P7E.10
-(`docs/PART7E_PLAN.md`). In progress. Part 7C and Part 9 are not started.
+(`docs/PART7E_PLAN.md`). Released in `v3.8.0` on 2026-12-17. Part 7C, Part 9 and the content-loading
+maintenance phase are not started.
 
 **Built so far.** 14 lessons, 52 questions (about three quarters not multiple choice), 12 new concepts,
 the observability platform design (the 20th), 18 glossary terms, the `cloud-platform-engineering`
@@ -273,7 +274,9 @@ test cases passed, the exception being lab 2's report, whose reference sizes wer
 Desktop's own CLI must come first on `PATH` (a Chocolatey shim left `docker logs -f` running).
 
 **Merged.** Into `main` with the owner's approval on 2026-12-15 (pull request #1, merge commit `894ed12`).
-**Not done.** No `v3.8.0` tag or release: it awaits the owner's approval. macOS is not verified.
+**Released.** `v3.8.0` on 2026-12-17, with the owner's approval: pull request #2 (Windows results and
+documentation, `80e0032`), release commit `0913dd0`, tag run 50160984265.
+**Not done.** macOS is not verified.
 No paid or real cloud resource is used.
 
 ## Part 7A — Advanced System Design scenarios
