@@ -1,6 +1,6 @@
 # Part 7E report: cloud, DevOps and platform engineering
 
-Date: 2026-12-15, updated 2026-12-17. Merged into `main` with the owner's approval on 2026-12-15: pull request #1, merge commit `894ed12` (the tree of `6a84a23`).
+Date: 2026-12-15, updated 2026-12-18. Released in `v3.8.0` on 2026-12-17. Merged into `main` with the owner's approval on 2026-12-15: pull request #1, merge commit `894ed12` (the tree of `6a84a23`).
 
 **Baseline.** v3.7.0: release commit `3dba41a`, `DATA_VERSION` 6. The plan is in `docs/PART7E_PLAN.md`.
 
@@ -177,7 +177,7 @@ Run on the maintainer's machine, with the same command as CI, one lab at a time:
   - Node not exiting after its last line, twice in CI; the cause is unknown, and CI reads the written exit code;
   - the Maven Central rate limit, in three CI runs (labs 3 and 8);
   - lab 5's routing probe timing out once on `main`, without a stated cause;
-  - the local Supabase stack's port 54322 already in use on a fresh runner (`cloud`, once), like the fixture port 54390 before;
+  - fixed ports already in use on a fresh runner (`cloud`): the local Supabase stack's 54322 in runs 49416630412 and 50190673916, and the fixture's 54390 in run 50189039734; the last two were consecutive runs of pull request #3;
   - the Studio decision test timing out under a fully parallel local run.
 
   Each is an open point in the verification page or in `docs/BACKLOG.md`.
@@ -216,4 +216,10 @@ From earlier parts, unchanged and not marked passed:
 
 ## Release
 
-Merged into `main` with the owner's approval (2026-12-15). No `v3.8.0` tag or release has been created: it needs the owner's explicit approval.
+The owner approved merging Part 7E on 2026-12-15, and merging the Windows results and releasing `v3.8.0` on 2026-12-17.
+
+- **Merges.** Pull request #1, merge commit `894ed12`: CI run 49502241636 succeeded on its second attempt (the first is under "Failed runs and what they found"). Pull request #2 (Windows results and documentation), merge commit `80e0032`: CI run 50144721705 succeeded on the first attempt, including the deploy.
+- **Release commit** `0913dd0` (`Release 3.8.0`): only `package.json`, `package-lock.json` and `src/app/version.ts`. CI run 50152987960: check, projects, cloud, the eight labs and deploy succeeded.
+- **Tag** `v3.8.0`, annotated, at `0913dd0`. Tag run: 50160984265 (check, projects, cloud and the eight labs succeeded; deploy is skipped on tags).
+- **GitHub release** `v3.8.0`: https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.8.0. Its notes include the Windows results, the limitations and the CI reliability issues.
+- **Live site.** The GitHub Pages deployment is from `0913dd0`; the site's `coach/version.json` reports `appVersion` 3.8.0, the same constant the Settings page shows (checked 2026-12-17 and 2026-12-18).
