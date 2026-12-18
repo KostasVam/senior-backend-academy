@@ -129,6 +129,7 @@ The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/
 
 ## Resolved in Part 7E
 
+- **Fixed ports in the cloud tests** (four `cloud` failures: 54390 in runs 49268069025 and 50189039734, 54322 in runs 49416630412 and 50190673916). The fixture site now listens on a port the system chooses (`tests/cloud/mcpServe.ts`), and the `cloud` job reserves the local stack's ports 54320-54329 (`net.ipv4.ip_local_reserved_ports`) before any network use, so the kernel never gives them to an outgoing connection.
 - **Windows through WSL 2:** the eight labs ran on 2026-12-15 and 2026-12-17 (`docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results on Windows").
 - **The reference workflow's publish and promote jobs:** they ran on GitHub Actions after the merge (run 49502241500).
 - **Infrastructure as code practice** (`GAP-INFRA-IAC-THIN`, previously a Part 7D leftover): lab 6, verified on Linux.
@@ -147,7 +148,6 @@ The record is `docs/PART7A_REPORT.md`; per-gap detail is in each gap's `statusNo
 | Second-model review with fingerprints for the seven basic designs (`GAP-DESIGN-REVIEW-PROVENANCE`) | Their records are reasoning-only | Low | Best done with their enrichment |
 | A dedicated explanation and worked example for operability, security and cost as design lenses (`GAP-SD-OPERABILITY-SECURITY-COST`) | Assessed by an open question, not taught on its own | Low | None |
 | Align the saga lesson's "capture at shipment is the pivot" with order management's "dispatch of a shipment with its capture" | The two are compatible; one wording reads better across both | Low | A re-review of the lesson |
-| Fixed local ports in the Linux ephemeral range (32768–60999): the cloud test fixture's 54390 (`tests/cloud/mcpServe.ts`, `EADDRINUSE` in runs 49268069025 and 50189039734) and the local Supabase stack's 54322 (`address already in use` at `supabase start` on a fresh runner, runs 49416630412 and 50190673916). The third and fourth occurrences came one after the other on 2026-12-18, on a documentation-only pull request (#3): first three cloud test files failed before any assertion, then the stack did not start | A flaky CI job | High | None: the third occurrence has happened |
 | Playwright `open()` waits 5 s for the page heading; under full-suite load two pages exceeded it once (Incident Lab smoke, `/concepts/deadlock` reflow) and passed on rerun | A flaky end-to-end run | Low | Per-module loading would also help |
 
 ## From Parts 8.0 and 8.1 (AI coach)

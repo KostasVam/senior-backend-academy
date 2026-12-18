@@ -214,7 +214,7 @@ not a dependency of this repository; `npx` fetches it on demand.
 | `npx playwright test tests/e2e/consent.spec.ts`           | The consent page: CSP, no framing, and with a local-stack build, Allow, Deny and the sign-in prompt              |
 
 The cloud tests need the local stack, refuse any URL that is not local, and serve `tests/fixtures/coach-site` on
-port 54390. They register clients, get tokens, put the clients on the allowlist (psql in the db container) and run
+a port the system chooses (port 0). They register clients, get tokens, put the clients on the allowlist (psql in the db container) and run
 `functions serve academy-mcp` with a temporary env file of their own (`tests/cloud/mcpServe.ts`), stopping it
 afterwards. Set `SUPABASE_WORKDIR` when the stack runs from another `--workdir`. `npm test` and `npm run check`
 never need Docker.
