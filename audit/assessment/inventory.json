@@ -3,10 +3,10 @@
  "summary": {
   "concepts": 208,
   "objectives": 635,
-  "objectivesWithItems": 634,
+  "objectivesWithItems": 635,
   "essential": 270,
-  "essentialWithItems": 269,
-  "essentialSingleItem": 153,
+  "essentialWithItems": 270,
+  "essentialSingleItem": 154,
   "achievableV380": 208,
   "achievableNow": 208,
   "automaticWaived": 0,
@@ -19,9 +19,9 @@
    "fewer-than-two-items": 0,
    "recognition-only": 0,
    "no-automatic-item": 0,
-   "essential-without-items": 1,
-   "essential-single-item": 123,
-   "no-assessable-essential": 1
+   "essential-without-items": 0,
+   "essential-single-item": 124,
+   "no-assessable-essential": 0
   },
   "wideMappings": 8,
   "unmappedItems": 182
@@ -2860,9 +2860,9 @@
   {
    "id": "database-backup-recovery",
    "domain": "databases",
-   "items": 4,
+   "items": 5,
    "methods": {
-    "automatic": 3,
+    "automatic": 4,
     "self": 1
    },
    "beyondRecognition": true,
@@ -2873,17 +2873,23 @@
    },
    "minimumAnswers": 2,
    "flags": [
-    "essential-without-items",
-    "no-assessable-essential"
+    "essential-single-item"
    ],
    "objectives": [
     {
      "id": "dbr-kinds",
      "level": 2,
      "relevance": "essential",
-     "items": [],
-     "methods": {},
-     "dimensions": []
+     "items": [
+      "databases-ops-016"
+     ],
+     "methods": {
+      "automatic": 1
+     },
+     "dimensions": [
+      "application",
+      "mechanism"
+     ]
     },
     {
      "id": "dbr-pitr",

@@ -3002,7 +3002,7 @@
       "group": "wide",
       "verdict": "wrong",
       "reason": "Only the rejected 'drop' distractor touches why a replica does not protect against a mistaken change; logical versus physical backups plus WAL are not tested at all. First recorded as weak; the P9A.13 content reviewer (an AI subagent) judged it wrong as the sole item of an essential objective, since it let the concept be shown without any backup knowledge.",
-      "action": "Unmapped from dbr-kinds in P9A.13. The objective now has no item and is reported as a curriculum limitation; a real item is a Part 9C to 9E task."
+      "action": "Unmapped from dbr-kinds in P9A.13. P9A.15 added the draft item databases-ops-016 for the objective, because the Part 4.1 acceptance test requires every essential objective to be assessed; it needs a second reader."
     },
     {
       "concept": "functions-and-control-flow",

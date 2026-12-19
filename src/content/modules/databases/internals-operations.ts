@@ -1375,4 +1375,91 @@ export default defineQuestions('databases', 'internals-operations', [
       fingerprint: '2b292cfc6f473476',
     },
   },
+  {
+    id: 'databases-ops-016',
+    tags: ['backup', 'pg-dump', 'pg-basebackup', 'wal-archiving', 'replication', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Which copy brings back the rows from before a mistaken update?',
+    prompt:
+      'A PostgreSQL 17 cluster runs a primary with one synchronous and one asynchronous streaming replica (the asynchronous one usually lags by under a second). There are two kinds of backup: a nightly `pg_dump` of the application database at 01:00, and a nightly `pg_basebackup` of the cluster at 02:00 with continuous WAL archiving. At 14:05 a migration ran `UPDATE account SET status = \'closed\'` without a `WHERE` clause; it was noticed at 14:20, and many legitimate writes have committed since.\n\nWhich statement is correct?',
+    options: [
+      {
+        id: 'base-plus-wal',
+        text: 'Restore the 02:00 base backup elsewhere and replay archived WAL to just before 14:05; the dump stops at 01:00 and the replicas applied the update.',
+        rationale:
+          'Correct. A physical base backup plus archived WAL can be recovered to any point after the backup, here just before the mistake. A logical dump is a snapshot of one moment and cannot be rolled forward. Replicas copy every committed change, the mistaken one included.',
+      },
+      {
+        id: 'dump-plus-wal',
+        text: 'Restore the 01:00 dump with `pg_restore`, then replay the archived WAL from 01:00 to 14:04 on top of it.',
+        rationale:
+          'WAL records physical changes to the original cluster\'s data files. A dump restored with `pg_restore` builds new files, so the archived WAL cannot be replayed on it. Rolling forward needs a physical base backup of the same cluster.',
+      },
+      {
+        id: 'promote-async',
+        text: 'Promote the asynchronous replica: because it lags, it does not have the 14:05 update yet.',
+        rationale:
+          'A lag of under a second means the replica applied the update a moment after the primary, long before 14:20. Asynchronous replication delays changes; it does not keep old versions.',
+      },
+      {
+        id: 'sync-replica',
+        text: 'Fail over to the synchronous replica: synchronous replication confirms each commit only after the standby has it, so the standby can refuse a harmful transaction.',
+        rationale:
+          'Synchronous replication protects committed data against losing the primary. It does not judge transactions: the standby received and applied the update like any other commit.',
+      },
+      {
+        id: 'base-alone',
+        text: 'Restore only the 02:00 base backup: a physical copy includes every change up to the moment it is restored.',
+        rationale:
+          'A base backup holds the cluster as it was when the backup was taken (plus the WAL needed to make it consistent). Changes after 02:00 come only from replaying the archived WAL.',
+      },
+    ],
+    answer: 'base-plus-wal',
+    explanation:
+      'PostgreSQL has two kinds of backup. `pg_dump` writes a **logical** copy of one database: the definitions and rows as of the snapshot it took. It can be restored into another server or a newer major version, but only to that moment. `pg_basebackup` copies the cluster\'s **physical** data files; with every WAL segment since archived, recovery can replay the log to a chosen target, such as a time just before a mistake. Replication and failover protect against losing a server, not against a wrong change: streaming replicas apply each committed transaction within moments, so the update reached both. Here the base backup is restored on a separate server, recovered to a target before 14:05, and the affected rows are copied back, because production has taken legitimate writes since.',
+    productionImplications:
+      'Keep a physical backup with continuous WAL archiving if you need to recover to a point in time; nightly dumps alone mean losing up to a day. Treat replicas as availability, not as backup. A delayed replica (`recovery_min_apply_delay`) can shorten recovery from a mistake, but it is not a substitute for backups.',
+    misconceptions: [
+      {
+        claim: 'A replica is a backup.',
+        correction: 'A replica applies every committed change, the mistaken one included. Only a copy with history, such as a base backup with archived WAL, restores the state from before the error.',
+      },
+      {
+        claim: 'Any backup plus the WAL archive can reach any point in time.',
+        correction: 'WAL can only be replayed on a physical copy of the same cluster. A logical dump restores exactly the moment it was taken.',
+      },
+    ],
+    modelAnswer:
+      'Restore the 02:00 base backup on a separate server, replay the archived WAL to a target just before 14:05, and copy the affected rows back. The dump only gives the 01:00 state and cannot be rolled forward, and both replicas already applied the update.',
+    followUps: [
+      {
+        prompt: 'When is the logical dump the better tool, despite not reaching a point in time?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Moving one database or a few tables to another server, or to a newer major version, which a physical copy cannot do',
+          'Restoring a single table from a known moment without recovering a whole cluster',
+          'A second, independent kind of backup if the physical chain or the archive is damaged',
+        ],
+      },
+    ],
+    prerequisites: ['Write-ahead log', 'Streaming replication'],
+    versions: [{ tech: 'PostgreSQL', range: '12+', note: 'Recovery targets set in postgresql.conf with recovery.signal since 12.' }],
+    references: [
+      { title: 'PostgreSQL 17 documentation: SQL Dump (pg_dump)', url: 'https://www.postgresql.org/docs/17/backup-dump.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Continuous Archiving and Point-in-Time Recovery (PITR)', url: 'https://www.postgresql.org/docs/17/continuous-archiving.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: pg_basebackup', url: 'https://www.postgresql.org/docs/17/app-pgbasebackup.html', kind: 'official' },
+    ],
+    hints: ['Which of the copies holds the history between the backup and 14:05?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'draft',
+      method: 'reasoning',
+      on: '2026-12-19',
+      by: 'author',
+      limitations:
+        'Stays draft. Written in Part 9A so that the essential objective dbr-kinds has an item after its only mapping was found wrong; the claims follow the cited PostgreSQL 17 pages but were not checked against them by a second reader. No human review.',
+    },
+  },
 ])

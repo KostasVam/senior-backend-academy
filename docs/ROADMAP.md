@@ -396,6 +396,6 @@ Findings and their status: `docs/ASSESSMENT_INTEGRITY_AUDIT.md`; the model:
 `docs/LEARNING_EVIDENCE_MODEL.md`; the inventory: `docs/ASSESSMENT_COVERAGE_REPORT.md`.
 
 **Not done.** No human review. Content gaps found (weak mappings, single-item objectives, an
-essential objective without an item) are for Parts 9C to 9E. The owner decisions listed in
+one essential objective resting on a single draft item) are for Parts 9C to 9E. The owner decisions listed in
 `docs/PART9A_REPORT.md` are open.
 

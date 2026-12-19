@@ -38,10 +38,10 @@ inspected.
 | --- | --- |
 | Concepts | 208 |
 | Objectives | 635 |
-| Objectives with at least one item | 634 |
+| Objectives with at least one item | 635 |
 | Essential objectives | 270 |
-| Essential objectives with at least one item | 269 |
-| Essential objectives with exactly one item | 153 |
+| Essential objectives with at least one item | 270 |
+| Essential objectives with exactly one item | 154 |
 | Concepts that can be demonstrated: v3.8.0 rule | 208 |
 | Concepts that can be demonstrated: Part 9A rule | 208 |
 | … of which with no automatically graded item (condition waived, shown as a limitation) | 0 |
@@ -65,13 +65,13 @@ Fewest independent correct answers that can demonstrate a concept under the Part
 | `fewer-than-two-items` | 0 | fewer than two items: the concept cannot be demonstrated |
 | `recognition-only` | 0 | every item only asks to recognise an option: cannot be demonstrated |
 | `no-automatic-item` | 0 | only self-assessed answers, designs or incidents: demonstrated rests on the learner’s own judgement |
-| `essential-without-items` | 1 | an essential objective with no item: not required, shown as a curriculum limitation |
-| `essential-single-item` | 123 | an essential objective with one item: one question alone shows it, and a check after a delay cannot use a new question on it |
-| `no-assessable-essential` | 1 | no essential objective has an item |
+| `essential-without-items` | 0 | an essential objective with no item: not required, shown as a curriculum limitation |
+| `essential-single-item` | 124 | an essential objective with one item: one question alone shows it, and a check after a delay cannot use a new question on it |
+| `no-assessable-essential` | 0 | no essential objective has an item |
 
 - **Cannot be demonstrated (fewer than two items or recognition only):** none.
 - **No automatically graded item:** none.
-- **Essential objectives without items:** `database-backup-recovery`.
+- **Essential objectives without items:** none.
 <!-- /audit:assessment-flags -->
 
 ## 4. Mappings to inspect
@@ -142,10 +142,12 @@ weak mappings on essential objectives and drew its own sample:
 - `infra-delivery-004` for *dbr-kinds* (`database-backup-recovery`) is **wrong**, not weak. It was
   the objective's only item and asks what a multi-zone standby protects against, so the concept
   could be shown without any knowledge of logical or physical backups. It was **unmapped** from that
-  objective; it stays mapped to its three other concepts. *dbr-kinds* now has no item, which the
-  learner sees as a curriculum limitation, and `database-backup-recovery` has no assessable
-  essential objective (section 3). This exposes the gap rather than hiding it; writing a real item
-  is content work for Parts 9C to 9E.
+  objective; it stays mapped to its three other concepts. Left without an item, *dbr-kinds* broke
+  the Part 4.1 acceptance test that every essential objective is assessed, so P9A.15 wrote one
+  item that tests it, `databases-ops-016` (logical dump, base backup with archived WAL, replicas
+  after a mistaken update). It is marked `draft`: written by the author model from the cited
+  PostgreSQL 17 pages, not checked by a second reader. It is the objective's only item, so it is
+  counted among the single-item objectives (section 3).
 - Further weak mappings: `ts-recognise` (both items), `queue-model` (`rabbitmq-models-004`, a
   matching item) and `isolation-anomalies` (`databases-tx-004`, true/false).
 - An independent sample of 46 mappings not inspected before: 0 wrong, 5 weak (about 11%).
