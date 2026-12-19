@@ -137,7 +137,7 @@ self-assessed. It is not a correct answer on the concept (AI-013): the choice an
 | needs-practice | the latest independent answer is wrong |
 | demonstrated | the rule below holds |
 | needs-review | demonstrated or retained, and the last correct answer is old |
-| retained | demonstrated, and correct again at least a week later on a question not seen before |
+| retained | demonstrated, and correct again at least a week after it was first demonstrated, on a question not seen before |
 
 **Demonstrated** requires all of:
 
@@ -219,8 +219,8 @@ or `tests/unit/states.test.ts`.
 ## 5. Limitations
 
 - **Unrecorded help** is invisible (§2.2).
-- **Retention** is measured as a correct answer on the same concept at least a week later on a
-  question not seen before. It cannot tell remembering from re-deriving, and items of one
+- **Retention** is measured as a correct answer on the same concept, on a question not seen
+  before, at least a week after the concept was first demonstrated (`firstDemonstratedAt`). It cannot tell remembering from re-deriving, and items of one
   concept are not parallel forms of equal difficulty.
 - **Objective coverage depends on the mappings.** A wrong mapping makes the rule check the wrong
   thing. The coverage report (`ASSESSMENT_COVERAGE_REPORT.md`) lists the mappings and what was

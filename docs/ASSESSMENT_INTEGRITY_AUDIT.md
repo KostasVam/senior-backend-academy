@@ -149,6 +149,8 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Confirmed (P9A.5): two-device divergent re-saves raise an `integrity` conflict that the Conflicts page resolves; one-device re-saves merge. Kept, tested |
 | AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Open (P9A.9) |
 | AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Open (P9A.10) |
+| AI-034 | | P | Medium | Retention was measured from the first correct answer, so an answer a week later could count as retained when the concept had been demonstrated only the day before | Found in P9A.7 | Fixed (P9A.7): measured from `firstDemonstratedAt` |
+| AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E |
 
 ### AI-001: Demonstrated without coverage of the essential objectives (finding A)
 
@@ -359,3 +361,11 @@ There were no tests for:
 8. **Diagnostic:** sample sizes stated, no "no gaps" from tiny samples, a focused follow-up. (AI-019)
 9. **Study plans and goals.** (AI-021 to 024)
 10. **Documentation and constants.** (AI-026 to 029)
+
+### Retention audit (P9A.7)
+
+- **Elapsed time.** Every interval (18 hours, 7, 21 and 56 days) is a difference of timestamps in milliseconds, never a calendar difference, so time zones and daylight-saving changes do not move them. A test crosses the European spring change. The day rollover hour of the daily plan does not enter the evidence model.
+- **Long sessions.** An answer is dated by `answeredAt`, not by its session, so a session spread over days dates each answer when it was given. Designs keep the date of their first save (P9A.5).
+- **Revisions.** `replay` drops attempts made on an older revision of an item, because they answered a different question. A content revision can therefore remove evidence and move a concept back to learning. This is intended and stays; the learner sees the item as unanswered.
+- **Origin of the gap (AI-034).** Fixed: retention is measured from when the concept was first demonstrated.
+- **Intervals.** Unchanged. The spacing literature (LEARNING_SCIENCE.md) supports delays of days to weeks as a test of retention, but not these particular values. They stay engineering choices.

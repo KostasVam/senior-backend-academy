@@ -62,8 +62,8 @@ describe('concept states', () => {
     const repeats = [0, 2, 4, 6, 8].map((d) => at('collections-map-001', START + d * DAY))
     const s = state(hashmap, repeats, START + 9 * DAY)
     expect(s.state).toBe('learning')
-    expect(s.retention).toHaveLength(1)
-    expect(s.retention[0]!.kind).toBe('same-item')
+    // Never demonstrated, so there is nothing for a later answer to have retained.
+    expect(s.retention).toEqual([])
   })
 
   it('does not count a correct guess as understanding', async () => {
@@ -115,7 +115,8 @@ describe('concept states', () => {
     expect(s).toMatchObject({
       state: 'demonstrated',
       enoughEvidence: true,
-      delayedCheckDueAt: START + RETENTION_GAP_MS,
+      // Measured from the answer that completed the evidence, not from the first correct one.
+      delayedCheckDueAt: START + HOUR + RETENTION_GAP_MS,
     })
     expect(s.retention).toEqual([])
   })
@@ -145,7 +146,7 @@ describe('concept states', () => {
     const s = state(hashmap, attempts, START + 8 * DAY + HOUR)
     expect(s.state).toBe('retained')
     expect(s.retention).toEqual([
-      { itemId: 'collections-map-007', at: START + 8 * DAY, earlierAt: START, kind: 'new-item' },
+      { itemId: 'collections-map-007', at: START + 8 * DAY, earlierAt: START + HOUR, kind: 'new-item' },
     ])
   })
 
@@ -209,6 +210,42 @@ describe('concept states', () => {
     const rules = (now: number) => conceptActions(hashmap, ctx(now)).map((a) => a.rule)
     expect(rules(START + 3 * DAY)).not.toContain('retention-check')
     expect(rules(START + RETENTION_GAP_MS + HOUR)).toContain('retention-check')
+  })
+})
+
+describe('retention is measured from when the concept was demonstrated (Part 9A, AI-034)', () => {
+  it('a correct answer a week after the first correct one is not retention when the concept was demonstrated only a day before', async () => {
+    const { state, hashmap } = await setup()
+    const attempts = [
+      at('collections-map-001', START),
+      at('collections-choice-004', START + 6 * DAY),
+      at('collections-map-002', START + 7 * DAY),
+      at('collections-map-007', START + 8 * DAY),
+    ]
+    const s = state(hashmap, attempts, START + 8 * DAY + HOUR)
+    expect(s.state).toBe('demonstrated')
+    expect(s.retention).toEqual([])
+    expect(s.delayedCheckDueAt).toBe(START + 7 * DAY + RETENTION_GAP_MS)
+    // A week after the demonstration, the only question left is one already seen: familiar, not retained.
+    const later = [...attempts, at('collections-map-007', START + 14 * DAY + HOUR)]
+    const s2 = state(hashmap, later, START + 15 * DAY)
+    expect(s2.state).toBe('demonstrated')
+    expect(s2.retention.map((r) => [r.kind, r.earlierAt])).toEqual([['same-item', START + 7 * DAY]])
+  })
+
+  it('counts the gap in elapsed time, so a daylight-saving change does not move it', async () => {
+    const { state, hashmap } = await setup()
+    // 2026-03-25 12:00 local to 2026-04-01: across the European spring change, exactly seven days of elapsed time.
+    const demo = new Date(2026, 2, 25, 12).getTime()
+    const attempts = [
+      at('collections-map-001', demo - 2 * HOUR),
+      at('collections-choice-004', demo - HOUR),
+      at('collections-map-002', demo),
+    ]
+    const exactly = [...attempts, at('collections-map-007', demo + RETENTION_GAP_MS)]
+    expect(state(hashmap, exactly, demo + RETENTION_GAP_MS + HOUR).state).toBe('retained')
+    const short = [...attempts, at('collections-map-007', demo + RETENTION_GAP_MS - 60_000)]
+    expect(state(hashmap, short, demo + RETENTION_GAP_MS + HOUR).state).toBe('demonstrated')
   })
 })
 

@@ -41,11 +41,11 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.1 Reproductions | done | `tests/unit/integrity/findings.test.ts`: 15 tests asserting the baseline behaviour, all passing at baseline |
 | P9A.2 Evidence model | done | `src/domain/evidence/classify.ts`, `docs/LEARNING_EVIDENCE_MODEL.md`; findings A to F flipped to the expected behaviour |
 | P9A.3 Objective level | done with P9A.2 | per-objective evidence (`byObjective`), objective coverage and limitations on the state; UI disclosure in P9A.9 |
-| P9A.4 Inventory | done | `npm run audit:assessment`; semantic inspection by a subagent pending, recorded in the report §5 |
+| P9A.4 Inventory | done | `npm run audit:assessment`; semantic inspection (338 mappings, AI subagents) in `audit/assessment/inspection.json` and the report §5 |
 | P9A.5 Studio | done | `domain/lab/attempt.ts`; estimates freeze; overrides self-declared; re-save keeps dates; sync tests |
 | P9A.6 Incident | done | `domain/incident/capabilities.ts`; debrief callout; every scenario checked against the policy |
-| P9A.7 Retention | next | |
-| P9A.8 Diagnostic | | |
+| P9A.7 Retention | done | retention measured from first demonstration (AI-034); DST and revision behaviour recorded in the audit |
+| P9A.8 Diagnostic | next | |
 | P9A.9 UI | | |
 | P9A.10 Planner, coach, MCP | | |
 | P9A.11 Compatibility | | |
@@ -59,3 +59,4 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **2026-12-19, P9A.0 and P9A.1.** Audit written. The 15 baseline reproductions pass on the unmodified code. Typecheck and lint pass.
 - **2026-12-19, P9A.2 and P9A.3.** One classification of each attempt (`evidence/classify.ts`) now feeds concept evidence, states, analytics, the weakness trainer, the roadmap, next actions, Test Out, session summaries, the learning evaluation, paths, specializations, projects, lessons, the daily plan's project block and the Coach context. Demonstrated needs every assessable essential objective. Existing tests whose fixtures demonstrated a concept with two answers on part of its objectives were given answers on the missing objectives; no assertion was weakened. `npm run check` passes (2236 tests before the classification tests were added).
 - **2026-12-19, P9A.4 and P9A.5.** Inventory script and coverage report generated (208 concepts; 13 need three or four answers to be demonstrated now). Studio saves go through `buildDesignAttempt`. Capacity freezing has no unit test (UI state); an end-to-end check is planned with P9A.9.
+- **2026-12-19, P9A.7.** Retention now starts at `firstDemonstratedAt`. The semantic inspection found 16 weak mappings on essential objectives (AI-035); none was changed, and they are listed for 9C to 9E.

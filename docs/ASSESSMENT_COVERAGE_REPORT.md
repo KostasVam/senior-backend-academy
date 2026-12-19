@@ -96,7 +96,53 @@ Assessable items mapped to no concept (182): they count for mastery and reviews,
 
 ## 5. Semantic inspection
 
-Recorded in section 5 once the inspection is done.
+**Who and how.** The inspection was done by AI subagents, not by a human. They read each item's
+prompt, answer, rubric or scenario next to the objective text and judged whether a correct answer
+requires that objective. The record is `audit/assessment/inspection.json`, with one verdict and a
+one-sentence reason per mapping.
+
+- **Verdicts.**
+  - *ok*: the item requires the objective.
+  - *weak*: the item is related, but a correct answer does not really show the objective.
+  - *wrong*: the item does not test the objective.
+  - *dimension*: a listed dimension is not exercised.
+- **Scope.** Complete for every mapping that the Part 9A policy treats differently:
+  - designs (42);
+  - incidents (21);
+  - exercises (35);
+  - self-graded open questions (168).
+
+  It also covers the 24 further mappings of the items mapped to four or more concepts, and a
+  stratified sample of 48 automatically graded question mappings. The sample took three per domain:
+  the first essential objective, the last essential one and the first non-essential one, by a
+  fixed rule recorded in the file. 338 mappings in all.
+
+| Group | ok | weak | wrong | dimension |
+| --- | --- | --- | --- | --- |
+| design | 40 | 2 | 0 | 0 |
+| incident | 19 | 2 | 0 | 0 |
+| exercise | 30 | 5 | 0 | 0 |
+| open question | 157 | 11 | 0 | 0 |
+| wide item | 19 | 5 | 0 | 0 |
+| sample | 45 | 3 | 0 | 0 |
+
+**Results.** No mapping was judged wrong. 28 were judged weak, 16 of them on essential objectives,
+where the Part 9A rule gives them weight: a correct answer on one of them counts as showing an
+essential objective. Examples:
+
+- `design-job-scheduler` for *aa-tenant-controls*: it asks only for per-tenant quotas;
+- `exercise-py-retry-backoff` for *retry-implement*: no jitter, no overall deadline;
+- `networking-api-011` for *pg-offset-cursor*: it never asks why offset pagination skips or
+  repeats rows;
+- `sysdesign-estimation-006` for *ch-headroom*: Little's law only.
+
+**Limits.** The inspectors flagged no dimension, which may be lenient. The sample covers 48
+of about 790 automatically graded question mappings, so it estimates their quality without proving it.
+
+**Decision.** In Part 9A no mapping was removed or rewritten. Removing a weak mapping would make
+some objectives unassessable or change which answers count, and that is content work for Parts 9C
+to 9E (BACKLOG). The weak mappings are listed here so that the conclusions resting on them are
+known.
 
 ## 6. What this changes for learners
 

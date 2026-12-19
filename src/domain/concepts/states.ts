@@ -23,8 +23,8 @@
  *  6. needs-review    demonstrated or retained, but the last correct answer is old: three weeks
  *                     for demonstrated, eight weeks for retained.
  *
- * A delayed correct answer is an independent correct answer given at least a week after an
- * earlier independent correct answer on the same concept, and not within 18 hours after
+ * A delayed correct answer is an independent correct answer given at least a week after the
+ * concept was first demonstrated (`firstDemonstratedAt`), and not within 18 hours after
  * studying a lesson that teaches the concept. It is described as:
  *  - same-item:   the question had been seen before (a familiar item);
  *  - new-item:    a question of the concept not seen before;
@@ -87,7 +87,7 @@ const STUDY_EVENTS: ReadonlySet<LearningEvent['type']> = new Set([
 export interface RetentionEvidence {
   itemId: string
   at: number
-  /** The earlier correct answer it is measured from. */
+  /** When the concept was first demonstrated, which retention is measured from. */
   earlierAt: number
   kind: RetentionKind
 }
@@ -179,8 +179,9 @@ const DAY = 24 * 3_600_000
 export function conceptState(concept: Concept, e: ConceptEvidence | undefined, ctx: StateContext): ConceptStateResult {
   const dimensions = dimensionStates(concept, e, ctx.now)
   const timeline = (e?.timeline ?? []).filter((t) => t.at <= ctx.now)
-  const { retention, afterStudy } = delayedEvidence(concept, e, timeline, ctx)
   const coverage = objectiveCoverage(concept, e, ctx.now)
+  const demonstratedAt = firstDemonstratedAt(concept, timeline, coverage.automaticAvailable)
+  const { retention, afterStudy } = delayedEvidence(concept, e, timeline, ctx, demonstratedAt)
   const limitations = curriculumLimitations(concept, coverage)
   const base = { dimensions, retention, afterStudy, coverage, limitations }
 
@@ -231,7 +232,7 @@ export function conceptState(concept: Concept, e: ConceptEvidence | undefined, c
           ...base,
           state: 'retained',
           enoughEvidence: true,
-          reason: 'Correct again at least a week after an earlier correct answer, on a question not seen before.',
+          reason: 'Correct again at least a week after it was demonstrated, on a question not seen before.',
         }
   }
   if (sinceCorrect >= REVIEW_AFTER_MS) {
@@ -249,8 +250,8 @@ export function conceptState(concept: Concept, e: ConceptEvidence | undefined, c
     enoughEvidence: true,
     reason: sameItemOnly
       ? 'Demonstrated. A later correct answer came only on a question seen before, so retention is not yet shown.'
-      : 'Demonstrated. Whether it lasts shows only in a check a week or more after the first correct answer.',
-    delayedCheckDueAt: correct[0]!.at + RETENTION_GAP_MS,
+      : 'Demonstrated. Whether it lasts shows only in a check a week or more after it was demonstrated.',
+    delayedCheckDueAt: (demonstratedAt ?? latest.at) + RETENTION_GAP_MS,
   }
 }
 
@@ -314,11 +315,43 @@ function curriculumLimitations(concept: Concept, coverage: ObjectiveCoverage): s
   return out
 }
 
+/**
+ * When the independent answers first met the demonstrated rule: the earliest correct answer at
+ * which the correct answers up to it cover two items, go beyond recognition, cover every
+ * assessable essential objective and include an automatic answer where one is possible.
+ * Retention is measured from here (Part 9A, AI-034): a correct answer a week after the first
+ * correct one is not retention when the concept was only demonstrated the day before.
+ */
+export function firstDemonstratedAt(
+  concept: Concept,
+  timeline: readonly TimelineEntry[],
+  automaticAvailable: boolean,
+): number | undefined {
+  const required = new Set(
+    concept.objectives
+      .filter((o) => o.relevance === 'essential' && concept.assessments.some((m) => m.objective === o.id))
+      .map((o) => o.id),
+  )
+  const items = new Set<string>()
+  let beyond = false
+  let automatic = false
+  for (const t of timeline) {
+    if (!t.correct) continue
+    items.add(t.itemId)
+    required.delete(t.objective)
+    beyond ||= t.dimensions.some((d) => d !== 'recognition')
+    automatic ||= t.automatic
+    if (items.size >= 2 && beyond && required.size === 0 && (automatic || !automaticAvailable)) return t.at
+  }
+  return undefined
+}
+
 function delayedEvidence(
   concept: Concept,
   e: ConceptEvidence | undefined,
   timeline: readonly TimelineEntry[],
   ctx: StateContext,
+  demonstratedAt: number | undefined,
 ): { retention: RetentionEvidence[]; afterStudy: number } {
   const lessonIds = new Set(
     ctx.lessons.filter((l) => l.objectives.some((o) => o.concept === concept.id)).map((l) => l.id),
@@ -328,14 +361,10 @@ function delayedEvidence(
     .map((ev) => ev.at)
   const retention: RetentionEvidence[] = []
   let afterStudy = 0
-  let firstCorrect: number | undefined
+  if (demonstratedAt === undefined) return { retention, afterStudy }
   for (const t of timeline) {
     if (!t.correct) continue
-    if (firstCorrect === undefined) {
-      firstCorrect = t.at
-      continue
-    }
-    if (t.at - firstCorrect < RETENTION_GAP_MS) continue
+    if (t.at - demonstratedAt < RETENTION_GAP_MS) continue
     if (studied.some((at) => at <= t.at && t.at - at < STUDY_WINDOW_MS)) {
       afterStudy++
       continue
@@ -346,7 +375,7 @@ function delayedEvidence(
       : t.dimensions.includes('transfer')
         ? 'new-context'
         : 'new-item'
-    retention.push({ itemId: t.itemId, at: t.at, earlierAt: firstCorrect, kind })
+    retention.push({ itemId: t.itemId, at: t.at, earlierAt: demonstratedAt, kind })
   }
   return { retention, afterStudy }
 }
