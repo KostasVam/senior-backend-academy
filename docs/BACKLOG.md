@@ -118,7 +118,6 @@ The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/AS
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
 | AI-033, owner decision of 2026-12-19, for Part 9B: prevent indefinite starvation of new material when the review backlog grows. A provisional 70% review / 30% new-material allocation once the backlog is large enough, with priority for serious misconceptions, sensible behaviour for very short sessions, explicit review-only sessions, no artificial filler, and a stated reason for each scheduling choice. The ratio is a configurable product heuristic, to be evaluated against alternative policies with synthetic learners before it is final. Part 8.3 acceptance K (due reviews fill a short day) must be updated explicitly when this lands, not weakened silently | New material is not displaced for weeks by a review backlog | High | Part 9B |
-| Owner decision: deploy the Coach guide v5 (in the repository, not deployed; production serves v4) | The external coach reads the Part 9A evidence semantics | High | Owner approval; a manual function deploy |
 | Coach context schema v2, approved by the owner on 2026-12-19 as a Part 9B deliverable: structured educational evidence, objective coverage, confidence limitations and learning-state explanations, with explicit backward compatibility and a deployment plan. Part 9A keeps schema v1 (they travel in the 600-character `reason`) | A coach can read coverage without parsing text | High | Part 9B; a coordinated function redeploy |
 | Learning outcomes are not independently measured: the states are formative signals, not validated measures of competence | Evidence that the rules predict what learners can do | High | Part 9F |
 | Evidence derivation at large histories: `derive` takes 535 to 638 ms at 100,000 attempts (15 to 35% over `v3.8.0`); memoise per history version or derive incrementally | Large histories stay responsive | Medium | Part 9B |
@@ -132,6 +131,10 @@ The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/AS
 | Carried open, not done by Part 9A: the owner's manual and cross-device checks (Part 8.3 check X and the cross-device check; Part 8.1 checks B, G, 8e and the fresh-browser check; Part 6.1 production acceptance) | Acceptance that only the owner can run | High | The owner |
 | No human has reviewed Part 9A: its code, policies, inspection verdicts and documents were reviewed by AI agents only | An independent human check of the evidence model | High | A human reviewer |
 | A Studio re-save that keeps its verdict still keeps its first date while its raw score changes, so mastery reads the new score at the old date | Practice scores dated when the work was done | Low | None |
+
+## Resolved in Part 9A
+
+- **Coaching guide v5 deployed** (2026-12-19, with the owner's approval): production `get_coaching_guide` reports `guideVersion: 5` (`docs/PART9A_REPORT.md`, section 19).
 
 ## From Part 7E
 

@@ -1,14 +1,14 @@
 # Roadmap
 
-Stable baseline: `v3.8.0` (Part 7E, 2026-12-17; release commit `0913dd0`; `docs/PART7E_REPORT.md`).
-Earlier baselines: `v3.7.0` (Part 7A), `v3.6.0` (Part 8.3), `v3.5.0` (Part 8.2), `v3.4.0` (Parts 8.0
+Stable baseline: `v3.9.0` (Part 9A, 2026-12-19; release commit `aa7aaa2`; `docs/PART9A_REPORT.md`).
+Earlier baselines: `v3.8.0` (Part 7E), `v3.7.0` (Part 7A), `v3.6.0` (Part 8.3), `v3.5.0` (Part 8.2), `v3.4.0` (Parts 8.0
 and 8.1), `v3.3.0` (Part 7B), `v3.2.0` (Part 7.0 and Part 7D), `v3.1.0` (Part 6.1), `v3.0.0` (Part 6),
 `v2.0.0` (Part 5.1) and `v1.0.0`.
 
 The phases below began as proposals recorded at the close of Part 6. The parts that have been
 authorised are marked in the table. After the `v3.8.0` release the owner set the direction and
-order of Part 9 ("Owner decision: order after Part 7E" below). **Part 9A is in progress; nothing
-after it is authorised.** Every other part needs its own specification and an explicit decision
+order of Part 9 ("Owner decision: order after Part 7E" below). **Part 9A is released (`v3.9.0`);
+nothing after it is authorised yet.** Every other part needs its own specification and an explicit decision
 before any work starts. Until then, the constraints of the current release stand:
 
 - a static site on GitHub Pages
@@ -33,7 +33,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 8.1 | External AI Coach and Academy MCP Server                                | In production for the owner (2026-12-13); Claude acceptance passed apart from B, G, 8e and the fresh-browser check (not run); closure in `docs/PART8_1_CLOSURE.md`; released in `v3.4.0` (2026-12-13) |
 | Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); released in `v3.5.0` (2026-12-13) |
 | Part 8.3 | AI-assisted Study Plans                                                 | Built 2026-12-14 (P8.3.0–P8.3.7; `docs/PART8_3_REPORT.md`); released in `v3.6.0` (2026-12-14) |
-| Part 9A  | Assessment Integrity and Learning Evidence                              | Built on branch `part9a` (P9A.0–P9A.15; `docs/PART9A_REPORT.md`); pull request open, not merged; not released |
+| Part 9A  | Assessment Integrity and Learning Evidence                              | Merged into `main` (2026-12-19, pull request #5, `9c2749c`); released in `v3.9.0` (release commit `aa7aaa2`, CI run 50539996554; `docs/PART9A_REPORT.md`); coaching guide v5 deployed |
 | Part 9B  | Performance, platform reliability, technical debt, per-resource content loading, preparation for private hosting | Proposed by the owner; needs a specification; not started |
 | Part 9C  | External curriculum benchmarking and comprehensive educational gap analysis | Proposed by the owner; needs a specification; not started |
 | Part 9D  | Teaching quality, worked examples, interactive visual learning, external educational content integration | Proposed by the owner; needs a specification; not started |
@@ -188,7 +188,7 @@ authorised Part 7A (`v3.7.0`) and Part 7E (`v3.8.0`). The current order is the n
 With the Part 9A brief the owner set the Academy's direction as a personal engineering education
 platform and this order:
 
-1. **Part 9A**, Assessment Integrity and Learning Evidence: authorised; in progress (`docs/PART9A_REPORT.md`).
+1. **Part 9A**, Assessment Integrity and Learning Evidence: authorised; released in `v3.9.0` (`docs/PART9A_REPORT.md`).
 2. **Part 9B**, performance, platform reliability, technical debt, per-resource content loading and
    preparation for private hosting. It absorbs the content-loading maintenance phase recorded at
    Part 7E and the open platform items in `docs/BACKLOG.md`.
@@ -384,18 +384,20 @@ The deferred project and visualizer candidates in `docs/BACKLOG.md` are its natu
 
 ## Part 9A — Assessment Integrity and Learning Evidence
 
-**Status.** Authorised by the owner on 2026-12-19; milestones P9A.0 to P9A.15 on branch `part9a`
-(`docs/PART9A_PROGRESS.md`). A pull request is open; it is not merged and nothing is released
-without the owner's approval.
+**Status.** Authorised by the owner on 2026-12-19; milestones P9A.0 to P9A.15
+(`docs/PART9A_PROGRESS.md`). Merged into `main` with the owner's approval on 2026-12-19 (pull
+request #5, merge commit `9c2749c`, CI run 50535628980 with the deploy). Released in `v3.9.0`:
+release commit `aa7aaa2` (CI run 50539996554, deploy included; the live site reports `appVersion`
+3.9.0), tag run 50544026961. Coaching guide v5 deployed on 2026-12-19 and verified.
 
 **What it does.** One classification of every attempt (assistance, method, correctness), one
 definition of "shown", objective coverage and the latest answer per objective in Demonstrated,
 retention measured from the current demonstration, honest diagnostic conclusions, study plan
-and goal fixes, and the Coach guide's evidence semantics (v5, in the repository, not deployed).
+and goal fixes, and the Coach guide's evidence semantics (v5, deployed).
 Findings and their status: `docs/ASSESSMENT_INTEGRITY_AUDIT.md`; the model:
 `docs/LEARNING_EVIDENCE_MODEL.md`; the inventory: `docs/ASSESSMENT_COVERAGE_REPORT.md`.
 
-**Not done.** No human review. Content gaps found (weak mappings, single-item objectives, an
-one essential objective resting on a single draft item) are for Parts 9C to 9E. The owner decisions listed in
-`docs/PART9A_REPORT.md` are open.
+**Not done.** No human review. Content gaps found (weak mappings, single-item objectives, one
+essential objective resting on a single draft item) are for Parts 9C to 9E. Coach context schema
+v2 and the AI-033 review/new allocation are owner-approved Part 9B work (`docs/BACKLOG.md`).
 
