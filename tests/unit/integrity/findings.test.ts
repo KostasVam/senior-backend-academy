@@ -17,7 +17,7 @@ import { summarizeChecks, type CheckResult } from '@/domain/lab/checks'
 import { buildIncidentAttempt } from '@/domain/incident/attempt'
 import { classifyAttempts, isCorrect } from '@/domain/scoring'
 import { historyByItem } from '@/domain/analytics/selectors'
-import { buildDiagnostic, diagnosticReport } from '@/domain/sessions/diagnostic'
+import { buildDiagnostic, diagnosticFollowUp, diagnosticReport, isDiagnosticEligible } from '@/domain/sessions/diagnostic'
 import { createRng } from '@/domain/rng'
 import { SEVEN_DAY_EXAMPLE } from '@/domain/studyPlan/examples'
 import { learnerFacts } from '@/domain/studyPlan/facts'
@@ -236,8 +236,8 @@ describe('F (AI-015, AI-016, AI-017): one misconception rule', () => {
   })
 })
 
-describe('G: the diagnostic samples two or three questions per module', () => {
-  it('a 40-question diagnostic asks at most three questions in any module, and reports a module with one correct answer and no gap', () => {
+describe('G (AI-019): the diagnostic says when it has too few answers to conclude', () => {
+  it('a 40-question diagnostic still asks at most three questions per module, and a module with one correct answer is "too few to tell", not "no gaps"', () => {
     const plan = buildDiagnostic(content.questions, historyByItem([]), 40, createRng('p9a'), START)
     const perModule = new Map<string, number>()
     for (const id of plan.itemIds) {
@@ -247,7 +247,34 @@ describe('G: the diagnostic samples two or three questions per module', () => {
     expect(Math.max(...perModule.values())).toBeLessThanOrEqual(3)
     const first = plan.itemIds[0]!
     const report = diagnosticReport({ ...plan, itemIds: [first] }, content.questionById, [at(first, START)])
-    expect(report.groups[0]).toMatchObject({ asked: 1, correct: 1, gaps: [] })
+    expect(report.groups[0]).toMatchObject({ asked: 1, correct: 1, gaps: [], conclusion: 'too-few', subtopicsAsked: 1 })
+    expect(report.groups[0]!.subtopicsTotal).toBeGreaterThan(1)
+  })
+
+  it('three correct answers in a module are "no gap seen"; a wrong one is a gap', () => {
+    const module = content.questions.find((q) => q.interaction !== 'open')!.module
+    const ids = content.questions.filter((q) => q.module === module && q.interaction !== 'open').slice(0, 3).map((q) => q.id)
+    const plan = { itemIds: ids, level: 'module' as const, notAssessed: [] }
+    expect(diagnosticReport(plan, content.questionById, ids.map((id, k) => at(id, START + k))).groups[0]!.conclusion).toBe('no-gap-seen')
+    const oneWrong = ids.map((id, k) => at(id, START + k, k === 0 ? { grading: { kind: 'auto', raw: 0, correct: false } } : {}))
+    expect(diagnosticReport(plan, content.questionById, oneWrong).groups[0]!.conclusion).toBe('gaps')
+  })
+
+  it('offers a focused follow-up: questions from the module, gap subtopics first, none already asked', () => {
+    const plan = buildDiagnostic(content.questions, historyByItem([]), 40, createRng('p9a'), START)
+    const first = plan.itemIds[0]!
+    const q = content.questionById.get(first)!
+    const wrongAt = at(first, START, { grading: { kind: 'auto', raw: 0, correct: false } })
+    const report = diagnosticReport({ ...plan, itemIds: [first] }, content.questionById, [wrongAt])
+    const group = report.groups.find((g) => g.key === q.module)!
+    const ids = diagnosticFollowUp(group, 'module', content.questions, historyByItem([wrongAt]), new Set(plan.itemIds), createRng('f'), START + HOUR)
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) {
+      expect(content.questionById.get(id)!.module).toBe(q.module)
+      expect(plan.itemIds).not.toContain(id)
+    }
+    const sameSubtopic = content.questions.some((x) => x.module === q.module && x.subtopic === q.subtopic && !plan.itemIds.includes(x.id) && isDiagnosticEligible(x))
+    if (sameSubtopic) expect(content.questionById.get(ids[0]!)!.subtopic).toBe(q.subtopic)
   })
 })
 

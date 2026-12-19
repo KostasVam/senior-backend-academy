@@ -113,6 +113,14 @@ export const DIAGNOSTIC = {
   difficultyMix: [0.2, 0.4, 0.3, 0.1] as const,
   /** Items attempted this recently are avoided when the pool allows. */
   avoidRecentDays: 14,
+  /**
+   * Part 9A: fewest answered questions in a group before the report says no gap was seen. Below
+   * it, all-correct answers are reported as "too few questions to tell". Three is a judgement:
+   * one or two lucky answers are common, three in a row much less so.
+   */
+  minAnswersForConclusion: 3,
+  /** Questions in a focused follow-up check on one module. */
+  followUpSize: 6,
 } as const
 
 export const EXAM = {

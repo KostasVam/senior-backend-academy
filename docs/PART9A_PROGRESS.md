@@ -45,8 +45,8 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.5 Studio | done | `domain/lab/attempt.ts`; estimates freeze; overrides self-declared; re-save keeps dates; sync tests |
 | P9A.6 Incident | done | `domain/incident/capabilities.ts`; debrief callout; every scenario checked against the policy |
 | P9A.7 Retention | done | retention measured from first demonstration (AI-034); DST and revision behaviour recorded in the audit |
-| P9A.8 Diagnostic | next | |
-| P9A.9 UI | | |
+| P9A.8 Diagnostic | done | conclusions per group (`DIAGNOSTIC.minAnswersForConclusion` 3), subtopic counts, `diagnosticFollowUp` |
+| P9A.9 UI | next | |
 | P9A.10 Planner, coach, MCP | | |
 | P9A.11 Compatibility | | |
 | P9A.12 Synthetic learners | | |

@@ -103,6 +103,16 @@ export interface DiagnosticGroupResult {
   title: string
   asked: number
   correct: number
+  /** Questions answered (not skipped). */
+  answered: number
+  /**
+   * What the group's answers allow the report to say: gaps found; no gap seen in enough answers;
+   * or too few answers to tell either way (`DIAGNOSTIC.minAnswersForConclusion`).
+   */
+  conclusion: 'gaps' | 'no-gap-seen' | 'too-few'
+  /** Subtopics of the group's modules that this diagnostic asked about, and how many there are. */
+  subtopicsAsked: number
+  subtopicsTotal: number
   /** Items that were wrong, guessed or not known, by subtopic. */
   gaps: { module: ModuleId; subtopic: string; itemId: string; reason: 'incorrect' | 'guessed' | 'did-not-know' | 'unanswered' }[]
 }
@@ -123,6 +133,7 @@ export function diagnosticReport(
 ): DiagnosticReport {
   const attemptByItem = new Map(attempts.map((a) => [a.itemId, a]))
   const groups = new Map<string, DiagnosticGroupResult>()
+  const asked = new Map<string, Set<string>>()
   let correct = 0
   let confidentCorrect = 0
   for (const id of plan.itemIds) {
@@ -131,10 +142,14 @@ export function diagnosticReport(
     const moduleDef = CURRICULUM.find((m) => m.id === q.module)!
     const key = plan.level === 'domain' ? moduleDef.domain : q.module
     const title = plan.level === 'domain' ? DOMAINS.find((d) => d.id === moduleDef.domain)!.title : moduleDef.title
-    const group = groups.get(key) ?? { key, title, asked: 0, correct: 0, gaps: [] }
+    const group =
+      groups.get(key) ??
+      ({ key, title, asked: 0, correct: 0, answered: 0, conclusion: 'too-few', subtopicsAsked: 0, subtopicsTotal: 0, gaps: [] } as DiagnosticGroupResult)
     groups.set(key, group)
     group.asked++
     const a = attemptByItem.get(id)
+    if (a) group.answered++
+    asked.set(key, (asked.get(key) ?? new Set()).add(`${q.module}/${q.subtopic}`))
     const ok = a ? isCorrect(a) : false
     if (ok) {
       group.correct++
@@ -146,6 +161,12 @@ export function diagnosticReport(
     else if (a.confidence === 'guessed') group.gaps.push({ module: q.module, subtopic: q.subtopic, itemId: id, reason: 'guessed' })
     else confidentCorrect++
   }
+  for (const g of groups.values()) {
+    g.conclusion = g.gaps.length ? 'gaps' : g.answered >= DIAGNOSTIC.minAnswersForConclusion ? 'no-gap-seen' : 'too-few'
+    const modules = CURRICULUM.filter((m) => (plan.level === 'domain' ? m.domain === g.key : m.id === g.key))
+    g.subtopicsTotal = modules.reduce((n, m) => n + m.subtopics.length, 0)
+    g.subtopicsAsked = asked.get(g.key)?.size ?? 0
+  }
   return {
     level: plan.level,
     groups: [...groups.values()],
@@ -154,4 +175,34 @@ export function diagnosticReport(
     confidentCorrect,
     notAssessed: plan.notAssessed,
   }
+}
+
+/**
+ * Part 9A (P9A.8): an optional, focused follow-up on one group of a diagnostic report. A few more
+ * questions from the group's modules, gap subtopics first, then subtopics the diagnostic did not
+ * reach, never a question already asked in the diagnostic. It turns "too few questions to tell" or
+ * a gap into a better-founded picture; it is never required.
+ */
+export function diagnosticFollowUp(
+  group: Pick<DiagnosticGroupResult, 'key' | 'gaps'>,
+  level: DiagnosticReport['level'],
+  questions: readonly QuestionMeta[],
+  history: ReadonlyMap<string, ItemHistory>,
+  diagnosticItems: ReadonlySet<string>,
+  rng: Rng,
+  now: number,
+): string[] {
+  const modules = new Set(CURRICULUM.filter((m) => (level === 'domain' ? m.domain === group.key : m.id === group.key)).map((m) => m.id))
+  const pool = questions.filter((q) => modules.has(q.module) && isDiagnosticEligible(q) && !diagnosticItems.has(q.id))
+  const gapSubtopics = new Set(group.gaps.map((g) => `${g.module}/${g.subtopic}`))
+  const inGaps = pool.filter((q) => gapSubtopics.has(`${q.module}/${q.subtopic}`))
+  const options = { rng, history, now, difficultyMix: DIAGNOSTIC.difficultyMix, avoidRecentDays: DIAGNOSTIC.avoidRecentDays }
+  const first = pickSpread(inGaps, Math.min(inGaps.length, Math.ceil(DIAGNOSTIC.followUpSize / 2)), options)
+  const taken = new Set(first.map((q) => q.id))
+  const rest = pickSpread(
+    pool.filter((q) => !taken.has(q.id)),
+    DIAGNOSTIC.followUpSize - first.length,
+    options,
+  )
+  return [...first, ...rest].map((q) => q.id)
 }

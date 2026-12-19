@@ -134,7 +134,7 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-016 | F | Doc | Low | `next.ts` fires the misconception rule on any past confident mistake; its comment says the latest | Read | Fixed (P9A.2) |
 | AI-017 | F | P | Medium | A misconception is resolved by one later correct answer on the same question | Reproduced | Fixed in part (P9A.2): hinted retries no longer resolve; see the model §2.4 |
 | AI-018 | E | S | Medium | Test Out repeats its own copy of the Demonstrated rule | Read | Fixed (P9A.2) |
-| AI-019 | G | P | Medium | The diagnostic asks 1 to 3 questions per module and reports "no gaps found" | Reproduced | Open (P9A.8) |
+| AI-019 | G | P | Medium | The diagnostic asks 1 to 3 questions per module and reports "no gaps found" | Reproduced | Fixed (P9A.8): "too few questions to tell" below three answers, subtopics asked per group, optional focused follow-up. Sizes unchanged |
 | AI-020 | G | L | Low | Diagnostic answers are ordinary independent evidence | Rejected as a defect | Rejected as a defect |
 | AI-021 | H | D | Medium | Study-plan validation treats focus concepts as covered prerequisites | Reproduced | Open (P9A.10) |
 | AI-022 | H | D | Low | A prerequisite in `needs-practice` passes study-plan validation | Read | Open (P9A.10) |
