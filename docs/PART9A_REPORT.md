@@ -252,7 +252,21 @@ Recorded rather than fixed: AI-047 (in part) and AI-049. **No human review** too
 
 ## 13. Verification commands and results
 
-VERIFICATION_RESULTS
+Run locally on Windows on 2026-12-19, at commit `30d6537`:
+
+| Command | Result |
+| --- | --- |
+| `npm run check` (typecheck, oxlint, vitest, content:validate, audit:competencies --check, audit:assessment --check, mcp:shared --check, build) | Passed: 133 test files, 2334 tests; content 0 errors, 1 existing warning (`sre-targets-008` level); 208 of 208 concepts demonstrable under both rules |
+| `npm run content:report -- --check` | Up to date |
+| `npm run e2e` (Playwright: chromium and the new mobile project) | 125 passed, 13 skipped, 3 failed at a 5-second load check (one dark-theme accessibility test, two 320-pixel reflow pages) while the machine was loaded; the three re-run alone: passed (38 tests in that selection) |
+| `tests/unit/evidencePerf.test.ts`, `npm run perf:startup` | Section 11 |
+| `npm run test:cloud` | Not run locally (no local Supabase stack on this machine); runs in CI |
+
+Earlier runs of the same suite, recorded in `docs/PART9A_PROGRESS.md`: one full run failed on
+`incidentLeadership` (a 30-second timeout, passed alone); another found a real failure, the
+Part 4.1 test that every essential objective is assessed, after the review unmapped the only
+item of `dbr-kinds`. That was fixed with a new draft item (`databases-ops-016`), not by changing
+the test. The pull request's CI result is in the pull request.
 
 ## 14. Known limitations
 

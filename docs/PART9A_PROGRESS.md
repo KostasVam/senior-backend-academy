@@ -54,7 +54,7 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.12 Synthetic learners | done | 14 profiles, boundary tests at 0.7, 18 h, 7, 21 and 56 days, 8 metamorphic tests (`tests/unit/learners/`); LEARNING_EVIDENCE_MODEL §5 |
 | P9A.13 Review | done | seven AI reviewer agents; findings AI-036 to AI-049 fixed or recorded; one wrong mapping unmapped; LEARNING_SCIENCE §9 with checked sources |
 | P9A.14 Future requirements | done | `docs/FUTURE_CONTENT_REQUIREMENTS.md` |
-| P9A.15 Final | done locally | ROADMAP order and stale section, BACKLOG, README, `docs/PART9A_REPORT.md`; pull request and CI next |
+| P9A.15 Final | done | ROADMAP order and stale section, BACKLOG, README, `docs/PART9A_REPORT.md`, a draft item for `dbr-kinds`; pull request open, CI investigated |
 
 ## Log
 
@@ -68,4 +68,5 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **2026-12-19, P9A.12.** 26 learner tests pass on the first run of the final assertions. One assertion was corrected rather than the code: the beginner's `derive().weaknesses` lists untested items as practice candidates (reason `untested`), which the Coach context already leaves out; the test now checks that only untested candidates exist and that the Coach reports no weakness.
 - **2026-12-19, P9A.13.** Reports from seven reviewer agents (architecture, semantics, learning science, content, persistence, UI, tests). Confirmed findings were reproduced and fixed in four commits: the latest answer per objective and the restored incident tests (`43d53e9`); one classification everywhere, partial credit, retention after a lapse, Test Out, re-saves, the session summary, the diagnostic and UI labels (`3c8631e`); the wrong `infra-delivery-004` mapping unmapped and the content findings recorded (`7ee74eb`); documentation, sources and P9A.14 (`6495e49`); stronger tests (`3acff03`). Citations re-checked against Crossref, OpenAlex and Europe PMC; two wording errors about PR18 corrected. Unit tests: 2329 passed before the test-strengthening commit.
 - **2026-12-19, P9A.15.** ROADMAP (new order, stale section superseded), BACKLOG (Part 9A items, port collisions under watch), README and the report written. Evidence derivation re-measured after the review fixes (report §11).
+- **2026-12-19, P9A.15 verification.** A full `npm run check` was stopped once by low memory on the machine (not restarted until the owner agreed). The next run failed the Part 4.1 test that every essential objective is assessed: the P9A.13 unmapping had left `dbr-kinds` with no item. A draft item, `databases-ops-016`, was written for it (`30d6537`); the test was not changed. Then `npm run check` passed (2334 tests) and `content:report --check` was up to date. Playwright: 125 passed, 3 timed out at a 5-second load check under load and passed alone.
 
