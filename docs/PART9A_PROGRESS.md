@@ -31,6 +31,8 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **Shown** means demonstrated, needs review or retained, everywhere (`states.ts` `SHOWN_STATES`, `conceptShown`, `shownStatus`). "Correct so far" (`hasIndependentSuccess`) is kept only where that is the question.
 - **Misconception resolution.** Resolved by the latest independent answer on the item being correct. Hints and the 18-hour window already exclude immediate retries. A week-long gap was considered and not adopted: the approved plan asks for 18 hours, and a longer gap would leave the weakness trainer suggesting a corrected item for a week.
 - **Incident correctness.** `isCorrect` follows `grading.correct` for incidents (accuracy statistics, mastery, SRS). Concept evidence also needs half the scenario's key evidence (`DIAGNOSIS_KEY_EVIDENCE_SHARE`); the key steps travel in the start-up incident meta (`keySteps`).
+- **Partial credit (P9A.13).** An automatic answer counts for evidence only when fully correct; its partial practice score is unchanged.
+- **Evidence options are required (P9A.13).** `Derived.evidenceOptions` carries them to every consumer of `Derived.attempts`.
 - **Explicit `capability` on mappings** was not added: with designs classified as self-assessed reasoning and incidents as diagnosis, no mapping needed another capability. Revisit in P9A.6 if a mapping assesses mitigation or capacity specifically.
 
 ## Milestones
@@ -50,9 +52,9 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.10 Planner, Coach, MCP | done | study-plan prerequisites (AI-021 to 023); cloud goal (AI-024); AI-033 confirmed and kept (owner decision); Coach reason with coverage and limitations (schema v1); guide v5 in the repository, not deployed |
 | P9A.11 Compatibility | done | `tests/unit/compat/part9a.test.ts`: golden exports v1 to v6 unchanged by derivation, order-independent and deterministic; old designs independent with assistance unknown; mixed old and new attempts round-trip; DATA_VERSION 6 |
 | P9A.12 Synthetic learners | done | 14 profiles, boundary tests at 0.7, 18 h, 7, 21 and 56 days, 8 metamorphic tests (`tests/unit/learners/`); LEARNING_EVIDENCE_MODEL §5 |
-| P9A.13 Review | next | |
-| P9A.14 Future requirements | | |
-| P9A.15 Final | | |
+| P9A.13 Review | done | seven AI reviewer agents; findings AI-036 to AI-049 fixed or recorded; one wrong mapping unmapped; LEARNING_SCIENCE §9 with checked sources |
+| P9A.14 Future requirements | done | `docs/FUTURE_CONTENT_REQUIREMENTS.md` |
+| P9A.15 Final | done locally | ROADMAP order and stale section, BACKLOG, README, `docs/PART9A_REPORT.md`; pull request and CI next |
 
 ## Log
 
@@ -64,3 +66,6 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **2026-12-19, P9A.10.** Study-plan validation and progress fixed (AI-021 to AI-023), Cloud and Platform Engineering has a goal (the specialization's review fingerprint was recomputed for the added `goalId` line, said so in its review note, not reviewed again). AI-033 reproduced: with 120 due reviews, days of 15, 30 and 45 minutes plan reviews only. A reserve of 10 minutes for new material was implemented and then reverted, because it breaks the Part 8.3 acceptance K test that due reviews fill a short day and the plan waits; it is listed as an owner decision. The Coach concept reason now carries objective coverage and limitations within schema v1. Guide v5 is in the repository; the deployed function still serves v4 until the owner redeploys.
 - **2026-12-19, P9A.11.** 21 compatibility tests pass. The sync merge of re-saved designs is covered by `tests/unit/lab/designAttempt.test.ts` (P9A.5).
 - **2026-12-19, P9A.12.** 26 learner tests pass on the first run of the final assertions. One assertion was corrected rather than the code: the beginner's `derive().weaknesses` lists untested items as practice candidates (reason `untested`), which the Coach context already leaves out; the test now checks that only untested candidates exist and that the Coach reports no weakness.
+- **2026-12-19, P9A.13.** Reports from seven reviewer agents (architecture, semantics, learning science, content, persistence, UI, tests). Confirmed findings were reproduced and fixed in four commits: the latest answer per objective and the restored incident tests (`43d53e9`); one classification everywhere, partial credit, retention after a lapse, Test Out, re-saves, the session summary, the diagnostic and UI labels (`3c8631e`); the wrong `infra-delivery-004` mapping unmapped and the content findings recorded (`7ee74eb`); documentation, sources and P9A.14 (`6495e49`); stronger tests (`3acff03`). Citations re-checked against Crossref, OpenAlex and Europe PMC; two wording errors about PR18 corrected. Unit tests: 2329 passed before the test-strengthening commit.
+- **2026-12-19, P9A.15.** ROADMAP (new order, stale section superseded), BACKLOG (Part 9A items, port collisions under watch), README and the report written. Evidence derivation re-measured after the review fixes (report §11).
+

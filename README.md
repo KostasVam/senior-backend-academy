@@ -71,10 +71,14 @@ It includes:
   the test, and one correct answer is never enough to count as demonstrated.
 - **Learning states and retention:** each concept, and each kind of evidence on it, is
   Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review, with
-  "Not enough evidence" instead of a number when answers are too few. Retained needs a
-  correct answer at least a week later on a question not seen before; a short check is
-  suggested once that week has passed. The rules are in `docs/ALGORITHMS.md`, sections 13
-  and 14, and are application policies, not scientific thresholds.
+  "Not enough evidence" instead of a number when answers are too few. Only answers given on
+  your own count: hints, guided practice and repeats within 18 hours are shown as assisted.
+  Demonstrated needs, among other things, a correct latest answer on every essential objective
+  the curriculum can assess; what it cannot assess is shown as a gap in the curriculum, not in
+  you. Retained needs a correct answer at least a week after the concept was demonstrated, on a
+  question not seen before; a short check is suggested once that week has passed. The rules are
+  in `docs/ALGORITHMS.md`, sections 13 and 14, and `docs/LEARNING_EVIDENCE_MODEL.md` (Part 9A);
+  they are application policies, not scientific thresholds.
 - **Foundations:** a map of the 16 foundation domains: concepts by state (never a percentage,
   and "not assessed" is not a failure), a suggested order that respects prerequisites,
   prerequisite gaps found in your answers, concepts due for review, Test Out where enough
@@ -279,6 +283,7 @@ npm run dev          # http://localhost:5173
 | `npm run content:snippets` | Run every code exhibit that declares an expected output and compare it |
 | `npm run content:links`    | Check every reference URL                                              |
 | `npm run audit:competencies` | Validate the competency audit (`audit/competencies/`) and regenerate its tables (`-- --check` to verify only) |
+| `npm run audit:assessment` | Regenerate the assessment inventory (`audit/assessment/inventory.json`) and the generated sections of `docs/ASSESSMENT_COVERAGE_REPORT.md` (`-- --check` to verify only) |
 | `npm run check`            | typecheck, lint, test, content validation, the competency audit check and build, in that order |
 
 Playwright uses an installed browser: Edge by default on Windows (`PW_CHANNEL=chrome` to
@@ -300,7 +305,8 @@ src/
   domain/         pure TypeScript, no React or DOM:
     content/      Zod schema for all content (the single source of types)
     assess/       one deterministic assessment strategy per answer type
-    scoring.ts    attempt scores and the independence rule
+    scoring.ts    attempt scores and the practice independence rule
+    evidence/     what one attempt is evidence of: assistance, method, correctness (Part 9A)
     srs.ts        spaced repetition
     mastery.ts    proficiency × evidence per subtopic and module
     replay.ts     derives schedules, mastery, history and weaknesses from raw attempts
@@ -424,6 +430,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
 
 ## Known limitations
 
+- **Assessment evidence (Part 9A):** the evidence rules, their thresholds and the semantic
+  inspection of mappings were reviewed by AI agents, not by a human. Help from outside the app
+  is not detected. 153 essential objectives have a single question, some mappings are weak, and
+  one essential objective has no item; these are listed in `docs/ASSESSMENT_COVERAGE_REPORT.md`
+  and left for Parts 9C to 9E. Nothing here is a validated measure of competence.
 - **Content:**
   - Current counts and review status are in "At a glance" above; per-module coverage
     is in [docs/COVERAGE.md](docs/COVERAGE.md). Both are generated from the content.

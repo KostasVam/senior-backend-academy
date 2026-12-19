@@ -4,11 +4,11 @@
  * was recorded, from the same classification the state uses (domain/evidence/classify.ts).
  */
 import { useMemo } from 'react'
-import { useDerived, useMeta } from '@/app/store'
+import { useDerived } from '@/app/store'
 import type { Concept } from '@/domain/content/knowledge'
 import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import type { ConceptStateResult } from '@/domain/concepts/states'
-import { ASSISTANCE_LABEL, classifyEvidence, evidenceOptions, METHOD_LABEL, type Assistance, type Method } from '@/domain/evidence/classify'
+import { ASSISTANCE_LABEL, classifyEvidence, METHOD_LABEL, type Assistance, type Method } from '@/domain/evidence/classify'
 import { Collapsible } from '@/ui/primitives'
 
 export function EvidenceBreakdown({
@@ -20,15 +20,14 @@ export function EvidenceBreakdown({
   state: ConceptStateResult
   evidence: ConceptEvidence | undefined
 }) {
-  const content = useMeta()
   const derived = useDerived()
   const facts = useMemo(() => {
     const ids = new Set(concept.assessments.map((m) => m.id))
     return classifyEvidence(
       derived.attempts.filter((a) => ids.has(a.itemId) && a.itemKind !== 'flashcard' && a.answeredAt <= derived.computedAt),
-      evidenceOptions(content),
+      derived.evidenceOptions,
     )
-  }, [concept, derived, content])
+  }, [concept, derived])
   if (!facts.length) return null
 
   const independent = facts.filter((f) => f.independent)
