@@ -12,6 +12,7 @@ import {
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import { evidenceSummary } from '@/domain/concepts/evidence'
 import { ShownBadge } from './ShownBadge'
+import { EvidenceBreakdown } from './EvidenceBreakdown'
 import { lessonsTeaching, type ConceptAction } from '@/domain/concepts/next'
 import { conceptHandbook, HANDBOOK_VIEW_LABEL, isHandbookView, type HandbookView } from '@/domain/concepts/handbook'
 import {
@@ -222,7 +223,13 @@ export function ConceptPage() {
         <>
           <Callout tone={state.state === 'needs-practice' || state.state === 'needs-review' ? 'warn' : 'info'}>
             <span className="font-medium">{CONCEPT_STATE_LABEL[state.state]}.</span> {state.reason}
+            {state.limitations.map((l) => (
+              <span key={l} className="mt-1 block text-[13px]">
+                {l}
+              </span>
+            ))}
           </Callout>
+          <EvidenceBreakdown concept={concept} state={state} evidence={e} />
 
           <Card>
             <CardHeader
@@ -256,7 +263,7 @@ export function ConceptPage() {
               title="Objectives"
               description={
                 assessable
-                  ? `${shown} of ${assessable} assessable objectives answered correctly on your own.`
+                  ? `${shown} of ${assessable} assessable objectives with a correct answer on your own. ${state.coverage.essentialShown} of ${state.coverage.essentialAssessable} essential objectives shown: a demonstrated concept needs all of them.`
                   : 'No item assesses these objectives yet.'
               }
             />
@@ -273,7 +280,7 @@ export function ConceptPage() {
                       </p>
                     </div>
                     <Badge tone={ok ? 'ok' : 'neutral'}>
-                      {ok ? 'Answered correctly' : has ? 'Not yet shown' : 'No item yet'}
+                      {ok ? 'Correct on your own' : has ? 'Not yet shown' : 'No item yet'}
                     </Badge>
                   </li>
                 )

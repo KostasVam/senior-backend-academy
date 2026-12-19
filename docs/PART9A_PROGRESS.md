@@ -46,8 +46,8 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.6 Incident | done | `domain/incident/capabilities.ts`; debrief callout; every scenario checked against the policy |
 | P9A.7 Retention | done | retention measured from first demonstration (AI-034); DST and revision behaviour recorded in the audit |
 | P9A.8 Diagnostic | done | conclusions per group (`DIAGNOSTIC.minAnswersForConclusion` 3), subtopic counts, `diagnosticFollowUp` |
-| P9A.9 UI | next | |
-| P9A.10 Planner, coach, MCP | | |
+| P9A.9 UI | done | limitations and an expandable evidence breakdown on the concept page; shown wording on specializations; ScoringPage reads the constants; ALGORITHMS updated; mobile Playwright project; e2e check that capacity estimates freeze |
+| P9A.10 Planner, Coach, MCP | next | |
 | P9A.11 Compatibility | | |
 | P9A.12 Synthetic learners | | |
 | P9A.13 Review | | |
@@ -60,3 +60,4 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **2026-12-19, P9A.2 and P9A.3.** One classification of each attempt (`evidence/classify.ts`) now feeds concept evidence, states, analytics, the weakness trainer, the roadmap, next actions, Test Out, session summaries, the learning evaluation, paths, specializations, projects, lessons, the daily plan's project block and the Coach context. Demonstrated needs every assessable essential objective. Existing tests whose fixtures demonstrated a concept with two answers on part of its objectives were given answers on the missing objectives; no assertion was weakened. `npm run check` passes (2236 tests before the classification tests were added).
 - **2026-12-19, P9A.4 and P9A.5.** Inventory script and coverage report generated (208 concepts; 13 need three or four answers to be demonstrated now). Studio saves go through `buildDesignAttempt`. Capacity freezing has no unit test (UI state); an end-to-end check is planned with P9A.9.
 - **2026-12-19, P9A.7.** Retention now starts at `firstDemonstratedAt`. The semantic inspection found 16 weak mappings on essential objectives (AI-035); none was changed, and they are listed for 9C to 9E.
+- **2026-12-19, P9A.8 and P9A.9.** Diagnostic groups now say "too few questions to tell" below three answers and offer an optional focused check. The concept page lists curriculum limitations and an expandable "How this was judged". The mastery field `demonstrated` is renamed `highestDifficultyWell`. A mobile Playwright project was added; the capacity-freeze e2e check passes. Unit tests: 2255 passed; Playwright smoke and mobile: passed locally.

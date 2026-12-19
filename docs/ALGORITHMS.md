@@ -47,6 +47,12 @@ question over and over in one evening adds nothing.
 An attempt made in a lesson's **guided practice** step is never independent, whenever it is
 made: hints and support were on screen. It is recorded like a repeat (assisted practice).
 
+For **concept evidence** (sections 9 and 13) more attempts are assisted: an answer given with
+a hint, guided System Design Studio work, and an incident run in which the common starting
+hypotheses were shown. Mastery and spaced repetition keep the rule above, so a hint still
+lowers the practice score (section 1) but leaves the answer independent there. The full
+classification is in [LEARNING_EVIDENCE_MODEL.md](LEARNING_EVIDENCE_MODEL.md) (Part 9A).
+
 When an item's answer key changes, its `rev` goes up. Attempts made against the older
 `rev` stay in your history but stop counting toward mastery.
 
@@ -310,17 +316,21 @@ how much. It is derived from the same attempts and never stored
 
 - Only attempts on items the registry maps to the concept count, and each counts only for
   the objective and the dimensions of its mapping.
-- **Independent and assisted attempts are kept apart.** Repeats within 18 hours and guided
-  lesson practice are counted as assisted, shown, and never used as independent evidence.
-- **A correct answer** is an attempt scoring at least 0.7 after the confidence and hint
-  factors of section 1. A guess (factor 0.25) never reaches it, and a revealed answer is
-  never correct.
-- An objective is **demonstrated** when it has at least one independent correct answer.
-  This is a weak statement on purpose: one correct choice answer is not mastery, and the
-  states that need more evidence (several items, delayed attempts) come with P4.6.
-- An independent wrong answer given with "I knew it" is counted as a **confident error**,
-  the strongest sign of a misconception.
-- **Self-assessed evidence is counted separately** from automatically graded evidence.
+- **Independent and assisted attempts are kept apart.** Hints, guided lesson practice, guided
+  Studio work, incident starting hypotheses and repeats within 18 hours are counted as
+  assisted, shown, and never used as independent evidence (section 2).
+- **A correct answer** depends on how the attempt was graded
+  (`src/domain/evidence/classify.ts`): a question or exercise scoring at least 0.7 after the
+  confidence and hint factors of section 1 (a guess never reaches it, and a revealed answer is
+  never correct); a design scoring at least 0.7 with its overridden checks counted as failed; an
+  incident whose root cause was found with at least half of the key evidence collected.
+- An objective **has a correct answer** once one independent answer on it is correct. That is
+  one condition of the Demonstrated state (section 13), not a state of its own.
+- An independent wrong answer given with "I knew it" is a **confident mistake**, the strongest
+  sign of a misconception. One definition serves every view; it is resolved when the latest
+  independent answer on that question is correct.
+- **Self-assessed evidence is counted separately** from automatically graded evidence. Designs
+  and incidents are never counted as automatically graded.
 - **Recall before options.** When a choice question is asked recall-first, the text the
   learner wrote before the options appeared is kept on the attempt. It counts as recall
   evidence only after the learner rates it against the explanation, and always as
@@ -433,10 +443,13 @@ The concept state is the first that applies:
 | State | When |
 |---|---|
 | Not assessed | no independent answer on the concept. Lack of evidence is not lack of knowledge. |
-| Learning | assisted answers only (guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence". |
+| Learning | assisted answers only (hints, guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence". |
 | Needs practice | the most recent independent answer was wrong, or a guess. |
-| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, and at least one graded automatically. The same rule as Test Out (section 11). |
+| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, every essential objective that has an item (Part 9A), and at least one graded automatically where the concept has such an item. Conditions the curriculum cannot meet are waived and shown as a limitation of the curriculum. The same rule as Test Out (section 11). |
 | Retained | Demonstrated, plus a delayed correct answer (below) on a question not seen before. |
+
+**Shown.** Paths, specializations, projects and lessons call a concept *shown* when it is
+Demonstrated, Needs review or Retained (`SHOWN_STATES`), and nothing weaker.
 | Needs review | Demonstrated and the last correct answer is 21 days old or more; or Retained and it is 56 days old or more. |
 
 **Per dimension** the state is judged on its own, so strong evidence of one kind never hides
@@ -461,7 +474,9 @@ What this rules out:
 ## 14. Delayed assessment
 
 **A delayed correct answer** is an independent correct answer on the concept:
-- given at least 7 days after the first independent correct answer on the concept;
+- given at least 7 days after the concept was first demonstrated (Part 9A: before, the gap ran
+  from the first correct answer, so a concept demonstrated the day before could count as
+  retained);
 - and not within 18 hours after a lesson that teaches the concept was opened or studied
   (`lesson-started`, `segment-completed` or `example-viewed`), so the reference answer was not
   just in front of the learner. Such answers are counted and shown as "after study", not as
@@ -476,7 +491,7 @@ Each delayed answer is described by what was asked:
 on a familiar question is shown, but the concept stays Demonstrated: it may show memory of
 that question rather than of the concept.
 
-**Scheduling.** A week after the first correct answer, a Demonstrated concept without
+**Scheduling.** A week after it was first demonstrated, a Demonstrated concept without
 delayed evidence gets the retention-check suggestion (section 12); so does a concept that
 needs review. The check is a Test Out. Test Out leaves out questions answered in the last
 18 hours and now puts questions never answered before first, so a delayed check uses new

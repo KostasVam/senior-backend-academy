@@ -1,15 +1,20 @@
 import { FAILED_SUBMIT_PENALTY, SOLVED_FLOOR } from '@/domain/exercise/grade'
 import {
   CONFIDENCE_FACTOR,
+  DAY_MS,
   EVIDENCE_TARGET_WEIGHT,
   FRESHNESS_MAX_HALF_LIFE_DAYS,
   FRESHNESS_MIN_HALF_LIFE_DAYS,
   HINT_FACTOR,
   HINT_FLOOR,
+  INDEPENDENCE_WINDOW_MS,
   INCIDENT_SCORE,
   LAB_AUTO_SHARE,
   MASTERY_THRESHOLDS,
   RECENT_ATTEMPT_WEIGHTS,
+  RETENTION_GAP_MS,
+  REVIEW_AFTER_MS,
+  REVIEW_AFTER_RETAINED_MS,
   SELF_ASSESSMENT_CAP,
   SRS,
   WEAKNESS_QUOTA,
@@ -163,21 +168,30 @@ export function ScoringPage() {
 
       <Section title="8. Concepts and Test Out">
         <p>
-          Each concept keeps your evidence apart by kind (recognition, recall, mechanism, application, troubleshooting, transfer, communication). Only independent answers count; guided practice and repeats within 18 hours are shown as assisted. An objective counts as shown once you
-          answer a question on it correctly on your own.
+          Each concept keeps your evidence apart by kind (recognition, recall, mechanism, application, troubleshooting, transfer, communication) and by objective. Only answers on your own count: an answer with a hint, in guided practice, in guided Studio work, with an
+          incident&rsquo;s starting hypotheses shown, or repeated within {INDEPENDENCE_WINDOW_MS / 3_600_000} hours of seeing the answer is shown as assisted and never counted. A hint still affects the question&rsquo;s practice score and review schedule as described above.
         </p>
         <p>
-          A Test Out asks up to four distinct questions per concept: one from memory before the options, one on the mechanism, one applying it, and one checking a common misconception. Its result describes the test, not you. Demonstrated needs every answer correct, on at least two
-          questions, beyond recognising an option. Retained also needs a correct answer at least a week earlier. A single correct answer is never enough.
-        </p>
-        <p>Suggestions on a concept page come from fixed rules, each shown with its reason. No evidence is never treated as failure. “Not now” is recorded, and that suggestion stays quiet for a week.</p>
-        <p>
-          Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated uses the same rule as Test Out, over all your independent answers, and needs the latest one to be correct. When the answers are too few or too narrow, the
-          state is Learning and the page says “Not enough evidence” rather than showing a number. Each kind of evidence also has its own state, so strong recognition never hides missing recall.
+          How an answer is judged depends on how it was graded. A question graded automatically or an exercise checked by tests can confirm a concept. A self-assessed answer and a design count as your own judgement; a design&rsquo;s overridden checks count as failed. An incident
+          counts only for its diagnosis: the right root cause with at least half of the key evidence collected. A good mitigation does not make a wrong diagnosis right.
         </p>
         <p>
-          Retained needs a correct answer at least a week after your first correct answer, on a question you had not seen before, and not within 18 hours of studying the lesson. A delayed answer on a familiar question is shown but does not count, because it may show memory of
-          the question rather than of the idea. A week after a concept is first demonstrated, a short check is suggested; Test Out puts unseen questions first. These thresholds are this app’s choices, not scientific rules.
+          Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated needs the latest answer correct, correct answers on at least two different questions, one beyond recognising an option, one on every essential
+          objective the curriculum has a question for, and one graded automatically where the concept has such a question. Where the curriculum cannot assess something, the concept page says so: it is a gap in the curriculum, not in what you know. Paths, specializations, projects
+          and lessons call a concept shown only when it is Demonstrated, Retained or Needs review.
+        </p>
+        <p>
+          A Test Out asks up to four distinct questions per concept, essential objectives not yet shown first: one from memory before the options, one on the mechanism, one applying it, and one checking a common misconception. Its result describes the test, not you, and it uses the
+          same Demonstrated rule. A single correct answer is never enough.
+        </p>
+        <p>
+          Retained needs a correct answer at least {RETENTION_GAP_MS / DAY_MS} days after the concept was first demonstrated, on a question you had not seen before, and not within 18 hours of studying the lesson. A delayed answer on a familiar question is shown but does not count,
+          because it may show memory of the question rather than of the idea. A demonstrated concept needs review after {REVIEW_AFTER_MS / DAY_MS} days without a correct answer, a retained one after {REVIEW_AFTER_RETAINED_MS / DAY_MS}. These thresholds are this app&rsquo;s choices,
+          not scientific rules.
+        </p>
+        <p>
+          A confident mistake is a wrong answer on your own given with &ldquo;I knew it&rdquo;. It counts as resolved when your latest answer on that question, on your own, is correct. Suggestions on a concept page come from fixed rules, each shown with its reason. No evidence is
+          never treated as failure. &ldquo;Not now&rdquo; is recorded, and that suggestion stays quiet for a week.
         </p>
       </Section>
 

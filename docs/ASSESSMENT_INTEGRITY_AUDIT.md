@@ -141,13 +141,13 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-023 | H | D | Medium | Optional activities count as, and block, prerequisites of required ones | Read | Open (P9A.10) |
 | AI-024 | H | D | Medium | Cloud and Platform Engineering cannot be chosen as a goal | Reproduced | Open (P9A.10) |
 | AI-025 | H | P | Low | Senior, Lead and Staff goals produce identical plans | Read | Open (documented) |
-| AI-026 | | Doc | Low | Mastery's subtopic field `demonstrated` means something unrelated to the Demonstrated state | Read | Open (P9A.9) |
-| AI-027 | | Doc | Low | ALGORITHMS §9 says one correct answer demonstrates an objective; §13 and the UI use stricter meanings | Read | Open (P9A.9) |
+| AI-026 | | Doc | Low | Mastery's subtopic field `demonstrated` means something unrelated to the Demonstrated state | Read | Fixed (P9A.9): the mastery field is now `highestDifficultyWell` |
+| AI-027 | | Doc | Low | ALGORITHMS §9 says one correct answer demonstrates an objective; §13 and the UI use stricter meanings | Read | Fixed (P9A.9): ALGORITHMS §2, §9, §13 and §14 describe the Part 9A rules |
 | AI-028 | | Doc | Low | ROADMAP's "Owner decision" section is stale (7A listed as postponed) | Read | Open (P9A.15) |
-| AI-029 | | Doc | Low | State thresholds live outside `constants.ts`; the scoring page writes them as prose | Read | In part (P9A.2): constants moved; scoring page in P9A.9 |
+| AI-029 | | Doc | Low | State thresholds live outside `constants.ts`; the scoring page writes them as prose | Read | Fixed: constants moved (P9A.2); the scoring page reads them (P9A.9) |
 | AI-030 | | S | Low | `isCorrect` ignores hints, confidence and the incident verdict | Read | In part (P9A.2): incidents follow the diagnosis |
 | AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Confirmed (P9A.5): two-device divergent re-saves raise an `integrity` conflict that the Conflicts page resolves; one-device re-saves merge. Kept, tested |
-| AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Open (P9A.9) |
+| AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Fixed (P9A.9): a `mobile` Playwright project (Pixel 7) checks six evidence pages for overflow and console errors |
 | AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Open (P9A.10) |
 | AI-034 | | P | Medium | Retention was measured from the first correct answer, so an answer a week later could count as retained when the concept had been demonstrated only the day before | Found in P9A.7 | Fixed (P9A.7): measured from `firstDemonstratedAt` |
 | AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E |

@@ -65,7 +65,7 @@ export function SpecializationsPage() {
         </div>
         <p className="text-[13px] text-muted">{s.summary}</p>
         <p className="text-xs text-muted">
-          {s.stages.length} stages · {p.concepts.total} core concepts, {p.concepts.shown} with a correct independent answer
+          {s.stages.length} stages · {p.concepts.total} core concepts, {p.concepts.shown} shown
           {s.capstone ? ` · capstone: ${content.projectById.get(s.capstone.project)?.title ?? s.capstone.project}` : ''}
         </p>
       </li>
@@ -175,8 +175,8 @@ export function SpecializationPage() {
         )}
         <p>
           <span className="font-medium">Your evidence: </span>
-          {progress.concepts.shown} of {progress.concepts.total} core concepts answered correctly in independent attempts
-          {progress.concepts.tried ? `, ${progress.concepts.tried} tried but not yet correct` : ''}. Lessons, visualizers and projects are study and are not counted.
+          {progress.concepts.shown} of {progress.concepts.total} core concepts shown (demonstrated, retained or due for review)
+          {progress.concepts.tried ? `, ${progress.concepts.tried} answered but not shown yet` : ''}. Lessons, visualizers and projects are study and are not counted.
         </p>
         {goal && (
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">

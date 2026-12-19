@@ -61,7 +61,7 @@ export function ModuleDetailPage() {
                         <Meter value={sm.mastery} label={`${s.title} mastery`} />
                         <span className="text-xs text-muted tabular-nums">
                           {sm.itemsAttempted ? percent(sm.mastery) : MASTERY_STATE_LABEL[sm.state]} · {sm.itemsAttempted}/{sm.itemsTotal} items
-                          {sm.demonstrated ? ` · up to ${DIFFICULTY_LABEL[sm.demonstrated].toLowerCase()}` : ''}
+                          {sm.highestDifficultyWell ? ` · up to ${DIFFICULTY_LABEL[sm.highestDifficultyWell].toLowerCase()}` : ''}
                         </span>
                       </div>
                     )}
