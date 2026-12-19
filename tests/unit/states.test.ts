@@ -19,7 +19,7 @@ const HASH_LESSON = 'hash-tables-and-hashmap'
 async function setup() {
   const content = await testContent()
   const state = (concept: Concept, attempts: Attempt[], now: number, events: LearningEvent[] = []) =>
-    conceptState(concept, computeConceptEvidence([concept], attempts, now).get(concept.id), {
+    conceptState(concept, computeConceptEvidence([concept], attempts, now, {}).get(concept.id), {
       events,
       lessons: content.lessons,
       now,
@@ -62,8 +62,8 @@ describe('concept states', () => {
     const repeats = [0, 2, 4, 6, 8].map((d) => at('collections-map-001', START + d * DAY))
     const s = state(hashmap, repeats, START + 9 * DAY)
     expect(s.state).toBe('learning')
-    expect(s.retention).toHaveLength(1)
-    expect(s.retention[0]!.kind).toBe('same-item')
+    // Never demonstrated, so there is nothing for a later answer to have retained.
+    expect(s.retention).toEqual([])
   })
 
   it('does not count a correct guess as understanding', async () => {
@@ -84,22 +84,39 @@ describe('concept states', () => {
     }
     const two = [at('collections-map-001', START), at('collections-map-007', START + HOUR)]
     expect(state(recognitionOnly, two, START + 2 * HOUR).reason).toMatch(/recognised an option/)
-    const selfOnly = [at('collections-map-001', START, self), at('collections-map-002', START + HOUR, self)]
+    const selfOnly = [
+      at('collections-map-001', START, self),
+      at('collections-choice-004', START + HOUR / 2, self),
+      at('collections-map-002', START + HOUR, self),
+    ]
     // Each self-assessed answer scores 0.85, which counts as correct, but none is graded automatically.
     expect(state(hashmap, selfOnly, START + 2 * HOUR).reason).toMatch(/self-assessed/)
   })
 
-  it('is demonstrated on two distinct items beyond recognition, and schedules a delayed check', async () => {
+  it('is not demonstrated until every essential objective with a question has a correct answer', async () => {
+    const { state, hashmap } = await setup()
+    // java-hashmap has three essential objectives with questions: jh-order, jh-put and jh-keys.
+    const two = [at('collections-map-001', START), at('collections-map-002', START + HOUR)]
+    const s = state(hashmap, two, START + 2 * HOUR)
+    expect(s).toMatchObject({ state: 'learning', enoughEvidence: false })
+    expect(s.reason).toMatch(/2 of 3 essential objectives shown/)
+    expect(s.coverage).toMatchObject({ essentialAssessable: 3, essentialShown: 2, nextEssential: { id: 'jh-order' } })
+    // An expected (non-essential) objective is reported, never required.
+    expect(s.coverage.othersUntested).toBe(1)
+  })
+
+  it('is demonstrated on distinct items covering the essential objectives, and schedules a delayed check', async () => {
     const { state, hashmap } = await setup()
     const s = state(
       hashmap,
-      [at('collections-map-001', START), at('collections-map-002', START + HOUR)],
+      [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)],
       START + 2 * HOUR,
     )
     expect(s).toMatchObject({
       state: 'demonstrated',
       enoughEvidence: true,
-      delayedCheckDueAt: START + RETENTION_GAP_MS,
+      // Measured from the answer that completed the evidence, not from the first correct one.
+      delayedCheckDueAt: START + HOUR + RETENTION_GAP_MS,
     })
     expect(s.retention).toEqual([])
   })
@@ -122,13 +139,14 @@ describe('concept states', () => {
     const { state, hashmap } = await setup()
     const attempts = [
       at('collections-map-001', START),
+      at('collections-choice-004', START + HOUR / 2),
       at('collections-map-002', START + HOUR),
       at('collections-map-007', START + 8 * DAY),
     ]
     const s = state(hashmap, attempts, START + 8 * DAY + HOUR)
     expect(s.state).toBe('retained')
     expect(s.retention).toEqual([
-      { itemId: 'collections-map-007', at: START + 8 * DAY, earlierAt: START, kind: 'new-item' },
+      { itemId: 'collections-map-007', at: START + 8 * DAY, earlierAt: START + HOUR, kind: 'new-item' },
     ])
   })
 
@@ -136,6 +154,7 @@ describe('concept states', () => {
     const { state, hashmap } = await setup()
     const attempts = [
       at('collections-map-001', START),
+      at('collections-choice-004', START + HOUR / 2),
       at('collections-map-002', START + HOUR),
       at('collections-map-001', START + 8 * DAY),
     ]
@@ -149,6 +168,7 @@ describe('concept states', () => {
     const { state, hashmap } = await setup()
     const attempts = [
       at('collections-map-001', START),
+      at('collections-choice-004', START + HOUR / 2),
       at('collections-map-002', START + HOUR),
       at('collections-map-007', START + 8 * DAY),
     ]
@@ -168,7 +188,7 @@ describe('concept states', () => {
 
   it('needs review when the last correct answer is old', async () => {
     const { state, hashmap } = await setup()
-    const demo = [at('collections-map-001', START), at('collections-map-002', START + HOUR)]
+    const demo = [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)]
     expect(state(hashmap, demo, START + HOUR + REVIEW_AFTER_MS).state).toBe('needs-review')
     const retained = [...demo, at('collections-map-007', START + 8 * DAY)]
     expect(state(hashmap, retained, START + 8 * DAY + REVIEW_AFTER_MS).state).toBe('retained')
@@ -177,10 +197,10 @@ describe('concept states', () => {
 
   it('suggests a delayed check a week after the first correct answer, not before', async () => {
     const { content, hashmap } = await setup()
-    const attempts = [at('collections-map-001', START), at('collections-map-002', START + HOUR)]
+    const attempts = [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)]
     const ctx = (now: number) => ({
       concepts: content.knowledgeById,
-      evidence: computeConceptEvidence(content.knowledge, attempts, now),
+      evidence: computeConceptEvidence(content.knowledge, attempts, now, {}),
       lessons: content.lessons,
       questionIds: new Set(content.questionById.keys()),
       attempts,
@@ -193,6 +213,43 @@ describe('concept states', () => {
   })
 })
 
+describe('retention is measured from when the concept was demonstrated (Part 9A, AI-034)', () => {
+  it('a correct answer a week after the first correct one is not retention when the concept was demonstrated only a day before', async () => {
+    const { state, hashmap } = await setup()
+    const attempts = [
+      at('collections-map-001', START),
+      at('collections-choice-004', START + 6 * DAY),
+      at('collections-map-002', START + 7 * DAY),
+      at('collections-map-007', START + 8 * DAY),
+    ]
+    const s = state(hashmap, attempts, START + 8 * DAY + HOUR)
+    expect(s.state).toBe('demonstrated')
+    expect(s.retention).toEqual([])
+    expect(s.delayedCheckDueAt).toBe(START + 7 * DAY + RETENTION_GAP_MS)
+    // A week after the demonstration, the only question left is one already seen: familiar, not retained.
+    const later = [...attempts, at('collections-map-007', START + 14 * DAY + HOUR)]
+    const s2 = state(hashmap, later, START + 15 * DAY)
+    expect(s2.state).toBe('demonstrated')
+    expect(s2.retention.map((r) => [r.kind, r.earlierAt])).toEqual([['same-item', START + 7 * DAY]])
+  })
+
+  it('counts the gap in elapsed time, so a daylight-saving change does not move it', async () => {
+    const { state, hashmap } = await setup()
+    // 2026-03-25 11:00 UTC to 2026-04-01: across the European spring change (2026-03-29 01:00 UTC),
+    // exactly seven days of elapsed time, whatever the machine's time zone.
+    const demo = Date.UTC(2026, 2, 25, 11)
+    const attempts = [
+      at('collections-map-001', demo - 2 * HOUR),
+      at('collections-choice-004', demo - HOUR),
+      at('collections-map-002', demo),
+    ]
+    const exactly = [...attempts, at('collections-map-007', demo + RETENTION_GAP_MS)]
+    expect(state(hashmap, exactly, demo + RETENTION_GAP_MS + HOUR).state).toBe('retained')
+    const short = [...attempts, at('collections-map-007', demo + RETENTION_GAP_MS - 60_000)]
+    expect(state(hashmap, short, demo + RETENTION_GAP_MS + HOUR).state).toBe('demonstrated')
+  })
+})
+
 describe('delayed checks prefer questions not seen before', () => {
   it('puts an unseen choice question into a Test Out ahead of seen ones', async () => {
     const { content } = await setup()
@@ -201,7 +258,7 @@ describe('delayed checks prefer questions not seen before', () => {
     const unseen = questions.find((m) => content.questionById.get(m.id)!.interaction !== 'open')!
     const seen = questions.filter((m) => m.id !== unseen.id).map((m, i) => at(m.id, START - (i + 2) * DAY))
     for (const seed of ['a', 'b', 'c', 'd']) {
-      const plan = buildTestOut([c], content.questionById, seen, START, createRng(seed))
+      const plan = buildTestOut([c], content.questionById, seen, START, createRng(seed), {})
       expect(plan.itemIds[0]).toBe(unseen.id)
     }
   })
@@ -223,7 +280,7 @@ describe('confidence calibration', () => {
       at('q9', START, { revealed: true }),
       at('q10', START, self),
     ]
-    expect(summarize(attempts, START + HOUR).confidenceOutcomes).toEqual({
+    expect(summarize(attempts, START + HOUR, {}).confidenceOutcomes).toEqual({
       confidentCorrect: 1,
       confidentWrong: 1,
       uncertainCorrect: 1,
@@ -240,7 +297,7 @@ describe('existing progress', () => {
     const { content } = await setup()
     const attempts = parseImport(JSON.stringify(golden)).snapshot.attempts
     const now = Math.max(...attempts.map((a) => a.answeredAt)) + DAY
-    const evidence = computeConceptEvidence(content.knowledge, attempts, now)
+    const evidence = computeConceptEvidence(content.knowledge, attempts, now, {})
     const attempted = new Set(attempts.map((a) => a.itemId))
     for (const concept of content.knowledge) {
       const s = conceptState(concept, evidence.get(concept.id), { events: [], lessons: content.lessons, now })
@@ -253,8 +310,8 @@ describe('existing progress', () => {
 
   it('does not change states when lessons are added', async () => {
     const { content, hashmap } = await setup()
-    const attempts = [at('collections-map-001', START), at('collections-map-002', START + HOUR)]
-    const e = computeConceptEvidence([hashmap], attempts, START + 2 * HOUR).get(hashmap.id)
+    const attempts = [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)]
+    const e = computeConceptEvidence([hashmap], attempts, START + 2 * HOUR, {}).get(hashmap.id)
     const withLessons = conceptState(hashmap, e, { events: [], lessons: content.lessons, now: START + 2 * HOUR })
     const without = conceptState(hashmap, e, { events: [], lessons: [], now: START + 2 * HOUR })
     expect(withLessons).toEqual(without)

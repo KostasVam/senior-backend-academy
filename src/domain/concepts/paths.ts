@@ -1,9 +1,11 @@
 /**
  * Progress on a knowledge path, read from evidence only.
  *
- * - A concept step shows what independent answers on that concept show.
- * - A practice step (question, exercise, design, incident) shows the learner's last attempt on
- *   that item.
+ * - A concept step is shown when the concept is (states.ts `conceptShown`: demonstrated, needs
+ *   review or retained), tried when it has independent answers but is not shown yet.
+ * - A practice step (question, exercise, design, incident) shows the learner's latest independent
+ *   attempt on that item, correct by the evidence rule of its kind (evidence/classify.ts). A
+ *   repeat within 18 hours of feedback, or an answer with a hint, leaves it at tried.
  * - Lesson, comparison and visualizer steps are study. Opening them or running a simulation
  *   is not evidence, so they carry no status and do not count towards progress.
  * Pure.
@@ -12,7 +14,9 @@ import type { KnowledgePath, PathStep, PathStepKind, Comparison } from '@/domain
 import type { LessonMeta } from '@/content/meta'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import type { ReviewState } from '@/domain/srs'
-import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
+import type { Concept } from '@/domain/content/knowledge'
+import type { ConceptEvidence } from './evidence'
+import { shownStatus } from './states'
 
 export type StepStatus = 'shown' | 'tried' | 'none' | 'reading'
 
@@ -21,16 +25,19 @@ export const PRACTICE_KINDS: ReadonlySet<PathStepKind> = new Set(['question', 'e
 export interface PathEvidence {
   conceptEvidence: ReadonlyMap<string, ConceptEvidence>
   history: ReadonlyMap<string, ItemHistory>
+  concepts: ReadonlyMap<string, Concept>
+  /** The time the evidence was derived at (`Derived.computedAt`). */
+  computedAt: number
 }
 
 export function stepStatus(step: PathStep, evidence: PathEvidence): StepStatus {
-  if (step.kind === 'concept') {
-    const e = evidence.conceptEvidence.get(step.ref)
-    return hasIndependentSuccess(e) ? 'shown' : hasIndependentEvidence(e) ? 'tried' : 'none'
-  }
+  if (step.kind === 'concept')
+    return shownStatus(evidence.concepts.get(step.ref), evidence.conceptEvidence.get(step.ref), evidence.computedAt)
   if (PRACTICE_KINDS.has(step.kind)) {
     const h = evidence.history.get(step.ref)
-    return !h ? 'none' : h.lastCorrect ? 'shown' : 'tried'
+    if (!h) return 'none'
+    // The latest independent answer by the evidence rules: hints, guidance and repeats excluded.
+    return h.lastIndependentFact?.correct ? 'shown' : 'tried'
   }
   return 'reading'
 }

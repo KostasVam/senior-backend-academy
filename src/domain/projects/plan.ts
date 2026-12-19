@@ -47,7 +47,7 @@ export function projectBlock(
       projectId: project.id,
       step: 'prerequisite',
       title: `Before ${project.title}: study a prerequisite`,
-      reason: `${gaps.length} of its ${project.prerequisites.length} prerequisite concepts have no correct independent answer yet. Study this one or test out of it; you can also start the project anyway.`,
+      reason: `${gaps.length} of its ${project.prerequisites.length} prerequisite concepts are not shown yet. Study this one or test out of it; you can also start the project anyway.`,
       route: `/concepts/${gaps[0]!}`,
     }
   if (!ws) {

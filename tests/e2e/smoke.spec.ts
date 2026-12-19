@@ -57,7 +57,12 @@ test('System Design Studio: place and connect components on the canvas, then sub
   await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Sure', { exact: true }).click()
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
   await page.getByRole('button', { name: 'Save this result' }).click()
-  await expect(page.getByText(/^Saved .* at \d+%\.$/)).toBeVisible()
+  await expect(page.getByText(/^Saved .* at \d+%\. Updating keeps that date when the result counts the same/)).toBeVisible()
+  // Part 9A: once the baseline is locked and the reference revealed, no capacity estimate can change.
+  await page.goto('./#/lab/design-url-shortener?stage=capacity')
+  const estimates = page.getByRole('spinbutton', { name: /^Estimate for step/ })
+  await expect(estimates.first()).toBeVisible()
+  for (const input of await estimates.all()) await expect(input).toBeDisabled()
   // The confidence chosen before the reveal is the one recorded (data version 5).
   const designConfidence = `new Promise((resolve) => {
     const open = indexedDB.open('senior-backend-academy')
@@ -696,7 +701,7 @@ test('Specializations: a track states its limits, shows evidence-only progress a
   await page.getByRole('link', { name: 'Maritime software engineering' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Maritime software engineering' })).toBeVisible()
   await expect(page.getByText('A learning track, not a qualification')).toBeVisible()
-  await expect(page.getByText(/0 of \d+ core concepts answered correctly in independent attempts/)).toBeVisible()
+  await expect(page.getByText(/0 of \d+ core concepts shown \(demonstrated, retained or due for review\)/)).toBeVisible()
   await page.getByRole('button', { name: 'Test out of this stage' }).first().click()
   await expect(page).toHaveURL(/#\/session\//)
 })

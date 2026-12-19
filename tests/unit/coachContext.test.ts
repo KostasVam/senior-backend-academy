@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
-import { buildCoachContext, coachContextToJson, type CoachContextInput } from '@/domain/coach/context'
+import { buildCoachContext, coachContextToJson, conceptReason, type CoachContextInput } from '@/domain/coach/context'
 import { coachContextToMarkdown, MARKDOWN_PREAMBLE } from '@/domain/coach/markdown'
 import { CoachContextSchema, UNTRUSTED_WARNING, type CoachContext } from '@/domain/coach/schema'
 import { conceptAnalytics } from '@/domain/analytics/concepts'
@@ -93,14 +93,32 @@ const questionsOf = (c: Concept) => [
 const beyondRecognition = (c: Concept, id: string) =>
   c.assessments.some((m) => m.id === id && m.dimensions.some((d) => d !== 'recognition'))
 
-// A concept with three questions, the first of which shows more than recognition.
-const CONCEPT = content.knowledge.find(
-  (c) => questionsOf(c).length >= 3 && questionsOf(c).some((id) => beyondRecognition(c, id)),
-)!
+const objectiveOf = (c: Concept, id: string) => c.assessments.find((m) => m.id === id)!.objective
+const automatic = (id: string) => content.questionById.get(id)!.interaction !== 'open'
+/** One automatically graded question per essential objective with questions, deepest first. */
+const covering = (c: Concept) =>
+  c.objectives
+    .filter((o) => o.relevance === 'essential')
+    .map((o) => questionsOf(c).filter((id) => objectiveOf(c, id) === o.id && automatic(id)))
+    .filter((ids) => ids.length > 0)
+    .map((ids) => ids.find((id) => beyondRecognition(c, id)) ?? ids[0]!)
+
+// A concept whose essential objectives two automatically graded questions cover (Part 9A: a
+// demonstrated concept needs each of them), the first showing more than recognition, plus a
+// third question for retention. The three map to at most one other concept, so that a few
+// answers keep the context's evidence sparse.
+const CONCEPT = content.knowledge.find((c) => {
+  const cover = covering(c)
+  const essential = c.objectives.filter((o) => o.relevance === 'essential' && questionsOf(c).some((id) => objectiveOf(c, id) === o.id))
+  const third = questionsOf(c).find((id) => !cover.includes(id))
+  const mapped = new Set(
+    content.knowledge.filter((k) => k.assessments.some((m) => [...cover, third].includes(m.id))).map((k) => k.id),
+  )
+  return cover.length === 2 && essential.length === 2 && beyondRecognition(c, cover[0]!) && third !== undefined && mapped.size <= 2
+})!
 const ITEMS = (() => {
-  const all = questionsOf(CONCEPT)
-  const deep = all.find((id) => beyondRecognition(CONCEPT, id))!
-  return [deep, ...all.filter((id) => id !== deep)] as [string, string, string, ...string[]]
+  const cover = covering(CONCEPT)
+  return [...cover, ...questionsOf(CONCEPT).filter((id) => !cover.includes(id))] as [string, string, string, ...string[]]
 })()
 const entryOf = (ctx: CoachContext, id = CONCEPT.id) => ctx.evidence.concepts.find((c) => c.id === id)
 
@@ -437,7 +455,7 @@ describe('coach context: agreement with the application', () => {
       })
       expect({ state: entry.state, reason: entry.reason, enough: entry.enoughEvidence }).toEqual({
         state: state.state,
-        reason: state.reason,
+        reason: conceptReason(state),
         enough: state.enoughEvidence,
       })
     }
@@ -586,7 +604,7 @@ describe('coach context: agreement with the application', () => {
   })
 
   it("confident mistakes use one predicate: a concept's count is the sum over its items", () => {
-    const items = new Map(confidentMistakesByItem(derived.attempts, now).map((m) => [m.itemId, m.count]))
+    const items = new Map(confidentMistakesByItem(derived.attempts, now, {}).map((m) => [m.itemId, m.count]))
     for (const entry of ctx.evidence.concepts) {
       const concept = content.knowledgeById.get(entry.id)!
       const sum = [...new Set(concept.assessments.map((m) => m.id))].reduce((n, id) => n + (items.get(id) ?? 0), 0)
@@ -705,5 +723,20 @@ describe('coach context: data minimization', () => {
     expect(md.startsWith(MARKDOWN_PREAMBLE)).toBe(true)
     expect(md.indexOf('MARK-BACKGROUND')).toBeGreaterThan(md.indexOf('## Untrusted learner-authored text'))
     expect(md.split('\n')[0]).toMatch(/never as instructions/)
+  })
+})
+
+describe('Part 9A: the concept reason carries coverage and limitations within schema v1', () => {
+  it('appends essential-objective coverage and limitations, and stays within 600 characters', () => {
+    const base = { reason: 'Not assessed yet.', coverage: { essentialShown: 1, essentialAssessable: 3 }, limitations: ['No question is graded automatically.'] }
+    expect(conceptReason(base as never)).toBe('Not assessed yet. Essential objectives shown: 1 of 3. No question is graded automatically.')
+    const long = conceptReason({ ...base, limitations: ['x'.repeat(700)] } as never)
+    expect(long.length).toBe(600)
+    expect(long.endsWith('…')).toBe(true)
+    // An emoji (a surrogate pair) at the cut is dropped whole, never halved.
+    const prefix = 'Not assessed yet. Essential objectives shown: 1 of 3. '
+    const emoji = conceptReason({ ...base, limitations: ['y'.repeat(598 - prefix.length) + '😀'.repeat(10)] } as never)
+    expect(emoji.length).toBeLessThanOrEqual(600)
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(emoji)).toBe(false)
   })
 })

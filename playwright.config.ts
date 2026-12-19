@@ -22,9 +22,11 @@ export default defineConfig({
     acceptDownloads: true,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), viewport: { width: 1440, height: 1000 } } },
+    { name: 'chromium', testIgnore: /mobile\.spec\.ts/, use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), viewport: { width: 1440, height: 1000 } } },
     // Part 6.1: the isolation and policy checks also run in Firefox (`npx playwright test --project firefox`).
     { name: 'firefox', testMatch: /security\.spec\.ts|isolation\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 1000 } } },
+    // Part 9A: the evidence pages on a phone-sized viewport (Chromium with the Pixel 7 profile).
+    { name: 'mobile', testMatch: /mobile\.spec\.ts/, use: { ...devices['Pixel 7'], ...(channel ? { channel } : {}) } },
   ],
   webServer: {
     command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',

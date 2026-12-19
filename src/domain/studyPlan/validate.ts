@@ -356,25 +356,44 @@ export function validateProposal(proposal: Proposal, ctx: ValidationContext): Va
         activityId: a.id,
         message: `"${a.title}" was done before. Keeping it is fine if you mean to revisit it.`,
       })
-  const covered = new Set<string>(proposal.intent.focusConcepts)
+  // Part 9A (AI-021 to AI-023): a prerequisite is met by evidence (a shown concept) or by an
+  // earlier activity that teaches it. Naming a concept as a focus is an intention, not coverage, and
+  // an optional activity may be skipped, so it covers prerequisites only of other optional ones.
+  const coveredByRequired = new Set<string>()
+  const coveredByAny = new Set<string>()
+  const titles = (ids: string[]) =>
+    ids
+      .slice(0, 3)
+      .map((c) => content.knowledgeById.get(c)?.title ?? c)
+      .join(', ')
   for (const a of activities) {
-    const missing = a.contentPrerequisites.filter((c) => {
-      if (covered.has(c)) return false
+    const covered = a.required ? coveredByRequired : coveredByAny
+    const open = a.contentPrerequisites.filter((c) => !covered.has(c))
+    const noEvidence = open.filter((c) => {
       const state = facts.conceptState(c)
       return state === 'not-assessed' || state === 'learning'
     })
-    if (missing.length)
+    const needsPractice = open.filter((c) => facts.conceptState(c) === 'needs-practice')
+    if (noEvidence.length)
       warnings.push({
         code: 'missing-prerequisite',
         activityId: a.id,
-        message: `"${a.title}" builds on ${missing
-          .slice(0, 3)
-          .map((c) => content.knowledgeById.get(c)?.title ?? c)
-          .join(
-            ', ',
-          )}, not yet shown on your own and not earlier in the plan. That is not a weakness, only no evidence yet; a primer first may help.`,
+        message: `"${a.title}" builds on ${titles(noEvidence)}, not yet shown on your own and not taught by an earlier ${
+          a.required ? 'required ' : ''
+        }activity in the plan. That is not a weakness, only no evidence yet; a primer first may help.`,
       })
-    for (const c of [...a.conceptIds, ...a.contentConcepts]) covered.add(c)
+    if (needsPractice.length)
+      warnings.push({
+        code: 'missing-prerequisite',
+        activityId: a.id,
+        message: `"${a.title}" builds on ${titles(needsPractice)}, where your latest answer was not correct. Practising ${
+          needsPractice.length === 1 ? 'it' : 'them'
+        } first may help.`,
+      })
+    for (const c of [...a.conceptIds, ...a.contentConcepts]) {
+      coveredByAny.add(c)
+      if (a.required) coveredByRequired.add(c)
+    }
   }
   const perDay = requiredMinutes / daysLeft
   if (facts.dueReviews > 0 && facts.dueReviews * 1.5 + perDay > budget)

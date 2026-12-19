@@ -1375,4 +1375,102 @@ export default defineQuestions('databases', 'internals-operations', [
       fingerprint: '2b292cfc6f473476',
     },
   },
+  {
+    id: 'databases-ops-016',
+    tags: ['backup', 'pg-dump', 'pg-basebackup', 'wal-archiving', 'replication', 'synchronous-commit', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Which copy brings back the rows from before a mistaken update?',
+    prompt:
+      'A PostgreSQL 17 primary has two streaming standbys: one synchronous (named in `synchronous_standby_names`, with `synchronous_commit = on`) and one asynchronous. There are two kinds of backup: a nightly `pg_dump` of the application database at 01:00, and a nightly `pg_basebackup` of the cluster at 02:00 with continuous WAL archiving. At 14:05 a migration ran `UPDATE account SET status = \'closed\'` without a `WHERE` clause. It was noticed at 14:20; by then `pg_stat_replication` on the primary showed both standbys with a `replay_lsn` past that commit, and legitimate writes, some to `account`, had committed since.\n\nWhich statement is correct?',
+    options: [
+      {
+        id: 'base-plus-wal',
+        text: 'Restore the 02:00 base backup on a separate server, recover to just before the update, and use that copy to reconcile the affected rows.',
+        rationale:
+          'Correct. A physical base backup plus archived WAL can be recovered to a point after the backup, here just before the update. The dump is a snapshot of 01:00 and cannot be rolled forward, and both standbys have replayed the update. The recovered copy is evidence for a repair, not a replacement: rows changed legitimately after 14:05 must be reconciled, not overwritten.',
+      },
+      {
+        id: 'dump-plus-wal',
+        text: 'Restore the 01:00 dump on a separate server, then replay the archived WAL from 01:00 up to just before the update.',
+        rationale:
+          'The documentation\'s chapter on continuous archiving states that dumps "are logical and do not contain enough information to be used by WAL replay". WAL records changes to the original cluster\'s files; rolling forward needs a file-system-level base backup of that cluster.',
+      },
+      {
+        id: 'promote-async',
+        text: 'Promote the asynchronous standby: because the primary does not wait for it, it is behind and does not have the 14:05 update yet.',
+        rationale:
+          'Asynchronous means the primary does not wait for the standby; it says nothing about how far behind it is at a given moment. Lag is measured, not assumed, and here `replay_lsn` shows the standby replayed the update.',
+      },
+      {
+        id: 'sync-replica',
+        text: 'Promote the synchronous standby: with `synchronous_commit = on` the primary waits only for the standby to flush the commit record, not to replay it, so its tables are still as before the update.',
+        rationale:
+          'The premise about `on` is right: it waits for durable receipt (the commit record flushed on the standby), and only `remote_apply` waits for replay. But the standby keeps replaying what it received, `replay_lsn` shows it has replayed the update, and promotion first restores the WAL available to it. Replication copies the mistake; no level of `synchronous_commit` filters transactions.',
+      },
+      {
+        id: 'base-alone',
+        text: 'Restore the 02:00 base backup on a separate server without WAL: a physical copy holds every change up to the moment it is restored.',
+        rationale:
+          'A base backup holds the cluster as it was while the backup ran, plus the WAL needed to make it consistent. Changes after 02:00 come only from replaying the archived WAL.',
+      },
+    ],
+    answer: 'base-plus-wal',
+    explanation:
+      'PostgreSQL has two kinds of backup. `pg_dump` writes a **logical** copy of one database, a snapshot as of when it began; it can be loaded into another server or a newer major version, but only as of that moment. `pg_basebackup` copies the cluster\'s **physical** files; with a continuous sequence of archived WAL from the start of the backup, recovery can replay the log and stop at a chosen target, such as just before a mistake: `recovery_target_time` or `recovery_target_xid`, with `recovery_target_inclusive = off` to stop just before the target rather than just after it (the default). Recovery then starts a new timeline.\n\nReplication protects against losing a server, not against a wrong change. The `synchronous_commit` levels say what the primary waits for before reporting a commit: `remote_write`, the standby has written the record to its file system, not yet flushed; `on`, it has flushed the record to durable storage; `remote_apply`, it has also replayed it, so it is visible to queries there. Even `on` does not mean the change is visible on the standby, and an asynchronous standby may be anywhere behind; that is why the scenario reads `replay_lsn`. Here both standbys have replayed the update, so promoting either keeps it.\n\nThe recovered copy shows each row as it was just before 14:05. Production is still the system of record: compare the two, restore only the values the update changed, and check every row that changed legitimately after 14:05 before touching it.',
+    productionImplications:
+      'Keep a physical backup with continuous WAL archiving if you need point-in-time recovery; nightly dumps alone can lose a day. Treat standbys as availability, not as backups. Read `pg_stat_replication` (`flush_lsn`, `replay_lsn`) rather than assuming a lag. Recover on a separate server whose archiving cannot write into the production archive. Repair by reconciliation: a reviewed set of changes, applied in a transaction, with business checks before and after. A delayed standby (`recovery_min_apply_delay`) gives time to act before a bad commit is applied, but promoting it ends the delay, so it is not a backup.',
+    misconceptions: [
+      {
+        claim: 'A standby is a backup.',
+        correction: 'A standby replays every committed change, the mistaken one included. Only a copy with history, such as a base backup with archived WAL, can show the state from before the error.',
+      },
+      {
+        claim: 'Any backup plus the WAL archive can reach any point in time.',
+        correction: 'WAL replay needs a file-system-level base backup of the whole cluster, from the same server version. A logical dump restores the moment it was taken.',
+      },
+      {
+        claim: 'With synchronous replication the standby has applied every committed transaction.',
+        correction: 'With `synchronous_commit = on` the primary waits for the standby to flush the commit record; only `remote_apply` waits until it has been replayed and is visible to queries.',
+      },
+      {
+        claim: 'After a point-in-time recovery, copy the old rows back over production.',
+        correction: 'Rows may have changed legitimately after the mistake. Reconcile: restore only what the mistake changed, and check later changes before overwriting anything.',
+      },
+    ],
+    modelAnswer:
+      'Restore the 02:00 base backup on a separate server and replay the archived WAL to a target just before the update. The dump only gives the 01:00 state and cannot be rolled forward, and `replay_lsn` shows that both standbys replayed the update, so promoting one would keep it. Then compare the recovered rows with production, restore only the statuses the update changed, and check the rows changed legitimately since 14:05 before writing anything.',
+    followUps: [
+      {
+        prompt: 'When is the logical dump the better tool, despite not reaching a point in time?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Moving one database or a few tables to another server, or to a newer major version, which a file-level copy cannot do',
+          'Restoring a single table from a custom- or directory-format dump without recovering a whole cluster',
+          'A second, independent kind of backup if the physical chain or the archive is damaged',
+        ],
+      },
+    ],
+    prerequisites: ['Write-ahead log', 'Streaming replication'],
+    versions: [{ tech: 'PostgreSQL', range: '17', note: 'Checked against the PostgreSQL 17 documentation only.' }],
+    references: [
+      { title: 'PostgreSQL 17 documentation: SQL Dump (pg_dump)', url: 'https://www.postgresql.org/docs/17/backup-dump.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Continuous Archiving and Point-in-Time Recovery (PITR)', url: 'https://www.postgresql.org/docs/17/continuous-archiving.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Write Ahead Log settings (synchronous_commit, recovery targets)', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Log-Shipping Standby Servers (synchronous replication)', url: 'https://www.postgresql.org/docs/17/warm-standby.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: The Cumulative Statistics System (pg_stat_replication)', url: 'https://www.postgresql.org/docs/17/monitoring-stats.html', kind: 'official' },
+    ],
+    hints: ['Which copy holds the history between its backup and 14:05, and what does `replay_lsn` say about the standbys?'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'draft',
+      method: 'docs',
+      on: '2026-12-19',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references'],
+      limitations:
+        'Stays draft. Written in Part 9A. An additional AI review found three precision issues (synchronous levels, assumed lag, reconciliation); after the fix, a separate AI model checked every claim against the cited PostgreSQL 17 pages and its findings were applied. No human review.',
+    },
+  },
 ])

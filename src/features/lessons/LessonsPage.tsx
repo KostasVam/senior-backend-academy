@@ -14,7 +14,7 @@ export function LessonsPage() {
     () =>
       content.lessons.map((lesson) => ({
         lesson,
-        plan: planLesson(lesson, content.knowledgeById, derived.conceptEvidence),
+        plan: planLesson(lesson, content.knowledgeById, derived.conceptEvidence, derived.computedAt),
         progress: lessonProgress(lesson, events, attempts),
       })),
     [content, derived, events, attempts],
@@ -56,9 +56,9 @@ export function LessonsPage() {
                 </div>
               </div>
               <p className="mt-2 text-[13px] text-muted">
-                {plan.objectivesDemonstrated} of {plan.objectivesTotal} objectives already shown in independent answers
+                {plan.objectivesDemonstrated} of {plan.objectivesTotal} objectives with a correct latest answer on your own
                 {plan.prerequisites.some((p) => p.status !== 'demonstrated')
-                  ? ` · ${plan.prerequisites.filter((p) => p.status !== 'demonstrated').length} prerequisite(s) without evidence yet`
+                  ? ` · ${plan.prerequisites.filter((p) => p.status !== 'demonstrated').length} prerequisite(s) not shown yet`
                   : ''}
               </p>
             </Card>

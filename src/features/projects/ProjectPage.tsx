@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent, useDerived } from '@/app/store'
-import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent } from '@/app/store'
+import { useShownStatus } from '@/features/concepts/useConceptActions'
 import { projectBlock } from '@/domain/projects/plan'
 import { ASSISTANCE_LEVELS, stageOrder, type AssistanceLevel, type Project } from '@/domain/content/project'
 import { newId, now } from '@/domain/clock'
@@ -320,7 +320,7 @@ function Overview({
 
 function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: ProjectWorkspace | undefined; apply: Apply; go: (v: View, stage?: string) => void }) {
   const content = useContent()
-  const derived = useDerived()
+  const shownOf = useShownStatus()
   const history = useApp((s) => s.attempts)
   const attempted = useMemo(() => new Set(history.map((a) => a.itemId)), [history])
   const [assistance, setAssistance] = useState<AssistanceLevel>('independent')
@@ -374,10 +374,7 @@ function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: Proje
   }
 
   const p = projectProgress(project, ws)
-  const tried = [...new Set(project.objectives.map((o) => o.concept))].filter((c) => {
-    const e = derived.conceptEvidence.get(c)
-    return hasIndependentEvidence(e) && !hasIndependentSuccess(e)
-  })
+  const tried = [...new Set(project.objectives.map((o) => o.concept))].filter((c) => shownOf(c) === 'tried')
   const assessed = project.assessment.filter((a) => attempted.has(a.ref.id)).length
   const next = projectBlock(project, ws)
   const firstOpen = project.stages.find((s) => !s.optional && !['implementation-reported', 'self-review-recorded', 'finished'].includes(stageState(ws, s.id).status))
@@ -423,7 +420,7 @@ function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: Proje
       </dl>
       <dl className="grid gap-2 border-t border-line pt-3 text-[13px] sm:grid-cols-2">
         <div>
-          <dt className="text-muted">Concepts of this project you answered, not yet correctly</dt>
+          <dt className="text-muted">Concepts of this project you answered, not shown yet</dt>
           <dd className="font-medium">
             {tried.length
               ? tried.map((c, i) => (

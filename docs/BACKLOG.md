@@ -111,6 +111,28 @@ The records are in `docs/PART7B_REPORT.md` and `docs/verification/part7b/`.
 | Intermittent tests seen once under full-suite load and not reproduced: `tests/integration/flows.test.tsx` ("daily plan"), `tests/integration/incidentLeadership.test.tsx` (4 timeouts in one run), and one failed load of the `contentMeta` unit file. No retry was added | Removes intermittent failures from the full check | Low | Investigation under CPU load, with the 7D `exercise.test.ts` timeout above |
 | Integration tests that wait for lazily loaded pages used the 1 s default wait and failed under full-suite load. Commit `257d18a` aligned the leadership integration test (`tests/integration/incidentLeadership.test.tsx`) with the repository's existing `{ timeout: 5000 }` first-render convention. With the P8.0.3 catalogue tests added, `routes.test.tsx` (`/projects/lru-cache renders a detail page`, already at 5 s) failed once under full-suite load and passed on rerun; no retry was added. The Part 7D `exercise.test.ts` timeout remains | Removes intermittent failures from the full check | Low | Investigation under CPU load |
 
+## From Part 9A (assessment integrity)
+
+The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/ASSESSMENT_INTEGRITY_AUDIT.md`.
+
+| Item | Educational value | Priority | Depends on |
+| --- | --- | --- | --- |
+| AI-033, owner decision of 2026-12-19, for Part 9B: prevent indefinite starvation of new material when the review backlog grows. A provisional 70% review / 30% new-material allocation once the backlog is large enough, with priority for serious misconceptions, sensible behaviour for very short sessions, explicit review-only sessions, no artificial filler, and a stated reason for each scheduling choice. The ratio is a configurable product heuristic, to be evaluated against alternative policies with synthetic learners before it is final. Part 8.3 acceptance K (due reviews fill a short day) must be updated explicitly when this lands, not weakened silently | New material is not displaced for weeks by a review backlog | High | Part 9B |
+| Owner decision: deploy the Coach guide v5 (in the repository, not deployed; production serves v4) | The external coach reads the Part 9A evidence semantics | High | Owner approval; a manual function deploy |
+| Coach context schema v2, approved by the owner on 2026-12-19 as a Part 9B deliverable: structured educational evidence, objective coverage, confidence limitations and learning-state explanations, with explicit backward compatibility and a deployment plan. Part 9A keeps schema v1 (they travel in the 600-character `reason`) | A coach can read coverage without parsing text | High | Part 9B; a coordinated function redeploy |
+| Learning outcomes are not independently measured: the states are formative signals, not validated measures of competence | Evidence that the rules predict what learners can do | High | Part 9F |
+| Evidence derivation at large histories: `derive` takes 535 to 638 ms at 100,000 attempts (15 to 35% over `v3.8.0`); memoise per history version or derive incrementally | Large histories stay responsive | Medium | Part 9B |
+| 15 weak mappings on essential objectives (AI-035), and `dbr-kinds` (`database-backup-recovery`), whose only item is the Part 9A draft `databases-ops-016`: write and review items that test the objectives | Conclusions rest on items that test what they claim | High | Part 9C to 9E |
+| 154 essential objectives with a single item; 15 true/false and 22 matching items are the only item on an essential objective | A delayed check on a new item becomes possible; format is no longer the only evidence | High | Part 9C to 9E (assessment families, `docs/FUTURE_CONTENT_REQUIREMENTS.md`) |
+| Further weak mappings found in the P9A.13 review: `ts-recognise`, `queue-model` (`rabbitmq-models-004`), `isolation-anomalies` (`databases-tx-004`) | As above | Medium | Part 9C to 9E |
+| An essential objective that only a Code Lab exercise assesses has no direct next action to open the exercise, and Test Out cannot cover it (AI-047) | The rule points to the work that would satisfy it | Medium | A concept action target for exercises |
+| The diagnostic follow-up runs as practice with hints and does not update the diagnostic's conclusion | A follow-up that settles "too few to tell" | Low | None |
+| Senior, Lead and Staff goals produce identical plans (AI-025) | Plans that differ by role | Medium | A planner redesign |
+| Recorded limitations of the evidence rules (AI-049): Retained rests on one delayed answer of any kind; a familiar item resets the review clock; "beyond recognition" is a content tag; a same-item retry resolves a confident mistake; the study window sees lesson events only | Stricter evidence where it matters | Medium | Part 9F evaluation data, or an owner decision |
+| Carried open, not done by Part 9A: the owner's manual and cross-device checks (Part 8.3 check X and the cross-device check; Part 8.1 checks B, G, 8e and the fresh-browser check; Part 6.1 production acceptance) | Acceptance that only the owner can run | High | The owner |
+| No human has reviewed Part 9A: its code, policies, inspection verdicts and documents were reviewed by AI agents only | An independent human check of the evidence model | High | A human reviewer |
+| A Studio re-save that keeps its verdict still keeps its first date while its raw score changes, so mastery reads the new score at the old date | Practice scores dated when the work was done | Low | None |
+
 ## From Part 7E
 
 The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/INFRASTRUCTURE_LAB_VERIFICATION.md`.
@@ -125,11 +147,11 @@ The record is `docs/PART7E_REPORT.md`; lab results and open points are in `docs/
 | Lab 2's reference report holds Linux's image sizes, so on Windows the reference fails that one check: decide whether the reference keeps one platform's values (documented) or the check needs no fixed reference values | The Windows result has one expected failure | Low | None |
 | `scripts/projects.ts` crashes when it cannot delete its working copy (Windows, `EPERM`), losing the lab's result: report the leftover folder instead | A runner crash hides a finished result | Low | None |
 | Measure the labs' resources on macOS | Only Linux and Windows are measured | Low | A macOS machine |
-| Playwright: the System Design Studio decision test timed out once at its 5 s heading check during a full local run (the page was still loading content); it passed alone and in CI | A timing-dependent end-to-end test | Low | A recurrence |
+| Playwright: the System Design Studio decision test timed out once at its 5 s heading check during a full local run (the page was still loading content); it passed alone and in CI. Recurred in Part 9A's full local run on three other pages (the dark-theme focus layout and two 320-pixel reflow pages), each passing alone | A timing-dependent end-to-end test | Low | Raise the load wait for full runs, or find why a first load sometimes exceeds 5 s |
+| Supabase runner port collisions in the `cloud` job: fixed in pull request #4 (`278d6b4`; the fixture site listens on a port the system chooses and the job reserves the local stack's ports 54320-54329), and observed in 2 green runs since. Keep monitoring; not treated as resolved until it has held over more runs. Earlier failures: 54390 in runs 49268069025 and 50189039734, 54322 in runs 49416630412 and 50190673916 | A red run that says nothing about the change | Medium | Later runs |
 
 ## Resolved in Part 7E
 
-- **Fixed ports in the cloud tests** (four `cloud` failures: 54390 in runs 49268069025 and 50189039734, 54322 in runs 49416630412 and 50190673916). The fixture site now listens on a port the system chooses (`tests/cloud/mcpServe.ts`), and the `cloud` job reserves the local stack's ports 54320-54329 (`net.ipv4.ip_local_reserved_ports`) before any network use, so the kernel never gives them to an outgoing connection.
 - **Windows through WSL 2:** the eight labs ran on 2026-12-15 and 2026-12-17 (`docs/INFRASTRUCTURE_LAB_VERIFICATION.md`, "Results on Windows").
 - **The reference workflow's publish and promote jobs:** they ran on GitHub Actions after the merge (run 49502241500).
 - **Infrastructure as code practice** (`GAP-INFRA-IAC-THIN`, previously a Part 7D leftover): lab 6, verified on Linux.

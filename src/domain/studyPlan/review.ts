@@ -96,7 +96,11 @@ export function planReview(input: {
       return [{ id: p, title: content.knowledgeById.get(p)!.title, of: f.title }]
     }),
   )
-  const misconceptions = confidentMistakesByItem(attempts, now)
+  const misconceptions = confidentMistakesByItem(
+    derived.attempts.filter((a) => a.answeredAt >= since),
+    now,
+    derived.evidenceOptions,
+  )
     .filter((m) => !m.resolvedSince)
     .map((m) => ({ itemId: m.itemId, title: content.questionById.get(m.itemId)?.title ?? m.itemId }))
   const timed = attempts.filter((a) => a.activeMs > 0)

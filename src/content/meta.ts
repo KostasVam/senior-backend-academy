@@ -35,6 +35,8 @@ export type DesignMeta = Pick<SystemDesignScenario, 'id' | 'rev' | 'title' | 'su
  */
 export type IncidentMeta = Pick<IncidentScenario, 'id' | 'rev' | 'title' | 'module' | 'subtopic' | 'difficulty' | 'tags' | 'budgetMinutes'> & {
   review: ReviewMeta
+  /** Part 9A: each key step with the steps that substitute for it, for judging a diagnosis (domain/evidence). */
+  keySteps?: string[][]
   lab?: object | undefined
   leadership?: object | undefined
 }
@@ -76,6 +78,11 @@ export interface LargeContent {
 
 const review = (r: Review): ReviewMeta => ({ status: r.status })
 
+/** Each key step of an incident with the steps that substitute for it (another route to the same evidence). */
+export function incidentKeySteps(steps: IncidentScenario['steps']): string[][] {
+  return steps.filter((s) => s.value === 'key').map((k) => [k.id, ...steps.filter((s) => s.substitutes === k.id).map((s) => s.id)])
+}
+
 /** Copies the listed keys that are present, so optional fields stay absent rather than undefined. */
 function pick<T extends object, K extends keyof T>(item: T, keys: readonly K[]): Pick<T, K> {
   const out = {} as Pick<T, K>
@@ -98,6 +105,7 @@ export function projectMeta(full: LargeContent): ContentMeta {
     incidents: full.incidents.map((i) => ({
       ...pick(i, ['id', 'rev', 'title', 'module', 'subtopic', 'difficulty', 'tags', 'budgetMinutes']),
       review: review(i.review),
+      keySteps: incidentKeySteps(i.steps),
       ...(i.lab && { lab: {} }),
       ...(i.leadership && { leadership: {} }),
     })),

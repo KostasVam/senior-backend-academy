@@ -224,8 +224,9 @@ A single spoiler section, `{ "ref": "question:leadership-collab-001", "section":
 This tool takes no input (`{}`, strict). It returns
 `{ guideVersion, format: "markdown", privateLearnerToolsAvailable, text }`. `privateLearnerToolsAvailable` is
 true when the deployment has learner data access configured; whether this learner shares a context is only
-known by calling a private tool. The text is static, guide version 2, about 1,400 words (a test keeps it at
-1,500 at most). It covers:
+known by calling a private tool. The text is static, about 1,600 words at most (a test counts them). The
+repository holds guide version 5 (Part 9A: the evidence semantics of docs/LEARNING_EVIDENCE_MODEL.md);
+**it is not deployed**, and the deployed function serves version 4 until the owner redeploys it. It covers:
 
 - the learning methodology;
 - evidence semantics: demonstrated, missing and weak evidence; independent and assisted answers;

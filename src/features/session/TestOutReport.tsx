@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useApp, useMeta } from '@/app/store'
+import { useApp, useDerived, useMeta } from '@/app/store'
 import { TEST_OUT_OUTCOME_LABEL, testOutOutcome, type TestOutOutcome } from '@/domain/concepts/testOut'
 import type { SessionRecord } from '@/domain/types'
 import { Badge, Card, CardHeader, type Tone } from '@/ui/primitives'
@@ -16,19 +16,22 @@ const TONE: Record<TestOutOutcome, Tone> = {
 /** Per-concept outcomes of a Test Out session. */
 export function TestOutReport({ session }: { session: SessionRecord }) {
   const content = useMeta()
-  const history = useApp((s) => s.attempts)
+  const derived = useDerived()
+  const events = useApp((s) => s.events)
+  // Attempts on the current item revisions, classified with the content's evidence facts.
+  const history = derived.attempts
   const ids = (session.config.params.testOut as string[] | undefined) ?? []
   const tooFew = new Set((session.config.params.tooFewItems as string[] | undefined) ?? [])
   const mine = history.filter((a) => a.sessionId === session.id)
   const rows = ids.flatMap((id) => {
     const concept = content.knowledgeById.get(id)
-    return concept ? [{ concept, result: testOutOutcome(concept, mine, history, session.startedAt) }] : []
+    return concept ? [{ concept, result: testOutOutcome(concept, mine, history, derived.evidenceOptions, { events, lessons: content.lessons }) }] : []
   })
   return (
     <Card className="mt-4">
       <CardHeader
         title="Test Out results"
-        description="Each result describes this test, not you. It is based only on independent answers given here; earlier answers count only for “Retained”."
+        description="Each result describes this test, not you. It reads the independent answers given here; whether they demonstrate the concept, or show it has lasted, is decided with your earlier answers by the same rule as the concept page."
       />
       <ul className="divide-y divide-line">
         {rows.map(({ concept, result }) => (

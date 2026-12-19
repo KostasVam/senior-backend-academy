@@ -6,9 +6,10 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useMeta, useDerived } from '@/app/store'
+import { useMeta } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
-import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { SHOWN_STATUS_LABEL } from '@/domain/concepts/states'
+import { SHOWN_STATUS_TONE, useShownStatus } from './useConceptActions'
 import {
   buildGraphIndex,
   DIRECTED,
@@ -22,7 +23,7 @@ import {
 } from '@/domain/concepts/graph'
 import { FOUNDATION_DOMAINS, type Concept, type FoundationDomainId } from '@/domain/content/knowledge'
 import type { ModuleId } from '@/domain/content/schema'
-import { Badge, Button, Card, CardHeader, Select, type Tone } from '@/ui/primitives'
+import { Badge, Button, Card, CardHeader, Select } from '@/ui/primitives'
 
 const COL_WIDTH = 230
 const ROW_HEIGHT = 74
@@ -38,21 +39,9 @@ const DASH: Record<Relation, string | undefined> = {
   'confused-with': '10 4 2 4',
 }
 
-type Knowledge = 'shown' | 'tried' | 'none'
-const KNOWLEDGE_LABEL: Record<Knowledge, string> = {
-  shown: 'Answered correctly',
-  tried: 'Not yet correct',
-  none: 'No evidence yet',
-}
-const KNOWLEDGE_TONE: Record<Knowledge, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral' }
-
-function useKnowledge(): (id: string) => Knowledge {
-  const derived = useDerived()
-  return (id) => {
-    const e = derived.conceptEvidence.get(id)
-    return hasIndependentSuccess(e) ? 'shown' : hasIndependentEvidence(e) ? 'tried' : 'none'
-  }
-}
+const KNOWLEDGE_LABEL = SHOWN_STATUS_LABEL
+const KNOWLEDGE_TONE = SHOWN_STATUS_TONE
+const useKnowledge = useShownStatus
 
 function useGraphIndex(): GraphIndex {
   const content = useMeta()

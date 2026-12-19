@@ -59,9 +59,13 @@ export function classifyAttempts(attempts: readonly Attempt[]): ClassifiedAttemp
   })
 }
 
-/** Whether the attempt counts as a correct answer for plain accuracy statistics. */
+/**
+ * Whether the attempt counts as a correct answer for plain accuracy statistics. An incident is
+ * correct when its root cause was found (`grading.correct`): a good mitigation with a wrong
+ * diagnosis is a partial score, not a correct answer (Part 9A, AI-008).
+ */
 export function isCorrect(attempt: Attempt): boolean {
   if (attempt.revealed) return false
-  if (attempt.grading.kind === 'auto') return attempt.grading.correct
+  if (attempt.grading.kind === 'auto' || attempt.itemKind === 'incident') return attempt.grading.correct
   return attempt.grading.raw >= 0.7
 }

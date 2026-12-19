@@ -63,7 +63,7 @@ Each activity:
 | `minutes`                                               | 5-240; compare with the resource's own estimate from `get_resource`                         |
 | `order`                                                 | 1-999; the plan's sequence                                                                  |
 | `required`                                              | `true` for the plan's core, `false` for "if there is time"                                  |
-| `prerequisites`                                         | Optional: ids of earlier activities in this plan. An activity is suggested only after them  |
+| `prerequisites`                                         | Optional: ids of earlier activities in this plan. An activity is suggested only after them; a required activity never waits for an optional one (Part 9A) |
 | `conceptIds`, `objective`, `why`                        | Optional: concepts it serves; a short objective; one sentence on why (up to 300 characters) |
 
 ## What an activity points at
@@ -87,7 +87,8 @@ reached from the resources above.
 
 ## How Today uses an adopted plan
 
-- On each study day, the next open activities (not done, not removed, prerequisites done), required first, fill the
+- On each study day, the next open activities (not done, not removed, prerequisites done; for a required activity,
+  its required prerequisites), required first, fill the
   day's share: the required minutes left over the study days left, capped at 1.25 times the plan's average day.
 - Repair of confirmed misconceptions, moved work, due reviews, interview rehearsal and the project block come first.
   On a short day fewer plan activities fit; they wait.

@@ -5,13 +5,13 @@
  * Order of stages: fix what was answered wrong, then learn what is untested,
  * then strengthen what rests on little or shaky evidence, then maintain.
  */
+import { isConfidentMistake } from '@/domain/evidence/classify'
 import { CURRICULUM, subtopicKey } from '@/content/curriculum'
 import type { ContentIndex } from '@/content/repository'
 import type { ItemHistory } from './analytics/selectors'
 import type { Primer } from './content/primer'
 import type { ModuleId, Question, Reference } from './content/schema'
 import type { MasteryReport, MasteryState } from './mastery'
-import { effectiveConfidence } from './scoring'
 import { isDue, type ReviewState } from './srs'
 
 export type RoadmapStage = 'fix' | 'learn' | 'strengthen' | 'maintain'
@@ -121,7 +121,7 @@ export function buildRoadmap(
       for (const q of questions) {
         const h = progress.history.get(q.id)
         if (!h || h.lastCorrect) continue
-        mistakes.push({ itemId: q.id, title: q.title, confidentWrong: effectiveConfidence(h.last) === 'knew', misconceptions: q.misconceptions })
+        mistakes.push({ itemId: q.id, title: q.title, confidentWrong: isConfidentMistake(h.lastFact), misconceptions: q.misconceptions })
       }
       mistakes.sort((a, b) => Number(b.confidentWrong) - Number(a.confidentWrong))
       const missed = new Set(mistakes.map((x) => x.itemId))

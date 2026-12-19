@@ -27,7 +27,8 @@ describe('incident list metadata', () => {
   it('keeps only metadata in the start-up index: an exact key set, with lab and leadership as empty markers', async () => {
     const content = await testContent()
     const full = new Map(content.incidents.map((i) => [i.id, i]))
-    const required = ['budgetMinutes', 'difficulty', 'id', 'module', 'rev', 'review', 'subtopic', 'tags', 'title']
+    // keySteps (Part 9A): the step ids an incident diagnosis is judged against, for concept evidence.
+    const required = ['budgetMinutes', 'difficulty', 'id', 'keySteps', 'module', 'rev', 'review', 'subtopic', 'tags', 'title']
     for (const i of generated.incidents) {
       const source = full.get(i.id)!
       const expected = [

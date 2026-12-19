@@ -80,7 +80,7 @@ describe('visualizer steps on knowledge paths', () => {
         { kind: 'question', ref: 'q', why: 'w' },
       ],
     }
-    expect(pathProgress(path, { conceptEvidence: new Map(), history: new Map() }).statuses).toEqual(['reading', 'none'])
+    expect(pathProgress(path, { conceptEvidence: new Map(), history: new Map(), concepts: new Map(), computedAt: 0 }).statuses).toEqual(['reading', 'none'])
     expect(pathVisualizers(path)).toEqual([v.id])
     expect(pathsUsing(v.id, [path])).toEqual([path])
     const out: string[] = []
