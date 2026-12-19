@@ -255,7 +255,7 @@ design cases are in `tests/unit/integrity/findings.test.ts` and `tests/unit/lab/
 
 - **Unrecorded help** is invisible (§2.2).
 - **Retention** is measured as a correct answer on the same concept, on a question not seen
-  before, at least a week after the concept was first demonstrated (`firstDemonstratedAt`). It cannot tell remembering from re-deriving, and items of one
+  before, at least a week after the concept was demonstrated (`demonstratedSince`: counted again after each wrong answer, so a correct answer minutes after a lapse is not retention). It cannot tell remembering from re-deriving, and items of one
   concept are not parallel forms of equal difficulty.
 - **Objective coverage depends on the mappings.** A wrong mapping makes the rule check the wrong
   thing. The coverage report (`ASSESSMENT_COVERAGE_REPORT.md`) lists the mappings and what was

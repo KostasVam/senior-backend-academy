@@ -19,7 +19,7 @@ const HASH_LESSON = 'hash-tables-and-hashmap'
 async function setup() {
   const content = await testContent()
   const state = (concept: Concept, attempts: Attempt[], now: number, events: LearningEvent[] = []) =>
-    conceptState(concept, computeConceptEvidence([concept], attempts, now).get(concept.id), {
+    conceptState(concept, computeConceptEvidence([concept], attempts, now, {}).get(concept.id), {
       events,
       lessons: content.lessons,
       now,
@@ -200,7 +200,7 @@ describe('concept states', () => {
     const attempts = [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)]
     const ctx = (now: number) => ({
       concepts: content.knowledgeById,
-      evidence: computeConceptEvidence(content.knowledge, attempts, now),
+      evidence: computeConceptEvidence(content.knowledge, attempts, now, {}),
       lessons: content.lessons,
       questionIds: new Set(content.questionById.keys()),
       attempts,
@@ -257,7 +257,7 @@ describe('delayed checks prefer questions not seen before', () => {
     const unseen = questions.find((m) => content.questionById.get(m.id)!.interaction !== 'open')!
     const seen = questions.filter((m) => m.id !== unseen.id).map((m, i) => at(m.id, START - (i + 2) * DAY))
     for (const seed of ['a', 'b', 'c', 'd']) {
-      const plan = buildTestOut([c], content.questionById, seen, START, createRng(seed))
+      const plan = buildTestOut([c], content.questionById, seen, START, createRng(seed), {})
       expect(plan.itemIds[0]).toBe(unseen.id)
     }
   })
@@ -279,7 +279,7 @@ describe('confidence calibration', () => {
       at('q9', START, { revealed: true }),
       at('q10', START, self),
     ]
-    expect(summarize(attempts, START + HOUR).confidenceOutcomes).toEqual({
+    expect(summarize(attempts, START + HOUR, {}).confidenceOutcomes).toEqual({
       confidentCorrect: 1,
       confidentWrong: 1,
       uncertainCorrect: 1,
@@ -296,7 +296,7 @@ describe('existing progress', () => {
     const { content } = await setup()
     const attempts = parseImport(JSON.stringify(golden)).snapshot.attempts
     const now = Math.max(...attempts.map((a) => a.answeredAt)) + DAY
-    const evidence = computeConceptEvidence(content.knowledge, attempts, now)
+    const evidence = computeConceptEvidence(content.knowledge, attempts, now, {})
     const attempted = new Set(attempts.map((a) => a.itemId))
     for (const concept of content.knowledge) {
       const s = conceptState(concept, evidence.get(concept.id), { events: [], lessons: content.lessons, now })
@@ -310,7 +310,7 @@ describe('existing progress', () => {
   it('does not change states when lessons are added', async () => {
     const { content, hashmap } = await setup()
     const attempts = [at('collections-map-001', START), at('collections-choice-004', START + HOUR / 2), at('collections-map-002', START + HOUR)]
-    const e = computeConceptEvidence([hashmap], attempts, START + 2 * HOUR).get(hashmap.id)
+    const e = computeConceptEvidence([hashmap], attempts, START + 2 * HOUR, {}).get(hashmap.id)
     const withLessons = conceptState(hashmap, e, { events: [], lessons: content.lessons, now: START + 2 * HOUR })
     const without = conceptState(hashmap, e, { events: [], lessons: [], now: START + 2 * HOUR })
     expect(withLessons).toEqual(without)

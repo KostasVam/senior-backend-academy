@@ -15,7 +15,7 @@ const LESSON = 'hash-tables-and-hashmap'
 async function setup() {
   const content = await testContent()
   const lesson = content.lessonById.get(LESSON)!
-  const evidence = (attempts: Attempt[], now = T0 + 30 * DAY) => computeConceptEvidence(content.knowledge, attempts, now)
+  const evidence = (attempts: Attempt[], now = T0 + 30 * DAY) => computeConceptEvidence(content.knowledge, attempts, now, {})
   const plan = (attempts: Attempt[], now = T0 + 30 * DAY) => planLesson(lesson, content.knowledgeById, evidence(attempts, now), now)
   const seg = (id: string) => lesson.segments.find((s) => s.id === id)!
   return { content, lesson, evidence, plan, seg }

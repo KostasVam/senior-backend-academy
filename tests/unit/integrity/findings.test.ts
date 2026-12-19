@@ -37,7 +37,7 @@ beforeAll(async () => {
 const START = T0 + 10 * DAY
 const concept = (id: string) => content.knowledgeById.get(id)!
 const stateOf = (id: string, attempts: Attempt[], now: number, events: LearningEvent[] = []) =>
-  conceptState(concept(id), computeConceptEvidence([concept(id)], attempts, now).get(id), {
+  conceptState(concept(id), computeConceptEvidence([concept(id)], attempts, now, {}).get(id), {
     events,
     lessons: content.lessons,
     now,
@@ -70,7 +70,7 @@ describe('A (AI-001): Demonstrated needs every essential objective the curriculu
   it('an essential objective without any item is a curriculum limitation, never a requirement', () => {
     const c = concept('hash-partitioning')
     const withGap = { ...c, objectives: [...c.objectives, { id: 'hp-new', level: 2 as const, text: 'New.', relevance: 'essential' as const }] }
-    const e = computeConceptEvidence([withGap], [], START).get(c.id)
+    const e = computeConceptEvidence([withGap], [], START, {}).get(c.id)
     const s = conceptState(withGap, e, { events: [], lessons: content.lessons, now: START })
     expect(s.coverage.essentialWithoutItems).toEqual(['hp-new'])
     expect(s.limitations.join(' ')).toMatch(/gap in the curriculum/)
@@ -92,7 +92,7 @@ describe('B (AI-002, AI-004): a design is not automatic evidence', () => {
       .filter((k) => k.assessments.some((m) => m.id === 'design-bank-transfer'))
       .map((k) => k.id)
     expect(ids.length).toBe(4)
-    const ev = computeConceptEvidence(ids.map(concept), [design('design-bank-transfer', START, 0.72)], START + HOUR)
+    const ev = computeConceptEvidence(ids.map(concept), [design('design-bank-transfer', START, 0.72)], START + HOUR, {})
     for (const id of ids) {
       expect(ev.get(id)!.timeline[0]).toMatchObject({ method: 'design', automatic: false })
       expect(conceptShown(concept(id), ev.get(id), START + HOUR)).toBe(false)
@@ -161,7 +161,7 @@ describe('D (AI-010, AI-011): an answer given with a hint is assisted', () => {
   it('one hint with "I knew it" keeps its practice score and its independence for mastery and SRS, but is assisted evidence', () => {
     const a = at('java-contracts-005', START, { hintsUsed: 1 })
     expect(classifyAttempts([a])[0]!.independent).toBe(true)
-    const [fact] = classifyEvidence([a])
+    const [fact] = classifyEvidence([a], {})
     expect(fact).toMatchObject({ independent: false, assistance: ['hint'], correct: true })
   })
 
@@ -178,15 +178,15 @@ describe('D (AI-010, AI-011): an answer given with a hint is assisted', () => {
   it('a correct answer given with two hints and "I knew it" is not a confident mistake', () => {
     const a = at('java-contracts-005', START, { hintsUsed: 2 })
     expect(a.grading.correct).toBe(true)
-    expect(classifyEvidence([a]).some(isConfidentMistake)).toBe(false)
-    expect(confidentMistakesByItem([a], START + HOUR)).toEqual([])
+    expect(classifyEvidence([a], {}).some(isConfidentMistake)).toBe(false)
+    expect(confidentMistakesByItem([a], START + HOUR, {})).toEqual([])
   })
 })
 
 describe('E (AI-012, AI-013, AI-014): one definition of shown, everywhere', () => {
   it('one correct answer is correct so far, but the concept is not shown', () => {
     const attempts = [at('distsys-scaling-001', START)]
-    const ev = computeConceptEvidence([concept('hash-partitioning')], attempts, START + HOUR).get('hash-partitioning')
+    const ev = computeConceptEvidence([concept('hash-partitioning')], attempts, START + HOUR, {}).get('hash-partitioning')
     expect(hasIndependentSuccess(ev)).toBe(true)
     expect(shownStatus(concept('hash-partitioning'), ev, START + HOUR)).toBe('tried')
     expect(stateOf('hash-partitioning', attempts, START + HOUR).state).toBe('learning')
@@ -197,7 +197,7 @@ describe('E (AI-012, AI-013, AI-014): one definition of shown, everywhere', () =
       grading: { kind: 'auto', raw: 0, correct: false },
       recall: { text: 'x', dontKnow: false, selfRating: 1 },
     } as Partial<Attempt>)
-    const ev = computeConceptEvidence([concept('hash-partitioning')], [a], START + HOUR).get('hash-partitioning')!
+    const ev = computeConceptEvidence([concept('hash-partitioning')], [a], START + HOUR, {}).get('hash-partitioning')!
     expect(hasIndependentSuccess(ev)).toBe(false)
     expect(ev.byDimension.recall).toMatchObject({ independentCorrect: 1, selfAssessed: 1 })
   })
@@ -213,7 +213,7 @@ describe('E (AI-012, AI-013, AI-014): one definition of shown, everywhere', () =
       at('collections-map-002', START + 2 * HOUR),
     ]
     const now = START + DAY
-    const ev = computeConceptEvidence(content.knowledge, attempts, now)
+    const ev = computeConceptEvidence(content.knowledge, attempts, now, {})
     for (const c of content.knowledge) {
       const s = conceptState(c, ev.get(c.id), { events: [], lessons: content.lessons, now })
       expect(conceptShown(c, ev.get(c.id), now), c.id).toBe(isShown(s.state))
@@ -225,24 +225,24 @@ describe('F (AI-015, AI-016, AI-017): one misconception rule', () => {
   it('a later independent correct answer resolves a confident mistake; one an hour after the feedback does not', () => {
     const wrong = at('java-contracts-005', START, { grading: { kind: 'auto', raw: 0, correct: false } })
     const soon = at('java-contracts-005', START + HOUR)
-    expect(confidentMistakesByItem([wrong, soon], START + 2 * HOUR)[0]).toMatchObject({ resolvedSince: false })
+    expect(confidentMistakesByItem([wrong, soon], START + 2 * HOUR, {})[0]).toMatchObject({ resolvedSince: false })
     const later = at('java-contracts-005', START + DAY)
-    expect(confidentMistakesByItem([wrong, later], START + 2 * DAY)[0]).toMatchObject({ resolvedSince: true })
+    expect(confidentMistakesByItem([wrong, later], START + 2 * DAY, {})[0]).toMatchObject({ resolvedSince: true })
     const hinted = at('java-contracts-005', START + DAY, { hintsUsed: 1 })
-    expect(confidentMistakesByItem([wrong, hinted], START + 2 * DAY)[0]).toMatchObject({ resolvedSince: false })
+    expect(confidentMistakesByItem([wrong, hinted], START + 2 * DAY, {})[0]).toMatchObject({ resolvedSince: false })
   })
 
   it('the analytics count, the weakness trainer and the roadmap use the same predicate', () => {
     const wrongHinted = at('java-contracts-005', START, { hintsUsed: 2, grading: { kind: 'auto', raw: 0, correct: false } })
     // Assisted: not a confident mistake anywhere.
-    expect(summarize([wrongHinted], START + HOUR).misconceptions).toBe(0)
-    expect(confidentMistakesByItem([wrongHinted], START + HOUR)).toEqual([])
+    expect(summarize([wrongHinted], START + HOUR, {}).misconceptions).toBe(0)
+    expect(confidentMistakesByItem([wrongHinted], START + HOUR, {})).toEqual([])
   })
 })
 
 describe('G (AI-019): the diagnostic says when it has too few answers to conclude', () => {
   it('a 40-question diagnostic still asks at most three questions per module, and a module with one correct answer is "too few to tell", not "no gaps"', () => {
-    const plan = buildDiagnostic(content.questions, historyByItem([]), 40, createRng('p9a'), START)
+    const plan = buildDiagnostic(content.questions, historyByItem([], {}), 40, createRng('p9a'), START)
     const perModule = new Map<string, number>()
     for (const id of plan.itemIds) {
       const m = content.questionById.get(id)!.module
@@ -265,13 +265,13 @@ describe('G (AI-019): the diagnostic says when it has too few answers to conclud
   })
 
   it('offers a focused follow-up: questions from the module, gap subtopics first, none already asked', () => {
-    const plan = buildDiagnostic(content.questions, historyByItem([]), 40, createRng('p9a'), START)
+    const plan = buildDiagnostic(content.questions, historyByItem([], {}), 40, createRng('p9a'), START)
     const first = plan.itemIds[0]!
     const q = content.questionById.get(first)!
     const wrongAt = at(first, START, { grading: { kind: 'auto', raw: 0, correct: false } })
     const report = diagnosticReport({ ...plan, itemIds: [first] }, content.questionById, [wrongAt])
     const group = report.groups.find((g) => g.key === q.module)!
-    const ids = diagnosticFollowUp(group, 'module', content.questions, historyByItem([wrongAt]), new Set(plan.itemIds), createRng('f'), START + HOUR)
+    const ids = diagnosticFollowUp(group, 'module', content.questions, historyByItem([wrongAt], {}), new Set(plan.itemIds), createRng('f'), START + HOUR)
     expect(ids.length).toBeGreaterThan(0)
     for (const id of ids) {
       expect(content.questionById.get(id)!.module).toBe(q.module)

@@ -4,7 +4,8 @@
  *
  * The rules, in priority order:
  *  1. misconception       the latest independent answer is wrong, and a confident mistake on the
- *                         concept has not been answered correctly since (`isConfidentMistake`)
+ *                         concept is unresolved: the latest independent answer on its question
+ *                         is not correct (`isConfidentMistake`, `confidentMistakesByItem`)
  *                         -> study the worked example or explanation, not the same item again
  *  2. repeated-failure    two or more independent wrong answers and the concept not shown
  *                         -> the foundational explanation, or the primer
@@ -109,11 +110,15 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
   const success = conceptShown(concept, e, ctx.now)
   const latest = timeline.at(-1)
 
-  // An unresolved confident mistake: one not followed by an independent correct answer on the same
-  // question (the rule of `confidentMistakesByItem`). A mistake answered correctly since is not current.
-  const unresolved = timeline.some(
-    (t, i) => t.confidentMistake && !timeline.slice(i + 1).some((u) => u.itemId === t.itemId && u.correct),
-  )
+  // An unresolved confident mistake: the latest independent answer on its question is not correct,
+  // the rule of `confidentMistakesByItem` (P9A.13 review: any later correct answer used to resolve it).
+  const latestOnItem = new Map<string, boolean>()
+  const mistaken = new Set<string>()
+  for (const t of timeline) {
+    latestOnItem.set(t.itemId, t.correct)
+    if (t.confidentMistake) mistaken.add(t.itemId)
+  }
+  const unresolved = [...mistaken].some((id) => latestOnItem.get(id) === false)
   if (latest && !latest.correct && unresolved) {
     study(
       'misconception',
@@ -160,8 +165,10 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
   }
 
   // Essential objectives first: they are the ones a demonstrated concept needs.
+  // An objective only a Code Lab exercise assesses is included, so that it is named (P9A.13 review).
+  const exercises = concept.assessments.filter((m) => m.kind === 'exercise')
   const assessable = concept.objectives
-    .filter((o) => questions.some((m) => m.objective === o.id))
+    .filter((o) => questions.some((m) => m.objective === o.id) || exercises.some((m) => m.objective === o.id))
     .sort((a, b) => Number(b.relevance === 'essential') - Number(a.relevance === 'essential'))
   const open = assessable.filter((o) => !e!.objectivesDemonstrated.includes(o.id))
   if (open.length) {
@@ -174,6 +181,12 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
         reason: `No correct independent answer yet for: ${objective.text}`,
         target: { kind: 'practice', itemIds: [item.id] },
       })
+    } else if (!questions.some((m) => m.objective === objective.id)) {
+      study(
+        'objectives-open',
+        `Only a Code Lab exercise assesses this objective: ${objective.text}. Solve it in the Code Lab to show it; a Test Out cannot.`,
+        'explanation',
+      )
     } else study('objectives-open', `No correct independent answer yet for: ${objective.text}`, 'explanation')
   } else if (e) {
     const deeper = Object.entries(e.byDimension).some(

@@ -61,7 +61,7 @@ describe('synthetic learners', () => {
 
   it('2. the experienced engineer: one Test Out demonstrates what they already know', () => {
     const c = content.knowledgeById.get('db-connection-pool')!
-    const plan = buildTestOut([c], content.questionById, [], START, createRng('experienced'))
+    const plan = buildTestOut([c], content.questionById, [], START, createRng('experienced'), {})
     expect(plan.tooFewItems).toEqual([])
     const attempts = answers(content, plan.itemIds, START)
     const v = view(content, c.id, attempts, START + plan.itemIds.length * HOUR)

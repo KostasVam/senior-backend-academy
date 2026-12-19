@@ -154,7 +154,7 @@ export function ProjectsPage() {
             <Field label="Prerequisites">
               <Select value={f.prerequisites} onChange={(e) => set({ prerequisites: e.target.value })}>
                 <option value="">Any</option>
-                <option value="ready">All answered correctly</option>
+                <option value="ready">All shown</option>
                 <option value="gaps">Some not yet shown</option>
               </Select>
             </Field>
@@ -218,7 +218,7 @@ export function ProjectsPage() {
                             <Link to={`/concepts/${c}`} className="underline underline-offset-2">
                               {title(c)}
                             </Link>
-                            {shown(c) ? ' (answered correctly)' : ''}
+                            {shown(c) ? ' (shown)' : ''}
                           </span>
                         ))}
                       </p>

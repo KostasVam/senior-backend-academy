@@ -57,7 +57,7 @@ test('System Design Studio: place and connect components on the canvas, then sub
   await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Sure', { exact: true }).click()
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
   await page.getByRole('button', { name: 'Save this result' }).click()
-  await expect(page.getByText(/^First saved .* at \d+%\. Updating keeps the first date/)).toBeVisible()
+  await expect(page.getByText(/^Saved .* at \d+%\. Updating keeps that date when the result counts the same/)).toBeVisible()
   // Part 9A: once the baseline is locked and the reference revealed, no capacity estimate can change.
   await page.goto('./#/lab/design-url-shortener?stage=capacity')
   const estimates = page.getByRole('spinbutton', { name: /^Estimate for step/ })

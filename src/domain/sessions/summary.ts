@@ -8,20 +8,17 @@
  * concept, but never that it is retained. Concept states before and after are derived from the
  * attempts, so nothing here is stored. Pure: the same inputs give the same summary.
  */
-import { classifyEvidence } from '@/domain/evidence/classify'
+import { classifyEvidence, isConfidentMistake, type EvidenceFact, type EvidenceOptions } from '@/domain/evidence/classify'
 import type { Concept } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { ModuleId } from '@/domain/content/schema'
 import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptContext } from '@/domain/concepts/next'
-import { conceptState, type ConceptState } from '@/domain/concepts/states'
+import { conceptState, SHOWN_STATES, type ConceptState } from '@/domain/concepts/states'
 import { DAY_MS } from '@/domain/constants'
-import { attemptScore, effectiveConfidence, isCorrect } from '@/domain/scoring'
-import { DEMONSTRATED_SCORE } from '@/domain/concepts/evidence'
+import { effectiveConfidence, isCorrect } from '@/domain/scoring'
 import type { ReviewState } from '@/domain/srs'
 import type { Attempt, LearningEvent } from '@/domain/types'
-
-const SHOWN: ReadonlySet<ConceptState> = new Set(['demonstrated', 'retained'])
 
 export interface ConceptSessionLine {
   concept: Concept
@@ -45,10 +42,10 @@ export interface SessionSummary {
   unmapped: number
   /** Concepts with at least one independent correct answer, without guessing, in this session. */
   shown: Concept[]
-  /** Concepts this session moved into the demonstrated state. */
+  /** Concepts this session moved into a shown state (demonstrated, retained or needs review) from one that is not. */
   newlyDemonstrated: Concept[]
   uncertain: { itemId: string; reason: UncertainReason }[]
-  /** Items answered wrongly with confidence before, now answered correctly and independently. */
+  /** Items whose latest earlier independent answer was a confident mistake, now answered correctly and independently. */
   repaired: string[]
   /** New confident mistakes and "I don't know" answers: questions to follow up. */
   raised: { itemId: string; reason: RaisedReason }[]
@@ -66,6 +63,8 @@ export interface SummaryInput {
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
   reviews: ReadonlyMap<string, ReviewState>
+  /** `Derived.evidenceOptions`; `attempts` should be `Derived.attempts` (current item revisions). */
+  evidenceOptions: EvidenceOptions
   now: number
 }
 
@@ -78,10 +77,11 @@ function uncertainReason(a: Attempt): UncertainReason | undefined {
   return undefined
 }
 
-/** A correct answer that counts as evidence: not revealed, not a guess, scored as demonstrated. */
-function showsUnderstanding(a: Attempt): boolean {
-  const c = effectiveConfidence(a)
-  return !a.revealed && (c === 'knew' || c === 'uncertain') && attemptScore(a) >= DEMONSTRATED_SCORE
+/** An independent answer correct by the evidence rule of its method (evidence/classify.ts), and not a guess. */
+function showsUnderstanding(f: EvidenceFact | undefined): boolean {
+  if (!f?.independent || !f.correct) return false
+  const c = effectiveConfidence(f.attempt)
+  return c === 'knew' || c === 'uncertain'
 }
 
 export function sessionSummary(input: SummaryInput): SessionSummary {
@@ -89,7 +89,14 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
   const own = attempts.filter((a) => a.sessionId === sessionId).sort((a, b) => a.answeredAt - b.answeredAt)
   const start = own.length ? Math.min(...own.map((a) => a.startedAt)) : now
   const earlier = attempts.filter((a) => a.sessionId !== sessionId && a.answeredAt < start)
-  const independent = new Map(classifyEvidence(attempts.filter((a) => a.itemKind !== 'flashcard')).map((f) => [f.attempt.id, f.independent]))
+  // One classification for every judgement below (Part 9A review: the summary kept its own rules).
+  const facts = new Map(
+    classifyEvidence(
+      attempts.filter((a) => a.itemKind !== 'flashcard'),
+      input.evidenceOptions,
+    ).map((f) => [f.attempt.id, f]),
+  )
+  const fact = (a: Attempt) => facts.get(a.id)
 
   const conceptsOfItem = new Map<string, Concept[]>()
   for (const c of input.knowledge)
@@ -97,7 +104,7 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
 
   const context = (list: readonly Attempt[], at: number): ConceptContext => ({
     concepts: input.knowledgeById,
-    evidence: computeConceptEvidence(input.knowledge, list, at),
+    evidence: computeConceptEvidence(input.knowledge, list, at, input.evidenceOptions),
     lessons: input.lessons,
     questionIds: input.questionIds,
     attempts: list,
@@ -125,22 +132,25 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
       concept,
       before: conceptState(concept, beforeCtx.evidence.get(concept.id), beforeCtx).state,
       after: conceptState(concept, afterCtx.evidence.get(concept.id), afterCtx).state,
-      shown: mine.filter((a) => independent.get(a.id) && showsUnderstanding(a)).length,
+      shown: mine.filter((a) => showsUnderstanding(fact(a))).length,
       uncertain: mine.filter((a) => uncertainReason(a) !== undefined).length,
     }
   })
   concepts.sort((a, b) => a.concept.title.localeCompare(b.concept.title))
 
   // An item counts as repaired when its latest earlier independent answer was confidently wrong.
-  const latestEarlier = new Map<string, Attempt>()
-  for (const a of earlier) if (independent.get(a.id)) latestEarlier.set(a.itemId, a)
+  const latestEarlier = new Map<string, EvidenceFact>()
+  for (const a of earlier) {
+    const f = fact(a)
+    if (f?.independent) latestEarlier.set(a.itemId, f)
+  }
   const repaired = [
     ...new Set(
       own
-        .filter((a) => independent.get(a.id) && showsUnderstanding(a))
+        .filter((a) => showsUnderstanding(fact(a)))
         .filter((a) => {
           const prev = latestEarlier.get(a.itemId)
-          return prev !== undefined && !isCorrect(prev) && effectiveConfidence(prev) === 'knew'
+          return prev !== undefined && isConfidentMistake(prev)
         })
         .map((a) => a.itemId),
     ),
@@ -150,8 +160,7 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
   for (const a of own) {
     if (a.revealed || effectiveConfidence(a) === 'did-not-know')
       raised.push({ itemId: a.itemId, reason: 'did-not-know' })
-    else if (!isCorrect(a) && effectiveConfidence(a) === 'knew')
-      raised.push({ itemId: a.itemId, reason: 'confident-wrong' })
+    else if (fact(a) && isConfidentMistake(fact(a)!)) raised.push({ itemId: a.itemId, reason: 'confident-wrong' })
   }
 
   const reviews = { withinDay: 0, withinWeek: 0, later: 0 }
@@ -191,7 +200,7 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
     concepts,
     unmapped,
     shown: concepts.filter((l) => l.shown > 0).map((l) => l.concept),
-    newlyDemonstrated: concepts.filter((l) => SHOWN.has(l.after) && !SHOWN.has(l.before)).map((l) => l.concept),
+    newlyDemonstrated: concepts.filter((l) => SHOWN_STATES.has(l.after) && !SHOWN_STATES.has(l.before)).map((l) => l.concept),
     uncertain: own.flatMap((a) => {
       const reason = uncertainReason(a)
       return reason ? [{ itemId: a.itemId, reason }] : []

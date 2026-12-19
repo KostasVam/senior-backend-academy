@@ -7,7 +7,7 @@
  * group so that one group cannot crowd out the others; unused share goes to
  * the highest remaining priorities.
  */
-import { classifyOne, isConfidentMistake } from '@/domain/evidence/classify'
+import { isConfidentMistake } from '@/domain/evidence/classify'
 import { moduleDef, subtopicKey } from '@/content/curriculum'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import {
@@ -76,7 +76,7 @@ export function rankWeaknesses(
     const last = h.last
     const options: WeaknessCandidate[] = []
     const correct = isCorrect(last)
-    if (!correct && isConfidentMistake(classifyOne(last))) {
+    if (!correct && isConfidentMistake(h.lastFact)) {
       options.push({ itemId: q.id, reason: 'misconception', priority: WEAKNESS_PRIORITY.misconception })
     } else if (!correct) {
       options.push({ itemId: q.id, reason: 'failed', priority: WEAKNESS_PRIORITY.failed })

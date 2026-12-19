@@ -12,7 +12,7 @@ const wrong = { grading: { kind: 'auto' as const, raw: 0, correct: false } }
 async function setup() {
   const content = await testContent()
   const evaluate = (attempts: Attempt[], events: LearningEvent[] = [studied]) =>
-    learningEvaluation({ concepts: content.knowledge, lessons: content.lessons, attempts, events, now: NOW })
+    learningEvaluation({ evidenceOptions: {}, concepts: content.knowledge, lessons: content.lessons, attempts, events, now: NOW })
   return { content, evaluate }
 }
 

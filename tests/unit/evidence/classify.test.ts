@@ -19,7 +19,7 @@ import { DAY, HOUR, makeAttempt, T0 } from '../../helpers'
 const at = (itemId: string, when: number, extra: Partial<Attempt> = {}) =>
   makeAttempt({ itemId, answeredAt: when, startedAt: when - 60_000, feedbackAt: when, ...extra })
 const wrong = { grading: { kind: 'auto' as const, raw: 0, correct: false } }
-const one = (a: Attempt) => classifyEvidence([a])[0]!
+const one = (a: Attempt) => classifyEvidence([a], {})[0]!
 
 describe('method', () => {
   it('tells automatic, executable, self-assessed, design and incident apart', () => {
@@ -68,7 +68,7 @@ describe('assistance', () => {
     const other = at('q2', T0 + HOUR)
     // The window runs from the latest feedback on the item, here the repeat's.
     const later = at('q', T0 + HOUR + INDEPENDENCE_WINDOW_MS + 2 * 60_000)
-    const facts = classifyEvidence([first, repeat, other, later])
+    const facts = classifyEvidence([first, repeat, other, later], {})
     expect(facts.map((f) => f.assistance)).toEqual([[], ['repeat'], [], []])
     expect(facts.map((f) => f.first)).toEqual([true, false, true, false])
   })
@@ -76,10 +76,10 @@ describe('assistance', () => {
 
 describe('correct', () => {
   it('needs a score of at least 0.7 after confidence and hints; a guess never reaches it', () => {
-    expect(correctFor(at('q', T0))).toBe(true)
-    expect(correctFor(at('q', T0, { confidence: 'uncertain' }))).toBe(true)
-    expect(correctFor(at('q', T0, { confidence: 'guessed' }))).toBe(false)
-    expect(correctFor(at('q', T0, { revealed: true }))).toBe(false)
+    expect(correctFor(at('q', T0), {})).toBe(true)
+    expect(correctFor(at('q', T0, { confidence: 'uncertain' }), {})).toBe(true)
+    expect(correctFor(at('q', T0, { confidence: 'guessed' }), {})).toBe(false)
+    expect(correctFor(at('q', T0, { revealed: true }), {})).toBe(false)
     expect(DEMONSTRATED_SCORE).toBe(0.7)
   })
 
@@ -94,7 +94,7 @@ describe('correct', () => {
     expect(designEvidenceScore(d([]))).toBe(0.72)
     // One override: the checklist is 1 of 2 instead of 1, so the automatic part loses a quarter.
     expect(designEvidenceScore(d(['x']))).toBeCloseTo(0.72 - 0.2 * 0.5)
-    expect(correctFor(d(['x']))).toBe(false)
+    expect(correctFor(d(['x']), {})).toBe(false)
   })
 
   it('judges an incident by its diagnosis, not its aggregate score', () => {
@@ -105,14 +105,14 @@ describe('correct', () => {
     expect(correctFor(incident(true, ['a', 'b2']), { incidents })).toBe(true)
     expect(correctFor(incident(true, ['a']), { incidents })).toBe(false)
     // Without the scenario, the diagnosis alone decides.
-    expect(correctFor(incident(true, []))).toBe(true)
+    expect(correctFor(incident(true, []), {})).toBe(true)
   })
 })
 
 describe('confident mistakes', () => {
   it('is an independent wrong answer given with "I knew it"', () => {
-    expect(classifyEvidence([at('q', T0, wrong)]).filter(isConfidentMistake)).toHaveLength(1)
-    expect(classifyEvidence([at('q', T0, { ...wrong, confidence: 'uncertain' })]).filter(isConfidentMistake)).toHaveLength(0)
+    expect(classifyEvidence([at('q', T0, wrong)], {}).filter(isConfidentMistake)).toHaveLength(1)
+    expect(classifyEvidence([at('q', T0, { ...wrong, confidence: 'uncertain' })], {}).filter(isConfidentMistake)).toHaveLength(0)
   })
 
   it('is never a correct answer, an assisted answer, a revealed one or a self-assessed one', () => {
@@ -133,7 +133,7 @@ describe('confident mistakes', () => {
   it('does not change with unrelated answers on other items', () => {
     const base = [at('q', T0, wrong)]
     const noise = [at('x', T0 + DAY), at('y', T0 + 2 * DAY, wrong)]
-    const mine = (list: Attempt[]) => classifyEvidence(list).filter((f) => f.attempt.itemId === 'q').map(isConfidentMistake)
+    const mine = (list: Attempt[]) => classifyEvidence(list, {}).filter((f) => f.attempt.itemId === 'q').map(isConfidentMistake)
     expect(mine([...base, ...noise])).toEqual(mine(base))
   })
 })

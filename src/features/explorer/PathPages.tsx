@@ -117,8 +117,8 @@ export function PathsPage() {
                   <p className="text-sm text-muted">{pathDomains(p.steps, content).join(' → ')}</p>
                   <p className="text-xs text-muted">{pathActivities(p.steps)}</p>
                   <p className="text-xs text-muted">
-                    {p.steps.length} steps · answered correctly {progress.shown} of {progress.countable} steps that
-                    evidence can show
+                    {p.steps.length} steps · {progress.shown} of {progress.countable} steps that evidence can show are
+                    shown
                   </p>
                 </li>
               )
@@ -159,8 +159,8 @@ export function PathPage() {
         </p>
         <p>
           <span className="font-medium">Your evidence: </span>
-          answered correctly on {progress.shown} of the {progress.countable} concept and practice steps
-          {progress.tried ? `, not yet correct on ${progress.tried}` : ''}. Lessons, comparisons and simulations are
+          {progress.shown} of the {progress.countable} concept and practice steps shown on your own
+          {progress.tried ? `, ${progress.tried} answered but not shown yet` : ''}. Lessons, comparisons and simulations are
           study and are not counted.
         </p>
         {next !== undefined && (

@@ -26,15 +26,17 @@ import type { Rng } from '@/domain/rng'
 import { classifyEvidence, isConfidentMistake, type EvidenceOptions } from '@/domain/evidence/classify'
 import type { Attempt } from '@/domain/types'
 import { computeConceptEvidence } from './evidence'
-import { demonstrationGapFor } from './states'
+import { conceptState, demonstrationGapFor, type StateContext } from './states'
 
 export const TEST_OUT_PER_CONCEPT = 4
 /** With several concepts, fewer items each, and a cap on the whole session. */
 export const TEST_OUT_PER_CONCEPT_IN_GROUP = 3
 export const TEST_OUT_MAX_ITEMS = 12
-/** "Retained" needs an independent correct answer on the concept at least this long before the test. */
+/**
+ * "Retained" is decided by the concept state rule (states.ts): a correct answer on a question not
+ * seen before, at least this long after the concept was demonstrated. Re-exported for the UI.
+ */
 export { RETENTION_GAP_MS } from '@/domain/constants'
-import { RETENTION_GAP_MS } from '@/domain/constants'
 
 export type TestOutSlot = 'objective' | 'recall' | 'mechanism' | 'application' | 'misconception'
 
@@ -56,11 +58,15 @@ export function buildTestOut(
   attempts: readonly Attempt[],
   now: number,
   rng: Rng,
+  options: EvidenceOptions,
 ): TestOutPlan {
   const recent = new Set(
     attempts.filter((a) => now - (a.feedbackAt ?? a.answeredAt) < INDEPENDENCE_WINDOW_MS).map((a) => a.itemId),
   )
-  const facts = classifyEvidence(attempts.filter((a) => a.itemKind !== 'flashcard' && a.answeredAt <= now))
+  const facts = classifyEvidence(
+    attempts.filter((a) => a.itemKind !== 'flashcard' && a.answeredAt <= now),
+    options,
+  )
   const confidentWrong = new Set(facts.filter(isConfidentMistake).map((f) => f.attempt.itemId))
   const correctItems = new Set(facts.filter((f) => f.independent && f.correct).map((f) => f.attempt.itemId))
   const seen = new Set(attempts.map((a) => a.itemId))
@@ -141,17 +147,19 @@ export interface ConceptTestOutResult {
 
 /**
  * The outcome of a Test Out session for one concept. `sessionAttempts` are the attempts made
- * in the session; `history` is every attempt, used to decide independence and retention.
+ * in the session; `history` is every attempt on the current item revisions (`Derived.attempts`),
+ * used to decide independence, demonstration and retention by the concept state rule.
+ * `ctx` gives the lesson events, so that an answer just after studying is not called retention.
  */
 export function testOutOutcome(
   concept: Concept,
   sessionAttempts: readonly Attempt[],
   history: readonly Attempt[],
-  sessionStart: number,
-  options?: EvidenceOptions,
+  options: EvidenceOptions,
+  ctx: Pick<StateContext, 'events' | 'lessons'> = { events: [], lessons: [] },
 ): ConceptTestOutResult {
   const mapping = new Map(concept.assessments.map((m) => [m.id, m]))
-  const facts = new Map(classifyEvidence(history.filter((a) => a.itemKind !== 'flashcard')).map((f) => [f.attempt.id, f]))
+  const facts = new Map(classifyEvidence(history.filter((a) => a.itemKind !== 'flashcard'), options).map((f) => [f.attempt.id, f]))
   // A repeat within 18 hours of feedback, or an answer given with a hint, is not independent evidence: leave it out.
   const answeredHere = sessionAttempts.filter((a) => mapping.has(a.itemId))
   const mine = answeredHere.filter((a) => facts.get(a.id)?.independent)
@@ -190,11 +198,15 @@ export function testOutOutcome(
   const gap = demonstrationGapFor(concept, evidence, end)
   if (gap) return result('not-independently-demonstrated', gap, correct.length)
 
-  const earlier = history.some(
-    (a) => mapping.has(a.itemId) && a.answeredAt <= sessionStart - RETENTION_GAP_MS && isCorrect(a),
-  )
-  return earlier
-    ? result('retained', 'Correct now, and also correct at least a week ago: the knowledge has lasted.', correct.length)
+  // Retention by the one rule of the concept states (P9A.13 review: Test Out had its own).
+  const state = conceptState(concept, evidence, { ...ctx, now: end })
+  const retained = state.retention.some((r) => r.kind !== 'same-item' && r.at >= Math.min(...mine.map((a) => a.answeredAt)))
+  return retained
+    ? result(
+        'retained',
+        'Correct now on a question not seen before, at least a week after the concept was demonstrated: the knowledge has lasted.',
+        correct.length,
+      )
     : result(
         'demonstrated',
         'Every answer was correct, on more than one question and beyond recognising an option. A check in a week or more would show whether it lasts.',

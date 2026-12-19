@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { LabConnections } from '@/features/explorer/LabConnections'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { deleteSession, recordAttempts, saveSession, useApp, useContent } from '@/app/store'
+import { deleteSession, recordAttempts, saveSession, useApp, useContent, useDerived } from '@/app/store'
+import { ASSISTANCE_LABEL, classifyEvidence } from '@/domain/evidence/classify'
 import { moduleDef } from '@/content/curriculum'
 import { newId, now } from '@/domain/clock'
 import { EVIDENCE_CATEGORIES, type IncidentScenario } from '@/domain/content/schema'
@@ -724,6 +725,17 @@ function Debrief({
       (r) => r.mode === 'incident' && r.status === 'active' && r.itemIds[0] === scenario.id && r.id !== session.id,
     ),
   )
+  // How the evidence model classified this run, with the history (the 18-hour repeat window included).
+  const derived = useDerived()
+  const runFact = useMemo(
+    () =>
+      classifyEvidence(
+        derived.attempts.filter((a) => a.itemId === scenario.id && a.itemKind === 'incident'),
+        derived.evidenceOptions,
+      ).find((f) => f.attempt.sessionId === session.id),
+    [derived, scenario.id, session.id],
+  )
+  const assisted = runFact && !runFact.independent ? runFact.assistance.map((a) => ASSISTANCE_LABEL[a]).join('; ') : undefined
 
   return (
     <div className="space-y-5">
@@ -758,11 +770,13 @@ function Debrief({
         </div>
         <Callout tone={capabilities.diagnosisEvidence ? 'ok' : 'warn'} className="mt-3">
           {capabilities.summary}{' '}
-          {capabilities.diagnosisEvidence
-            ? st.startersShownAt !== undefined
-              ? 'The common starting hypotheses were shown, so for concept progress this run counts as assisted.'
-              : 'For concept progress this run counts as a correct diagnosis.'
-            : 'For concept progress this run does not count as a correct answer: only the diagnosis does, and a good mitigation does not make a wrong diagnosis right.'}
+          {!capabilities.diagnosisEvidence
+            ? 'For concept progress this run does not count as a correct answer: only the diagnosis does, and a good mitigation does not make a wrong diagnosis right.'
+            : assisted
+              ? `For concept progress this run counts as assisted (${assisted}), not as a diagnosis on your own.`
+              : st.startersShownAt !== undefined
+                ? 'The common starting hypotheses were shown, so for concept progress this run counts as assisted.'
+                : 'For concept progress this run counts as a correct diagnosis.'}
         </Callout>
         <p className="mt-3 text-xs text-muted">
           Recognising a cause in a list is easier than forming one under pressure; compare your own written hypothesis

@@ -604,7 +604,7 @@ describe('coach context: agreement with the application', () => {
   })
 
   it("confident mistakes use one predicate: a concept's count is the sum over its items", () => {
-    const items = new Map(confidentMistakesByItem(derived.attempts, now).map((m) => [m.itemId, m.count]))
+    const items = new Map(confidentMistakesByItem(derived.attempts, now, {}).map((m) => [m.itemId, m.count]))
     for (const entry of ctx.evidence.concepts) {
       const concept = content.knowledgeById.get(entry.id)!
       const sum = [...new Set(concept.assessments.map((m) => m.id))].reduce((n, id) => n + (items.get(id) ?? 0), 0)
@@ -733,5 +733,10 @@ describe('Part 9A: the concept reason carries coverage and limitations within sc
     const long = conceptReason({ ...base, limitations: ['x'.repeat(700)] } as never)
     expect(long.length).toBe(600)
     expect(long.endsWith('…')).toBe(true)
+    // An emoji (a surrogate pair) at the cut is dropped whole, never halved.
+    const prefix = 'Not assessed yet. Essential objectives shown: 1 of 3. '
+    const emoji = conceptReason({ ...base, limitations: ['y'.repeat(598 - prefix.length) + '😀'.repeat(10)] } as never)
+    expect(emoji.length).toBeLessThanOrEqual(600)
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(emoji)).toBe(false)
   })
 })

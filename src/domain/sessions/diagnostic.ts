@@ -114,7 +114,12 @@ export interface DiagnosticGroupResult {
   subtopicsAsked: number
   subtopicsTotal: number
   /** Items that were wrong, guessed or not known, by subtopic. */
-  gaps: { module: ModuleId; subtopic: string; itemId: string; reason: 'incorrect' | 'guessed' | 'did-not-know' | 'unanswered' }[]
+  gaps: { module: ModuleId; subtopic: string; itemId: string; reason: 'incorrect' | 'guessed' | 'did-not-know' }[]
+  /**
+   * Items asked but not answered. A skipped question is no evidence either way, so it is not a gap
+   * (P9A.13 review); it only leaves fewer answers to conclude from.
+   */
+  skipped: { module: ModuleId; subtopic: string; itemId: string }[]
 }
 
 export interface DiagnosticReport {
@@ -144,7 +149,7 @@ export function diagnosticReport(
     const title = plan.level === 'domain' ? DOMAINS.find((d) => d.id === moduleDef.domain)!.title : moduleDef.title
     const group =
       groups.get(key) ??
-      ({ key, title, asked: 0, correct: 0, answered: 0, conclusion: 'too-few', subtopicsAsked: 0, subtopicsTotal: 0, gaps: [] } as DiagnosticGroupResult)
+      ({ key, title, asked: 0, correct: 0, answered: 0, conclusion: 'too-few', subtopicsAsked: 0, subtopicsTotal: 0, gaps: [], skipped: [] } as DiagnosticGroupResult)
     groups.set(key, group)
     group.asked++
     const a = attemptByItem.get(id)
@@ -155,11 +160,11 @@ export function diagnosticReport(
       group.correct++
       correct++
     }
-    if (!a) group.gaps.push({ module: q.module, subtopic: q.subtopic, itemId: id, reason: 'unanswered' })
+    if (!a) group.skipped.push({ module: q.module, subtopic: q.subtopic, itemId: id })
     else if (a.confidence === 'did-not-know' || a.revealed) group.gaps.push({ module: q.module, subtopic: q.subtopic, itemId: id, reason: 'did-not-know' })
     else if (!ok) group.gaps.push({ module: q.module, subtopic: q.subtopic, itemId: id, reason: 'incorrect' })
     else if (a.confidence === 'guessed') group.gaps.push({ module: q.module, subtopic: q.subtopic, itemId: id, reason: 'guessed' })
-    else confidentCorrect++
+    else if (a.confidence === 'knew') confidentCorrect++
   }
   for (const g of groups.values()) {
     g.conclusion = g.gaps.length ? 'gaps' : g.answered >= DIAGNOSTIC.minAnswersForConclusion ? 'no-gap-seen' : 'too-few'

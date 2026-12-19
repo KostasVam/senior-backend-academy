@@ -205,7 +205,7 @@ export function SpecializationPage() {
           <Card key={st.id}>
             <CardHeader
               title={`${i + 1}. ${st.title}`}
-              description={`${p.concepts.shown} of ${p.concepts.total} core concepts answered correctly${progress.next === i ? ' · continue here' : ''}`}
+              description={`${p.concepts.shown} of ${p.concepts.total} core concepts shown${progress.next === i ? ' · continue here' : ''}`}
             />
             <div className="space-y-3 p-4 text-[13px]">
               <RichText text={st.summary} />

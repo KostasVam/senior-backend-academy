@@ -59,17 +59,42 @@ describe('design saves', () => {
     expect((again.response as { updatedAt?: number }).updatedAt).toBe(T0 + 10 * DAY)
   })
 
+  it('a re-save that changes the verdict for evidence is a new attempt dated now, and a repeat (P9A.13 review)', () => {
+    const first = save(workspace(), T0 + 3 * HOUR)
+    // The first save as a design that counted as correct; the re-save scores below the threshold.
+    const counted = { ...first, grading: { ...first.grading, raw: 0.95 } }
+    const again = buildDesignAttempt({
+      scenario: scenario(),
+      ws: workspace(),
+      score: scoreLab(scenario(), workspace()),
+      previous: counted,
+      id: 'design-2',
+      time: T0 + 10 * DAY,
+      judgment: { assessor: 'self', ticked: 0, total: 0 },
+      decisions: 0,
+    })
+    expect(again).toMatchObject({ id: 'design-2', answeredAt: T0 + 10 * DAY, feedbackAt: T0 + 10 * DAY })
+    const facts = classifyEvidence([counted, again], {})
+    expect(facts[0]!.correct).toBe(true)
+    expect(facts[1]!.correct).toBe(false)
+    // Started before the earlier feedback: a repeat, never independent evidence.
+    expect(facts[1]!.assistance).toContain('repeat')
+    // A stale revision is a new attempt too.
+    const stale = save(workspace(), T0 + 10 * DAY, { ...first, itemRev: first.itemRev + 1 })
+    expect(stale.answeredAt).toBe(T0 + 10 * DAY)
+  })
+
   it('a re-save ten days later is not a later, delayed answer for the evidence model', () => {
     const first = save(workspace(), T0 + 3 * HOUR)
     const again = save(workspace(), T0 + 10 * DAY, first)
-    const [fact] = classifyEvidence([again])
+    const [fact] = classifyEvidence([again], {})
     expect(fact!.attempt.answeredAt).toBe(T0 + 3 * HOUR)
   })
 
   it('records the Studio mode as assistance: guided work is assisted, interview work is not', () => {
-    const interview = classifyEvidence([save(workspace(), T0 + 3 * HOUR)])[0]!
+    const interview = classifyEvidence([save(workspace(), T0 + 3 * HOUR)], {})[0]!
     expect(interview.independent).toBe(true)
-    const guided = classifyEvidence([save(workspace({ studio: { mode: 'guided' } as NonNullable<DesignWorkspace['studio']> }), T0 + 3 * HOUR)])[0]!
+    const guided = classifyEvidence([save(workspace({ studio: { mode: 'guided' } as NonNullable<DesignWorkspace['studio']> }), T0 + 3 * HOUR)], {})[0]!
     expect(guided.assistance).toEqual(['guided'])
   })
 })

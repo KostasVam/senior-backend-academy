@@ -4,7 +4,8 @@
  * activity presented as mastery.
  */
 import type { Concept } from '../content/knowledge'
-import type { ConceptState, ConceptStateResult } from '../concepts/states'
+import { SHOWN_STATES, type ConceptStateResult } from '../concepts/states'
+import type { EvidenceOptions } from '../evidence/classify'
 import { confidentMistakesByItem, summarize } from '../analytics/selectors'
 import { isDue, type ReviewState } from '../srs'
 import { isCorrect } from '../scoring'
@@ -34,8 +35,6 @@ export interface ProgressCounts {
   reviewsDue: number
 }
 
-const SHOWN: ReadonlySet<ConceptState> = new Set(['demonstrated', 'retained', 'needs-review'])
-
 export function progressCounts(input: {
   knowledge: readonly Concept[]
   stateOf: (c: Concept) => ConceptStateResult
@@ -44,6 +43,8 @@ export function progressCounts(input: {
   reviews: ReadonlyMap<string, ReviewState>
   questionIds: ReadonlySet<string>
   projects: readonly ProjectWorkspace[]
+  /** `Derived.evidenceOptions`. */
+  evidenceOptions: EvidenceOptions
   now: number
 }): ProgressCounts {
   const { attempts, now } = input
@@ -56,10 +57,10 @@ export function progressCounts(input: {
     ).size
   return {
     lessons: { started: lessonsWith('lesson-started'), completed: lessonsWith('lesson-completed') },
-    demonstrated: states.filter((s) => SHOWN.has(s)).length,
+    demonstrated: states.filter((s) => SHOWN_STATES.has(s)).length,
     retained: states.filter((s) => s === 'retained').length,
     conceptsTotal: states.length,
-    misconceptions: confidentMistakesByItem(attempts, now).filter((m) => !m.resolvedSince).length,
+    misconceptions: confidentMistakesByItem(attempts, now, input.evidenceOptions).filter((m) => !m.resolvedSince).length,
     notAssessed: states.filter((s) => s === 'not-assessed').length,
     practical: {
       exercisesAttempted: distinct('exercise'),
@@ -69,7 +70,7 @@ export function progressCounts(input: {
       projectsStarted: input.projects.length,
       projectsFinished: input.projects.filter((p) => p.finishedAt !== undefined).length,
     },
-    selfAssessed: summarize(attempts, now).selfAssessedAttempts,
+    selfAssessed: summarize(attempts, now, input.evidenceOptions).selfAssessedAttempts,
     reviewsDue: [...input.reviews.values()].filter((r) => isDue(r, now) && input.questionIds.has(r.itemId)).length,
   }
 }

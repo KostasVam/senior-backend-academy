@@ -15,7 +15,6 @@ import type { LessonMeta } from '@/content/meta'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import type { ReviewState } from '@/domain/srs'
 import type { Concept } from '@/domain/content/knowledge'
-import { classifyOne } from '@/domain/evidence/classify'
 import type { ConceptEvidence } from './evidence'
 import { shownStatus } from './states'
 
@@ -37,10 +36,8 @@ export function stepStatus(step: PathStep, evidence: PathEvidence): StepStatus {
   if (PRACTICE_KINDS.has(step.kind)) {
     const h = evidence.history.get(step.ref)
     if (!h) return 'none'
-    const last = h.lastIndependent
-    if (!last) return 'tried'
-    const fact = classifyOne(last)
-    return fact.independent && fact.correct ? 'shown' : 'tried'
+    // The latest independent answer by the evidence rules: hints, guidance and repeats excluded.
+    return h.lastIndependentFact?.correct ? 'shown' : 'tried'
   }
   return 'reading'
 }

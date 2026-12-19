@@ -35,6 +35,7 @@ export function ProgressCounts() {
         reviews: derived.reviews,
         questionIds: ctx.questionIds,
         projects: Object.values(projects),
+        evidenceOptions: derived.evidenceOptions,
         now: ctx.now,
       }),
     [meta, ctx, derived, projects],

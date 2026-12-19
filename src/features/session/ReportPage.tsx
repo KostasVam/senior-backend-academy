@@ -18,7 +18,7 @@ import { startCustomPractice, startDiagnostic, startDiagnosticFollowUp } from '.
 import { SessionSummaryCard } from './SessionSummaryCard'
 import { TestOutReport } from './TestOutReport'
 
-const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-know': 'Did not know', unanswered: 'Not answered' } as const
+const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-know': 'Did not know' } as const
 
 export function ReportPage() {
   const { id = '' } = useParams()
@@ -146,15 +146,15 @@ export function ReportPage() {
               rows={diagnostic.groups.map((g) => ({
                 key: g.key,
                 label: g.title,
-                value: g.asked ? g.correct / g.asked : null,
-                display: `${g.correct}/${g.asked}`,
+                value: g.answered ? g.correct / g.answered : null,
+                display: `${g.correct}/${g.answered}`,
                 detail: `${
                   g.conclusion === 'gaps'
                     ? `${g.gaps.length} gap${g.gaps.length > 1 ? 's' : ''}`
                     : g.conclusion === 'no-gap-seen'
                       ? 'no gap seen in these questions'
                       : 'too few questions to tell'
-                } · ${g.subtopicsAsked} of ${g.subtopicsTotal} subtopics asked`,
+                } · ${g.subtopicsAsked} of ${g.subtopicsTotal} subtopics asked${g.skipped.length ? ` · ${g.skipped.length} not answered` : ''}`,
               }))}
             />
             {diagnostic.groups.some((g) => g.conclusion !== 'no-gap-seen') && (
@@ -200,6 +200,27 @@ export function ReportPage() {
                       </span>
                       <Link to={`/question/${gap.itemId}`} className="text-accent underline">
                         {content.questionById.get(gap.itemId)?.title}
+                      </Link>
+                    </li>
+                  )),
+                )}
+              </ul>
+            </div>
+          )}
+          {diagnostic.groups.some((g) => g.skipped.length) && (
+            <div className="border-t border-line p-4">
+              <h3 className="mb-2 text-sm font-semibold">Not answered</h3>
+              <p className="mb-2 text-[13px] text-muted">A skipped question says nothing either way, so it is not counted as a gap.</p>
+              <ul className="space-y-1 text-[13px]">
+                {diagnostic.groups.flatMap((g) =>
+                  g.skipped.map((s) => (
+                    <li key={s.itemId} className="flex flex-wrap items-center gap-2">
+                      <Badge tone="neutral">Not answered</Badge>
+                      <span>
+                        {moduleDef(s.module).short} · {subtopicDef(s.module, s.subtopic)?.title ?? s.subtopic}
+                      </span>
+                      <Link to={`/question/${s.itemId}`} className="text-accent underline">
+                        {content.questionById.get(s.itemId)?.title}
                       </Link>
                     </li>
                   )),

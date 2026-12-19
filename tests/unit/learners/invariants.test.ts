@@ -6,9 +6,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
 import { buildCoachContext } from '@/domain/coach/context'
 import type { ContentIndex } from '@/content/repository'
-import { INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS } from '@/domain/constants'
+import { INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS, SELF_ASSESSMENT_CAP } from '@/domain/constants'
 import { isShown, type ConceptState } from '@/domain/concepts/states'
-import { classifyEvidence, DEMONSTRATED_SCORE, evidenceOptions } from '@/domain/evidence/classify'
+import { classifyEvidence, DEMONSTRATED_SCORE, evidenceOptions, isConfidentMistake } from '@/domain/evidence/classify'
 import { planForDay } from '@/domain/plan/daily'
 import { studyDayStart } from '@/domain/srs'
 import { DEFAULT_PLAN_SETTINGS, type Attempt, type LearningEvent } from '@/domain/types'
@@ -35,11 +35,26 @@ const RANK: Record<ConceptState, number> = {
 const stateAt = (attempts: Attempt[], now: number, events: LearningEvent[] = []) => view(content, CONCEPT, attempts, now, events).state
 
 describe('boundaries', () => {
-  it(`a score of ${DEMONSTRATED_SCORE} is correct; just below is not`, () => {
+  it(`a self-graded score of ${DEMONSTRATED_SCORE} after the cap is correct; just below is not`, () => {
+    const open = content.questions.find((q) => q.interaction === 'open')!.id
+    const fact = (raw: number) => classifyEvidence([answer(content, open, START, { raw })], evidenceOptions(content))[0]!
+    const boundary = DEMONSTRATED_SCORE / SELF_ASSESSMENT_CAP
+    expect(fact(Math.min(1, boundary + 1e-9)).correct).toBe(true)
+    expect(fact(boundary - 0.001).correct).toBe(false)
+  })
+
+  it('an automatic answer counts only when fully correct: partial credit is not a correct answer (P9A.13 review)', () => {
     const item = itemsOf(content, CONCEPT, { automatic: true })[0]!
-    const fact = (raw: number) => classifyEvidence([answer(content, item, START, { raw })], evidenceOptions(content))[0]!
-    expect(fact(DEMONSTRATED_SCORE).correct).toBe(true)
-    expect(fact(DEMONSTRATED_SCORE - 0.001).correct).toBe(false)
+    const fact = (o: Parameters<typeof answer>[3]) => classifyEvidence([answer(content, item, START, o)], evidenceOptions(content))[0]!
+    // A multi-select with one distractor among the right options: raw 0.75, graded wrong.
+    const partial = fact({ raw: 0.75 })
+    expect(partial.attempt.grading.correct).toBe(false)
+    expect(partial.correct).toBe(false)
+    expect(isConfidentMistake(partial)).toBe(true)
+    expect(fact({ raw: 1 }).correct).toBe(true)
+    // Fully correct but unsure: 1 x 0.75 still reaches the threshold; a guess (0.25) never does.
+    expect(fact({ raw: 1, confidence: 'uncertain' }).correct).toBe(true)
+    expect(fact({ raw: 1, confidence: 'guessed' }).correct).toBe(false)
   })
 
   it('an answer started 18 hours after feedback on the same item is independent; a moment earlier it is a repeat', () => {

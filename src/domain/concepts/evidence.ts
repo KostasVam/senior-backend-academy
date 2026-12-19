@@ -94,7 +94,7 @@ export interface TimelineEntry {
 }
 
 /** Whether an attempt counts as correct for concept evidence, by the rule of its method (evidence/classify.ts). */
-export function evidenceCorrect(attempt: Attempt, options?: EvidenceOptions): boolean {
+export function evidenceCorrect(attempt: Attempt, options: EvidenceOptions): boolean {
   return correctFor(attempt, options)
 }
 
@@ -114,7 +114,7 @@ function emptyObjective(): ObjectiveEvidence {
 }
 
 /** The classified attempts that concept evidence reads: graded attempts up to `now`, flashcards excluded. */
-export function conceptFacts(attempts: readonly Attempt[], now: number, options?: EvidenceOptions): EvidenceFact[] {
+export function conceptFacts(attempts: readonly Attempt[], now: number, options: EvidenceOptions): EvidenceFact[] {
   return classifyEvidence(
     attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
     options,
@@ -125,7 +125,7 @@ export function computeConceptEvidence(
   concepts: readonly Concept[],
   attempts: readonly Attempt[],
   now: number,
-  options?: EvidenceOptions,
+  options: EvidenceOptions,
 ): Map<string, ConceptEvidence> {
   const facts = conceptFacts(attempts, now, options)
   const byItem = new Map<string, EvidenceFact[]>()
@@ -250,7 +250,7 @@ export interface AnswerCounts {
 }
 
 /** Answer counts per item, from attempts up to `now`, flashcards excluded. */
-export function answerCountsByItem(attempts: readonly Attempt[], now: number, options?: EvidenceOptions): Map<string, AnswerCounts> {
+export function answerCountsByItem(attempts: readonly Attempt[], now: number, options: EvidenceOptions): Map<string, AnswerCounts> {
   const out = new Map<string, AnswerCounts>()
   for (const fact of conceptFacts(attempts, now, options)) {
     const id = fact.attempt.itemId

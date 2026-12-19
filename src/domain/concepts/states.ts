@@ -24,7 +24,8 @@
  *                     for demonstrated, eight weeks for retained.
  *
  * A delayed correct answer is an independent correct answer given at least a week after the
- * concept was first demonstrated (`firstDemonstratedAt`), and not within 18 hours after
+ * concept was demonstrated (`demonstratedSince`: when the rule was last met after the latest
+ * wrong answer), and not within 18 hours after
  * studying a lesson that teaches the concept. It is described as:
  *  - same-item:   the question had been seen before (a familiar item);
  *  - new-item:    a question of the concept not seen before;
@@ -37,7 +38,7 @@
  * Reading, viewing examples and skipping are learning events; they never change a state except
  * that a lesson studied just before an answer stops that answer counting as delayed evidence.
  */
-import { INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS } from '@/domain/constants'
+import { DAY_MS as DAY, INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
@@ -174,13 +175,12 @@ export interface ObjectiveCoverage {
   automaticAvailable: boolean
 }
 
-const DAY = 24 * 3_600_000
 
 export function conceptState(concept: Concept, e: ConceptEvidence | undefined, ctx: StateContext): ConceptStateResult {
   const dimensions = dimensionStates(concept, e, ctx.now)
   const timeline = (e?.timeline ?? []).filter((t) => t.at <= ctx.now)
   const coverage = objectiveCoverage(concept, e, ctx.now)
-  const demonstratedAt = firstDemonstratedAt(concept, timeline, coverage.automaticAvailable)
+  const demonstratedAt = demonstratedSince(concept, timeline, coverage.automaticAvailable)
   const { retention, afterStudy } = delayedEvidence(concept, e, timeline, ctx, demonstratedAt)
   const limitations = curriculumLimitations(concept, coverage)
   const base = { dimensions, retention, afterStudy, coverage, limitations }
@@ -316,13 +316,17 @@ function curriculumLimitations(concept: Concept, coverage: ObjectiveCoverage): s
 }
 
 /**
- * When the independent answers first met the demonstrated rule: the earliest correct answer at
- * which the correct answers up to it cover two items, go beyond recognition, cover every
- * assessable essential objective and include an automatic answer where one is possible.
- * Retention is measured from here (Part 9A, AI-034): a correct answer a week after the first
- * correct one is not retention when the concept was only demonstrated the day before.
+ * When the independent answers met the demonstrated rule, counted again after every wrong answer:
+ * the correct answer at which the answers up to it cover two items, go beyond recognition, have
+ * a correct latest answer on every assessable essential objective and include an automatic
+ * answer where one is possible, with no wrong answer since. Retention is measured from here.
+ * - Part 9A (AI-034): a correct answer a week after the first correct one is not retention when
+ *   the concept was only demonstrated the day before.
+ * - P9A.13 review: after a wrong answer the concept must be shown again, and retention is
+ *   measured from then. Otherwise a correct answer minutes after a lapse would read as "retained"
+ *   because the concept had been demonstrated a week before the lapse.
  */
-export function firstDemonstratedAt(
+export function demonstratedSince(
   concept: Concept,
   timeline: readonly TimelineEntry[],
   automaticAvailable: boolean,
@@ -336,16 +340,20 @@ export function firstDemonstratedAt(
   const latest = new Map<string, boolean>()
   let beyond = false
   let automatic = false
+  let since: number | undefined
   for (const t of timeline) {
     latest.set(t.objective, t.correct)
-    if (!t.correct) continue
+    if (!t.correct) {
+      since = undefined
+      continue
+    }
     items.add(t.itemId)
     beyond ||= t.dimensions.some((d) => d !== 'recognition')
     automatic ||= t.automatic
     const covered = [...required].every((o) => latest.get(o) === true)
-    if (items.size >= 2 && beyond && covered && (automatic || !automaticAvailable)) return t.at
+    if (since === undefined && items.size >= 2 && beyond && covered && (automatic || !automaticAvailable)) since = t.at
   }
-  return undefined
+  return since
 }
 
 
@@ -366,7 +374,7 @@ function delayedEvidence(
   let afterStudy = 0
   if (demonstratedAt === undefined) return { retention, afterStudy }
   for (const t of timeline) {
-    if (!t.correct) continue
+    if (!t.correct || t.at < demonstratedAt) continue
     if (t.at - demonstratedAt < RETENTION_GAP_MS) continue
     if (studied.some((at) => at <= t.at && t.at - at < STUDY_WINDOW_MS)) {
       afterStudy++

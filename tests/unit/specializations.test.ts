@@ -136,8 +136,8 @@ describe('specialization progress', () => {
       makeAttempt({ itemId: 'q1', answeredAt: T0 }),
     ]
     return {
-      conceptEvidence: computeConceptEvidence(concepts, attempts, T0 + DAY),
-      history: historyByItem(attempts),
+      conceptEvidence: computeConceptEvidence(concepts, attempts, T0 + DAY, {}),
+      history: historyByItem(attempts, {}),
       concepts: new Map(concepts.map((c) => [c.id, c])),
       computedAt: T0 + DAY,
     }

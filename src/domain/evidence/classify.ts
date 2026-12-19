@@ -33,7 +33,7 @@ export const DEMONSTRATED_SCORE = 0.7
  */
 export const DIAGNOSIS_KEY_EVIDENCE_SHARE = 0.5
 
-export type Assistance = 'hint' | 'guided' | 'repeat' | 'starters'
+export type Assistance = 'hint' | 'guided' | 'repeat' | 'starters' | 'resubmitted'
 export type Method = 'automatic' | 'executable' | 'self' | 'design' | 'incident'
 
 export const ASSISTANCE_LABEL: Record<Assistance, string> = {
@@ -41,6 +41,7 @@ export const ASSISTANCE_LABEL: Record<Assistance, string> = {
   guided: 'guided practice',
   repeat: 'repeated within 18 hours of seeing the answer',
   starters: 'common starting hypotheses were shown',
+  resubmitted: 'the same code as an earlier passing submission',
 }
 
 export const METHOD_LABEL: Record<Method, string> = {
@@ -56,6 +57,12 @@ export interface IncidentEvidenceMeta {
   keySteps: string[][]
 }
 
+/**
+ * Content facts the classification needs: build them with `evidenceOptions(content)`. Every caller
+ * passes them (Part 9A review): without them an incident run would be judged by its root cause
+ * alone, and open questions would count as gradable automatically. Tests without incidents or
+ * open questions may pass `{}`, which states that explicitly.
+ */
 export interface EvidenceOptions {
   incidents?: ReadonlyMap<string, IncidentEvidenceMeta>
   /** Questions the learner grades (open answers). Without it every question counts as gradable automatically. */
@@ -134,15 +141,23 @@ export function incidentKeyEvidence(attempt: Attempt, meta: IncidentEvidenceMeta
 
 /**
  * Whether the attempt is a correct answer for evidence:
- * - automatic, executable, self: not revealed and scoring at least DEMONSTRATED_SCORE;
+ * - automatic: fully correct (`grading.correct`: partial credit is not a correct answer) and
+ *   scoring at least DEMONSTRATED_SCORE after confidence and hints, so a guess never counts;
+ * - executable: the tests passed. Failed submissions before passing are iteration against test
+ *   feedback; they lower the practice score, but they do not make the solution wrong;
+ * - self: scoring at least DEMONSTRATED_SCORE (the self-assessment cap applies);
  * - design: the score with overrides counted as failed, at least DEMONSTRATED_SCORE;
  * - incident: the root cause found (`grading.correct`), with at least half of the key evidence
  *   collected when the scenario is known. The aggregate score is not used: a good mitigation
  *   does not make a wrong diagnosis right.
  */
-export function correctFor(attempt: Attempt, options: EvidenceOptions = {}): boolean {
+export function correctFor(attempt: Attempt, options: EvidenceOptions): boolean {
   if (attempt.revealed) return false
   switch (methodOf(attempt)) {
+    case 'automatic':
+      return attempt.grading.correct && attemptScore(attempt) >= DEMONSTRATED_SCORE
+    case 'executable':
+      return attempt.grading.correct
     case 'design':
       return designEvidenceScore(attempt) >= DEMONSTRATED_SCORE
     case 'incident': {
@@ -176,15 +191,23 @@ export function recordedAssistance(attempt: Attempt): { assistance: Assistance[]
  * 18 hours of feedback on the same item is a repeat. Revealing an answer is not assistance of
  * that attempt: a revealed attempt is an honest "did not know" and is never correct.
  */
-export function classifyEvidence(attempts: readonly Attempt[], options: EvidenceOptions = {}): EvidenceFact[] {
+export function classifyEvidence(attempts: readonly Attempt[], options: EvidenceOptions): EvidenceFact[] {
   const sorted = [...attempts].sort((a, b) => a.answeredAt - b.answeredAt || a.id.localeCompare(b.id))
   const lastFeedback = new Map<string, number>()
+  const passingCode = new Map<string, Set<string>>()
   return sorted.map((attempt) => {
     const previous = lastFeedback.get(attempt.itemId)
     lastFeedback.set(attempt.itemId, Math.max(previous ?? 0, attempt.feedbackAt))
     const { assistance, unknown } = recordedAssistance(attempt)
     if (previous !== undefined && attempt.startedAt - previous < INDEPENDENCE_WINDOW_MS) assistance.push('repeat')
     const method = methodOf(attempt)
+    // A Code Lab draft keeps solved code: submitting it again unchanged shows nothing new.
+    if (method === 'executable') {
+      const code = submittedCode(attempt)
+      const seen = passingCode.get(attempt.itemId) ?? new Set<string>()
+      if (code !== undefined && seen.has(code)) assistance.push('resubmitted')
+      if (code !== undefined && attempt.grading.correct) passingCode.set(attempt.itemId, seen.add(code))
+    }
     return {
       attempt,
       method,
@@ -201,12 +224,14 @@ export function classifyEvidence(attempts: readonly Attempt[], options: Evidence
 /**
  * A confident mistake: an independent wrong answer given with "I knew it", on an item the learner
  * did not grade themselves. One definition for concept evidence, analytics, the weakness trainer
- * and next actions. A correct answer is never a confident mistake, whatever its score.
+ * and next actions. An answer graded right (`grading.correct`) is never a confident mistake, even
+ * when it does not count as evidence: an incident's right root cause found on too little
+ * evidence is an unsupported diagnosis, not a wrong one.
  */
 export function isConfidentMistake(fact: Pick<EvidenceFact, 'attempt' | 'independent' | 'correct' | 'method'>): boolean {
   if (!fact.independent || fact.correct || fact.method === 'self' || fact.method === 'design') return false
   if (fact.attempt.revealed) return false
-  if (fact.method === 'automatic' && fact.attempt.grading.correct) return false
+  if (fact.attempt.grading.correct) return false
   return effectiveConfidence(fact.attempt) === 'knew'
 }
 
@@ -231,7 +256,7 @@ export function evidenceOptions(content: {
  * One attempt classified on its own, without the repeat window (which needs the history). For
  * callers that look at a single latest attempt and apply the window themselves.
  */
-export function classifyOne(attempt: Attempt, options: EvidenceOptions = {}): EvidenceFact {
+export function classifyOne(attempt: Attempt, options: EvidenceOptions): EvidenceFact {
   const { assistance, unknown } = recordedAssistance(attempt)
   const method = methodOf(attempt)
   return {
@@ -244,4 +269,9 @@ export function classifyOne(attempt: Attempt, options: EvidenceOptions = {}): Ev
     automatic: method === 'automatic' || method === 'executable',
     first: false,
   }
+}
+
+function submittedCode(attempt: Attempt): string | undefined {
+  const code = (attempt.response as { code?: unknown } | null)?.code
+  return typeof code === 'string' ? code.trim() : undefined
 }

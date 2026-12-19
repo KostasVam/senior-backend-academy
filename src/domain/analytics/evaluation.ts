@@ -13,7 +13,7 @@
  * application's effect: the phases differ in difficulty and items, and the learner chose what
  * and when to study. Pure.
  */
-import { classifyEvidence } from '@/domain/evidence/classify'
+import { classifyEvidence, type EvidenceOptions } from '@/domain/evidence/classify'
 import type { Concept } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import { DAY_MS } from '@/domain/constants'
@@ -63,10 +63,12 @@ export function learningEvaluation(input: {
   lessons: readonly LessonMeta[]
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
+  /** `Derived.evidenceOptions`; `attempts` should be `Derived.attempts` (current item revisions). */
+  evidenceOptions: EvidenceOptions
   now: number
 }): LearningEvaluation {
   const attempts = input.attempts.filter((a) => a.answeredAt <= input.now && a.itemKind !== 'flashcard')
-  const facts = classifyEvidence(attempts)
+  const facts = classifyEvidence(attempts, input.evidenceOptions)
   const independent = facts.filter((f) => f.independent).map((f) => f.attempt)
   const correctIds = new Set(facts.filter((f) => f.correct).map((f) => f.attempt.id))
   const lessonById = new Map(input.lessons.map((l) => [l.id, l]))

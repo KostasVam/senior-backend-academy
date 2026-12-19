@@ -13,7 +13,7 @@
  * session state (incident drafts and postmortems), or account data. Learner-authored text
  * (the coach background) is included only when the learner opts in, and only in `untrusted`.
  */
-import { classifyEvidence, evidenceOptions } from '@/domain/evidence/classify'
+import { classifyEvidence } from '@/domain/evidence/classify'
 import { subtopicKey } from '@/content/curriculum'
 import { GOAL_BY_ID } from '@/content/goals'
 import type { MetaIndex } from '@/content/repository'
@@ -132,7 +132,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
   const inScope = (c: Concept) => inGoalScope(c, goal, content.questionById, priorities)
 
   // Answer counts per item, with the independence and correctness of the concept evidence.
-  const answerCounts = answerCountsByItem(derived.attempts, now, evidenceOptions(content))
+  const answerCounts = answerCountsByItem(derived.attempts, now, derived.evidenceOptions)
   const conceptsOfItem = new Map<string, string[]>()
   for (const c of content.knowledge)
     for (const id of new Set(c.assessments.map((m) => m.id))) {
@@ -222,7 +222,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
     .map((s) => ({ module: s.module, subtopic: s.subtopic, ...masteryFields(s) }))
 
   // ---- misconceptions: per item, independent answers only (differs on purpose from the whole-history Analytics count) ----
-  const misconceptionItems = confidentMistakesByItem(derived.attempts, now)
+  const misconceptionItems = confidentMistakesByItem(derived.attempts, now, derived.evidenceOptions)
     .map((m) => ({
       itemId: m.itemId,
       module: m.module,
@@ -460,10 +460,10 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
   const from = now - windowDays * DAY
   const inWindow = (t: number) => t > from && t <= now
   const windowAttempts = snapshot.attempts.filter((a) => inWindow(a.answeredAt))
-  const windowSummary = summarize(windowAttempts, now)
+  const windowSummary = summarize(windowAttempts, now, derived.evidenceOptions)
   const classifiedAll = classifyEvidence(
     snapshot.attempts.filter((a) => a.itemKind !== 'flashcard' && a.answeredAt <= now),
-    evidenceOptions(content),
+    derived.evidenceOptions,
   )
   const windowClassified = classifiedAll.filter((c) => inWindow(c.attempt.answeredAt))
   const countBy = <T>(list: readonly T[], key: (t: T) => string) => {
@@ -622,8 +622,9 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
             learningEvaluation: learningEvaluation({
               concepts: content.knowledge,
               lessons: content.lessons,
-              attempts: snapshot.attempts,
+              attempts: derived.attempts,
               events: snapshot.events,
+              evidenceOptions: derived.evidenceOptions,
               now,
             }).phases,
           }
@@ -710,5 +711,9 @@ export function conceptReason(state: ConceptStateResult): string {
     parts.push(`Essential objectives shown: ${coverage.essentialShown} of ${coverage.essentialAssessable}.`)
   parts.push(...state.limitations)
   const text = parts.join(' ')
-  return text.length <= COACH_REASON_MAX ? text : `${text.slice(0, COACH_REASON_MAX - 1).trimEnd()}…`
+  if (text.length <= COACH_REASON_MAX) return text
+  // Never cut a surrogate pair in half (the limit counts UTF-16 code units, as zod does).
+  let cut = text.slice(0, COACH_REASON_MAX - 1)
+  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1)
+  return `${cut.trimEnd()}…`
 }

@@ -958,19 +958,18 @@ function ResultsView({
   const savedAttempt = useApp((s) => (ws.attemptId ? s.attempts.find((a) => a.id === ws.attemptId) : undefined))
 
   const save = () => {
-    const id = ws.attemptId ?? newId()
     const attempt = buildDesignAttempt({
       scenario,
       ws,
       score,
       previous: savedAttempt,
-      id,
+      id: newId(),
       time: now(),
       judgment: { assessor, ticked: judgmentTicked, total: judgment.length },
       decisions: studio.decisions.length,
     })
     recordAttempts([attempt])
-    update({ attemptId: id })
+    update({ attemptId: attempt.id })
   }
 
   return (
@@ -986,7 +985,7 @@ function ResultsView({
           <Stat
             label="Structural checklist"
             value={`${score.checklist.requiredPassed + score.checklist.antiPatternsAvoided} of ${score.checklist.requiredTotal + score.checklist.antiPatternsTotal}`}
-            hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended${ws.overriddenChecks.length ? `; ${ws.overriddenChecks.length} overridden by you (self-declared, counted as passed here and as failed for concept evidence)` : ''}`}
+            hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended${ws.overriddenChecks.length ? `; ${ws.overriddenChecks.length} overridden by you (self-declared: left out of the lab score here, counted as failed for concept evidence)` : ''}`}
           />
           <Stat
             label="Self-assessment"
@@ -1009,11 +1008,12 @@ function ResultsView({
           </Button>
           {savedAttempt && (
             <span className="text-[13px] text-muted">
-              First saved {formatDateTime(savedAttempt.answeredAt)}
+              Saved {formatDateTime(savedAttempt.answeredAt)}
               {typeof (savedAttempt.response as { updatedAt?: unknown } | null)?.updatedAt === 'number'
                 ? `, updated ${formatDateTime((savedAttempt.response as { updatedAt: number }).updatedAt)}`
                 : ''}{' '}
-              at {percent(savedAttempt.grading.raw)}. Updating keeps the first date: it is when you did the work.
+              at {percent(savedAttempt.grading.raw)}. Updating keeps that date when the result counts the same for concept progress;
+              if it would count differently, it is saved as a new answer dated now, given after you saw the reference.
             </span>
           )}
           <span className="text-[13px] text-muted">

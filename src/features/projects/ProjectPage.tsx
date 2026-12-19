@@ -420,7 +420,7 @@ function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: Proje
       </dl>
       <dl className="grid gap-2 border-t border-line pt-3 text-[13px] sm:grid-cols-2">
         <div>
-          <dt className="text-muted">Concepts of this project you answered, not yet correctly</dt>
+          <dt className="text-muted">Concepts of this project you answered, not shown yet</dt>
           <dd className="font-medium">
             {tried.length
               ? tried.map((c, i) => (

@@ -153,7 +153,7 @@ describe('path progress', () => {
   }
   const evidenceOf = (attempts: Attempt[]) => ({
     conceptEvidence: new Map(),
-    history: historyByItem(attempts),
+    history: historyByItem(attempts, {}),
     concepts: new Map(),
     computedAt: T0 + DAY,
   })

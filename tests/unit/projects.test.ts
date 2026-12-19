@@ -280,7 +280,7 @@ describe('confidence on design and incident attempts', () => {
   })
 
   it('is not counted in calibration, which uses automatically graded answers only', () => {
-    const summary = summarize([lab('knew', 0.2), lab('knew', 0.9)], Date.now())
+    const summary = summarize([lab('knew', 0.2), lab('knew', 0.9)], Date.now(), {})
     expect(summary.calibration.every((row) => row.attempts === 0)).toBe(true)
   })
 })
