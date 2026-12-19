@@ -235,8 +235,9 @@ describe('retention is measured from when the concept was demonstrated (Part 9A,
 
   it('counts the gap in elapsed time, so a daylight-saving change does not move it', async () => {
     const { state, hashmap } = await setup()
-    // 2026-03-25 12:00 local to 2026-04-01: across the European spring change, exactly seven days of elapsed time.
-    const demo = new Date(2026, 2, 25, 12).getTime()
+    // 2026-03-25 11:00 UTC to 2026-04-01: across the European spring change (2026-03-29 01:00 UTC),
+    // exactly seven days of elapsed time, whatever the machine's time zone.
+    const demo = Date.UTC(2026, 2, 25, 11)
     const attempts = [
       at('collections-map-001', demo - 2 * HOUR),
       at('collections-choice-004', demo - HOUR),

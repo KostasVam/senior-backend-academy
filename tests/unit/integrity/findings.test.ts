@@ -237,6 +237,13 @@ describe('F (AI-015, AI-016, AI-017): one misconception rule', () => {
     // Assisted: not a confident mistake anywhere.
     expect(summarize([wrongHinted], START + HOUR, {}).misconceptions).toBe(0)
     expect(confidentMistakesByItem([wrongHinted], START + HOUR, {})).toEqual([])
+    expect(isConfidentMistake(historyByItem([wrongHinted], {}).get('java-contracts-005')!.lastFact)).toBe(false)
+    // Independent, wrong and sure: a confident mistake for all of them. The weakness trainer and
+    // the roadmap read `ItemHistory.lastFact` with `isConfidentMistake`.
+    const wrongSure = at('java-contracts-005', START, { grading: { kind: 'auto', raw: 0, correct: false } })
+    expect(summarize([wrongSure], START + HOUR, {}).misconceptions).toBe(1)
+    expect(confidentMistakesByItem([wrongSure], START + HOUR, {})).toHaveLength(1)
+    expect(isConfidentMistake(historyByItem([wrongSure], {}).get('java-contracts-005')!.lastFact)).toBe(true)
   })
 })
 
@@ -278,7 +285,8 @@ describe('G (AI-019): the diagnostic says when it has too few answers to conclud
       expect(plan.itemIds).not.toContain(id)
     }
     const sameSubtopic = content.questions.some((x) => x.module === q.module && x.subtopic === q.subtopic && !plan.itemIds.includes(x.id) && isDiagnosticEligible(x))
-    if (sameSubtopic) expect(content.questionById.get(ids[0]!)!.subtopic).toBe(q.subtopic)
+    expect(sameSubtopic).toBe(true)
+    expect(content.questionById.get(ids[0]!)!.subtopic).toBe(q.subtopic)
   })
 })
 
@@ -301,6 +309,7 @@ describe('H (AI-021 to AI-024): study plans and goals', () => {
     const before = missingWarnings(SEVEN_DAY_EXAMPLE)
     expect(before.length).toBeGreaterThan(0)
     const missingIds = [...content.knowledgeById.values()].filter((k) => before.some((w) => w.message.includes(k.title))).map((k) => k.id)
+    expect(missingIds.length).toBeGreaterThan(0)
     const proposal = structuredClone(SEVEN_DAY_EXAMPLE)
     proposal.intent.focusConcepts = [...new Set([...proposal.intent.focusConcepts, ...missingIds])].slice(0, 12)
     expect(missingWarnings(proposal)).toEqual(before)
@@ -336,10 +345,13 @@ describe('H (AI-021 to AI-024): study plans and goals', () => {
     const optional = studyPlan.activities.find((a) => !a.required && a.target.kind !== 'reviews')!
     const first = studyPlan.activities.find((a) => a.required && a.prerequisites.length === 0 && a.id !== optional.id)!
     first.prerequisites = [optional.id]
+    // The optional activity waits for another, unfinished activity.
+    const other = studyPlan.activities.find((a) => a.id !== first.id && a.id !== optional.id && a.target.kind !== 'reviews')!
+    optional.prerequisites = [other.id]
     const options = { budget: 60, exists: (a: AdoptedActivity) => targetExists(a.target, content), conceptsById: content.knowledgeById }
     const day = planDay(studyPlan, { attempts: [], events: [] }, studyDayStart(new Date(2026, 11, 14, 10).getTime()), options)
     expect(day.open.map((a) => a.id)).toContain(first.id)
-    if (optional.prerequisites.length) expect(day.open.map((a) => a.id)).not.toContain(optional.id)
+    expect(day.open.map((a) => a.id)).not.toContain(optional.id)
   })
 
   it('AI-033, kept by decision: while 30 or more reviews are due, days of up to 45 minutes hold reviews only', () => {

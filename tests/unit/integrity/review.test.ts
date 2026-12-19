@@ -12,6 +12,7 @@ import { conceptState } from '@/domain/concepts/states'
 import { classifyEvidence, evidenceOptions, isConfidentMistake } from '@/domain/evidence/classify'
 import { buildIncidentAttempt } from '@/domain/incident/attempt'
 import { sessionSummary } from '@/domain/sessions/summary'
+import { attemptScore } from '@/domain/scoring'
 import type { Attempt } from '@/domain/types'
 import { makeAttempt, testContent } from '../../helpers'
 import { answer, answers, DAY, demonstrationSet, HOUR, itemsOf, START, view } from '../learners/builder'
@@ -188,5 +189,35 @@ describe('next actions (architecture L2, semantics #8 and #9)', () => {
     expect(v.state.state).toBe('learning')
     expect(v.state.coverage.nextEssential?.id).toBe(exerciseOnly[0]!.id)
     expect(v.rules).toContain('objectives-open')
+  })
+})
+
+describe('boundaries the tests reviewer found uncovered', () => {
+  const incident = (steps: string[]) =>
+    makeAttempt({
+      itemId: 'inc-x',
+      itemKind: 'incident',
+      response: { steps },
+      grading: { kind: 'blended', raw: 0.6, correct: true },
+    })
+  const incidentOptions = { incidents: new Map([['inc-x', { keySteps: [['a'], ['b']] }]]) }
+
+  it('an incident with exactly half of its key evidence is a diagnosis; below half it is not', () => {
+    expect(classifyEvidence([incident(['a'])], incidentOptions)[0]!.correct).toBe(true)
+    expect(classifyEvidence([incident(['c'])], incidentOptions)[0]!.correct).toBe(false)
+  })
+
+  it('a revealed design is never correct, whatever its score', () => {
+    const design = makeAttempt({ itemId: 'd', itemKind: 'design', grading: { kind: 'blended', raw: 0.95, correct: false }, revealed: true })
+    expect(classifyEvidence([design], {})[0]!.correct).toBe(false)
+  })
+
+  it('a hint keeps its practice score but makes the answer assisted', () => {
+    const item = itemsOf(content, 'db-connection-pool', { automatic: true })[0]!
+    const hinted = answer(content, item, START, { hints: 1 })
+    expect(attemptScore(hinted)).toBeCloseTo(0.75)
+    const [fact] = classifyEvidence([hinted], options())
+    expect(fact!.assistance).toEqual(['hint'])
+    expect(fact!.independent).toBe(false)
   })
 })

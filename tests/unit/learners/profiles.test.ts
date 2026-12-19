@@ -54,6 +54,7 @@ describe('synthetic learners', () => {
     expect(v.coach.evidence.insufficientEvidence).toBe(true)
     expect(v.coachEntry).toBeUndefined()
     // Untested items are practice candidates, never reported as weakness.
+    expect(v.derived.weaknesses.length).toBeGreaterThan(0)
     expect(v.derived.weaknesses.every((w) => w.reason === 'untested')).toBe(true)
     expect(v.coach.evidence.weaknesses.items).toEqual({ misconception: 0, failed: 0, guessed: 0, uncertain: 0 })
     expect(planFor([], 'production-engineering', START).activities.map((a) => a.kind)).not.toContain('repair')

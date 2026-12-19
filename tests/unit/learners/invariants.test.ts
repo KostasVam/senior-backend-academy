@@ -129,6 +129,9 @@ describe('metamorphic: what must never raise a conclusion', () => {
     const distinct = (attempts: Attempt[]) =>
       new Set(classifyEvidence(attempts, evidenceOptions(content)).filter((f) => f.independent && f.correct).map((f) => f.attempt.itemId)).size
     expect(distinct([...shown, repeat])).toBe(distinct(shown))
+    const fact = classifyEvidence([...shown, repeat], evidenceOptions(content)).find((f) => f.attempt.id === repeat.id)!
+    expect(fact.independent).toBe(false)
+    expect(fact.assistance).toEqual(['repeat'])
   })
 
   it('a correct answer on another concept does not change this concept', () => {
