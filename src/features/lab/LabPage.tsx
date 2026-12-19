@@ -7,6 +7,7 @@ import { moduleDef } from '@/content/curriculum'
 import { newId, now } from '@/domain/clock'
 import { type ArchGraph, type SectionKey, type SystemDesignScenario } from '@/domain/content/schema'
 import { evaluateChecks, summarizeChecks } from '@/domain/lab/checks'
+import { buildDesignAttempt } from '@/domain/lab/attempt'
 import { gradeCapacity, scoreLab } from '@/domain/lab/score'
 import {
   emptyStudio,
@@ -20,7 +21,7 @@ import {
   type Stage,
 } from '@/domain/studio/stages'
 import { DECISION_RUBRIC, earlierSelfAssessment, GENERAL_JUDGMENT } from '@/domain/studio/decisions'
-import type { Attempt, DesignWorkspace, InjectionAnalysis, InjectionWork, StudioWork } from '@/domain/types'
+import type { DesignWorkspace, InjectionAnalysis, InjectionWork, StudioWork } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { emptyGraph } from '@/ui/arch'
 import { cn } from '@/ui/cn'
@@ -123,14 +124,21 @@ export function LabPage() {
   const writable = STAGES.filter((s) => stageHasInput(scenario, s))
   const done = writable.filter((s) => stageTouched(scenario, ws, s)).length
 
+  // Capacity estimates freeze with the baseline: answered steps are locked in, and no estimate can
+  // change once the design is locked or the reference is revealed (Part 9A, AI-005).
+  const answeredSteps = () => [...new Set([...ws.capacityLocked, ...Object.keys(ws.capacityAnswers)])]
   const lockBaseline = () => {
     const t = now()
-    update({ phase: 'baseline-locked', studio: { ...studio, baselineLockedAt: t } })
+    update({
+      phase: 'baseline-locked',
+      capacityLocked: answeredSteps(),
+      studio: { ...studio, baselineLockedAt: t },
+    })
     setView('injections')
     window.scrollTo({ top: 0 })
   }
   const reveal = () => {
-    update({ phase: 'revealed', revealedAt: now() })
+    update({ phase: 'revealed', revealedAt: now(), capacityLocked: answeredSteps() })
     setView('results')
     window.scrollTo({ top: 0 })
   }
@@ -576,7 +584,8 @@ function CapacityPanel({
       </div>
       <ol className="space-y-3">
         {scenario.capacity.steps.map((step, i) => {
-          const isLocked = ws.capacityLocked.includes(step.id)
+          const frozen = ws.phase !== 'draft'
+          const isLocked = ws.capacityLocked.includes(step.id) || frozen
           const result = results[i]!
           const value = ws.capacityAnswers[step.id]
           return (
@@ -611,7 +620,8 @@ function CapacityPanel({
                         Lock in
                       </Button>
                     )}
-                    {isLocked && (
+                    {isLocked && value === undefined && <Badge tone="neutral">Not answered</Badge>}
+                    {isLocked && value !== undefined && (
                       <Badge tone={result.credit === 1 ? 'ok' : result.credit > 0 ? 'warn' : 'bad'}>
                         {result.credit === 1
                           ? `Within ${step.fullWithinPct}%`
@@ -712,7 +722,7 @@ function ChecklistPanel({
                       })
                     }
                   >
-                    My design handles this differently (explain it in the architecture answer)
+                    My design handles this differently (self-declared: explain it in the architecture answer)
                   </Checkbox>
                 </div>
               )}
@@ -948,41 +958,17 @@ function ResultsView({
   const savedAttempt = useApp((s) => (ws.attemptId ? s.attempts.find((a) => a.id === ws.attemptId) : undefined))
 
   const save = () => {
-    const t = now()
     const id = ws.attemptId ?? newId()
-    const attempt: Attempt = {
+    const attempt = buildDesignAttempt({
+      scenario,
+      ws,
+      score,
+      previous: savedAttempt,
       id,
-      itemId: scenario.id,
-      itemKind: 'design',
-      itemRev: scenario.rev,
-      module: 'system-design',
-      subtopic: 'full-designs',
-      difficulty: scenario.difficulty,
-      sessionId: `lab:${scenario.id}`,
-      mode: 'lab',
-      startedAt: ws.startedAt,
-      answeredAt: t,
-      feedbackAt: ws.revealedAt ?? t,
-      // Wall-clock time is a poor proxy for a lab spread over days; cap it at twice the estimate.
-      activeMs: Math.min(t - ws.startedAt, scenario.estimatedMinutes * 2 * 60_000),
-      response: {
-        capacityAnswers: ws.capacityAnswers,
-        checklist: score.checklist,
-        overriddenChecks: ws.overriddenChecks,
-        rubricTicked: score.rubricTicked,
-        rubricTotal: score.rubricTotal,
-        studioMode: recordedMode(ws),
-        // Recorded for the learner's history; not part of the score.
-        judgment: { assessor, ticked: judgmentTicked, total: judgment.length },
-        decisions: studio.decisions.length,
-      },
-      grading: { kind: 'blended', raw: score.score, correct: false },
-      // Chosen before the reveal (data version 5). A workspace revealed before it was asked
-      // keeps `uncertain`, as attempts always recorded; nothing is inferred.
-      confidence: ws.confidence ?? 'uncertain',
-      hintsUsed: 0,
-      revealed: false,
-    }
+      time: now(),
+      judgment: { assessor, ticked: judgmentTicked, total: judgment.length },
+      decisions: studio.decisions.length,
+    })
     recordAttempts([attempt])
     update({ attemptId: id })
   }
@@ -1000,7 +986,7 @@ function ResultsView({
           <Stat
             label="Structural checklist"
             value={`${score.checklist.requiredPassed + score.checklist.antiPatternsAvoided} of ${score.checklist.requiredTotal + score.checklist.antiPatternsTotal}`}
-            hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended`}
+            hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended${ws.overriddenChecks.length ? `; ${ws.overriddenChecks.length} overridden by you (self-declared, counted as passed here and as failed for concept evidence)` : ''}`}
           />
           <Stat
             label="Self-assessment"
@@ -1011,7 +997,8 @@ function ResultsView({
         </div>
         <p className="mt-3 text-[13px] text-muted">
           Tick the rubric under each section and failure scenario before saving: your self-assessment is 60% of the
-          score. The automatic part sees only numbers and connections.{' '}
+          score. The automatic part sees only numbers and connections. For concept progress a design counts as your own
+          assessment of your reasoning, never as an automatically graded answer.{' '}
           <Link className="underline" to="/analytics/scoring">
             How scores work
           </Link>
@@ -1022,7 +1009,11 @@ function ResultsView({
           </Button>
           {savedAttempt && (
             <span className="text-[13px] text-muted">
-              Saved {formatDateTime(savedAttempt.answeredAt)} at {percent(savedAttempt.grading.raw)}.
+              First saved {formatDateTime(savedAttempt.answeredAt)}
+              {typeof (savedAttempt.response as { updatedAt?: unknown } | null)?.updatedAt === 'number'
+                ? `, updated ${formatDateTime((savedAttempt.response as { updatedAt: number }).updatedAt)}`
+                : ''}{' '}
+              at {percent(savedAttempt.grading.raw)}. Updating keeps the first date: it is when you did the work.
             </span>
           )}
           <span className="text-[13px] text-muted">

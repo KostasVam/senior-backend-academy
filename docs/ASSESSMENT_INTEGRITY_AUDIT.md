@@ -119,9 +119,9 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-001 | A | P | High | Demonstrated needs no coverage of the concept's essential objectives | Reproduced | Fixed (P9A.2) |
 | AI-002 | B | D | High | Blended grades count as "automatically graded" for Demonstrated | Reproduced | Fixed (P9A.2) |
 | AI-003 | B | P | Medium | One design or incident attempt credits every mapped concept and objective with the same aggregate score | Reproduced | In part (P9A.2): designs not automatic, incidents by diagnosis; per-capability mappings open |
-| AI-004 | B | D | Medium | Overriding failed structural checks raises the automatic fraction to 1 | Reproduced | Fixed for evidence (P9A.2); Studio label in P9A.5 |
-| AI-005 | B | D | Medium | Capacity answers stay editable after the baseline lock and after the reveal | Read | Open (P9A.5) |
-| AI-006 | B | D | High | Re-saving a design overwrites the attempt with a new `answeredAt` | Read | Open (P9A.5) |
+| AI-004 | B | D | Medium | Overriding failed structural checks raises the automatic fraction to 1 | Reproduced | Fixed (P9A.2 evidence, P9A.5 Studio label) |
+| AI-005 | B | D | Medium | Capacity answers stay editable after the baseline lock and after the reveal | Read | Fixed (P9A.5): estimates freeze at the baseline lock and the reveal |
+| AI-006 | B | D | High | Re-saving a design overwrites the attempt with a new `answeredAt` | Read | Fixed (P9A.5): a re-save keeps `answeredAt` and `feedbackAt`, adds `response.updatedAt` |
 | AI-007 | B | D | Medium | Guided Studio mode is not treated as assistance | Read | Fixed for evidence (P9A.2) |
 | AI-008 | C | D | High | An incident with the wrong root cause can be a correct answer (raw 0.70) | Reproduced | Fixed (P9A.2) |
 | AI-009 | C | P | Low | Starting hypotheses shown during an incident are not treated as assistance | Read | Fixed (P9A.2) |
@@ -146,7 +146,7 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-028 | | Doc | Low | ROADMAP's "Owner decision" section is stale (7A listed as postponed) | Read | Open (P9A.15) |
 | AI-029 | | Doc | Low | State thresholds live outside `constants.ts`; the scoring page writes them as prose | Read | In part (P9A.2): constants moved; scoring page in P9A.9 |
 | AI-030 | | S | Low | `isCorrect` ignores hints, confidence and the incident verdict | Read | In part (P9A.2): incidents follow the diagnosis |
-| AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Open (P9A.5) |
+| AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Confirmed (P9A.5): two-device divergent re-saves raise an `integrity` conflict that the Conflicts page resolves; one-device re-saves merge. Kept, tested |
 | AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Open (P9A.9) |
 | AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Open (P9A.10) |
 
