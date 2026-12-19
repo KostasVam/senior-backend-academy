@@ -172,8 +172,8 @@ export function ScoringPage() {
           incident&rsquo;s starting hypotheses shown, or repeated within {INDEPENDENCE_WINDOW_MS / 3_600_000} hours of seeing the answer is shown as assisted and never counted. A hint still affects the question&rsquo;s practice score and review schedule as described above.
         </p>
         <p>
-          How an answer is judged depends on how it was graded. A question graded automatically or an exercise checked by tests can confirm a concept. A self-assessed answer and a design count as your own judgement; a design&rsquo;s overridden checks count as failed. An incident
-          counts only for its diagnosis: the right root cause with at least half of the key evidence collected. A good mitigation does not make a wrong diagnosis right.
+          How an answer is judged depends on how it was graded. A question graded automatically counts only when fully correct (partial credit is not a correct answer), and an exercise when its tests pass; both can confirm a concept. Submitting the same passing code again shows nothing new. A self-assessed answer and a design count as your own judgement; a design&rsquo;s overridden checks count as failed. An incident
+          counts only for its diagnosis: the right root cause with at least half of the key evidence collected (half is this app&rsquo;s choice). The right root cause on less evidence is not counted, but it is not a mistake either. A good mitigation does not make a wrong diagnosis right.
         </p>
         <p>
           Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated needs the latest answer correct, correct answers on at least two different questions, one on a question the curriculum marks as testing more than
@@ -183,10 +183,10 @@ export function ScoringPage() {
         </p>
         <p>
           A Test Out asks up to four distinct questions per concept, essential objectives not yet shown first: one from memory before the options, one on the mechanism, one applying it, and one checking a common misconception. Its result describes the test, not you, and it uses the
-          same Demonstrated rule. A single correct answer is never enough.
+          same Demonstrated rule. A single correct answer is never enough, and Retained is decided by the same rule as on the concept page.
         </p>
         <p>
-          Retained needs a correct answer at least {RETENTION_GAP_MS / DAY_MS} days after the concept was first demonstrated, on a question you had not seen before, and not within 18 hours of studying the lesson. A delayed answer on a familiar question is shown but does not count,
+          Retained needs a correct answer at least {RETENTION_GAP_MS / DAY_MS} days after the concept was demonstrated, on a question you had not seen before, and not within 18 hours of studying the lesson. After a wrong answer, the concept must be shown again, and the days count from then. A delayed answer on a familiar question is shown but does not count,
           because it may show memory of the question rather than of the idea. A demonstrated concept needs review after {REVIEW_AFTER_MS / DAY_MS} days without a correct answer, a retained one after {REVIEW_AFTER_RETAINED_MS / DAY_MS}. These thresholds are this app&rsquo;s choices,
           not scientific rules.
         </p>

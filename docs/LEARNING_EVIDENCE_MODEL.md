@@ -80,14 +80,19 @@ claim about them; "independent" means "no assistance the Academy recorded".
 
 | Method | Correct when |
 |---|---|
-| automatic, executable, self | not revealed, and the score after confidence and hints is at least 0.7 (`DEMONSTRATED_SCORE`) |
+| automatic | not revealed, fully correct (`grading.correct`: partial credit is not a correct answer), and the score after confidence and hints is at least 0.7 (`DEMONSTRATED_SCORE`) |
+| executable | not revealed, and the tests passed; submitting the same passing code again is assistance (`resubmitted`) |
+| self | not revealed, and the score after the 0.85 self-assessment cap is at least 0.7 |
 | design | not revealed, and the score with overridden checks counted as failed is at least 0.7 |
 | incident | the root cause was found (`grading.correct`), with at least half of the scenario's key evidence collected (`DIAGNOSIS_KEY_EVIDENCE_SHARE`) |
 
 - **0.7.** A confident correct answer scores 1, an uncertain one 0.75, a guess 0.25. The
   threshold admits confident and uncertain correct answers and never a guess. With one hint a
   confident answer scores 0.75, which is why hints had to be handled as assistance rather than
-  by the score (AI-010).
+  by the score (AI-010). Since the P9A.13 review an automatic answer must also be fully
+  correct: a multi-select with the right options plus one distractor scored 0.75 and counted.
+  A Code Lab solve after failed submissions counts: those failures are iteration against test
+  feedback, and the confidence recorded for them is set by the page, not chosen by the learner.
 - **Design overrides.** "My design handles this differently" is the learner's own claim. The
   Studio still shows it, labelled self-declared. For evidence the check counts as failed
   (AI-004).
@@ -245,7 +250,7 @@ change that breaks a row fails the suite.
 | 14 | Multi-device | two devices' answers merged in either order, then exported and imported | The same state in every order | Identical states |
 
 Boundary tests (`tests/unit/learners/invariants.test.ts`) check each threshold on both sides:
-the 0.7 score, the 18-hour window, the 7-day retention gap from the first demonstration, and the
+the 0.7 self-graded score and full correctness for automatic answers, the 18-hour window, the 7-day retention gap from the demonstration, and the
 21- and 56-day review intervals. Metamorphic tests check that reading lessons, adding a hint,
 revealing an answer, repeating a question at once, answering another concept, changing the goal,
 replaying, or marking a project complete never raises a conclusion. The incident and re-saved
@@ -267,3 +272,18 @@ design cases are in `tests/unit/integrity/findings.test.ts` and `tests/unit/lab/
   measured properties of learning.
 - **Old attempts.** Designs saved before the Studio recorded its mode are classified with
   unknown assistance and counted as independent, as they always were; the unknown is reported.
+- **Recorded in the P9A.13 review, not fixed** (`LEARNING_SCIENCE.md` §9):
+  - Retained rests on one delayed answer of any kind, a recognition item included.
+  - A correct answer on a familiar item still resets the 21 and 56 day review clock.
+  - "Beyond recognition" is a tag on the mapping, not the question format: a true/false item
+    tagged *mechanism* counts.
+  - A confident mistake is resolved by a correct retry on the same question a day later, which
+    may show memory of the feedback.
+  - The study window that keeps an answer from counting as retention sees lesson events only.
+  - An essential objective that only a Code Lab exercise assesses is named in the next actions,
+    but there is no direct action to open the exercise, and Test Out cannot cover it.
+  - The diagnostic follow-up runs as practice with hints and does not update the diagnostic's
+    conclusion.
+- **Partial credit.** Since the P9A.13 review an automatic answer counts only when fully correct.
+  Multi-select, ordering and fill-in items with one slip therefore count as wrong for evidence
+  while keeping their partial practice score.

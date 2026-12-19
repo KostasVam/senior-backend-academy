@@ -37,6 +37,23 @@ All bibliographic details were checked against Crossref or Europe PMC records on
 | S19 | Sweller, J., van Merriënboer, J. J. G., & Paas, F. (2019). Cognitive architecture and instructional design: 20 years later. *Educational Psychology Review*, 31(2), 261–292. https://doi.org/10.1007/s10648-019-09465-5 | Full text, searched |
 | W20 | Wisniewski, B., Zierer, K., & Hattie, J. (2020). The power of feedback revisited: A meta-analysis of educational feedback research. *Frontiers in Psychology*, 10, 3087. https://doi.org/10.3389/fpsyg.2019.03087 | Full text (first 84%) |
 
+**Sources added in Part 9A** (assessment and evidence). Bibliographic details checked against Crossref and OpenAlex records on 2026-12-19. "Abstract" means the abstract only was read, reconstructed from the OpenAlex index, so wording is paraphrased, not quoted. Two records had no abstract; they are listed for completeness and no claim below rests on them.
+
+| # | Source | Read |
+|---|---|---|
+| RK06 | Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. *Psychological Science*, 17(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x | Abstract |
+| BW98 | Black, P., & Wiliam, D. (1998). Assessment and classroom learning. *Assessment in Education: Principles, Policy & Practice*, 5(1), 7–74. https://doi.org/10.1080/0969595980050102 | Abstract |
+| M95 | Messick, S. (1995). Validity of psychological assessment: Validation of inferences from persons' responses and performances as scientific inquiry into score meaning. *American Psychologist*, 50(9), 741–749. https://doi.org/10.1037/0003-066X.50.9.741 | Abstract |
+| K13 | Kane, M. T. (2013). Validating the interpretations and uses of test scores. *Journal of Educational Measurement*, 50(1), 1–73. https://doi.org/10.1111/jedm.12000 | Abstract |
+| BC02 | Barnett, S. M., & Ceci, S. J. (2002). When and where do we apply what we learn? A taxonomy for far transfer. *Psychological Bulletin*, 128(4), 612–637. https://doi.org/10.1037/0033-2909.128.4.612 | Abstract |
+| S08 | Shute, V. J. (2008). Focus on formative feedback. *Review of Educational Research*, 78(1), 153–189. https://doi.org/10.3102/0034654307313795 | Abstract |
+| BAC15 | Brown, G. T. L., Andrade, H. L., & Chen, F. (2015). Accuracy in student self-assessment: Directions and cautions for research. *Assessment in Education: Principles, Policy & Practice*, 22(4), 444–457. https://doi.org/10.1080/0969594X.2014.996523 | Abstract |
+| BKR07 | Butler, A. C., Karpicke, J. D., & Roediger, H. L. (2007). The effect of type and timing of feedback on learning from multiple-choice tests. *Journal of Experimental Psychology: Applied*, 13(4), 273–281. https://doi.org/10.1037/1076-898X.13.4.273 | Abstract |
+| BKR08 | Butler, A. C., Karpicke, J. D., & Roediger, H. L. (2008). Correcting a metacognitive error: Feedback increases retention of low-confidence correct responses. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, 34(4), 918–928. https://doi.org/10.1037/0278-7393.34.4.918 | Abstract |
+| BM01 | Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, 27(6), 1491–1494. https://doi.org/10.1037/0278-7393.27.6.1491 | Abstract |
+| DR12 | Dunlosky, J., & Rawson, K. A. (2012). *Learning and Instruction*, 22(4), 271–280 (online 2011). | Metadata only; not used |
+| MRM07 | McDaniel, M. A., Roediger, H. L., & McDermott, K. B. (2007). Generalizing test-enhanced learning from the laboratory to the classroom. *Psychonomic Bulletin & Review*, 14(2), 200–206. | Metadata only; not used |
+
 Notes on the sources:
 - W20 was published on 22 January 2020 in volume 10, which is the 2019 volume. This is why its DOI contains "2019".
 - D13 is a monograph that rates utility; it is not a meta-analysis. Where only its abstract was read, only its utility ratings are used here.
@@ -64,10 +81,10 @@ Professional seniority does not mean that every prerequisite has been mastered. 
 - DH21 finds d = 0.74 for practice testing, over 374 effects.
 - PR18 finds that testing transfers to new contexts relative to restudy, with d = 0.40 (95% CI 0.31 to 0.50). Transfer depends on three moderators:
   - response congruency between practice and final test;
-  - elaborated retrieval practice or elaborative feedback;
-  - accuracy on the initial test.
+  - elaborated retrieval practice;
+  - performance on the initial test.
 
-  Transfer is weakest to rearranged stimulus-response items and to problems involving worked examples. In the publication-bias-adjusted model the intercept falls to about zero: without those moderators, little transfer is expected.
+  Transfer is weakest to rearranged stimulus-response items, to untested material seen during initial study and to problems involving worked examples; it is greatest across test formats and to application and inference questions. Corrected for publication bias, the moderator effects change little but the intercept predictions are "substantially reduced", often indicating no positive transfer when none of the moderators is present. (Re-checked against the abstract on 2026-12-19, P9A.13; an earlier version of this paragraph named "elaborative feedback" as a moderator and said the intercept falls to about zero, which the abstract does not say.)
 
 **Label.**
 - Research-supported for retention of practised material.
@@ -113,7 +130,8 @@ Professional seniority does not mean that every prerequisite has been mastered. 
   - short-term consolidation (1 to 3 days);
   - delayed retrieval (about 7 to 14 days);
   - long-term maintenance (30 days and more).
-- **Initial intervals:** the default ladder is 1, 3, 7, 14 and 30 days, then 60 to 90. These numbers are product heuristics, not research results. The interview-date cap and the learner's chosen retention horizon adjust them.
+- **Item intervals (`SRS` in `src/domain/constants.ts`):** 1 day, then 3, then the previous interval times the item's ease (2.5 to start, kept between 1.3 and 2.8), capped at 60 days. A lapse returns to 1 day and a correct guess to 2; intervals of 4 days or more get a deterministic ±10% fuzz; before an interview date an interval is capped at half the days remaining. These numbers are product heuristics, not research results. (Corrected in P9A.13: an earlier version described a 1, 3, 7, 14, 30 ladder that the scheduler does not use.)
+- **Concept intervals (`RETENTION_GAP_MS`, `REVIEW_AFTER_MS`, `REVIEW_AFTER_RETAINED_MS`):** a delayed check is meaningful 7 days after a concept is demonstrated; a demonstrated concept needs review after 21 days without a correct answer, a retained one after 56. Also heuristics (section 9).
 
 ## 3. Worked examples and guidance fading
 
@@ -122,7 +140,7 @@ Professional seniority does not mean that every prerequisite has been mastered. 
 - **the completion-problem effect:** first proposed for introductory computer programming, where learners finish partially written programs;
 - **the guidance-fading effect:** worked examples should be "faded out and replaced by problems" as expertise grows, because they then become redundant.
 
-The effects are shown mainly for novices and for material with high element interactivity. PR18 adds that testing transfers poorly to worked-example problems. This argues for real problem-solving after examples, not for more examples.
+The effects are shown mainly for novices and for material with high element interactivity. PR18 adds that transfer from testing is weakest to problems involving worked examples. We read this as an argument for real problem-solving after examples rather than for more examples; that reading is ours, not PR18's.
 
 **Label.** Research-supported for novices; context-dependent for experts.
 
@@ -161,7 +179,7 @@ The effects are shown mainly for novices and for material with high element inte
 
 ## 5. Corrective feedback
 
-**Evidence.** W20 (435 studies, 994 effects) finds a medium overall effect, d = 0.48 after outlier removal. The heterogeneity is very high (I² about 83%), and the authors conclude that feedback "cannot be understood as a single consistent form of treatment". The type of feedback matters most:
+**Evidence.** W20 (435 studies, 994 effects; figures re-checked against the full text on 2026-12-19) finds a medium overall effect, d = 0.48 after outlier removal. The heterogeneity is very high (I² about 83%), and the authors conclude that feedback "cannot be understood as a single consistent form of treatment". The type of feedback matters most:
 
 | Feedback type | d | 95% CI | Effects |
 |---|---|---|---|
@@ -178,7 +196,7 @@ The effects are shown mainly for novices and for material with high element inte
   - the prerequisite concept to review, from the registry;
   - the next practice step.
 - **No guessing at beliefs.** The application never infers a belief the answer does not establish. A wrong choice shows the rationale for that choice, not a guess about the learner's reasoning.
-- **"I knew it" and wrong.** A confident wrong answer is treated as the strongest signal of a misconception. This is already in the scheduler and the roadmap.
+- **"I knew it" and wrong.** A confident wrong answer is treated as the strongest signal of a misconception. This is already in the scheduler and the roadmap. BM01 found that errors made with high confidence are *more* likely to be corrected after feedback (hypercorrection), and BKR08 that feedback also helps correct answers given with low confidence. So a confident mistake is a reason to give feedback and check again, not proof of a lasting misconception; calling it a misconception is a product label (section 9).
 
 ## 6. Interleaving and discrimination
 
@@ -258,6 +276,75 @@ D13 rates interleaved practice as moderate utility. DH21 finds d = 0.47.
   These are categories that keep different kinds of evidence apart. They are not calibrated psychological measurements.
 - **Transfer items** place the concept in a context different from the one it was taught in. An example is hash partitioning met through a Kafka question after a lesson on hash tables.
 - **No inference from recall.** A correct recall is never counted as transfer.
+- **A coarse tag, not a taxonomy.** BC02 describes far transfer along several content and context dimensions. The single *transfer* tag here does not say how far a transfer item is along any of them; it only marks that the context differs from the one taught.
+
+## 9. Assessment evidence (Part 9A)
+
+Part 9A asked what the Academy may conclude from an answer. The framing is validity in the sense of M95 and K13: a state such as "Demonstrated" is an *interpretation* of answers, and it is only as good as the argument from the answers to the interpretation. K13's argument-based approach asks that the interpretation be stated and its weakest inferences checked. The interpretation here is narrow on purpose: "on the questions the curriculum maps to this concept, your own recent answers were correct in the ways listed". It is not a claim about competence at work.
+
+BW98 and S08 support assessment used *formatively*, to decide what to study next and to give feedback, which is how the states are used: they choose suggestions; they gate nothing. No policy below is a research finding. Each is a product rule, and the numbers are heuristics. The rules themselves are specified in `LEARNING_EVIDENCE_MODEL.md` and `ALGORITHMS.md`.
+
+### 9.1 Independent answers only
+
+- **Problem.** A hint, guided practice, starting hypotheses or a retry minutes after seeing the answer make a correct answer easier without showing that the learner can do it alone.
+- **Rule.** Such answers are *assisted* and never demonstrate a concept: a hint, guided practice or guided Studio work, an incident's starting hypotheses, a repeat within 18 hours of feedback on the same item, and Code Lab code identical to an earlier passing submission. They keep their practice score and review schedule.
+- **Evidence.** RK06 and D13: retrieval from memory is what testing strengthens, which supports separating it from supported performance. BKR07: delayed feedback led to better final performance than immediate feedback in that study, a reminder that what happens soon after feedback is not the same as later recall.
+- **Uncertainty.** 18 hours is a heuristic. Outside help (a search, a colleague, an AI assistant) is not detected and never claimed to be.
+- **Failure modes.** A learner who looks the answer up elsewhere is counted as independent. A learner who truly knows the answer but checks a hint loses that evidence.
+- **Empirical test.** On the learner's own data: compare later independent accuracy on items answered first with and without a hint; if hinted correct answers predict later independent success as well as unhinted ones, the rule is too strict.
+
+### 9.2 Method: who judged the answer
+
+- **Problem.** A rubric the learner ticks, a design score that is 60% self-assessment and an incident score that rewards a good mitigation are different kinds of evidence from an automatically graded answer.
+- **Rule.** Only automatic answers (fully correct; partial credit does not count) and exercises whose tests pass can satisfy "graded automatically". Self-assessed answers and designs count as the learner's judgement; design overrides count as failed checks; an incident counts for its diagnosis only, with at least half of its key evidence collected.
+- **Evidence.** BAC15 reviews self-assessment accuracy and cautions that it varies with the learner, the task and the conditions, which is why self-assessed evidence is capped (85%) and kept apart instead of trusted or discarded.
+- **Uncertainty.** "Half of the key evidence" and the 85% cap are heuristics. Partial credit is excluded because a distractor chosen with the right options can be a misconception; this may be harsh on multi-select items with one slip.
+- **Failure modes.** A generous self-grader can still accumulate self-assessed evidence; it is labelled, and it cannot replace the automatic condition where an automatic item exists.
+- **Empirical test.** Compare self-graded success with later automatic success on the same objective.
+
+### 9.3 Objectives, and the latest answer on each
+
+- **Problem.** Two correct answers on one objective said nothing about a concept's other essential objectives; and a correct answer given once cancelled a later wrong one.
+- **Rule.** Every essential objective that has an item needs a correct *latest* independent answer. An objective without an item is a curriculum limitation, shown, and not required.
+- **Evidence.** None specific: this follows from treating objectives as the content of the interpretation (K13). It depends entirely on the mappings being right (`ASSESSMENT_COVERAGE_REPORT.md` §5).
+- **Uncertainty.** 153 essential objectives have one item, so one answer shows the objective, and a delayed check cannot use a new item on it.
+- **Failure modes.** A weak mapping makes the rule check the wrong thing; a wrong one was found and removed in P9A.13.
+- **Empirical test.** For objectives with two or more items, the agreement between them on the same learner.
+
+### 9.4 Demonstrated: two items, beyond recognition, automatic where possible
+
+- **Problem.** One correct answer, or only recognising an option, is thin evidence.
+- **Rule.** The latest answer correct; correct answers on two distinct items; one mapped beyond recognition; one graded automatically where the concept has such an item.
+- **Evidence.** PR18: transfer depends on how much practice and test share; one item shares everything with itself. Two items is a heuristic.
+- **Uncertainty and failure modes.** "Beyond recognition" is a content tag on the mapping, not the question format: a true/false item tagged *mechanism* counts (15 true/false and 22 matching items are sole items on essential objectives).
+- **Empirical test.** Retention rates of concepts demonstrated with recognition-tagged items against those with recall or application items.
+
+### 9.5 Retention and review
+
+- **Problem.** A correct answer a week after the first correct answer was called "retained" even when the concept had been shown only the day before, or minutes after a wrong answer.
+- **Rule.** Retention is a correct independent answer on a question not seen before, at least 7 days after the concept was demonstrated, counted again from the last time it was shown after a wrong answer, and not within 18 hours of studying its lesson. Review after 21 days without a correct answer, 56 once retained.
+- **Evidence.** C06 and RK06 support spacing and delayed tests; neither gives these intervals for conceptual material (section 2). A familiar question is excluded because a correct answer may show memory of that question.
+- **Uncertainty and failure modes.** Retained rests on one delayed answer of any kind, recognition included; an answer on a familiar item still resets the review clock; the study window sees lesson events only, not flashcards. Items of one concept are not parallel forms of equal difficulty.
+- **Empirical test.** The share of retained concepts still answered correctly at the next review, against demonstrated-only concepts.
+
+### 9.6 Confident mistakes
+
+- **Problem.** Four different definitions of a confident mistake disagreed.
+- **Rule.** One definition: an independent wrong answer given with "I knew it", on an item not graded by the learner. An answer graded right is never one. It is resolved when the latest independent answer on that question is correct.
+- **Evidence.** BM01 (hypercorrection) and BKR08: confidence changes how feedback is used; it does not show a stable misconception.
+- **Uncertainty and failure modes.** A same-item retry a day later resolves it, which may show memory of the feedback rather than a corrected idea.
+- **Empirical test.** Whether resolved confident mistakes recur on other items of the same objective.
+
+### 9.7 Diagnostic conclusions
+
+- **Problem.** "No gaps found" after one or two questions.
+- **Rule.** Fewer than 3 answers in a group are "too few to tell"; skipped questions are not gaps; a focused follow-up is optional.
+- **Evidence.** None for 3: a heuristic. With a few questions per module, the report is a map of where to look (BW98: assessment to decide next steps), not a verdict.
+- **Empirical test.** How often a group with "no gap seen" shows a gap in the follow-up.
+
+### 9.8 How this was reviewed
+
+This document was reviewed in P9A.13 by an AI reviewer agent, not by a human. It was given the code and this document, asked for counterexamples and unsupported claims, and checked citations against Crossref, OpenAlex and Europe PMC records. It found the lapse defect fixed in 9.3 and 9.5, the ladder mismatch in section 2 and the citation details corrected in sections 1 and 3, and it raised the limitations listed above, which are recorded rather than fixed. It could not judge the curriculum's content, and no learning outcome has been measured.
 
 ## Evidence rules that follow from the above
 

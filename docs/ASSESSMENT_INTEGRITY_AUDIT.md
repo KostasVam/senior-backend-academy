@@ -151,6 +151,20 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Confirmed (P9A.10): with 30 or more reviews due, days of up to 45 minutes hold reviews only, until the backlog falls below the cap. Kept, because Part 8.3 acceptance K gives due reviews priority; a reserve for new material was tried and reverted. Owner decision |
 | AI-034 | | P | Medium | Retention was measured from the first correct answer, so an answer a week later could count as retained when the concept had been demonstrated only the day before | Found in P9A.7 | Fixed (P9A.7): measured from `firstDemonstratedAt` |
 | AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection; P9A.13 review | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E. One (`infra-delivery-004` → *dbr-kinds*, the sole item) was judged wrong in the P9A.13 review and unmapped; the objective is now shown as a curriculum limitation. 15 remain |
+| AI-036 | | S | High | An automatic answer with partial credit (score ≥ 0.7, `grading.correct` false) counted as correct for evidence and hid confident mistakes | Found in P9A.13 review (semantics) | Fixed (P9A.13): automatic answers must be fully correct |
+| AI-037 | | P | High | A wrong answer on an essential objective was cancelled by any earlier correct answer, or by a correct answer on another objective | Found in P9A.13 review (learning science) | Fixed (P9A.13): an objective counts while its latest independent answer is correct |
+| AI-038 | | P | High | "Retained" right after a lapse: retention ran from the first demonstration, even after a later wrong answer | Found in P9A.13 review (semantics) | Fixed (P9A.13): measured from when the concept was last shown again (`demonstratedSince`) |
+| AI-039 | | D | High | Evidence options were optional; ten callers judged incidents by root cause alone and open questions as automatic, so views disagreed | Found in P9A.13 review (architecture, UI, persistence) | Fixed (P9A.13): options are required; `Derived` carries them |
+| AI-040 | | P | Medium | Test Out decided "Retained" by its own rule (any correct answer 7 days earlier) and read stale item revisions | Found in P9A.13 review (architecture, UI) | Fixed (P9A.13): decided by the concept state rule, on `Derived.attempts` |
+| AI-041 | B | P | Medium | A Studio re-save kept the first date while the score changed, so an improved design could count as demonstrated or retained from the first save | Found in P9A.13 review (persistence, architecture) | Fixed (P9A.13): a re-save that changes the verdict or the revision is a new attempt dated now |
+| AI-042 | F | S | Medium | The session summary, path steps, weakness trainer and roadmap kept their own predicates for correct and confident-wrong | Found in P9A.13 review (architecture) | Fixed (P9A.13): all read the shared classification |
+| AI-043 | C | S | Medium | The right root cause found on too little evidence was labelled a confident mistake | Found in P9A.13 review (architecture, semantics) | Fixed (P9A.13): an answer graded right is never a confident mistake |
+| AI-044 | | S | Medium | A Code Lab solve after one failed submission never counted (0.85 × 0.75 < 0.7); unchanged solved code resubmitted later counted as new evidence | Found in P9A.13 review (semantics) | Fixed (P9A.13): a pass counts; identical passing code is assisted |
+| AI-045 | G | P | Low | The diagnostic counted skipped questions as gaps and "unsure" answers as confident | Found in P9A.13 review (semantics, UI) | Fixed (P9A.13) |
+| AI-046 | F | P | Low | `next.ts` resolved a misconception by any later correct answer; the analytics by the latest | Found in P9A.13 review (architecture) | Fixed (P9A.13): the latest answer, as in the analytics |
+| AI-047 | | P | Low | Essential objectives assessed only by a Code Lab exercise had no next action; Test Out cannot cover them | Found in P9A.13 review (semantics) | In part (P9A.13): named in the next actions; no direct exercise action (BACKLOG) |
+| AI-048 | | D | Medium | The P9A.6 commit replaced `incidentEvidence.test.ts`, deleting its log and metric-window tests | Found in P9A.13 review (tests) | Fixed (P9A.13): restored; Part 9A tests moved to `incidentDiagnosis.test.ts` |
+| AI-049 | | P | Medium | Retained rests on one delayed answer of any kind; familiar items reset the review clock; "beyond recognition" is a content tag; a same-item retry resolves a confident mistake | Found in P9A.13 review (learning science) | Open: recorded as limitations (LEARNING_SCIENCE §9, LEARNING_EVIDENCE_MODEL §6) |
 
 ### AI-001: Demonstrated without coverage of the essential objectives (finding A)
 
@@ -365,7 +379,27 @@ There were no tests for:
 ### Retention audit (P9A.7)
 
 - **Elapsed time.** Every interval (18 hours, 7, 21 and 56 days) is a difference of timestamps in milliseconds, never a calendar difference, so time zones and daylight-saving changes do not move them. A test crosses the European spring change. The day rollover hour of the daily plan does not enter the evidence model.
-- **Long sessions.** An answer is dated by `answeredAt`, not by its session, so a session spread over days dates each answer when it was given. Designs keep the date of their first save (P9A.5).
+- **Long sessions.** An answer is dated by `answeredAt`, not by its session, so a session spread over days dates each answer when it was given. Designs keep the date of their first save while a re-save does not change their verdict (P9A.5, AI-041).
 - **Revisions.** `replay` drops attempts made on an older revision of an item, because they answered a different question. A content revision can therefore remove evidence and move a concept back to learning. This is intended and stays; the learner sees the item as unanswered.
-- **Origin of the gap (AI-034).** Fixed: retention is measured from when the concept was first demonstrated.
+- **Origin of the gap (AI-034).** Fixed: retention is measured from when the concept was demonstrated; since the P9A.13 review, counted again after each wrong answer (AI-038).
 - **Intervals.** Unchanged. The spacing literature (LEARNING_SCIENCE.md) supports delays of days to weeks as a test of retention, but not these particular values. They stay engineering choices.
+
+## 8. Independent review (P9A.13)
+
+Seven reviewer agents (AI subagents, not humans) each reviewed one area against the code of the
+branch, with a common brief that gave them the code and the documents but not this audit's
+conclusions, and asked for counterexamples:
+
+| Area | Scope | What it ran | Limits it stated |
+| --- | --- | --- | --- |
+| Domain architecture | classification, evidence, states, next actions, Test Out, summaries, Studio and incident attempts, layering | 4 scratch probes; an import-cycle scan (0 cycles in 693 files) | the MCP guide, UI rendering and e2e tests not checked; performance by inspection |
+| Assessment semantics | correctness rules, states, diagnostic, exercises, incidents | probes on real content in a scratch copy | design scoring internals, sync ordering and UI rendering not checked |
+| Learning science | LEARNING_SCIENCE, the evidence model and their claims; citations | citation checks against Crossref and OpenAlex | could not judge content quality; no outcome data |
+| Content mappings | the semantic inspection, the coverage report, a new sample of 46 mappings | read items against objective text | a sample, not the whole bank |
+| Persistence and sync | re-saves, merge, export and import, versions | read the code | no live sync service |
+| UI consistency | labels, pages, Test Out, summaries, diagnostic | read the pages | no visual rendering |
+| Tests | the Part 9A suites, their assertions and gaps | read the suites | judged tests, not behaviour |
+
+Confirmed findings were reproduced and fixed, or recorded (AI-036 to AI-049; the content
+finding is under AI-035). Nothing in this branch was reviewed by a human.
+

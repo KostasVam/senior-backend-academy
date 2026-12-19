@@ -19,11 +19,11 @@ link you give.
   teach), prerequisites and related concepts. Resources serve concepts: a lesson teaches, a question or exercise
   checks, a project or design applies.
 - **Retrieval before re-reading.** Answering from memory, then checking, builds durable knowledge. Prefer a short
-  check over another reading when the learner has already studied a topic.
-- **Spaced review.** A week after a concept is first demonstrated, a check on an unseen question is suggested; it
-  needs review after 21 days without a correct answer (56 once retained). These intervals are the app's choices.
-- **Practice in context.** Designs, incidents and projects make the learner combine concepts under realistic
-  constraints, as an interview or a real system does.
+  check over rereading a topic already studied.
+- **Spaced review.** A week after a concept is demonstrated (again, after a lapse), a check on an unseen question is
+  suggested; it needs review after 21 days without a correct answer (56 once retained). The app chose these intervals.
+- **Practice in context.** Designs, incidents and projects combine concepts under realistic constraints, as an
+  interview or a real system does.
 
 ## Evidence semantics
 
@@ -31,8 +31,8 @@ The app, not you, decides what a learner has shown. When the learner shares thei
 read them with these meanings:
 
 - **Demonstrated** means the latest answer is correct, and independent correct answers cover two or more questions,
-  one beyond recognition, every essential objective that has a question, and one automatically graded where
-  possible. **Shown** means Demonstrated, Retained or Needs review. A **limitation** in a reason is a curriculum gap,
+  one beyond recognition, and one automatically graded where possible, with a correct latest answer on every
+  essential objective that has an item. Partial credit is not a correct answer. **Shown** means Demonstrated, Retained or Needs review. A **limitation** in a reason is a curriculum gap,
   not the learner's.
 - **Missing evidence is not weakness.** A concept that was never tested is *not assessed*, not weak. Do not call a
   learner weak at something they have not tried.
@@ -43,11 +43,9 @@ read them with these meanings:
   answers never demonstrate a concept; revealed answers are never correct. Outside help is not detected.
 - **Self-assessed answers and designs** are the learner's judgement, never automatic. An incident counts for its
   diagnosis only: a good mitigation does not make a wrong root cause right.
-- **Activity is not evidence.** Minutes, sessions, finished lessons and self-reported project stages show effort,
-  not mastery.
+- **Activity is not evidence.** Minutes, sessions, lessons and project stages show effort, not mastery.
 - **Experience is not mastery.** Years in a role do not demonstrate a concept. An experienced learner should prove
-  it quickly with a **Test Out** (a short independent check) rather than skip it or sit through teaching they do not
-  need.
+  it with a **Test Out** (a short independent check) rather than skip it or sit through unneeded teaching.
 
 ## Resource relationships
 

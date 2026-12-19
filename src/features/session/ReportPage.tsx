@@ -137,8 +137,8 @@ export function ReportPage() {
             title={diagnostic.level === 'domain' ? 'Results by domain' : 'Results by module'}
             description={
               diagnostic.level === 'domain'
-                ? `20 questions cannot cover 21 modules, so this short diagnostic reports by domain. Take the 40 or 60 question version for module-level results. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a group are too few to say there is no gap.`
-                : `A few questions per module: treat this as a map of where to look, not a verdict. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a module are too few to say there is no gap.`
+                ? `20 questions cannot cover 21 modules, so this short diagnostic reports by domain. Take the 40 or 60 question version for module-level results. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a group are too few to say there is no gap (a threshold this app chose; even more answers show only that no gap was seen).`
+                : `A few questions per module: treat this as a map of where to look, not a verdict. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a module are too few to say there is no gap (a threshold this app chose; even more answers show only that no gap was seen).`
             }
           />
           <div className="p-4">

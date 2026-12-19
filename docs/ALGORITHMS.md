@@ -320,11 +320,13 @@ how much. It is derived from the same attempts and never stored
   Studio work, incident starting hypotheses and repeats within 18 hours are counted as
   assisted, shown, and never used as independent evidence (section 2).
 - **A correct answer** depends on how the attempt was graded
-  (`src/domain/evidence/classify.ts`): a question or exercise scoring at least 0.7 after the
-  confidence and hint factors of section 1 (a guess never reaches it, and a revealed answer is
-  never correct); a design scoring at least 0.7 with its overridden checks counted as failed; an
-  incident whose root cause was found with at least half of the key evidence collected.
-- An objective **has a correct answer** once one independent answer on it is correct. That is
+  (`src/domain/evidence/classify.ts`): an automatically graded question fully correct and scoring
+  at least 0.7 after the confidence and hint factors of section 1 (partial credit never counts,
+  a guess never reaches 0.7, and a revealed answer is never correct); an exercise whose tests
+  passed (unchanged resubmitted code is assisted); a self-graded answer scoring at least 0.7 after
+  the cap; a design scoring at least 0.7 with its overridden checks counted as failed; an incident
+  whose root cause was found with at least half of the key evidence collected.
+- An objective **has a correct answer** while its latest independent answer is correct. That is
   one condition of the Demonstrated state (section 13), not a state of its own.
 - An independent wrong answer given with "I knew it" is a **confident mistake**, the strongest
   sign of a misconception. One definition serves every view; it is resolved when the latest
@@ -402,7 +404,7 @@ last 18 hours are left out, because their answers would not be independent.
 | Partially understood | some correct and some wrong |
 | Understood, not yet independently demonstrated | all correct, but one question only, or only recognising an option, or only self-assessed |
 | Demonstrated | all correct, on two or more questions, at least one beyond recognition and one graded automatically |
-| Retained | demonstrated, and a correct independent answer on the concept at least 7 days before the test |
+| Retained | demonstrated, and the concept state rule (section 14) finds a delayed correct answer in this test: a question not seen before, at least 7 days after the concept was demonstrated (P9A.13 review: before, any correct answer 7 days earlier counted) |
 
 A single correct choice answer never gives Demonstrated. A concept with fewer than two
 questions cannot be demonstrated by Test Out, and the report says so. The outcome describes
@@ -474,9 +476,10 @@ What this rules out:
 ## 14. Delayed assessment
 
 **A delayed correct answer** is an independent correct answer on the concept:
-- given at least 7 days after the concept was first demonstrated (Part 9A: before, the gap ran
+- given at least 7 days after the concept was demonstrated (Part 9A: before, the gap ran
   from the first correct answer, so a concept demonstrated the day before could count as
-  retained);
+  retained). After a wrong answer the demonstration is counted again from when the rule is next
+  met (P9A.13 review), so a correct answer minutes after a lapse is not retention;
 - and not within 18 hours after a lesson that teaches the concept was opened or studied
   (`lesson-started`, `segment-completed` or `example-viewed`), so the reference answer was not
   just in front of the learner. Such answers are counted and shown as "after study", not as
@@ -655,10 +658,10 @@ long-term retention (judged only on a later day, section 14).
 | Part | Rule |
 |---|---|
 | What you studied | The concepts mapped by the questions answered, each with its state before the session and after it (section 13), the modules, the number of answers and the time. Answers on unmapped questions are counted. |
-| Shown independently | Concepts with an independent answer (section 3) that is correct, not revealed, not a guess, and scores at least 0.7. "Now demonstrated" names the concepts this session moved into the demonstrated state. A session never makes a concept retained. |
+| Shown independently | Concepts with an independent answer (section 3) that is correct by the evidence rule of its method and not a guess. "Now shown" names the concepts this session moved into a shown state (demonstrated, retained or needs review) from one that is not. |
 | Still uncertain | Answers that were wrong, guessed, given with "I don't know", self-assessed, or correct but marked unsure. |
-| Misconceptions repaired | Questions whose latest earlier independent answer was wrong with confidence, now answered correctly and independently. |
-| Raised for follow-up | New confident mistakes and "I don't know" answers. |
+| Misconceptions repaired | Questions whose latest earlier independent answer was a confident mistake (`isConfidentMistake`), now answered correctly and independently. |
+| Raised for follow-up | New confident mistakes (`isConfidentMistake`) and "I don't know" answers. |
 | Reviews scheduled | When the questions answered come up for spaced review (section 4): within a day, within a week, or later. |
 | Next | The first concept action (section 12) on a concept with a new confident mistake, then on the concept with the most uncertain answers. |
 
