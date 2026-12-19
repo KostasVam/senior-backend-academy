@@ -22,6 +22,10 @@ import { createRng } from '@/domain/rng'
 import { SEVEN_DAY_EXAMPLE } from '@/domain/studyPlan/examples'
 import { learnerFacts } from '@/domain/studyPlan/facts'
 import { validateProposal } from '@/domain/studyPlan/validate'
+import { adoptProposal, type AdoptedActivity } from '@/domain/studyPlan/adopt'
+import { planDay, targetExists } from '@/domain/studyPlan/progress'
+import { studyDayStart } from '@/domain/srs'
+import { planForDay } from '@/domain/plan/daily'
 import { DEFAULT_PLAN_SETTINGS, DEFAULT_SETTINGS, type Attempt, type LearningEvent } from '@/domain/types'
 import { DAY, HOUR, makeAttempt, T0, testContent } from '../../helpers'
 
@@ -278,31 +282,90 @@ describe('G (AI-019): the diagnostic says when it has too few answers to conclud
   })
 })
 
-describe('H: study plans and goals', () => {
-  it('a prerequisite named as a focus concept is treated as already covered', () => {
-    const facts = learnerFacts({
+describe('H (AI-021 to AI-024): study plans and goals', () => {
+  const now = new Date(2026, 11, 13, 10).getTime()
+  const factsFor = (attempts: Attempt[] = []) =>
+    learnerFacts({
       content,
-      attempts: [],
+      attempts,
       events: [],
       settings: { ...DEFAULT_SETTINGS, plan: { ...DEFAULT_PLAN_SETTINGS, minutes: 60, goalId: 'java-backend' } },
-      now: new Date(2026, 11, 13, 10).getTime(),
+      now,
       siteCurriculumVersion: '194e9ce00f5b45ec',
     })
-    const ctx = { content, facts, goalIds: new Set(GOAL_BY_ID.keys()) }
-    const before = validateProposal(SEVEN_DAY_EXAMPLE, ctx).warnings.filter((w) => w.code === 'missing-prerequisite')
+  const ctxFor = (attempts: Attempt[] = []) => ({ content, facts: factsFor(attempts), goalIds: new Set(GOAL_BY_ID.keys()) })
+  const missingWarnings = (proposal: typeof SEVEN_DAY_EXAMPLE, attempts: Attempt[] = []) =>
+    validateProposal(proposal, ctxFor(attempts)).warnings.filter((w) => w.code === 'missing-prerequisite')
+
+  it('naming a missing prerequisite as a focus concept no longer silences its warning (AI-021)', () => {
+    const before = missingWarnings(SEVEN_DAY_EXAMPLE)
     expect(before.length).toBeGreaterThan(0)
-    // Every missing prerequisite named as a focus concept silences its warning, with no evidence at all.
-    const missingIds = [...content.knowledgeById.values()]
-      .filter((k) => before.some((w) => w.message.includes(k.title)))
-      .map((k) => k.id)
+    const missingIds = [...content.knowledgeById.values()].filter((k) => before.some((w) => w.message.includes(k.title))).map((k) => k.id)
     const proposal = structuredClone(SEVEN_DAY_EXAMPLE)
     proposal.intent.focusConcepts = [...new Set([...proposal.intent.focusConcepts, ...missingIds])].slice(0, 12)
-    const after = validateProposal(proposal, ctx).warnings.filter((w) => w.code === 'missing-prerequisite')
-    expect(after.length).toBeLessThan(before.length)
+    expect(missingWarnings(proposal)).toEqual(before)
   })
 
-  it('the Cloud and Platform Engineering specialization has no learning goal', () => {
+  it('a prerequisite in Needs practice is named, with its own reason (AI-022)', () => {
+    const before = missingWarnings(SEVEN_DAY_EXAMPLE)
+    const concept = [...content.knowledgeById.values()].find(
+      (k) => before.some((w) => w.message.includes(k.title)) && k.assessments.some((m) => content.questionById.get(m.id)?.interaction === 'single'),
+    )!
+    const item = concept.assessments.find((m) => content.questionById.get(m.id)?.interaction === 'single')!.id
+    const wrong = makeAttempt({ id: 'np', itemId: item, answeredAt: now - DAY, grading: { kind: 'auto', raw: 0, correct: false } })
+    expect(factsFor([wrong]).conceptState(concept.id)).toBe('needs-practice')
+    const after = missingWarnings(SEVEN_DAY_EXAMPLE, [wrong])
+    expect(after.some((w) => w.message.includes(concept.title) && w.message.includes('latest answer was not correct'))).toBe(true)
+  })
+
+  it('an optional activity does not cover the prerequisites of a required one (AI-023)', () => {
+    const before = missingWarnings(SEVEN_DAY_EXAMPLE)
+    const concept = [...content.knowledgeById.values()].find((k) => before.some((w) => w.message.includes(k.title)))!
+    const withEarlier = (required: boolean) => {
+      const proposal = structuredClone(SEVEN_DAY_EXAMPLE)
+      proposal.activities.unshift({ ...structuredClone(proposal.activities[0]!), id: 'z0', order: 0, required, prerequisites: [], conceptIds: [concept.id] })
+      return missingWarnings(proposal).filter((w) => w.message.includes(concept.title))
+    }
+    expect(withEarlier(true)).toEqual([])
+    expect(withEarlier(false).length).toBeGreaterThan(0)
+  })
+
+  it('a required activity never waits for an optional one; an optional one still waits for its prerequisites (AI-023)', () => {
+    const result = validateProposal(SEVEN_DAY_EXAMPLE, ctxFor())
+    const studyPlan = adoptProposal(result, { id: 'h', now })
+    const optional = studyPlan.activities.find((a) => !a.required && a.target.kind !== 'reviews')!
+    const first = studyPlan.activities.find((a) => a.required && a.prerequisites.length === 0 && a.id !== optional.id)!
+    first.prerequisites = [optional.id]
+    const options = { budget: 60, exists: (a: AdoptedActivity) => targetExists(a.target, content), conceptsById: content.knowledgeById }
+    const day = planDay(studyPlan, { attempts: [], events: [] }, studyDayStart(new Date(2026, 11, 14, 10).getTime()), options)
+    expect(day.open.map((a) => a.id)).toContain(first.id)
+    if (optional.prerequisites.length) expect(day.open.map((a) => a.id)).not.toContain(optional.id)
+  })
+
+  it('AI-033, kept by decision: while 30 or more reviews are due, days of up to 45 minutes hold reviews only', () => {
+    // Part 8.3 acceptance K: due reviews and repair keep their priority. A reserve for new material
+    // was tried in P9A.10 and reverted, because it overrides that decision; it is an owner decision.
+    const items = content.questions.filter((q) => q.interaction !== 'open').slice(0, 120)
+    const old = items.map((q, i) => makeAttempt({ id: `r${i}`, itemId: q.id, answeredAt: new Date(2026, 10, 1, 10).getTime() + i * 60_000 }))
+    const dayStart = studyDayStart(new Date(2026, 11, 14, 10).getTime())
+    const kinds = (minutes: number) =>
+      planForDay({
+        content,
+        attempts: old,
+        events: [],
+        settings: { ...DEFAULT_PLAN_SETTINGS, minutes, goalId: 'java-backend' },
+        goal: GOAL_BY_ID.get('java-backend'),
+        interviewDate: undefined,
+        dailyReviewCap: 30,
+        dayStart,
+      }).activities.map((a) => a.kind)
+    for (const minutes of [15, 30, 45]) expect(kinds(minutes)).toEqual(['reviews'])
+    expect(kinds(60).length).toBeGreaterThan(1)
+  })
+
+  it('Cloud and Platform Engineering can be chosen as a learning goal (AI-024)', () => {
     const s = content.specializations.find((x) => x.id === 'cloud-platform-engineering')!
-    expect(s.goalId).toBeUndefined()
+    expect(s.goalId).toBeDefined()
+    expect(GOAL_BY_ID.has(s.goalId!)).toBe(true)
   })
 })

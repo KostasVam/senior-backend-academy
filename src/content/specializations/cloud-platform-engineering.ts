@@ -132,6 +132,7 @@ export default defineSpecialization({
     },
   ],
   advanced: ['capacity-and-headroom', 'multi-region-trade-offs'],
+  goalId: 'cloud-platform-engineering',
   projects: [
     { ref: 'cloud-platform-lab', why: 'Eight local labs, from a process to a deployed, observed, broken and restored service.' },
     { ref: 'ferry-reservation', why: 'The service the labs operate; building it first is optional.' },
@@ -149,8 +150,8 @@ export default defineSpecialization({
     on: '2026-12-14',
     by: 'second-model',
     checks: ['claims'],
-    fingerprint: '1adc4427bb0cd8e4',
+    fingerprint: '074f79149f7e9f89',
     limitations:
-      "Part 7E. Second-model review, one round: stage order, prerequisites and the after-lab notes checked against each lab's dependencies and the specialization rules; no changes needed. Time estimates are not yet measured. No human review.",
+      "Part 7E. Second-model review, one round: stage order, prerequisites and the after-lab notes checked against each lab's dependencies and the specialization rules; no changes needed. Time estimates not measured. No human review. Part 9A: only goalId was added since; fingerprint recomputed, not reviewed again.",
   },
 })

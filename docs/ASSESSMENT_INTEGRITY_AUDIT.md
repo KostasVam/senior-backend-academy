@@ -136,10 +136,10 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-018 | E | S | Medium | Test Out repeats its own copy of the Demonstrated rule | Read | Fixed (P9A.2) |
 | AI-019 | G | P | Medium | The diagnostic asks 1 to 3 questions per module and reports "no gaps found" | Reproduced | Fixed (P9A.8): "too few questions to tell" below three answers, subtopics asked per group, optional focused follow-up. Sizes unchanged |
 | AI-020 | G | L | Low | Diagnostic answers are ordinary independent evidence | Rejected as a defect | Rejected as a defect |
-| AI-021 | H | D | Medium | Study-plan validation treats focus concepts as covered prerequisites | Reproduced | Open (P9A.10) |
-| AI-022 | H | D | Low | A prerequisite in `needs-practice` passes study-plan validation | Read | Open (P9A.10) |
-| AI-023 | H | D | Medium | Optional activities count as, and block, prerequisites of required ones | Read | Open (P9A.10) |
-| AI-024 | H | D | Medium | Cloud and Platform Engineering cannot be chosen as a goal | Reproduced | Open (P9A.10) |
+| AI-021 | H | D | Medium | Study-plan validation treats focus concepts as covered prerequisites | Reproduced | Fixed (P9A.10): only evidence or an earlier activity covers a prerequisite |
+| AI-022 | H | D | Low | A prerequisite in `needs-practice` passes study-plan validation | Read | Fixed (P9A.10): named, with "your latest answer was not correct" |
+| AI-023 | H | D | Medium | Optional activities count as, and block, prerequisites of required ones | Read | Fixed (P9A.10): optional activities cover only optional ones, and never hold up a required one |
+| AI-024 | H | D | Medium | Cloud and Platform Engineering cannot be chosen as a goal | Reproduced | Fixed (P9A.10): goal `cloud-platform-engineering` added and linked |
 | AI-025 | H | P | Low | Senior, Lead and Staff goals produce identical plans | Read | Open (documented) |
 | AI-026 | | Doc | Low | Mastery's subtopic field `demonstrated` means something unrelated to the Demonstrated state | Read | Fixed (P9A.9): the mastery field is now `highestDifficultyWell` |
 | AI-027 | | Doc | Low | ALGORITHMS §9 says one correct answer demonstrates an objective; §13 and the UI use stricter meanings | Read | Fixed (P9A.9): ALGORITHMS §2, §9, §13 and §14 describe the Part 9A rules |
@@ -148,7 +148,7 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-030 | | S | Low | `isCorrect` ignores hints, confidence and the incident verdict | Read | In part (P9A.2): incidents follow the diagnosis |
 | AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Confirmed (P9A.5): two-device divergent re-saves raise an `integrity` conflict that the Conflicts page resolves; one-device re-saves merge. Kept, tested |
 | AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Fixed (P9A.9): a `mobile` Playwright project (Pixel 7) checks six evidence pages for overflow and console errors |
-| AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Open (P9A.10) |
+| AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Confirmed (P9A.10): with 30 or more reviews due, days of up to 45 minutes hold reviews only, until the backlog falls below the cap. Kept, because Part 8.3 acceptance K gives due reviews priority; a reserve for new material was tried and reverted. Owner decision |
 | AI-034 | | P | Medium | Retention was measured from the first correct answer, so an answer a week later could count as retained when the concept had been demonstrated only the day before | Found in P9A.7 | Fixed (P9A.7): measured from `firstDemonstratedAt` |
 | AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E |
 

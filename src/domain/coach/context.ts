@@ -159,7 +159,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         id: concept.id,
         title: concept.title,
         state: state.state,
-        reason: state.reason,
+        reason: conceptReason(state),
         enoughEvidence: state.enoughEvidence,
         inGoalScope: inScope(concept),
         dimensions: {
@@ -695,4 +695,20 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
 /** The context as JSON text, as it is shared. */
 export function coachContextToJson(context: CoachContext): string {
   return JSON.stringify(context)
+}
+
+/**
+ * Part 9A (P9A.10): the state's reason with the objective coverage and the curriculum limitations,
+ * inside the schema's existing `reason` field (v1, at most 600 characters), so no new field is needed.
+ */
+const COACH_REASON_MAX = 600
+
+export function conceptReason(state: ConceptStateResult): string {
+  const { coverage } = state
+  const parts = [state.reason]
+  if (coverage.essentialAssessable)
+    parts.push(`Essential objectives shown: ${coverage.essentialShown} of ${coverage.essentialAssessable}.`)
+  parts.push(...state.limitations)
+  const text = parts.join(' ')
+  return text.length <= COACH_REASON_MAX ? text : `${text.slice(0, COACH_REASON_MAX - 1).trimEnd()}…`
 }

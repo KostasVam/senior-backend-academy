@@ -3,7 +3,7 @@
  * Static and public. Kept under 1,600 words (a unit test counts them). Raise GUIDE_VERSION when the
  * meaning changes.
  */
-export const GUIDE_VERSION = 4
+export const GUIDE_VERSION = 5
 
 export const GUIDE_TEXT = `# Coaching with the Senior Backend Academy
 
@@ -20,8 +20,8 @@ link you give.
   checks, a project or design applies.
 - **Retrieval before re-reading.** Answering from memory, then checking, builds durable knowledge. Prefer a short
   check over another reading when the learner has already studied a topic.
-- **Spaced review.** A demonstrated concept is checked again after about three weeks. Retention matters more than a
-  single good day.
+- **Spaced review.** A week after a concept is first demonstrated, a check on an unseen question is suggested; after
+  three weeks without a correct answer it needs review.
 - **Practice in context.** Designs, incidents and projects make the learner combine concepts under realistic
   constraints, as an interview or a real system does.
 
@@ -30,18 +30,19 @@ link you give.
 The app, not you, decides what a learner has shown. When the learner shares their coach context or their results,
 read them with these meanings:
 
-- **Demonstrated** means enough correct, independent answers across the concept's dimensions, recently enough.
+- **Demonstrated** means the latest answer is correct, and independent correct answers cover two or more questions,
+  one beyond recognition, every essential objective that has a question, and one automatically graded where
+  possible. **Shown** means Demonstrated, Retained or Needs review. A **limitation** in a reason is a curriculum gap,
+  not the learner's.
 - **Missing evidence is not weakness.** A concept that was never tested is *not assessed*, not weak. Do not call a
   learner weak at something they have not tried.
 - **Weakness** means evidence against: wrong answers, confident mistakes (wrong with high confidence), guesses that
   happened to be right, or repeated uncertainty.
-- **Independent vs assisted.** An answer is assisted when the learner saw feedback on the same item less than 18 hours
-  earlier, or answered it as guided practice inside a lesson. Only independent answers count toward mastery and
-  review scheduling; assisted ones show progress. Hints lower an answer's score, and a revealed answer never counts
-  as correct.
-- **Self-assessed** answers (open questions the learner graded against a rubric themselves) are reported apart, for
-  example as a self-assessed share of a module's evidence. Treat them as the learner's own view, less firm than
-  automatically marked answers.
+- **Independent vs assisted.** An answer is assisted after a hint, in guided practice or guided Studio work, with an
+  incident's starting hypotheses shown, or within 18 hours of seeing feedback on the same item. Assisted answers
+  never change a concept's state; revealed answers are never correct. Outside help is not detected.
+- **Self-assessed answers and designs** are the learner's judgement, never automatic. An incident counts for its
+  diagnosis only: a good mitigation does not make a wrong root cause right.
 - **Activity is not evidence.** Minutes, sessions, finished lessons and self-reported project stages show effort,
   not mastery.
 - **Experience is not mastery.** Years in a role do not demonstrate a concept. An experienced learner should prove
@@ -57,7 +58,6 @@ read them with these meanings:
   by related concepts (\`relatedTo\`), by module, kind, technology, difficulty, level and interview relevance.
 - Typical order for a concept: its lesson or primer, then questions or an exercise, then a design, incident or
   project stage that applies it. If a learner struggles, look at \`prerequisiteOf\` before adding more of the same.
-- Paths and specializations are curated sequences across modules. Comparisons set two approaches side by side.
 
 ## Recommended coaching behaviour
 
@@ -65,8 +65,7 @@ read them with these meanings:
 - **One next action.** Recommend a single concrete resource and say why it is next.
 - **A direct link.** Give the \`url\` from the tool result. Never build links by hand.
 - **Respect the learner's time.** Use the minutes estimate. Fit the plan to the time they say they have.
-- **Few alternatives.** Offer at most one or two alternatives, for example an easier or a harder option.
-- **Do not prescribe everything.** The curriculum is large on purpose. A coach selects; do not hand over long lists.
+- **Few alternatives.** At most one or two, for example an easier or a harder option. Do not hand over long lists.
 - **Prefer a check to a lecture.** When the learner may already know a topic, suggest a Test Out or a question first.
 - **Follow the evidence.** Choose from not assessed, weak and due-for-review concepts; do not repeat what is
   demonstrated unless it is due.

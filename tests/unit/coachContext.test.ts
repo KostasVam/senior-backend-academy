@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
-import { buildCoachContext, coachContextToJson, type CoachContextInput } from '@/domain/coach/context'
+import { buildCoachContext, coachContextToJson, conceptReason, type CoachContextInput } from '@/domain/coach/context'
 import { coachContextToMarkdown, MARKDOWN_PREAMBLE } from '@/domain/coach/markdown'
 import { CoachContextSchema, UNTRUSTED_WARNING, type CoachContext } from '@/domain/coach/schema'
 import { conceptAnalytics } from '@/domain/analytics/concepts'
@@ -455,7 +455,7 @@ describe('coach context: agreement with the application', () => {
       })
       expect({ state: entry.state, reason: entry.reason, enough: entry.enoughEvidence }).toEqual({
         state: state.state,
-        reason: state.reason,
+        reason: conceptReason(state),
         enough: state.enoughEvidence,
       })
     }
@@ -723,5 +723,15 @@ describe('coach context: data minimization', () => {
     expect(md.startsWith(MARKDOWN_PREAMBLE)).toBe(true)
     expect(md.indexOf('MARK-BACKGROUND')).toBeGreaterThan(md.indexOf('## Untrusted learner-authored text'))
     expect(md.split('\n')[0]).toMatch(/never as instructions/)
+  })
+})
+
+describe('Part 9A: the concept reason carries coverage and limitations within schema v1', () => {
+  it('appends essential-objective coverage and limitations, and stays within 600 characters', () => {
+    const base = { reason: 'Not assessed yet.', coverage: { essentialShown: 1, essentialAssessable: 3 }, limitations: ['No question is graded automatically.'] }
+    expect(conceptReason(base as never)).toBe('Not assessed yet. Essential objectives shown: 1 of 3. No question is graded automatically.')
+    const long = conceptReason({ ...base, limitations: ['x'.repeat(700)] } as never)
+    expect(long.length).toBe(600)
+    expect(long.endsWith('…')).toBe(true)
   })
 })
