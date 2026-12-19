@@ -118,13 +118,13 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | --- | --- | --- | --- | --- | --- | --- |
 | AI-001 | A | P | High | Demonstrated needs no coverage of the concept's essential objectives | Reproduced | Fixed (P9A.2) |
 | AI-002 | B | D | High | Blended grades count as "automatically graded" for Demonstrated | Reproduced | Fixed (P9A.2) |
-| AI-003 | B | P | Medium | One design or incident attempt credits every mapped concept and objective with the same aggregate score | Reproduced | In part (P9A.2): designs not automatic, incidents by diagnosis; per-capability mappings open |
+| AI-003 | B | P | Medium | One design or incident attempt credits every mapped concept and objective with the same aggregate score | Reproduced | Fixed (P9A.2, P9A.6): designs are self-assessed reasoning; incidents count only their diagnosis, with a capability breakdown in the debrief |
 | AI-004 | B | D | Medium | Overriding failed structural checks raises the automatic fraction to 1 | Reproduced | Fixed (P9A.2 evidence, P9A.5 Studio label) |
 | AI-005 | B | D | Medium | Capacity answers stay editable after the baseline lock and after the reveal | Read | Fixed (P9A.5): estimates freeze at the baseline lock and the reveal |
 | AI-006 | B | D | High | Re-saving a design overwrites the attempt with a new `answeredAt` | Read | Fixed (P9A.5): a re-save keeps `answeredAt` and `feedbackAt`, adds `response.updatedAt` |
 | AI-007 | B | D | Medium | Guided Studio mode is not treated as assistance | Read | Fixed for evidence (P9A.2) |
 | AI-008 | C | D | High | An incident with the wrong root cause can be a correct answer (raw 0.70) | Reproduced | Fixed (P9A.2) |
-| AI-009 | C | P | Low | Starting hypotheses shown during an incident are not treated as assistance | Read | Fixed (P9A.2) |
+| AI-009 | C | P | Low | Starting hypotheses shown during an incident are not treated as assistance | Read | Fixed (P9A.2, P9A.6): starting hypotheses make a run assisted; the debrief says so |
 | AI-010 | D | S | High | Answers with hints are independent, and one hint still scores 0.75 | Reproduced | Fixed for evidence (P9A.2); mastery and SRS unchanged by decision |
 | AI-011 | D | D | Medium | A correct answer with two hints and "knew" counts as a confident mistake | Reproduced | Fixed (P9A.2) |
 | AI-012 | E | S | High | Specializations and paths count a concept "shown" after one correct answer | Reproduced | Fixed (P9A.2) |

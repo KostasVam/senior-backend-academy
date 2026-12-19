@@ -1,110 +1,83 @@
-/** Evidence workbench: log filtering and metric windows. */
-import { describe, expect, it } from 'vitest'
-import { ExhibitSchema } from '@/domain/content/schema'
-import {
-  clockKey,
-  EMPTY_LOG_FILTER,
-  filterLogs,
-  windowSeries,
-  type LogEntry,
-  type SeriesExhibit,
-} from '@/domain/incident/evidence'
+/**
+ * Part 9A (P9A.6): every incident scenario against the evidence policy. A correct diagnosis needs
+ * the root cause and at least half the key evidence; nothing else in a run makes it correct.
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+import type { ContentIndex } from '@/content/repository'
+import { evidenceOptions, correctFor, classifyEvidence } from '@/domain/evidence/classify'
+import { buildIncidentAttempt } from '@/domain/incident/attempt'
+import { incidentCapabilities } from '@/domain/incident/capabilities'
+import { scoreIncident } from '@/domain/incident/score'
+import { isCorrect } from '@/domain/scoring'
+import { HOUR, T0, testContent } from '../helpers'
 
-const logs: LogEntry[] = [
-  {
-    at: '14:02:07.500',
-    service: 'orders',
-    level: 'ERROR',
-    message: 'Timeout calling payments',
-    traceId: 't-1',
-    attrs: { route: '/checkout' },
-  },
-  { at: '14:01', service: 'payments', level: 'INFO', message: 'Started' },
-  {
-    at: '14:02:07',
-    service: 'orders',
-    level: 'WARN',
-    message: 'Retrying',
-    traceId: 't-1',
-    detail: 'java.net.SocketTimeoutException: Read timed out',
-  },
-  { at: '14:03:10.1', service: 'payments', level: 'DEBUG', message: 'Pool size 10' },
-]
-const f = (patch: Partial<typeof EMPTY_LOG_FILTER>) => ({ ...EMPTY_LOG_FILTER, ...patch })
+let content: ContentIndex
+beforeAll(async () => {
+  content = await testContent()
+})
 
-describe('log filtering', () => {
-  it('pads times to one precision, so they sort and compare as written', () => {
-    expect(clockKey('14:01')).toBe('14:01:00.000')
-    expect(clockKey('14:02:07')).toBe('14:02:07.000')
-    expect(clockKey('14:03:10.1')).toBe('14:03:10.100')
-    expect(filterLogs(logs, EMPTY_LOG_FILTER).map((e) => e.at)).toEqual([
-      '14:01',
-      '14:02:07',
-      '14:02:07.500',
-      '14:03:10.1',
-    ])
+const runOf = (id: string, steps: string[], hypothesisId: string | undefined, best: boolean, starters = false) => {
+  const s = content.incidentById.get(id)!
+  const mitigationIds = best ? s.mitigations.filter((m) => m.effect === 'resolves').map((m) => m.id) : []
+  const fixIds = best ? s.fixes.filter((f) => f.quality === 'root' || f.quality === 'defense').map((f) => f.id) : []
+  return buildIncidentAttempt(
+    s,
+    { id: `s-${id}`, startedAt: T0 },
+    { steps, hypothesisId, mitigationIds, fixIds, hypothesisText: '', ...(starters ? { startersShownAt: T0 + 1 } : {}) },
+    { attemptId: `a-${id}-${steps.length}-${hypothesisId}`, time: T0 + HOUR, activeMs: 1 },
+  )
+}
+
+describe('every incident scenario', () => {
+  it('has a root cause, at least one wrong hypothesis and key steps, so the policy can be applied', () => {
+    expect(content.incidents.length).toBeGreaterThan(0)
+    for (const s of content.incidents) {
+      expect(s.hypotheses.some((h) => h.verdict === 'root'), s.id).toBe(true)
+      expect(s.hypotheses.some((h) => h.verdict === 'wrong'), s.id).toBe(true)
+      expect(s.steps.some((x) => x.value === 'key'), s.id).toBe(true)
+    }
   })
 
-  it('filters by service, minimum severity and trace id', () => {
-    expect(filterLogs(logs, f({ service: 'payments' })).map((e) => e.message)).toEqual(['Started', 'Pool size 10'])
-    expect(filterLogs(logs, f({ minLevel: 'WARN' })).map((e) => e.level)).toEqual(['WARN', 'ERROR'])
-    expect(filterLogs(logs, f({ traceId: 't-1' }))).toHaveLength(2)
+  it('counts the root cause with every key step as a correct diagnosis, and nothing with a wrong hypothesis', () => {
+    const options = evidenceOptions(content)
+    for (const s of content.incidents) {
+      const keys = s.steps.filter((x) => x.value === 'key').map((x) => x.id)
+      const root = s.hypotheses.find((h) => h.verdict === 'root')!.id
+      const wrong = s.hypotheses.find((h) => h.verdict === 'wrong')!.id
+      const good = runOf(s.id, keys, root, true)
+      expect(correctFor(good, options), s.id).toBe(true)
+      expect(isCorrect(good), s.id).toBe(true)
+      const misdiagnosed = runOf(s.id, keys, wrong, true)
+      expect(correctFor(misdiagnosed, options), s.id).toBe(false)
+      expect(isCorrect(misdiagnosed), s.id).toBe(false)
+      const guessed = runOf(s.id, [], root, false)
+      expect(correctFor(guessed, options), s.id).toBe(false)
+      // The capability breakdown agrees with the evidence rule.
+      const score = scoreIncident(s, { steps: keys, hypothesisId: wrong, mitigationIds: [], fixIds: [] })
+      expect(incidentCapabilities(score).diagnosisEvidence, s.id).toBe(false)
+    }
   })
 
-  it('matches text in the message, the detail and key=value attributes, ignoring case', () => {
-    expect(filterLogs(logs, f({ text: 'sockettimeout' })).map((e) => e.message)).toEqual(['Retrying'])
-    expect(filterLogs(logs, f({ text: 'route=/checkout' })).map((e) => e.message)).toEqual(['Timeout calling payments'])
-  })
-
-  it('treats a bound written to the minute or second as covering that whole minute or second', () => {
-    expect(filterLogs(logs, f({ from: '14:02', to: '14:02' }))).toHaveLength(2)
-    expect(filterLogs(logs, f({ to: '14:02:07' }))).toHaveLength(3)
-    expect(filterLogs(logs, f({ from: '14:02:08' })).map((e) => e.at)).toEqual(['14:03:10.1'])
-    // A malformed bound is ignored rather than hiding everything.
-    expect(filterLogs(logs, f({ from: '2pm' }))).toHaveLength(4)
+  it('treats a run with the common starting hypotheses shown as assisted', () => {
+    const s = content.incidents[0]!
+    const keys = s.steps.filter((x) => x.value === 'key').map((x) => x.id)
+    const root = s.hypotheses.find((h) => h.verdict === 'root')!.id
+    const [fact] = classifyEvidence([runOf(s.id, keys, root, true, true)], evidenceOptions(content))
+    expect(fact).toMatchObject({ independent: false, assistance: ['starters'], correct: true })
   })
 })
 
-describe('metric windows and the exhibit schema', () => {
-  const series: SeriesExhibit = {
-    id: 'p99',
-    kind: 'series',
-    xLabel: 'minutes since 14:00',
-    unit: 'ms',
-    measure: 'percentile',
-    series: [
-      {
-        name: 'p99',
-        points: [
-          [0, 120],
-          [5, 130],
-          [10, 900],
-          [15, 140],
-        ],
-      },
-    ],
-    markers: [
-      { x: 9, label: 'v2.4 rolled out', kind: 'deploy' },
-      { x: 14, label: 'rolled back', kind: 'deploy' },
-    ],
-    thresholds: [{ y: 500, label: 'SLO' }],
-  }
-
-  it('keeps only points and markers inside the window, values unchanged', () => {
-    const w = windowSeries(series, 5, 10)
-    expect(w.series[0]!.points).toEqual([
-      [5, 130],
-      [10, 900],
-    ])
-    expect(w.markers).toEqual([{ x: 9, label: 'v2.4 rolled out', kind: 'deploy' }])
-    expect(w.thresholds).toEqual(series.thresholds)
-  })
-
-  it('accepts structured logs, metric semantics and simulated commands, and rejects malformed times', () => {
-    expect(ExhibitSchema.safeParse(series).success).toBe(true)
-    const log = { id: 'app', kind: 'logs', source: 'application', command: 'kubectl logs deploy/orders', entries: logs }
-    expect(ExhibitSchema.safeParse(log).success).toBe(true)
-    expect(ExhibitSchema.safeParse({ ...log, entries: [{ ...logs[0], at: '2:07pm' }] }).success).toBe(false)
-    expect(ExhibitSchema.safeParse({ ...series, measure: 'average-of-p99s' }).success).toBe(false)
+describe('the capability breakdown', () => {
+  it('says "mitigated well, diagnosis needs work" for a good mitigation with a wrong cause', () => {
+    const s = content.incidentById.get('incident-hikari-pool-exhaustion')!
+    const score = scoreIncident(s, {
+      steps: ['check-pool', 'check-db', 'trace'],
+      hypothesisId: 'pool-too-small',
+      mitigationIds: ['disable-feature'],
+      fixIds: ['move-call-out'],
+    })
+    const c = incidentCapabilities(score)
+    expect(c.outcomes).toMatchObject({ investigation: 'shown', diagnosis: 'not-shown', mitigation: 'shown' })
+    expect(c.summary).toMatch(/Mitigated well, but the diagnosis needs work/)
   })
 })

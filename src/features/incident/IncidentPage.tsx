@@ -7,6 +7,7 @@ import { newId, now } from '@/domain/clock'
 import { EVIDENCE_CATEGORIES, type IncidentScenario } from '@/domain/content/schema'
 import { buildIncidentAttempt, incidentRun } from '@/domain/incident/attempt'
 import { HYPOTHESIS_STATUS_LABEL, type NotebookHypothesis } from '@/domain/incident/notebook'
+import { incidentCapabilities } from '@/domain/incident/capabilities'
 import { minutesSpent, mitigationEvidence, revealedEvidence, scoreIncident } from '@/domain/incident/score'
 import { createRng } from '@/domain/rng'
 import type { Confidence, SessionRecord } from '@/domain/types'
@@ -716,6 +717,7 @@ function Debrief({
   evidencePanel: React.ReactNode
 }) {
   const score = scoreIncident(scenario, runOf(st))
+  const capabilities = incidentCapabilities(score)
   const stepById = new Map(scenario.steps.map((s) => [s.id, s]))
   const otherActive = useApp((s) =>
     Object.values(s.sessions).some(
@@ -754,6 +756,14 @@ function Debrief({
           <Stat label="Mitigation" value={`${score.mitigation}/20`} />
           <Stat label="Permanent fix" value={`${score.fix}/20`} />
         </div>
+        <Callout tone={capabilities.diagnosisEvidence ? 'ok' : 'warn'} className="mt-3">
+          {capabilities.summary}{' '}
+          {capabilities.diagnosisEvidence
+            ? st.startersShownAt !== undefined
+              ? 'The common starting hypotheses were shown, so for concept progress this run counts as assisted.'
+              : 'For concept progress this run counts as a correct diagnosis.'
+            : 'For concept progress this run does not count as a correct answer: only the diagnosis does, and a good mitigation does not make a wrong diagnosis right.'}
+        </Callout>
         <p className="mt-3 text-xs text-muted">
           Recognising a cause in a list is easier than forming one under pressure; compare your own written hypothesis
           with the narrative below. Step values are the author’s judgement.

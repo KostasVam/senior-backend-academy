@@ -43,8 +43,8 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.3 Objective level | done with P9A.2 | per-objective evidence (`byObjective`), objective coverage and limitations on the state; UI disclosure in P9A.9 |
 | P9A.4 Inventory | done | `npm run audit:assessment`; semantic inspection by a subagent pending, recorded in the report §5 |
 | P9A.5 Studio | done | `domain/lab/attempt.ts`; estimates freeze; overrides self-declared; re-save keeps dates; sync tests |
-| P9A.6 Incident | next | |
-| P9A.7 Retention | | |
+| P9A.6 Incident | done | `domain/incident/capabilities.ts`; debrief callout; every scenario checked against the policy |
+| P9A.7 Retention | next | |
 | P9A.8 Diagnostic | | |
 | P9A.9 UI | | |
 | P9A.10 Planner, coach, MCP | | |
