@@ -317,14 +317,17 @@ per objective before variants; provenance and versioning for every external item
 single-item objectives and the weak mappings listed in `docs/ASSESSMENT_COVERAGE_REPORT.md`; state
 who reviewed what, and never call an AI review a human one.
 
-## 18. Decisions that need the owner
+## 18. Owner decisions (2026-12-19)
 
-1. **Merge** the Part 9A pull request.
-2. **Deploy the Coach guide v5** (manual function deploy; production serves v4).
-3. **Structured Coach fields** for coverage and limitations (a coach context v2 and a coordinated
-   redeploy), or keep them in `reason`.
-4. **AI-033:** keep due reviews' priority on short days (Part 8.3 acceptance K) or add a reserve
-   for new material.
-5. **A version marker** for the change of evidence semantics: an `APP_VERSION` bump at the next
-   release, which also needs approval.
-6. **Accept the relabelling:** learners' states may change on upgrade as described in section 8.
+1. **Completion and merge** approved, after three corrections to `databases-ops-016` (done:
+   what each `synchronous_commit` level waits for, replay shown rather than assumed, and
+   reconciliation instead of copying old rows back) and a green CI on the final commit.
+2. **Learning-state changes accepted.** Existing histories may produce different derived states.
+   All original data, attempts, timestamps, workspaces and study plans are preserved;
+   `DATA_VERSION` stays 6.
+3. **Coach guide v5:** deployment approved, after the merge, by the existing procedure.
+4. **Coach schema v2:** approved as a Part 9B deliverable; Part 9A keeps schema v1.
+5. **AI-033:** prevent indefinite starvation of new material; a provisional, configurable 70/30
+   review/new allocation for large backlogs, evaluated against alternatives, in Part 9B, with Part
+   8.3 acceptance K updated explicitly (BACKLOG).
+6. **Release `v3.9.0`** approved, with `APP_VERSION` raised and `DATA_VERSION` unchanged.

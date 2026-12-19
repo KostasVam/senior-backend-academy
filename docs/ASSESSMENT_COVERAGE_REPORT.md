@@ -145,8 +145,11 @@ weak mappings on essential objectives and drew its own sample:
   objective; it stays mapped to its three other concepts. Left without an item, *dbr-kinds* broke
   the Part 4.1 acceptance test that every essential objective is assessed, so P9A.15 wrote one
   item that tests it, `databases-ops-016` (logical dump, base backup with archived WAL, replicas
-  after a mistaken update). It is marked `draft`: written by the author model from the cited
-  PostgreSQL 17 pages, not checked by a second reader. It is the objective's only item, so it is
+  after a mistaken update). The owner approved it. An additional AI review, requested by the owner,
+  found three precision issues (what each `synchronous_commit` level waits for, a replica lag that
+  was assumed rather than shown, and copying old rows back without reconciliation); after the fix a
+  separate AI model checked every claim against the PostgreSQL 17 documentation, and its findings
+  were applied. It stays `draft`: no human has reviewed it. It is the objective's only item, so it is
   counted among the single-item objectives (section 3).
 - Further weak mappings: `ts-recognise` (both items), `queue-model` (`rabbitmq-models-004`, a
   matching item) and `isolation-anomalies` (`databases-tx-004`, true/false).

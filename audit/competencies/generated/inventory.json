@@ -87,8 +87,7 @@
     "self-assessed": 174
    },
    "byReview": {
-    "draft/author": 1,
-    "draft/second-model": 1,
+    "draft/second-model": 2,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
@@ -10347,7 +10346,7 @@
    "format": "single-choice",
    "interaction": "single",
    "grading": "automatic",
-   "review": "draft/author",
+   "review": "draft/second-model",
    "rev": 1,
    "concepts": [
     "database-backup-recovery"
