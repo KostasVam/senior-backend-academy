@@ -150,7 +150,7 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 | AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Fixed (P9A.9): a `mobile` Playwright project (Pixel 7) checks six evidence pages for overflow and console errors |
 | AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Confirmed (P9A.10): with 30 or more reviews due, days of up to 45 minutes hold reviews only, until the backlog falls below the cap. Kept, because Part 8.3 acceptance K gives due reviews priority; a reserve for new material was tried and reverted. Owner decision |
 | AI-034 | | P | Medium | Retention was measured from the first correct answer, so an answer a week later could count as retained when the concept had been demonstrated only the day before | Found in P9A.7 | Fixed (P9A.7): measured from `firstDemonstratedAt` |
-| AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E |
+| AI-035 | | P | Medium | 16 mappings on essential objectives are weak: a correct answer does not really show the objective | Found in P9A.4 inspection; P9A.13 review | Open: listed in ASSESSMENT_COVERAGE_REPORT §5; content work for 9C to 9E. One (`infra-delivery-004` → *dbr-kinds*, the sole item) was judged wrong in the P9A.13 review and unmapped; the objective is now shown as a curriculum limitation. 15 remain |
 
 ### AI-001: Demonstrated without coverage of the essential objectives (finding A)
 

@@ -13,6 +13,7 @@ import type { PathEvidence } from '@/domain/concepts/paths'
 import { historyByItem } from '@/domain/analytics/selectors'
 import type { Concept } from '@/domain/content/knowledge'
 import { DAY, HOUR, makeAttempt, T0 } from '../helpers'
+import { GOAL_BY_ID } from '@/content/goals'
 
 const review = { status: 'draft' as const, on: '2026-12-11' }
 
@@ -176,6 +177,13 @@ describe('the shipped specializations', () => {
     expect(all.filter((s) => s.kind === 'extension')).toHaveLength(1)
     for (const s of all) expect(s.boundaries.length).toBeGreaterThan(0)
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length)
+  })
+
+  it('the cloud platform goal lists exactly the core concepts of its specialization (P9A.13 review)', () => {
+    const cloud = all.find((s) => s.id === 'cloud-platform-engineering')!
+    const goal = GOAL_BY_ID.get(cloud.goalId!)!
+    const core = new Set(cloud.stages.flatMap((st) => st.concepts))
+    expect(new Set(goal.scope.concepts)).toEqual(core)
   })
 
   it('never claim a certification or qualification', () => {

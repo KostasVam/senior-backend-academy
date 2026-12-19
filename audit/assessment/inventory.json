@@ -3,10 +3,10 @@
  "summary": {
   "concepts": 208,
   "objectives": 635,
-  "objectivesWithItems": 635,
+  "objectivesWithItems": 634,
   "essential": 270,
-  "essentialWithItems": 270,
-  "essentialSingleItem": 154,
+  "essentialWithItems": 269,
+  "essentialSingleItem": 153,
   "achievableV380": 208,
   "achievableNow": 208,
   "automaticWaived": 0,
@@ -19,11 +19,11 @@
    "fewer-than-two-items": 0,
    "recognition-only": 0,
    "no-automatic-item": 0,
-   "essential-without-items": 0,
-   "essential-single-item": 124,
-   "no-assessable-essential": 0
+   "essential-without-items": 1,
+   "essential-single-item": 123,
+   "no-assessable-essential": 1
   },
-  "wideMappings": 9,
+  "wideMappings": 8,
   "unmappedItems": 182
  },
  "wideMappings": [
@@ -61,15 +61,6 @@
     "db-connection-pool",
     "request-lifecycle",
     "spring-transaction-boundaries"
-   ]
-  },
-  {
-   "id": "infra-delivery-004",
-   "concepts": [
-    "availability-redundancy",
-    "database-backup-recovery",
-    "managed-service-semantics",
-    "replication"
    ]
   },
   {
@@ -2869,9 +2860,9 @@
   {
    "id": "database-backup-recovery",
    "domain": "databases",
-   "items": 5,
+   "items": 4,
    "methods": {
-    "automatic": 4,
+    "automatic": 3,
     "self": 1
    },
    "beyondRecognition": true,
@@ -2882,22 +2873,17 @@
    },
    "minimumAnswers": 2,
    "flags": [
-    "essential-single-item"
+    "essential-without-items",
+    "no-assessable-essential"
    ],
    "objectives": [
     {
      "id": "dbr-kinds",
      "level": 2,
      "relevance": "essential",
-     "items": [
-      "infra-delivery-004"
-     ],
-     "methods": {
-      "automatic": 1
-     },
-     "dimensions": [
-      "recognition"
-     ]
+     "items": [],
+     "methods": {},
+     "dimensions": []
     },
     {
      "id": "dbr-pitr",

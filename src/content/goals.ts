@@ -283,6 +283,9 @@ export const GOALS: readonly Goal[] = [
         'slo-alerting',
         'software-supply-chain',
       ],
+      // Also the rest of the infrastructure module, wider than the specialization's core (13 more
+      // concepts in v3.8.0 content). SRE practice concepts outside the core are not included: the
+      // production-engineering goal covers them. P9A.13 review: a decision, recorded, not an oversight.
       modules: ['infrastructure'],
     },
   },

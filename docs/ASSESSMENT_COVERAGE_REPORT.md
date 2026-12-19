@@ -38,14 +38,14 @@ inspected.
 | --- | --- |
 | Concepts | 208 |
 | Objectives | 635 |
-| Objectives with at least one item | 635 |
+| Objectives with at least one item | 634 |
 | Essential objectives | 270 |
-| Essential objectives with at least one item | 270 |
-| Essential objectives with exactly one item | 154 |
+| Essential objectives with at least one item | 269 |
+| Essential objectives with exactly one item | 153 |
 | Concepts that can be demonstrated: v3.8.0 rule | 208 |
 | Concepts that can be demonstrated: Part 9A rule | 208 |
 | … of which with no automatically graded item (condition waived, shown as a limitation) | 0 |
-| Items mapped to 4 or more concepts | 9 |
+| Items mapped to 4 or more concepts | 8 |
 | Assessable items mapped to no concept | 182 |
 
 Fewest independent correct answers that can demonstrate a concept under the Part 9A rule (one per assessable essential objective, and at least two):
@@ -65,13 +65,13 @@ Fewest independent correct answers that can demonstrate a concept under the Part
 | `fewer-than-two-items` | 0 | fewer than two items: the concept cannot be demonstrated |
 | `recognition-only` | 0 | every item only asks to recognise an option: cannot be demonstrated |
 | `no-automatic-item` | 0 | only self-assessed answers, designs or incidents: demonstrated rests on the learner’s own judgement |
-| `essential-without-items` | 0 | an essential objective with no item: not required, shown as a curriculum limitation |
-| `essential-single-item` | 124 | an essential objective with one item: one question alone shows it, and a check after a delay cannot use a new question on it |
-| `no-assessable-essential` | 0 | no essential objective has an item |
+| `essential-without-items` | 1 | an essential objective with no item: not required, shown as a curriculum limitation |
+| `essential-single-item` | 123 | an essential objective with one item: one question alone shows it, and a check after a delay cannot use a new question on it |
+| `no-assessable-essential` | 1 | no essential objective has an item |
 
 - **Cannot be demonstrated (fewer than two items or recognition only):** none.
 - **No automatically graded item:** none.
-- **Essential objectives without items:** none.
+- **Essential objectives without items:** `database-backup-recovery`.
 <!-- /audit:assessment-flags -->
 
 ## 4. Mappings to inspect
@@ -85,7 +85,6 @@ Items mapped to 4 or more concepts (one answer counts for each):
 | `databases-sql-011` | 4: relational-algebra, relational-model, set-operations, sql-joins-subqueries |
 | `design-bank-transfer` | 4: financial-invariants, lost-update, optimistic-locking, row-locking |
 | `incident-hikari-pool-exhaustion` | 4: cascading-failure, db-connection-pool, request-lifecycle, spring-transaction-boundaries |
-| `infra-delivery-004` | 4: availability-redundancy, database-backup-recovery, managed-service-semantics, replication |
 | `kafka-producers-004` | 4: binary-representation, hash-function, hash-partitioning, kafka-partitions-ordering |
 | `networking-api-011` | 4: api-contracts-and-errors, api-pagination, idempotency, rest-resource-design |
 | `python-object-001` | 4: functions-and-control-flow, python-functions-and-scope, python-names-and-mutability, values-references-and-parameter-passing |
@@ -123,12 +122,13 @@ one-sentence reason per mapping.
 | incident | 19 | 2 | 0 | 0 |
 | exercise | 30 | 5 | 0 | 0 |
 | open question | 157 | 11 | 0 | 0 |
-| wide item | 19 | 5 | 0 | 0 |
+| wide item | 19 | 4 | 1 | 0 |
 | sample | 45 | 3 | 0 | 0 |
 
-**Results.** No mapping was judged wrong. 28 were judged weak, 16 of them on essential objectives,
-where the Part 9A rule gives them weight: a correct answer on one of them counts as showing an
-essential objective. Examples:
+**Results.** At P9A.4 no mapping was judged wrong and 28 were judged weak, 16 of them on
+essential objectives, where the Part 9A rule gives them weight: a correct answer on one of them
+counts as showing an essential objective. After the P9A.13 review one of those 16 is recorded as
+wrong (below), leaving 27 weak, 15 on essential objectives. Examples:
 
 - `design-job-scheduler` for *aa-tenant-controls*: it asks only for per-tenant quotas;
 - `exercise-py-retry-backoff` for *retry-implement*: no jitter, no overall deadline;
@@ -136,13 +136,30 @@ essential objective. Examples:
   repeats rows;
 - `sysdesign-estimation-006` for *ch-headroom*: Little's law only.
 
-**Limits.** The inspectors flagged no dimension, which may be lenient. The sample covers 48
-of about 790 automatically graded question mappings, so it estimates their quality without proving it.
+**P9A.13 review (also AI subagents, not a human).** An independent content reviewer re-read the
+weak mappings on essential objectives and drew its own sample:
 
-**Decision.** In Part 9A no mapping was removed or rewritten. Removing a weak mapping would make
-some objectives unassessable or change which answers count, and that is content work for Parts 9C
-to 9E (BACKLOG). The weak mappings are listed here so that the conclusions resting on them are
-known.
+- `infra-delivery-004` for *dbr-kinds* (`database-backup-recovery`) is **wrong**, not weak. It was
+  the objective's only item and asks what a multi-zone standby protects against, so the concept
+  could be shown without any knowledge of logical or physical backups. It was **unmapped** from that
+  objective; it stays mapped to its three other concepts. *dbr-kinds* now has no item, which the
+  learner sees as a curriculum limitation, and `database-backup-recovery` has no assessable
+  essential objective (section 3). This exposes the gap rather than hiding it; writing a real item
+  is content work for Parts 9C to 9E.
+- Further weak mappings: `ts-recognise` (both items), `queue-model` (`rabbitmq-models-004`, a
+  matching item) and `isolation-anomalies` (`databases-tx-004`, true/false).
+- An independent sample of 46 mappings not inspected before: 0 wrong, 5 weak (about 11%).
+- Format: 15 true/false and 22 matching items are the only item on an essential objective, and
+  true/false items tagged *mechanism* count as going beyond recognition. "Beyond recognition" is a
+  content tag, not the question format; this is a limitation of the rule (LEARNING_EVIDENCE_MODEL §6).
+
+**Limits.** The inspectors flagged no dimension, which may be lenient. The samples cover about 94
+of about 790 automatically graded question mappings, so they estimate quality without proving it.
+
+**Decision.** Apart from the wrong mapping above, no mapping was removed or rewritten in Part 9A.
+Removing a weak mapping would make some objectives unassessable or change which answers count, and
+that is content work for Parts 9C to 9E (BACKLOG). The weak mappings are listed here so that the
+conclusions resting on them are known.
 
 ## 6. What this changes for learners
 

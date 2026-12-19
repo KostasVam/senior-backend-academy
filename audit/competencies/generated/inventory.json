@@ -12715,7 +12715,6 @@
    "rev": 1,
    "concepts": [
     "availability-redundancy",
-    "database-backup-recovery",
     "managed-service-semantics",
     "replication"
    ]
