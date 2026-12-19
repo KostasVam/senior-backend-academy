@@ -13,7 +13,7 @@ async function setup() {
   const content = await testContent()
   const ctx = (attempts: Attempt[]): ConceptContext => ({
     concepts: content.knowledgeById,
-    evidence: computeConceptEvidence(content.knowledge, attempts, NOW),
+    evidence: computeConceptEvidence(content.knowledge, attempts, NOW, {}),
     lessons: content.lessons,
     questionIds: new Set(content.questionById.keys()),
     attempts,

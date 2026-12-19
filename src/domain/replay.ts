@@ -5,6 +5,7 @@
  */
 import type { MetaIndex } from '@/content/repository'
 import { computeConceptEvidence, type ConceptEvidence } from './concepts/evidence'
+import { evidenceOptions, type EvidenceOptions } from './evidence/classify'
 import { historyByItem, summarize, type AnalyticsSummary, type ItemHistory } from './analytics/selectors'
 import { buildCatalog, computeMastery, type CatalogItem, type MasteryReport } from './mastery'
 import { rankWeaknesses, type WeaknessCandidate } from './sessions/weakness'
@@ -24,6 +25,8 @@ export interface Derived {
   weaknesses: WeaknessCandidate[]
   /** Evidence per registry concept, by dimension. Empty when the registry is empty. */
   conceptEvidence: Map<string, ConceptEvidence>
+  /** The content facts attempts were classified with (`evidenceOptions(content)`), for consumers of `attempts`. */
+  evidenceOptions: EvidenceOptions
   computedAt: number
 }
 
@@ -43,7 +46,8 @@ function deriveNow(content: MetaIndex, allAttempts: readonly Attempt[], intervie
   const interviewAt = interviewDate ? Date.parse(`${interviewDate}T09:00:00`) : NaN
   const reviews = timed('replay-reviews', () => replayReviews(attempts, Number.isFinite(interviewAt) ? { interviewAt } : {}))
   const graded = attempts.filter((a) => a.itemKind !== 'flashcard')
-  const history = historyByItem(graded)
+  const options = evidenceOptions(content)
+  const history = historyByItem(graded, options)
   const mastery = timed('mastery', () => computeMastery(catalog, graded, reviews, now))
   return {
     catalog,
@@ -52,9 +56,10 @@ function deriveNow(content: MetaIndex, allAttempts: readonly Attempt[], intervie
     history,
     reviews,
     mastery,
-    summary: summarize(graded, now),
+    summary: summarize(graded, now, options),
     weaknesses: timed('weaknesses', () => rankWeaknesses(content.questions, history, reviews, mastery, now)),
-    conceptEvidence: timed('concept-evidence', () => computeConceptEvidence(content.knowledge ?? [], graded, now)),
+    conceptEvidence: timed('concept-evidence', () => computeConceptEvidence(content.knowledge ?? [], graded, now, options)),
+    evidenceOptions: options,
     computedAt: now,
   }
 }

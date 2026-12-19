@@ -4,15 +4,15 @@
  * stage. Choosing a track as the learning goal changes the plan's scope, never the history.
  */
 import { Link, useParams } from 'react-router'
-import { updateSettings, useApp, useContent, useDerived } from '@/app/store'
+import { updateSettings, useApp, useContent } from '@/app/store'
 import type { Specialization } from '@/domain/content/specialization'
 import { CURRICULUM } from '@/content/curriculum'
 import { GOAL_BY_ID } from '@/content/goals'
 import { specializationProgress, stepRoute } from '@/domain/specializations/progress'
 import type { StepStatus } from '@/domain/concepts/paths'
-import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { SHOWN_STATUS_LABEL, SHOWN_STATUS_MEANING, type ShownStatus } from '@/domain/concepts/states'
 import { workspaceStatus } from '@/domain/projects/workspace'
-import { useRunTarget } from '@/features/concepts/useConceptActions'
+import { usePathEvidence, useRunTarget, useShownStatus } from '@/features/concepts/useConceptActions'
 import { ReviewLine } from '@/features/explorer/ComparisonPages'
 import { RichText } from '@/ui/RichText'
 import { Badge, Button, ButtonLink, Callout, Card, CardHeader, EmptyState, PageHeader, type Tone } from '@/ui/primitives'
@@ -28,12 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   incident: 'Incident',
   project: 'Project',
 }
-const STATUS_LABEL: Record<StepStatus, string> = {
-  shown: 'Answered correctly',
-  tried: 'Not yet correct',
-  none: 'No evidence yet',
-  reading: 'Study, not evidence',
-}
+const STATUS_LABEL: Record<StepStatus, string> = { ...SHOWN_STATUS_LABEL, reading: 'Study, not evidence' }
 const STATUS_TONE: Record<StepStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral', reading: 'neutral' }
 
 const SUBTOPIC_TITLE = new Map<string, string>(CURRICULUM.flatMap((m) => m.subtopics.map((s) => [`${m.id}/${s.id}`, `${m.title}: ${s.title}`] as const)))
@@ -53,12 +48,12 @@ function Boundaries({ s }: { s: Specialization }) {
 
 export function SpecializationsPage() {
   const content = useContent()
-  const derived = useDerived()
+  const evidence = usePathEvidence()
   const goalId = useApp((s) => s.settings.plan?.goalId)
   const tracks = content.specializations.filter((s) => s.kind === 'track')
   const extensions = content.specializations.filter((s) => s.kind === 'extension')
   const row = (s: Specialization) => {
-    const p = specializationProgress(s, derived)
+    const p = specializationProgress(s, evidence)
     return (
       <li key={s.id} className="space-y-1 p-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -70,7 +65,7 @@ export function SpecializationsPage() {
         </div>
         <p className="text-[13px] text-muted">{s.summary}</p>
         <p className="text-xs text-muted">
-          {s.stages.length} stages · {p.concepts.total} core concepts, {p.concepts.shown} with a correct independent answer
+          {s.stages.length} stages · {p.concepts.total} core concepts, {p.concepts.shown} shown
           {s.capstone ? ` · capstone: ${content.projectById.get(s.capstone.project)?.title ?? s.capstone.project}` : ''}
         </p>
       </li>
@@ -106,7 +101,8 @@ export function SpecializationsPage() {
 export function SpecializationPage() {
   const { id = '' } = useParams()
   const content = useContent()
-  const derived = useDerived()
+  const evidence = usePathEvidence()
+  const statusOf = useShownStatus()
   const plan = useApp((s) => s.settings.plan)
   const goalId = plan?.goalId
   const workspaces = useApp((s) => s.projects)
@@ -118,7 +114,7 @@ export function SpecializationPage() {
         There is no specialization with the id “{id}”.
       </EmptyState>
     )
-  const progress = specializationProgress(s, derived)
+  const progress = specializationProgress(s, evidence)
   const concept = (cid: string) => content.knowledgeById.get(cid)
   const goal = s.goalId ? GOAL_BY_ID.get(s.goalId) : undefined
   const projectTitle = (ref: string) => {
@@ -128,9 +124,12 @@ export function SpecializationPage() {
     return `${p?.title ?? pid}${stage ? `: ${stage}` : ''}`
   }
   const conceptBadge = (cid: string) => {
-    const e = derived.conceptEvidence.get(cid)
-    const status: StepStatus = hasIndependentSuccess(e) ? 'shown' : hasIndependentEvidence(e) ? 'tried' : 'none'
-    return <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+    const status: StepStatus = statusOf(cid)
+    return (
+      <Badge tone={STATUS_TONE[status]} title={SHOWN_STATUS_MEANING[status as ShownStatus]}>
+        {STATUS_LABEL[status]}
+      </Badge>
+    )
   }
   return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -176,8 +175,8 @@ export function SpecializationPage() {
         )}
         <p>
           <span className="font-medium">Your evidence: </span>
-          {progress.concepts.shown} of {progress.concepts.total} core concepts answered correctly in independent attempts
-          {progress.concepts.tried ? `, ${progress.concepts.tried} tried but not yet correct` : ''}. Lessons, visualizers and projects are study and are not counted.
+          {progress.concepts.shown} of {progress.concepts.total} core concepts shown (demonstrated, retained or due for review)
+          {progress.concepts.tried ? `, ${progress.concepts.tried} answered but not shown yet` : ''}. Lessons, visualizers and projects are study and are not counted.
         </p>
         {goal && (
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
@@ -206,7 +205,7 @@ export function SpecializationPage() {
           <Card key={st.id}>
             <CardHeader
               title={`${i + 1}. ${st.title}`}
-              description={`${p.concepts.shown} of ${p.concepts.total} core concepts answered correctly${progress.next === i ? ' · continue here' : ''}`}
+              description={`${p.concepts.shown} of ${p.concepts.total} core concepts shown${progress.next === i ? ' · continue here' : ''}`}
             />
             <div className="space-y-3 p-4 text-[13px]">
               <RichText text={st.summary} />

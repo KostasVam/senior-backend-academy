@@ -75,7 +75,7 @@ describe('My Progress counts', () => {
       events,
       now,
     }
-    return progressCounts({
+    return progressCounts({ evidenceOptions: {},
       knowledge: content.knowledge,
       stateOf: (c) => conceptState(c, derived.conceptEvidence.get(c.id), ctx),
       attempts,

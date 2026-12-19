@@ -121,6 +121,8 @@ describe('conceptJourney', () => {
     dimensions: {},
     retention: [],
     afterStudy: 0,
+    coverage: { essentialAssessable: 0, essentialShown: 0, essentialWithoutItems: [], othersUntested: 0, automaticAvailable: true },
+    limitations: [],
     ...over,
   })
   const ctx = (over: Partial<JourneyContext> = {}): JourneyContext => ({

@@ -5,12 +5,12 @@
  */
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useMeta, useDerived } from '@/app/store'
+import { useMeta } from '@/app/store'
 import type { ConceptHandbook, HandbookView } from '@/domain/concepts/handbook'
-import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { ShownBadge } from './ShownBadge'
 import { LEVEL_LABEL, RELEVANCE_LABEL, type Concept } from '@/domain/content/knowledge'
 import type { Depth, Lesson } from '@/domain/content/lesson'
-import { Badge, ButtonLink, Card, CardHeader, Collapsible } from '@/ui/primitives'
+import { ButtonLink, Card, CardHeader, Collapsible } from '@/ui/primitives'
 import { RichText } from '@/ui/RichText'
 import { DiagramSegment, WorkedExample } from '../lessons/segments'
 
@@ -156,20 +156,14 @@ function Practice({ book }: { book: ConceptHandbook }) {
 
 function Prerequisites({ concept }: { concept: Concept }) {
   const content = useMeta()
-  const derived = useDerived()
   if (!concept.prerequisites.length) return null
   return (
     <Block title="Required first" description="Concepts this one builds on, with what your answers show so far.">
       <ul className="space-y-1.5">
         {concept.prerequisites.map((p) => {
-          const e = derived.conceptEvidence.get(p)
-          const ok = hasIndependentSuccess(e)
-          const tried = hasIndependentEvidence(e)
           return (
             <li key={p} className="flex flex-wrap items-center gap-2">
-              <Badge tone={ok ? 'ok' : tried ? 'warn' : 'neutral'}>
-                {ok ? 'Answered correctly' : tried ? 'Not yet correct' : 'No evidence yet'}
-              </Badge>
+              <ShownBadge conceptId={p} />
               <Link to={`/concepts/${p}?view=foundations`} className="underline">
                 {content.knowledgeById.get(p)?.title ?? p}
               </Link>

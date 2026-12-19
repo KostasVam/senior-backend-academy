@@ -15,8 +15,8 @@ const LESSON = 'hash-tables-and-hashmap'
 async function setup() {
   const content = await testContent()
   const lesson = content.lessonById.get(LESSON)!
-  const evidence = (attempts: Attempt[], now = T0 + 30 * DAY) => computeConceptEvidence(content.knowledge, attempts, now)
-  const plan = (attempts: Attempt[]) => planLesson(lesson, content.knowledgeById, evidence(attempts))
+  const evidence = (attempts: Attempt[], now = T0 + 30 * DAY) => computeConceptEvidence(content.knowledge, attempts, now, {})
+  const plan = (attempts: Attempt[], now = T0 + 30 * DAY) => planLesson(lesson, content.knowledgeById, evidence(attempts, now), now)
   const seg = (id: string) => lesson.segments.find((s) => s.id === id)!
   return { content, lesson, evidence, plan, seg }
 }
@@ -121,7 +121,7 @@ describe('lesson plan', () => {
     const item = content.knowledgeById.get('object-equality-hashing')!.assessments[0]!.id
     const p = plan([makeAttempt({ itemId: item, ...wrong })])
     expect(p.prerequisites.find((x) => x.conceptId === 'object-equality-hashing')!.status).toBe('not-yet-demonstrated')
-    expect(p.segments[0]!.reason).toMatch(/not yet correct/)
+    expect(p.segments[0]!.reason).toMatch(/do not show it yet/)
   })
 
   it('marks instruction optional and opens the refresher once every objective is shown independently', async () => {

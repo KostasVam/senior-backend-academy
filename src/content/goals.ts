@@ -250,6 +250,46 @@ export const GOALS: readonly Goal[] = [
     },
   },
   {
+    // Part 9A (AI-024): the one specialization that had no goal, so it could not be chosen as one.
+    id: 'cloud-platform-engineering',
+    title: 'Cloud and platform engineering',
+    summary:
+      'Containers from their Linux mechanisms, Kubernetes, delivery pipelines, cloud networking and identity, Terraform, observability and recovery, practised in the cloud platform labs.',
+    kind: 'scope',
+    scope: {
+      // Core concepts of the specialization that uses this goal (src/content/specializations).
+      concepts: [
+        'application-logging',
+        'ci-cd-pipelines',
+        'cloud-identity-access',
+        'cloud-networking',
+        'container-images',
+        'container-isolation',
+        'database-backup-recovery',
+        'deployment-strategies',
+        'distributed-tracing',
+        'gitops-reconciliation',
+        'iac-modules-environments',
+        'infrastructure-as-code',
+        'kubernetes-access-control',
+        'kubernetes-scheduling-resources',
+        'kubernetes-service-networking',
+        'kubernetes-workloads',
+        'managed-service-semantics',
+        'metrics-instrumentation',
+        'network-diagnostic-tools',
+        'production-readiness',
+        'reconciliation',
+        'slo-alerting',
+        'software-supply-chain',
+      ],
+      // Also the rest of the infrastructure module, wider than the specialization's core (13 more
+      // concepts in v3.8.0 content). SRE practice concepts outside the core are not included: the
+      // production-engineering goal covers them. P9A.13 review: a decision, recorded, not an oversight.
+      modules: ['infrastructure'],
+    },
+  },
+  {
     id: 'lead-staff',
     title: 'Lead and staff engineering',
     summary:

@@ -84,8 +84,11 @@ export interface SubtopicMastery {
   stale: boolean
   itemsTotal: number
   itemsAttempted: number
-  /** Highest difficulty at which some item has quality of at least 0.75. */
-  demonstrated?: Difficulty
+  /**
+   * Highest difficulty at which some item has quality of at least 0.75. Named apart from the
+   * concept state Demonstrated, which means something else (Part 9A, AI-026).
+   */
+  highestDifficultyWell?: Difficulty
   /** Share of the evidence that comes from self-assessed answers. */
   selfAssessedShare: number
 }
@@ -199,7 +202,7 @@ export function computeMastery(
       let weighted = 0
       let selfHeld = 0
       let attempted = 0
-      let demonstrated: Difficulty | undefined
+      let highestDifficultyWell: Difficulty | undefined
       for (const member of members) {
         const e = items.get(member.id)
         if (!e) continue
@@ -208,8 +211,8 @@ export function computeMastery(
         heldUndecayed += e.weight
         weighted += e.weight * e.freshness * e.quality
         if (e.selfAssessed) selfHeld += e.weight * e.freshness
-        if (e.quality >= 0.75 && (!demonstrated || DIFFICULTIES.indexOf(member.difficulty) > DIFFICULTIES.indexOf(demonstrated))) {
-          demonstrated = member.difficulty
+        if (e.quality >= 0.75 && (!highestDifficultyWell || DIFFICULTIES.indexOf(member.difficulty) > DIFFICULTIES.indexOf(highestDifficultyWell))) {
+          highestDifficultyWell = member.difficulty
         }
       }
       const evidence = target ? Math.min(1, held / target) : 0
@@ -226,7 +229,7 @@ export function computeMastery(
         itemsTotal: members.length,
         itemsAttempted: attempted,
         selfAssessedShare: held ? selfHeld / held : 0,
-        ...(demonstrated ? { demonstrated } : {}),
+        ...(highestDifficultyWell ? { highestDifficultyWell } : {}),
       }
       subtopics.set(key, row)
       rows.push(row)

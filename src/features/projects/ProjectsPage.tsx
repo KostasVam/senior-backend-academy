@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useApp, useDerived, useMeta } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import type { ProjectMeta } from '@/content/meta'
 import { PROJECT_DOMAINS } from '@/domain/content/project'
-import { hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { useShownStatus } from '@/features/concepts/useConceptActions'
 import { stageState, workspaceStatus } from '@/domain/projects/workspace'
 import type { ProjectWorkspace } from '@/domain/types'
 import { RichText } from '@/ui/RichText'
@@ -48,12 +48,12 @@ function reportedStages(p: ProjectMeta, ws: ProjectWorkspace | undefined): strin
 
 export function ProjectsPage() {
   const content = useMeta()
-  const derived = useDerived()
   const workspaces = useApp((s) => s.projects)
   const [f, setF] = useState<Filters>(NONE)
   const set = (patch: Partial<Filters>) => setF((old) => ({ ...old, ...patch }))
   const title = (id: string) => content.knowledgeById.get(id)?.title ?? id
-  const shown = (id: string) => hasIndependentSuccess(derived.conceptEvidence.get(id))
+  const shownOf = useShownStatus()
+  const shown = (id: string) => shownOf(id) === 'shown'
 
   const technologies = [...new Set(content.projects.flatMap((p) => p.technologies))].sort()
   const concepts = [...new Set(content.projects.flatMap((p) => p.objectives.map((o) => o.concept)))].sort((a, b) => title(a).localeCompare(title(b)))
@@ -154,7 +154,7 @@ export function ProjectsPage() {
             <Field label="Prerequisites">
               <Select value={f.prerequisites} onChange={(e) => set({ prerequisites: e.target.value })}>
                 <option value="">Any</option>
-                <option value="ready">All answered correctly</option>
+                <option value="ready">All shown</option>
                 <option value="gaps">Some not yet shown</option>
               </Select>
             </Field>
@@ -218,7 +218,7 @@ export function ProjectsPage() {
                             <Link to={`/concepts/${c}`} className="underline underline-offset-2">
                               {title(c)}
                             </Link>
-                            {shown(c) ? ' (answered correctly)' : ''}
+                            {shown(c) ? ' (shown)' : ''}
                           </span>
                         ))}
                       </p>

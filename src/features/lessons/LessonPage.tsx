@@ -18,7 +18,8 @@ import { ItemTools } from '@/ui/question/ItemTools'
 import { References } from '@/ui/question/Feedback'
 import { Badge, Button, ButtonLink, Callout, Card, EmptyState, Textarea, type Tone } from '@/ui/primitives'
 import { RichText } from '@/ui/RichText'
-import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { ShownBadge } from '../concepts/ShownBadge'
+import { useShownStatus } from '../concepts/useConceptActions'
 import { useRunTarget } from '../concepts/useConceptActions'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { event, itemTitle } from './helpers'
@@ -152,22 +153,17 @@ function SegmentBody({
 }) {
   const { segment } = planned
   const concepts = useContent().knowledgeById
-  const derived = useDerived()
+  const shownOf = useShownStatus()
   switch (segment.type) {
     case 'prerequisites': {
-      const missing = segment.concepts.filter((id) => !hasIndependentSuccess(derived.conceptEvidence.get(id)))
+      const missing = segment.concepts.filter((id) => shownOf(id) !== 'shown')
       return (
         <div className="space-y-3">
           <ul className="space-y-1.5 text-sm">
             {segment.concepts.map((id) => {
-              const e = derived.conceptEvidence.get(id)
-              const ok = hasIndependentSuccess(e)
-              const tried = hasIndependentEvidence(e)
               return (
                 <li key={id} className="flex flex-wrap items-center gap-2">
-                  <Badge tone={ok ? 'ok' : tried ? 'warn' : 'neutral'}>
-                    {ok ? 'Answered correctly' : tried ? 'Not yet correct' : 'No evidence yet'}
-                  </Badge>
+                  <ShownBadge conceptId={id} />
                   <Link to={`/concepts/${id}`} className="underline">
                     {concepts.get(id)?.title ?? id}
                   </Link>
@@ -237,7 +233,7 @@ export function LessonPage() {
   const [reason, setReason] = useState('')
   const lesson = content.lessonById.get(id)
   const plan = useMemo(
-    () => (lesson ? planLesson(lesson, content.knowledgeById, derived.conceptEvidence) : undefined),
+    () => (lesson ? planLesson(lesson, content.knowledgeById, derived.conceptEvidence, derived.computedAt) : undefined),
     [lesson, content, derived],
   )
   const progress = useMemo(

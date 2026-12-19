@@ -37,7 +37,8 @@ function None({ children }: { children: ReactNode }) {
 export function SessionSummaryCard({ sessionId }: { sessionId: string }) {
   const content = useMeta()
   const derived = useDerived()
-  const attempts = useApp((s) => s.attempts)
+  // Attempts on the current item revisions, as every other view reads them.
+  const attempts = derived.attempts
   const events = useApp((s) => s.events)
   const { run, error } = useRunTarget()
   const summary = useMemo(
@@ -51,6 +52,7 @@ export function SessionSummaryCard({ sessionId }: { sessionId: string }) {
         attempts,
         events,
         reviews: derived.reviews,
+        evidenceOptions: derived.evidenceOptions,
         now: now(),
       }),
     [sessionId, content, derived, attempts, events],
@@ -114,7 +116,7 @@ export function SessionSummaryCard({ sessionId }: { sessionId: string }) {
             <p className="text-[13px]">
               Correct without guessing, on {summary.shown.map((c) => c.title).join(', ')}.
               {summary.newlyDemonstrated.length > 0 && (
-                <> Now demonstrated: {summary.newlyDemonstrated.map((c) => c.title).join(', ')}.</>
+                <> Now shown: {summary.newlyDemonstrated.map((c) => c.title).join(', ')}.</>
               )}
             </p>
           ) : (

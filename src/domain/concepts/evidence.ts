@@ -1,13 +1,14 @@
 /**
  * Concept evidence: what the attempt history shows about each registry concept, kept apart
- * by evidence dimension and by source.
+ * by evidence dimension, by objective and by source.
  *
  * - Only attempts on items that the registry maps to the concept count, and each counts
  *   only for the objective and dimensions of its mapping.
- * - Independent and assisted attempts are kept apart. Guided lesson practice, attempts
- *   within 18 hours of feedback on the same item, and revealed answers are never
- *   independent.
- * - Self-assessed attempts are counted separately from automatically graded ones.
+ * - Each attempt is classified once (domain/evidence/classify.ts): independent or assisted
+ *   (hint, guided practice, guided Studio work, incident starting hypotheses, a repeat within
+ *   18 hours of feedback), its method (automatic, executable, self, design, incident) and
+ *   whether it is correct by the rule of that method.
+ * - Self-assessed answers and designs are counted apart from automatically graded ones.
  * - Recall written before the options of a choice question is counted as recall only when
  *   the learner rated it against the explanation, and always as self-assessed.
  *
@@ -15,19 +16,26 @@
  * derived from it. Nothing here is stored.
  */
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
-import { attemptScore, classifyAttempts, effectiveConfidence } from '@/domain/scoring'
+import {
+  classifyEvidence,
+  correctFor,
+  DEMONSTRATED_SCORE,
+  isConfidentMistake,
+  type EvidenceFact,
+  type EvidenceOptions,
+  type Method,
+} from '@/domain/evidence/classify'
 import type { Attempt } from '@/domain/types'
 
-/** A correct answer is one scoring at least this after confidence and hints. A guess (0.25) never reaches it. */
-export const DEMONSTRATED_SCORE = 0.7
+export { DEMONSTRATED_SCORE }
 
 export interface DimensionEvidence {
   /** Independent attempts and how many were correct. */
   independent: number
   independentCorrect: number
-  /** Of those, how many were self-assessed. */
+  /** Of those, how many were not graded automatically (self-assessed answers and designs). */
   selfAssessed: number
-  /** Assisted attempts: guided practice, dependent repeats. Shown, never counted as independent. */
+  /** Assisted attempts: hints, guided practice, dependent repeats. Shown, never counted as independent. */
   assisted: number
   /** Distinct items with an independent correct answer. Repeating one item does not raise it. */
   distinctItemsCorrect: number
@@ -35,18 +43,37 @@ export interface DimensionEvidence {
   lastCorrectAt?: number
   /** Whether the most recent independent attempt in this dimension was correct. */
   latestCorrect?: boolean
-  /** Independent wrong answers given with "I knew it": the strongest sign of a misconception. */
+  /** Independent confident mistakes (`isConfidentMistake`). */
   confidentWrong: number
+}
+
+/** Evidence for one objective of a concept. */
+export interface ObjectiveEvidence {
+  /** Independent attempts on the objective's items. */
+  independent: number
+  /** Distinct items with an independent correct answer. */
+  distinctCorrect: number
+  /** Distinct items with an independent correct answer graded automatically or by tests. */
+  automaticCorrect: number
+  /** Assisted attempts. */
+  assisted: number
+  latestCorrect?: boolean
+  lastCorrectAt?: number
+  lastIndependentAt?: number
 }
 
 export interface ConceptEvidence {
   conceptId: string
   byDimension: Partial<Record<DeclarableDimension, DimensionEvidence>>
+  /** Per objective id. Objectives without any attempt are absent. */
+  byObjective: Record<string, ObjectiveEvidence>
   /** Objective ids with at least one independent correct answer. */
   objectivesDemonstrated: string[]
   /** Items of the concept the learner has attempted at all. */
   itemsAttempted: number
   itemsMapped: number
+  /** Whether any mapped item is graded without the learner's judgement (a choice or numeric question, an exercise). */
+  automaticAvailable: boolean
   /** All independent attempts on the concept's items, oldest first, for retention analysis. */
   timeline: TimelineEntry[]
   /** When each attempted item of the concept was first answered, independently or not. */
@@ -59,18 +86,16 @@ export interface TimelineEntry {
   correct: boolean
   objective: string
   dimensions: DeclarableDimension[]
-  /** Graded by the learner against a rubric rather than automatically. */
-  self: boolean
+  method: Method
+  /** Graded without the learner's own judgement (a choice, a numeric answer, an exercise's tests). */
+  automatic: boolean
+  /** A confident mistake (`isConfidentMistake`). */
+  confidentMistake: boolean
 }
 
-/** Whether an attempt counts as correct for concept evidence: not revealed, and scoring at least DEMONSTRATED_SCORE. */
-export function evidenceCorrect(attempt: Attempt): boolean {
-  return !attempt.revealed && attemptScore(attempt) >= DEMONSTRATED_SCORE
-}
-
-/** A wrong answer (by `evidenceCorrect`) given with "I knew it": the strongest sign of a misconception. */
-export function isConfidentWrong(attempt: Attempt): boolean {
-  return !evidenceCorrect(attempt) && effectiveConfidence(attempt) === 'knew'
+/** Whether an attempt counts as correct for concept evidence, by the rule of its method (evidence/classify.ts). */
+export function evidenceCorrect(attempt: Attempt, options: EvidenceOptions): boolean {
+  return correctFor(attempt, options)
 }
 
 function empty(): DimensionEvidence {
@@ -84,43 +109,69 @@ function empty(): DimensionEvidence {
   }
 }
 
+function emptyObjective(): ObjectiveEvidence {
+  return { independent: 0, distinctCorrect: 0, automaticCorrect: 0, assisted: 0 }
+}
+
+/** The classified attempts that concept evidence reads: graded attempts up to `now`, flashcards excluded. */
+export function conceptFacts(attempts: readonly Attempt[], now: number, options: EvidenceOptions): EvidenceFact[] {
+  return classifyEvidence(
+    attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
+    options,
+  )
+}
+
 export function computeConceptEvidence(
   concepts: readonly Concept[],
   attempts: readonly Attempt[],
   now: number,
+  options: EvidenceOptions,
 ): Map<string, ConceptEvidence> {
-  const classified = classifyAttempts(attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'))
-  const byItem = new Map<string, typeof classified>()
-  for (const c of classified) {
-    const list = byItem.get(c.attempt.itemId)
-    if (list) list.push(c)
-    else byItem.set(c.attempt.itemId, [c])
+  const facts = conceptFacts(attempts, now, options)
+  const byItem = new Map<string, EvidenceFact[]>()
+  for (const f of facts) {
+    const list = byItem.get(f.attempt.itemId)
+    if (list) list.push(f)
+    else byItem.set(f.attempt.itemId, [f])
   }
   const result = new Map<string, ConceptEvidence>()
   for (const concept of concepts) {
     const byDimension: ConceptEvidence['byDimension'] = {}
+    const byObjective: ConceptEvidence['byObjective'] = {}
     const distinct = new Map<DeclarableDimension, Set<string>>()
-    const objectives = new Set<string>()
+    const objectiveItems = new Map<string, { all: Set<string>; automatic: Set<string> }>()
     const timeline: ConceptEvidence['timeline'] = []
     const firstSeen: Record<string, number> = {}
     let itemsAttempted = 0
     for (const mapping of concept.assessments) {
       const history = byItem.get(mapping.id) ?? []
       if (history.length) itemsAttempted++
-      for (const { attempt, independent } of history) {
-        const correct = evidenceCorrect(attempt)
-        const self = attempt.grading.kind === 'self'
+      for (const fact of history) {
+        const { attempt, independent, correct, automatic, method } = fact
         firstSeen[attempt.itemId] = Math.min(firstSeen[attempt.itemId] ?? Infinity, attempt.answeredAt)
-        if (independent) {
+        const o = (byObjective[mapping.objective] ??= emptyObjective())
+        if (!independent) o.assisted++
+        else {
+          o.independent++
+          if (attempt.answeredAt >= (o.lastIndependentAt ?? 0)) o.latestCorrect = correct
+          o.lastIndependentAt = Math.max(o.lastIndependentAt ?? 0, attempt.answeredAt)
+          if (correct) {
+            o.lastCorrectAt = Math.max(o.lastCorrectAt ?? 0, attempt.answeredAt)
+            const sets = objectiveItems.get(mapping.objective) ?? { all: new Set<string>(), automatic: new Set<string>() }
+            sets.all.add(attempt.itemId)
+            if (automatic) sets.automatic.add(attempt.itemId)
+            objectiveItems.set(mapping.objective, sets)
+          }
           timeline.push({
             itemId: attempt.itemId,
             at: attempt.answeredAt,
             correct,
             objective: mapping.objective,
             dimensions: [...mapping.dimensions],
-            self,
+            method,
+            automatic,
+            confidentMistake: isConfidentMistake(fact),
           })
-          if (correct) objectives.add(mapping.objective)
         }
         for (const d of mapping.dimensions) {
           const e = (byDimension[d] ??= empty())
@@ -129,7 +180,7 @@ export function computeConceptEvidence(
             continue
           }
           e.independent++
-          if (self) e.selfAssessed++
+          if (!automatic) e.selfAssessed++
           if (attempt.answeredAt >= (e.lastIndependentAt ?? 0)) e.latestCorrect = correct
           e.lastIndependentAt = Math.max(e.lastIndependentAt ?? 0, attempt.answeredAt)
           if (correct) {
@@ -138,10 +189,12 @@ export function computeConceptEvidence(
             const set = distinct.get(d) ?? new Set<string>()
             set.add(attempt.itemId)
             distinct.set(d, set)
-          } else if (isConfidentWrong(attempt)) e.confidentWrong++
+          } else if (isConfidentMistake(fact)) e.confidentWrong++
         }
         // Recall written before the options appeared is recall evidence of its own, self-assessed.
-        if (independent && attempt.recall && attempt.recall.selfRating !== undefined) {
+        // It precedes any hint on the choice, so only guided practice and repeats make it assisted.
+        const recallIndependent = !fact.assistance.some((a) => a === 'guided' || a === 'repeat')
+        if (recallIndependent && attempt.recall && attempt.recall.selfRating !== undefined) {
           const e = (byDimension.recall ??= empty())
           const recalled = !attempt.recall.dontKnow && attempt.recall.selfRating === 1
           e.independent++
@@ -159,13 +212,21 @@ export function computeConceptEvidence(
       }
     }
     for (const [d, set] of distinct) byDimension[d]!.distinctItemsCorrect = set.size
+    for (const [id, sets] of objectiveItems) {
+      byObjective[id]!.distinctCorrect = sets.all.size
+      byObjective[id]!.automaticCorrect = sets.automatic.size
+    }
     timeline.sort((a, b) => a.at - b.at)
     result.set(concept.id, {
       conceptId: concept.id,
       byDimension,
-      objectivesDemonstrated: [...objectives].sort(),
+      byObjective,
+      objectivesDemonstrated: [...objectivesLatestCorrect(timeline)].sort(),
       itemsAttempted,
       itemsMapped: concept.assessments.length,
+      automaticAvailable: concept.assessments.some(
+        (m) => m.kind === 'exercise' || (m.kind === 'question' && !options?.openQuestions?.has(m.id)),
+      ),
       timeline,
       firstSeen,
     })
@@ -180,28 +241,27 @@ export function computeConceptEvidence(
  */
 export interface AnswerCounts {
   independent: number
-  /** Guided practice and repeats within 18 hours of feedback. */
+  /** Hints, guided practice and repeats within 18 hours of feedback. */
   assisted: number
-  /** Independent answers graded by the learner. */
+  /** Independent answers not graded automatically (self-assessed answers and designs). */
   selfAssessed: number
-  /** Independent answers that are `isConfidentWrong`. */
+  /** Independent confident mistakes. */
   confidentWrong: number
 }
 
 /** Answer counts per item, from attempts up to `now`, flashcards excluded. */
-export function answerCountsByItem(attempts: readonly Attempt[], now: number): Map<string, AnswerCounts> {
+export function answerCountsByItem(attempts: readonly Attempt[], now: number, options: EvidenceOptions): Map<string, AnswerCounts> {
   const out = new Map<string, AnswerCounts>()
-  for (const { attempt, independent } of classifyAttempts(
-    attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
-  )) {
-    const c = out.get(attempt.itemId) ?? { independent: 0, assisted: 0, selfAssessed: 0, confidentWrong: 0 }
-    if (!independent) c.assisted++
+  for (const fact of conceptFacts(attempts, now, options)) {
+    const id = fact.attempt.itemId
+    const c = out.get(id) ?? { independent: 0, assisted: 0, selfAssessed: 0, confidentWrong: 0 }
+    if (!fact.independent) c.assisted++
     else {
       c.independent++
-      if (attempt.grading.kind === 'self') c.selfAssessed++
-      if (isConfidentWrong(attempt)) c.confidentWrong++
+      if (!fact.automatic) c.selfAssessed++
+      if (isConfidentMistake(fact)) c.confidentWrong++
     }
-    out.set(attempt.itemId, c)
+    out.set(id, c)
   }
   return out
 }
@@ -220,9 +280,12 @@ export function conceptAnswerCounts(concept: Concept, byItem: ReadonlyMap<string
   return total
 }
 
-/** True when some independent attempt on the concept was correct. */
+/**
+ * True when some independent attempt on the concept was correct. This is "correct so far", a
+ * weaker statement than a demonstrated concept (states.ts `isShown`), and is labelled as such.
+ */
 export function hasIndependentSuccess(e: ConceptEvidence | undefined): boolean {
-  return Boolean(e && Object.values(e.byDimension).some((d) => d.independentCorrect > 0))
+  return Boolean(e && e.timeline.some((t) => t.correct))
 }
 
 /** True when the concept has independent attempts at all. Without them there is no evidence either way. */
@@ -251,4 +314,14 @@ export function evidenceSummary(
         ? 'some'
         : 'all'
   return { summary, shown, assessable: assessable.length }
+}
+
+/**
+ * Objectives whose latest independent answer is correct (Part 9A review): a wrong answer on an
+ * objective is not cancelled by an earlier correct one, nor by a correct answer on another objective.
+ */
+export function objectivesLatestCorrect(timeline: readonly TimelineEntry[]): Set<string> {
+  const latest = new Map<string, boolean>()
+  for (const t of timeline) latest.set(t.objective, t.correct)
+  return new Set([...latest].filter(([, ok]) => ok).map(([o]) => o))
 }

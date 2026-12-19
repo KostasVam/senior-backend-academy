@@ -14,20 +14,20 @@
    "primer": 77,
    "project": 7,
    "project-stage": 50,
-   "question": 932,
+   "question": 933,
    "specialization": 12,
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1548,
+  "newContent": 1549,
   "aggregators": 28,
   "questions": {
-   "total": 932,
+   "total": 933,
    "byDifficulty": {
     "advanced": 321,
     "expert": 83,
     "foundational": 146,
-    "intermediate": 382
+    "intermediate": 383
    },
    "byInteraction": {
     "boolean": 37,
@@ -38,7 +38,7 @@
     "numeric": 59,
     "open": 174,
     "ordering": 48,
-    "single": 322
+    "single": 323
    },
    "byFormat": {
     "case-study": 91,
@@ -55,7 +55,7 @@
     "open-ended": 74,
     "order-steps": 48,
     "predict-output": 86,
-    "single-choice": 114,
+    "single-choice": 115,
     "sql-analysis": 16,
     "true-false": 37
    },
@@ -64,7 +64,7 @@
     "architecture-ddd": 44,
     "collections-streams": 33,
     "concurrency": 46,
-    "databases": 69,
+    "databases": 70,
     "design-patterns": 35,
     "distributed-systems": 51,
     "financial": 21,
@@ -83,10 +83,11 @@
     "testing": 30
    },
    "byGrading": {
-    "automatic": 758,
+    "automatic": 759,
     "self-assessed": 174
    },
    "byReview": {
+    "draft/author": 1,
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
@@ -10337,6 +10338,22 @@
    "concepts": []
   },
   {
+   "ref": "question:databases-ops-016",
+   "kind": "question",
+   "title": "Which copy brings back the rows from before a mistaken update?",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "draft/author",
+   "rev": 1,
+   "concepts": [
+    "database-backup-recovery"
+   ]
+  },
+  {
    "ref": "question:databases-plans-001",
    "kind": "question",
    "title": "A lookup that ignores the index on its column",
@@ -12715,7 +12732,6 @@
    "rev": 1,
    "concepts": [
     "availability-redundancy",
-    "database-backup-recovery",
     "managed-service-semantics",
     "replication"
    ]

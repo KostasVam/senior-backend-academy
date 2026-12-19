@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useApp, useContent } from '@/app/store'
 import { CURRICULUM, moduleDef, subtopicDef } from '@/content/curriculum'
 import type { Question } from '@/domain/content/schema'
+import { DIAGNOSTIC } from '@/domain/constants'
 import { diagnosticReport, type DiagnosticSize } from '@/domain/sessions/diagnostic'
 import { attemptScore, isCorrect } from '@/domain/scoring'
 import type { ModuleId } from '@/domain/content/schema'
@@ -13,11 +14,11 @@ import { Feedback } from '@/ui/question/Feedback'
 import { QuestionView } from '@/ui/question/QuestionView'
 import { shouldShuffle } from '@/domain/presentation'
 import { outcomeOf, responseOf } from './engine'
-import { startCustomPractice, startDiagnostic } from './create'
+import { startCustomPractice, startDiagnostic, startDiagnosticFollowUp } from './create'
 import { SessionSummaryCard } from './SessionSummaryCard'
 import { TestOutReport } from './TestOutReport'
 
-const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-know': 'Did not know', unanswered: 'Not answered' } as const
+const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-know': 'Did not know' } as const
 
 export function ReportPage() {
   const { id = '' } = useParams()
@@ -136,8 +137,8 @@ export function ReportPage() {
             title={diagnostic.level === 'domain' ? 'Results by domain' : 'Results by module'}
             description={
               diagnostic.level === 'domain'
-                ? '20 questions cannot cover 21 modules, so this short diagnostic reports by domain. Take the 40 or 60 question version for module-level results.'
-                : 'A few questions per module: treat this as a map of where to look, not a verdict.'
+                ? `20 questions cannot cover 21 modules, so this short diagnostic reports by domain. Take the 40 or 60 question version for module-level results. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a group are too few to say there is no gap (a threshold this app chose; even more answers show only that no gap was seen).`
+                : `A few questions per module: treat this as a map of where to look, not a verdict. Fewer than ${DIAGNOSTIC.minAnswersForConclusion} answers in a module are too few to say there is no gap (a threshold this app chose; even more answers show only that no gap was seen).`
             }
           />
           <div className="p-4">
@@ -145,11 +146,41 @@ export function ReportPage() {
               rows={diagnostic.groups.map((g) => ({
                 key: g.key,
                 label: g.title,
-                value: g.asked ? g.correct / g.asked : null,
-                display: `${g.correct}/${g.asked}`,
-                detail: g.gaps.length ? `${g.gaps.length} gap${g.gaps.length > 1 ? 's' : ''}` : 'no gaps found',
+                value: g.answered ? g.correct / g.answered : null,
+                display: `${g.correct}/${g.answered}`,
+                detail: `${
+                  g.conclusion === 'gaps'
+                    ? `${g.gaps.length} gap${g.gaps.length > 1 ? 's' : ''}`
+                    : g.conclusion === 'no-gap-seen'
+                      ? 'no gap seen in these questions'
+                      : 'too few questions to tell'
+                } · ${g.subtopicsAsked} of ${g.subtopicsTotal} subtopics asked${g.skipped.length ? ` · ${g.skipped.length} not answered` : ''}`,
               }))}
             />
+            {diagnostic.groups.some((g) => g.conclusion !== 'no-gap-seen') && (
+              <div className="mt-4">
+                <p className="text-[13px] text-muted">
+                  Optional: a focused check of {DIAGNOSTIC.followUpSize} more questions on one{' '}
+                  {diagnostic.level === 'domain' ? 'domain' : 'module'}, on the gaps first and then on subtopics not asked.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {diagnostic.groups
+                    .filter((g) => g.conclusion !== 'no-gap-seen')
+                    .map((g) => (
+                      <Button
+                        key={g.key}
+                        size="sm"
+                        onClick={() => {
+                          const r = startDiagnosticFollowUp(g.title, g, diagnostic.level, session.itemIds)
+                          if (r.ok) navigate(`/session/${r.session.id}`)
+                        }}
+                      >
+                        Check {g.title}
+                      </Button>
+                    ))}
+                </div>
+              </div>
+            )}
             {diagnostic.notAssessed.length > 0 && (
               <p className="mt-4 text-[13px] text-muted">
                 Not assessed here: {diagnostic.notAssessed.map((m) => moduleDef(m).short).join(', ')}. These modules are self-assessed only (open interview questions), so they are practised in mock interviews instead.
@@ -169,6 +200,27 @@ export function ReportPage() {
                       </span>
                       <Link to={`/question/${gap.itemId}`} className="text-accent underline">
                         {content.questionById.get(gap.itemId)?.title}
+                      </Link>
+                    </li>
+                  )),
+                )}
+              </ul>
+            </div>
+          )}
+          {diagnostic.groups.some((g) => g.skipped.length) && (
+            <div className="border-t border-line p-4">
+              <h3 className="mb-2 text-sm font-semibold">Not answered</h3>
+              <p className="mb-2 text-[13px] text-muted">A skipped question says nothing either way, so it is not counted as a gap.</p>
+              <ul className="space-y-1 text-[13px]">
+                {diagnostic.groups.flatMap((g) =>
+                  g.skipped.map((s) => (
+                    <li key={s.itemId} className="flex flex-wrap items-center gap-2">
+                      <Badge tone="neutral">Not answered</Badge>
+                      <span>
+                        {moduleDef(s.module).short} · {subtopicDef(s.module, s.subtopic)?.title ?? s.subtopic}
+                      </span>
+                      <Link to={`/question/${s.itemId}`} className="text-accent underline">
+                        {content.questionById.get(s.itemId)?.title}
                       </Link>
                     </li>
                   )),

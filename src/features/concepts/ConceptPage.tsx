@@ -10,7 +10,9 @@ import {
   type DeclarableDimension,
 } from '@/domain/content/knowledge'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
-import { evidenceSummary, hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { evidenceSummary } from '@/domain/concepts/evidence'
+import { ShownBadge } from './ShownBadge'
+import { EvidenceBreakdown } from './EvidenceBreakdown'
 import { lessonsTeaching, type ConceptAction } from '@/domain/concepts/next'
 import { conceptHandbook, HANDBOOK_VIEW_LABEL, isHandbookView, type HandbookView } from '@/domain/concepts/handbook'
 import {
@@ -39,6 +41,7 @@ import {
   useConceptActions,
   useConceptState,
   useRunTarget,
+  useShownStatus,
 } from './useConceptActions'
 import { JourneyCard } from './JourneyCard'
 import { conceptPrompt } from '@/domain/guided/handoff'
@@ -127,6 +130,7 @@ export function ConceptPage() {
   const { id = '' } = useParams()
   const content = useContent()
   const derived = useDerived()
+  const shownOf = useShownStatus()
   const concept = content.knowledgeById.get(id)
   const actions = useConceptActions(concept)
   const state = useConceptState(concept)
@@ -149,7 +153,7 @@ export function ConceptPage() {
   const questionCount = concept.assessments.filter(
     (m) => m.kind === 'question' && content.questionById.has(m.id),
   ).length
-  const missingPrereqs = concept.prerequisites.filter((p) => !hasIndependentSuccess(derived.conceptEvidence.get(p)))
+  const missingPrereqs = concept.prerequisites.filter((p) => shownOf(p) !== 'shown')
   const dims = Object.entries(state.dimensions) as [
     DeclarableDimension,
     ConceptStateResult['dimensions'][DeclarableDimension] & {},
@@ -219,7 +223,13 @@ export function ConceptPage() {
         <>
           <Callout tone={state.state === 'needs-practice' || state.state === 'needs-review' ? 'warn' : 'info'}>
             <span className="font-medium">{CONCEPT_STATE_LABEL[state.state]}.</span> {state.reason}
+            {state.limitations.map((l) => (
+              <span key={l} className="mt-1 block text-[13px]">
+                {l}
+              </span>
+            ))}
           </Callout>
+          <EvidenceBreakdown concept={concept} state={state} evidence={e} />
 
           <Card>
             <CardHeader
@@ -253,7 +263,7 @@ export function ConceptPage() {
               title="Objectives"
               description={
                 assessable
-                  ? `${shown} of ${assessable} assessable objectives answered correctly on your own.`
+                  ? `${shown} of ${assessable} assessable objectives with a correct answer on your own. ${state.coverage.essentialShown} of ${state.coverage.essentialAssessable} essential objectives shown: a demonstrated concept needs all of them.`
                   : 'No item assesses these objectives yet.'
               }
             />
@@ -270,7 +280,7 @@ export function ConceptPage() {
                       </p>
                     </div>
                     <Badge tone={ok ? 'ok' : 'neutral'}>
-                      {ok ? 'Answered correctly' : has ? 'Not yet shown' : 'No item yet'}
+                      {ok ? 'Correct on your own' : has ? 'Not yet shown' : 'No item yet'}
                     </Badge>
                   </li>
                 )
@@ -294,18 +304,12 @@ export function ConceptPage() {
                 }
               />
               <ul className="space-y-1.5 p-4 text-sm">
-                {concept.prerequisites.map((p) => {
-                  const pe = derived.conceptEvidence.get(p)
-                  const ok = hasIndependentSuccess(pe)
-                  return (
-                    <li key={p} className="flex flex-wrap items-center gap-2">
-                      <Badge tone={ok ? 'ok' : hasIndependentEvidence(pe) ? 'warn' : 'neutral'}>
-                        {ok ? 'Answered correctly' : hasIndependentEvidence(pe) ? 'Not yet correct' : 'No evidence yet'}
-                      </Badge>
-                      {link(p)}
-                    </li>
-                  )
-                })}
+                {concept.prerequisites.map((p) => (
+                  <li key={p} className="flex flex-wrap items-center gap-2">
+                    <ShownBadge conceptId={p} />
+                    {link(p)}
+                  </li>
+                ))}
               </ul>
             </Card>
           )}

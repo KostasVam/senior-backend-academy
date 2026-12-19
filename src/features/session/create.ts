@@ -4,11 +4,18 @@ import { moduleDef, subtopicDef } from '@/content/curriculum'
 import { now } from '@/domain/clock'
 import type { ModuleId } from '@/domain/content/schema'
 import { createRng, newSeed } from '@/domain/rng'
-import { buildDiagnostic, type DiagnosticSize } from '@/domain/sessions/diagnostic'
+import {
+  buildDiagnostic,
+  diagnosticFollowUp,
+  type DiagnosticGroupResult,
+  type DiagnosticReport,
+  type DiagnosticSize,
+} from '@/domain/sessions/diagnostic'
 import { buildExam, type ExamOptions } from '@/domain/sessions/exam'
 import { buildPractice, type PracticeOptions } from '@/domain/sessions/practice'
 import { buildWeaknessSession } from '@/domain/sessions/weakness'
 import { buildTestOut } from '@/domain/concepts/testOut'
+import { evidenceOptions } from '@/domain/evidence/classify'
 import type { SessionRecord } from '@/domain/types'
 import { startSession } from './engine'
 
@@ -63,6 +70,25 @@ export function startCustomPractice(title: string, itemIds: string[]): StartResu
       config: { feedback: 'immediate', shuffleOptions: true, hintsAllowed: true, summary: `${known.length} selected questions`, params: {} },
     }),
   }
+}
+
+/** Part 9A (P9A.8): an optional focused check on one group of a diagnostic report. */
+export function startDiagnosticFollowUp(
+  title: string,
+  group: Pick<DiagnosticGroupResult, 'key' | 'gaps'>,
+  level: DiagnosticReport['level'],
+  diagnosticItems: readonly string[],
+): StartResult {
+  const itemIds = diagnosticFollowUp(
+    group,
+    level,
+    content().questions,
+    getDerived().history,
+    new Set(diagnosticItems),
+    createRng(newSeed()),
+    now(),
+  )
+  return startCustomPractice(`Focused check · ${title}`, itemIds)
 }
 
 export function startDiagnostic(size: DiagnosticSize): StartResult {
@@ -181,7 +207,7 @@ export function startTestOut(conceptIds: string[]): StartResult {
   const concepts = conceptIds.map((id) => index.knowledgeById.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
   if (!concepts.length) return { ok: false, reason: 'These concepts no longer exist.' }
   const seed = newSeed()
-  const plan = buildTestOut(concepts, index.questionById, useApp.getState().attempts, now(), createRng(seed))
+  const plan = buildTestOut(concepts, index.questionById, useApp.getState().attempts, now(), createRng(seed), evidenceOptions(index))
   if (!plan.itemIds.length) {
     return { ok: false, reason: 'Every question on this concept was answered in the last 18 hours. Answers that soon after feedback are not independent; try again tomorrow.' }
   }

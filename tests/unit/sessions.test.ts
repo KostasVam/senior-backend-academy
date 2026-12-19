@@ -56,7 +56,18 @@ describe('diagnostic', async () => {
     const gaps = report.groups.flatMap((g) => g.gaps)
     expect(gaps.find((g) => g.itemId === first)?.reason).toBe('guessed')
     expect(gaps.some((g) => g.itemId === second)).toBe(false)
-    expect(gaps.filter((g) => g.reason === 'unanswered')).toHaveLength(18)
+    // P9A.13 review: the 18 questions not answered are no evidence either way, so they are not gaps.
+    expect(gaps).toHaveLength(1)
+    expect(report.groups.flatMap((g) => g.skipped)).toHaveLength(18)
+    // Two answers are too few to conclude anything for any group, gap or not.
+    expect(report.groups.filter((g) => g.conclusion === 'no-gap-seen')).toEqual([])
+  })
+
+  it('counts an unsure correct answer as correct but not as confident', () => {
+    const plan = buildDiagnostic(content.questions, empty.history, 20, createRng('r'), T0)
+    const report = diagnosticReport(plan, content.questionById, [makeAttempt({ itemId: plan.itemIds[0]!, confidence: 'uncertain', mode: 'diagnostic' })])
+    expect(report.correct).toBe(1)
+    expect(report.confidentCorrect).toBe(0)
   })
 })
 

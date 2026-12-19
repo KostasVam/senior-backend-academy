@@ -11,7 +11,7 @@ const wrong = { grading: { kind: 'auto' as const, raw: 0, correct: false } }
 async function setup() {
   const content = await testContent()
   const summary = (attempts: Attempt[], reviews = new Map<string, ReviewState>(), sessionId = 'now') =>
-    sessionSummary({
+    sessionSummary({ evidenceOptions: {},
       sessionId,
       knowledge: content.knowledge,
       knowledgeById: content.knowledgeById,
@@ -22,7 +22,7 @@ async function setup() {
       reviews,
       now: NOW,
     } satisfies SummaryInput)
-  return { content, summary }
+  return { evidenceOptions: {}, content, summary }
 }
 
 /** An attempt in the session being summarised. */

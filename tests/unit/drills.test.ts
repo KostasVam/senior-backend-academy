@@ -97,7 +97,7 @@ describe('skill drills', () => {
     // Everything attempted and right, except: one never attempted, one wrong, and one right long ago.
     const attempts = members.slice(3).map((_, i) => attempt(i + 3, true, T0 + 10 * DAY))
     attempts.push(attempt(1, false, T0 + 10 * DAY), attempt(2, true, T0))
-    const history = historyByItem(attempts)
+    const history = historyByItem(attempts, {})
     const picked = pickDrillQuestions(drill, content.questions, history, 3, createRng('pick'))
     expect(picked).toEqual([members[0]!.id, members[1]!.id, members[2]!.id])
     const status = drillStatus(content.questions, history).find((s) => s.drill.id === 'predict')!

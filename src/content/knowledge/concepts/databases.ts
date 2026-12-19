@@ -1962,9 +1962,9 @@ export default defineKnowledge([
       { kind: 'flashcard', id: 'concept-sre-restore-testing' },
     ],
     assessments: [
+      { kind: 'question', id: 'databases-ops-016', objective: 'dbr-kinds', dimensions: ['mechanism', 'application'] },
       { kind: 'question', id: 'databases-ops-013', objective: 'dbr-verify', dimensions: ['application', 'troubleshooting', 'communication'] },
       { kind: 'question', id: 'databases-ops-014', objective: 'dbr-pitr', dimensions: ['recognition', 'mechanism'] },
-      { kind: 'question', id: 'infra-delivery-004', objective: 'dbr-kinds', dimensions: ['recognition'] },
       { kind: 'question', id: 'sre-incidents-002', objective: 'dbr-rpo-rto', dimensions: ['recognition'] },
       { kind: 'question', id: 'sre-incidents-007', objective: 'dbr-rpo-rto', dimensions: ['application'] },
     ],
@@ -1984,8 +1984,8 @@ export default defineKnowledge([
       by: 'second-model',
       checks: ['claims', 'references'],
       limitations:
-        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: 'c43e9780cb3581e2',
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied, re-reviewed. No human review. Part 9A replaced a wrong dbr-kinds mapping with draft item databases-ops-016; not re-reviewed.',
+      fingerprint: 'a4b1b39bad37b18b',
     },
   },
   {

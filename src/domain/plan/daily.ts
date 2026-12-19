@@ -48,9 +48,9 @@ import {
 } from '@/domain/content/goal'
 import type { LessonMeta, QuestionMeta } from '@/content/meta'
 import { MODULE_IDS, type ModuleId } from '@/domain/content/schema'
-import { hasIndependentSuccess, type ConceptEvidence } from '@/domain/concepts/evidence'
+import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
-import { conceptState } from '@/domain/concepts/states'
+import { conceptState, shownStatus } from '@/domain/concepts/states'
 import type { MasteryReport } from '@/domain/mastery'
 import { derive } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
@@ -685,7 +685,7 @@ export function planForDay(input: {
     dailyReviewCap: input.dailyReviewCap,
     mastery: base.mastery,
     dayStart: input.dayStart,
-    ...projectInput(input.content, base.conceptEvidence, input.settings, input.projects),
+    ...projectInput(input.content, base.conceptEvidence, input.settings, input.projects, base.computedAt),
     ...(input.studyPlan?.status === 'active'
       ? {
           studyPlan: {
@@ -811,10 +811,11 @@ function projectInput(
   evidence: ReadonlyMap<string, ConceptEvidence>,
   settings: PlanSettings,
   workspaces: Readonly<Record<string, ProjectWorkspace>> | undefined,
+  now: number,
 ): Pick<PlanInput, 'project' | 'projectFinished'> {
   const chosen = settings.project
   const project = chosen ? content.projectById.get(chosen.projectId) : undefined
   if (!chosen || !project) return {}
-  const block = projectBlock(project, workspaces?.[project.id], (id) => hasIndependentSuccess(evidence.get(id)))
+  const block = projectBlock(project, workspaces?.[project.id], (id) => shownStatus(content.knowledgeById.get(id), evidence.get(id), now) === 'shown')
   return block ? { project: { ...block, minutes: chosen.minutes } } : { projectFinished: true }
 }

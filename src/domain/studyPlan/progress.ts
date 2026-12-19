@@ -142,7 +142,12 @@ export function planDay(
   )
   const required = present.filter((a) => a.required)
   const requiredDone = required.filter((a) => done.has(a.id)).length
-  const ready = (a: AdoptedActivity) => a.prerequisites.every((p) => done.has(p) || !present.some((x) => x.id === p))
+  // Part 9A (AI-023): a required activity never waits for an optional one, which may be skipped.
+  const ready = (a: AdoptedActivity) =>
+    a.prerequisites.every((p) => {
+      const before = present.find((x) => x.id === p)
+      return !before || done.has(p) || (a.required && !before.required)
+    })
   const pending = present.filter((a) => !done.has(a.id) && ready(a))
   const open = [...pending.filter((a) => a.required), ...pending.filter((a) => !a.required)]
   const requiredLeft = required.filter((a) => !done.has(a.id)).reduce((s, a) => s + a.minutes, 0)

@@ -17,7 +17,7 @@ describe('foundations curriculum completion', () => {
       const testable = content.knowledge.filter((c) => c.domain === d.id && substance.get(c.id)?.testOut)
       expect(testable.length, d.id).toBeGreaterThanOrEqual(2)
       // A first domain Test Out draws distinct questions, one session for the whole domain.
-      const plan = buildTestOut(testable, content.questionById, [], Date.UTC(2026, 11, 7), createRng(d.id))
+      const plan = buildTestOut(testable, content.questionById, [], Date.UTC(2026, 11, 7), createRng(d.id), {})
       expect(plan.itemIds.length, d.id).toBeGreaterThanOrEqual(4)
       expect(new Set(plan.itemIds).size).toBe(plan.itemIds.length)
       expect(plan.recallItems.length, d.id).toBeGreaterThan(0)
