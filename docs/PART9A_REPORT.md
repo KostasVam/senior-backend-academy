@@ -18,7 +18,7 @@ assistance, method, correctness) that every view reads, one definition of "shown
 coverage in the Demonstrated rule, retention measured from the current demonstration, honest
 diagnostic conclusions, and study-plan fixes. Nothing stored changed: attempts are facts,
 conclusions are derived, and `DATA_VERSION` stays 6. The Coach contract keeps schema v1; the new
-semantics travel in its existing fields, and the Coach guide v5 is prepared but not deployed.
+semantics travel in its existing fields, and the Coach guide v5 describes them (deployed after the merge).
 
 An independent review by seven AI reviewer agents found further defects, among them partial
 credit counting as correct, a lapse being cancelled by an earlier correct answer and "Retained"
@@ -56,9 +56,10 @@ All findings, with sources, reproduction, expected behaviour, compatibility and 
 - **Fixed in part:** AI-017 (hinted retries no longer resolve a misconception; a same-item retry
   still does), AI-030 (`isCorrect` follows the diagnosis for incidents; hints and confidence stay
   practice factors by design), AI-047 (exercise-only objectives are named, not linked).
-- **Confirmed and kept, as an owner decision:** AI-033 (a large review backlog fills short days;
-  a reserve for new material conflicts with Part 8.3 acceptance K) and AI-031 (divergent re-saves
-  on two devices raise a sync conflict the learner resolves).
+- **Confirmed, unchanged in Part 9A:** AI-033 (a large review backlog fills short days; a reserve
+  for new material conflicts with Part 8.3 acceptance K). The owner decided to fix it in Part 9B
+  with a provisional 70/30 allocation (section 18). AI-031 (divergent re-saves on two devices raise
+  a sync conflict the learner resolves) is kept by design.
 - **Rejected as a defect:** AI-020 (diagnostic answers are ordinary independent evidence; that is
   correct, they are independent answers).
 - **Open:** AI-025 (role differentiation is a planner redesign), AI-035 (15 weak mappings on
@@ -183,8 +184,7 @@ incorrect diagnoses, missing inventory and a lapse on an objective.
   `confidentWrong` and misconception items follow the shared definition, now consistent within
   one payload; the learning evaluation reads current item revisions.
 - **Guide v5** (`supabase/functions/academy-mcp/guide.ts`, 1600 words) describes the Part 9A
-  semantics. It is in the repository and tested, **not deployed**; production serves v4. Deploying
-  it is a manual function deploy and an owner decision.
+  semantics. Deployed on 2026-12-19 with the owner's approval (section 19).
 - The MCP server stays read-only; no tool was added; no external AI dependency was introduced.
 
 ## 11. Performance measurements
@@ -331,3 +331,27 @@ who reviewed what, and never call an AI review a human one.
    review/new allocation for large backlogs, evaluated against alternatives, in Part 9B, with Part
    8.3 acceptance K updated explicitly (BACKLOG).
 6. **Release `v3.9.0`** approved, with `APP_VERSION` raised and `DATA_VERSION` unchanged.
+
+## 19. Merge, deployment and release (2026-12-19)
+
+- **Merge.** Pull request #5 was merged into `main` with the owner's approval after CI run
+  50531638638 succeeded on its final commit `b152f7f` (every job: check, cloud, the eight
+  infrastructure labs, projects, the lab record). Merge commit `9c2749c`; `main` CI run 50535628980
+  succeeded, including the site deploy.
+- **Coaching guide v5.** Deployed from a clean checkout of `9c2749c` with
+  `supabase functions deploy academy-mcp --no-verify-jwt`, bundled server-side (`--use-api`, no
+  Docker); the function's deployment version went from 4 to 5. No secret, setting, schema or
+  database was changed; the only function change since the previous deploy was `guide.ts`. A
+  throwaway local signing key, needed only because the CLI reads the local stack's configuration,
+  was generated in that checkout and deleted afterwards. Verified after the deploy:
+  `get_coaching_guide` returned `guideVersion: 5`; a `POST` without a token returned 401 with the
+  OAuth resource metadata; `search_curriculum` returned the live curriculum version and the new
+  item; `get_learner_context` read the owner's existing summary with `status: ok` and schema
+  version 1 (its content was not inspected or recorded).
+- **Release `v3.9.0`.** Release commit `aa7aaa2` (`APP_VERSION` 3.9.0; `DATA_VERSION` 6): CI run
+  50539996554 succeeded, including the deploy, and the live `coach/version.json` reports
+  `appVersion` 3.9.0. Annotated tag `v3.9.0`; tag run 50544026961. GitHub release:
+  https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.9.0.
+- **Not done.** The owner's manual checks (Part 8.3 X and cross-device; Part 8.1 B, G, 8e and the
+  fresh-browser check; Part 6.1 production acceptance) remain open. No human review.
+
