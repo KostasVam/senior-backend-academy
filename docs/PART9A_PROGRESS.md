@@ -49,8 +49,8 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.9 UI | done | limitations and an expandable evidence breakdown on the concept page; shown wording on specializations; ScoringPage reads the constants; ALGORITHMS updated; mobile Playwright project; e2e check that capacity estimates freeze |
 | P9A.10 Planner, Coach, MCP | done | study-plan prerequisites (AI-021 to 023); cloud goal (AI-024); AI-033 confirmed and kept (owner decision); Coach reason with coverage and limitations (schema v1); guide v5 in the repository, not deployed |
 | P9A.11 Compatibility | done | `tests/unit/compat/part9a.test.ts`: golden exports v1 to v6 unchanged by derivation, order-independent and deterministic; old designs independent with assistance unknown; mixed old and new attempts round-trip; DATA_VERSION 6 |
-| P9A.12 Synthetic learners | next | |
-| P9A.13 Review | | |
+| P9A.12 Synthetic learners | done | 14 profiles, boundary tests at 0.7, 18 h, 7, 21 and 56 days, 8 metamorphic tests (`tests/unit/learners/`); LEARNING_EVIDENCE_MODEL §5 |
+| P9A.13 Review | next | |
 | P9A.14 Future requirements | | |
 | P9A.15 Final | | |
 
@@ -63,3 +63,4 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **2026-12-19, P9A.8 and P9A.9.** Diagnostic groups now say "too few questions to tell" below three answers and offer an optional focused check. The concept page lists curriculum limitations and an expandable "How this was judged". The mastery field `demonstrated` is renamed `highestDifficultyWell`. A mobile Playwright project was added; the capacity-freeze e2e check passes. Unit tests: 2255 passed; Playwright smoke and mobile: passed locally.
 - **2026-12-19, P9A.10.** Study-plan validation and progress fixed (AI-021 to AI-023), Cloud and Platform Engineering has a goal (the specialization's review fingerprint was recomputed for the added `goalId` line, said so in its review note, not reviewed again). AI-033 reproduced: with 120 due reviews, days of 15, 30 and 45 minutes plan reviews only. A reserve of 10 minutes for new material was implemented and then reverted, because it breaks the Part 8.3 acceptance K test that due reviews fill a short day and the plan waits; it is listed as an owner decision. The Coach concept reason now carries objective coverage and limitations within schema v1. Guide v5 is in the repository; the deployed function still serves v4 until the owner redeploys.
 - **2026-12-19, P9A.11.** 21 compatibility tests pass. The sync merge of re-saved designs is covered by `tests/unit/lab/designAttempt.test.ts` (P9A.5).
+- **2026-12-19, P9A.12.** 26 learner tests pass on the first run of the final assertions. One assertion was corrected rather than the code: the beginner's `derive().weaknesses` lists untested items as practice candidates (reason `untested`), which the Coach context already leaves out; the test now checks that only untested candidates exist and that the Coach reports no weakness.

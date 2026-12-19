@@ -216,7 +216,40 @@ or `tests/unit/states.test.ts`.
 6. **One answer.** One correct answer on `hash-partitioning` is "correct so far": the concept is
    *not shown yet* in paths and specializations.
 
-## 5. Limitations
+## 5. Synthetic learners
+
+Fourteen synthetic histories on real curriculum items check the model end to end
+(`tests/unit/learners/profiles.test.ts`, with the builder in `tests/unit/learners/builder.ts`).
+Each row gives the history, what the Academy should conclude, and what the tests check it does
+conclude: the state and reason shown on the concept page, the next-step rules the concept page
+and the daily plan use, and the Coach context entry. "Actual" is what the tests assert, so a
+change that breaks a row fails the suite.
+
+| # | Learner | History | Expected and actual conclusion | Concept page, plan and Coach |
+|---|---|---|---|---|
+| 1 | Beginner | nothing | Not assessed; never weak | "No evidence yet"; the next step is to start (`no-evidence`); no repair in the plan; the Coach sees insufficient evidence and no weakness |
+| 2 | Experienced engineer | one Test Out on `db-connection-pool`, all correct | Demonstrated in one sitting | Shown; Coach state `demonstrated` |
+| 3 | Memorizer | the same question right on six days; then, once demonstrated, a familiar question ten days later | Learning (one distinct question), no transfer; the later answer is `same-item` and not retention | Not shown; "Not enough evidence" |
+| 4 | Hint-dependent | the demonstration set, each with one hint | Learning: assisted only. Mastery still counts the answers with the hint factor | "Only assisted answers so far…"; Coach counts all as assisted, none independent |
+| 5 | Overconfident | three "I knew it" mistakes on two questions | Needs practice, with a misconception | First rule `misconception`; the plan includes repair; Coach `confidentWrong` 3 |
+| 6 | Underconfident | the demonstration set, right but "unsure" | Demonstrated; calibration shows 100% accuracy when unsure | Shown; the calibration table states it |
+| 7 | Generous self-grader | every automatic question on `idempotency` wrong, every self-graded one perfect | Not shown; essential objectives not covered | Coach counts the self-assessed answers apart |
+| 8 | Weak architect | a design with every structural check passed and the rubric at 20% | Not demonstrated; the design objective is not shown; a design is never automatic | The timeline shows the design as `design`, not correct |
+| 9 | Effective mitigator | `hikari-pool-exhaustion`: good mitigation, wrong root cause | Mitigation shown, diagnosis not shown; no diagnosis evidence | The incident debrief says so; `dbpool-exhaustion` not shown |
+| 10 | Learner who forgets | demonstrated, then 22 quiet days; then wrong answers at day 30 | Needs review, then Needs practice | `retention-check` suggested; Coach state `needs-practice` |
+| 11 | Learner who transfers | demonstrated, then an unseen transfer question 8 days later | Retained, with `new-context` retention | Coach retention lists `new-context` |
+| 12 | Returning learner | an answer to an earlier revision of a revised question | The answer stays stored but no longer counts; Not assessed | `no-evidence`: a fresh check is offered |
+| 13 | Limited material | `java-hashmap`, whose essential objectives have one question each; and an essential objective with none | Demonstrated; the missing question is named as a curriculum gap and does not block | The limitation is listed with the state |
+| 14 | Multi-device | two devices' answers merged in either order, then exported and imported | The same state in every order | Identical states |
+
+Boundary tests (`tests/unit/learners/invariants.test.ts`) check each threshold on both sides:
+the 0.7 score, the 18-hour window, the 7-day retention gap from the first demonstration, and the
+21- and 56-day review intervals. Metamorphic tests check that reading lessons, adding a hint,
+revealing an answer, repeating a question at once, answering another concept, changing the goal,
+replaying, or marking a project complete never raises a conclusion. The incident and re-saved
+design cases are in `tests/unit/integrity/findings.test.ts` and `tests/unit/lab/designAttempt.test.ts`.
+
+## 6. Limitations
 
 - **Unrecorded help** is invisible (§2.2).
 - **Retention** is measured as a correct answer on the same concept, on a question not seen
