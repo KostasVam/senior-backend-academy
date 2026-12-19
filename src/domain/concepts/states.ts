@@ -41,7 +41,7 @@ import { INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
-import type { ConceptEvidence, DimensionEvidence, TimelineEntry } from './evidence'
+import { objectivesLatestCorrect, type ConceptEvidence, type DimensionEvidence, type TimelineEntry } from './evidence'
 
 export type ConceptState = 'not-assessed' | 'learning' | 'needs-practice' | 'demonstrated' | 'needs-review' | 'retained'
 
@@ -287,7 +287,7 @@ export function objectiveCoverage(concept: Concept, e: ConceptEvidence | undefin
   const hasItems = (id: string) => concept.assessments.some((m) => m.objective === id)
   const essential = concept.objectives.filter((o) => o.relevance === 'essential')
   const assessable = essential.filter((o) => hasItems(o.id))
-  const correctObjectives = new Set((e?.timeline ?? []).filter((t) => t.correct && t.at <= now).map((t) => t.objective))
+  const correctObjectives = objectivesLatestCorrect((e?.timeline ?? []).filter((t) => t.at <= now))
   const shown = assessable.filter((o) => correctObjectives.has(o.id))
   const next = assessable.find((o) => !shown.includes(o))
   const others = concept.objectives.filter((o) => o.relevance !== 'essential' && hasItems(o.id))
@@ -333,18 +333,21 @@ export function firstDemonstratedAt(
       .map((o) => o.id),
   )
   const items = new Set<string>()
+  const latest = new Map<string, boolean>()
   let beyond = false
   let automatic = false
   for (const t of timeline) {
+    latest.set(t.objective, t.correct)
     if (!t.correct) continue
     items.add(t.itemId)
-    required.delete(t.objective)
     beyond ||= t.dimensions.some((d) => d !== 'recognition')
     automatic ||= t.automatic
-    if (items.size >= 2 && beyond && required.size === 0 && (automatic || !automaticAvailable)) return t.at
+    const covered = [...required].every((o) => latest.get(o) === true)
+    if (items.size >= 2 && beyond && covered && (automatic || !automaticAvailable)) return t.at
   }
   return undefined
 }
+
 
 function delayedEvidence(
   concept: Concept,

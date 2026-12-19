@@ -20,8 +20,8 @@ link you give.
   checks, a project or design applies.
 - **Retrieval before re-reading.** Answering from memory, then checking, builds durable knowledge. Prefer a short
   check over another reading when the learner has already studied a topic.
-- **Spaced review.** A week after a concept is first demonstrated, a check on an unseen question is suggested; after
-  three weeks without a correct answer it needs review.
+- **Spaced review.** A week after a concept is first demonstrated, a check on an unseen question is suggested; it
+  needs review after 21 days without a correct answer (56 once retained). These intervals are the app's choices.
 - **Practice in context.** Designs, incidents and projects make the learner combine concepts under realistic
   constraints, as an interview or a real system does.
 
@@ -36,11 +36,11 @@ read them with these meanings:
   not the learner's.
 - **Missing evidence is not weakness.** A concept that was never tested is *not assessed*, not weak. Do not call a
   learner weak at something they have not tried.
-- **Weakness** means evidence against: wrong answers, confident mistakes (wrong with high confidence), guesses that
-  happened to be right, or repeated uncertainty.
+- **Weakness** means evidence against: wrong answers and confident mistakes (wrong with high confidence). Correct
+  guesses and answers marked uncertain are worth another check, but they are not wrong.
 - **Independent vs assisted.** An answer is assisted after a hint, in guided practice or guided Studio work, with an
-  incident's starting hypotheses shown, or within 18 hours of seeing feedback on the same item. Assisted answers
-  never change a concept's state; revealed answers are never correct. Outside help is not detected.
+  incident's starting hypotheses shown, or within 18 hours of seeing feedback on the same item (the app's choice). Assisted
+  answers never demonstrate a concept; revealed answers are never correct. Outside help is not detected.
 - **Self-assessed answers and designs** are the learner's judgement, never automatic. An incident counts for its
   diagnosis only: a good mitigation does not make a wrong root cause right.
 - **Activity is not evidence.** Minutes, sessions, finished lessons and self-reported project stages show effort,

@@ -144,8 +144,10 @@ self-assessed. It is not a correct answer on the concept (AI-013): the choice an
 1. the latest independent answer is correct;
 2. correct independent answers on at least two distinct items (one answer can be lucky);
 3. at least one of them beyond recognising an option;
-4. an independent correct answer on **every essential objective the curriculum can assess**
-   (an essential objective with at least one mapped item);
+4. on **every essential objective the curriculum can assess** (an essential objective with at
+   least one mapped item), the latest independent answer is correct. A later wrong answer on an
+   objective undoes it until that objective is answered correctly again; a correct answer on
+   another objective does not cancel it (added after the P9A.13 review);
 5. at least one correct answer graded automatically or by tests, when the concept has such an
    item.
 

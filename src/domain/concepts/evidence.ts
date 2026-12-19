@@ -221,7 +221,7 @@ export function computeConceptEvidence(
       conceptId: concept.id,
       byDimension,
       byObjective,
-      objectivesDemonstrated: [...objectiveItems.keys()].sort(),
+      objectivesDemonstrated: [...objectivesLatestCorrect(timeline)].sort(),
       itemsAttempted,
       itemsMapped: concept.assessments.length,
       automaticAvailable: concept.assessments.some(
@@ -314,4 +314,14 @@ export function evidenceSummary(
         ? 'some'
         : 'all'
   return { summary, shown, assessable: assessable.length }
+}
+
+/**
+ * Objectives whose latest independent answer is correct (Part 9A review): a wrong answer on an
+ * objective is not cancelled by an earlier correct one, nor by a correct answer on another objective.
+ */
+export function objectivesLatestCorrect(timeline: readonly TimelineEntry[]): Set<string> {
+  const latest = new Map<string, boolean>()
+  for (const t of timeline) latest.set(t.objective, t.correct)
+  return new Set([...latest].filter(([, ok]) => ok).map(([o]) => o))
 }

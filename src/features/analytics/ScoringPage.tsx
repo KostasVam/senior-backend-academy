@@ -75,7 +75,7 @@ export function ScoringPage() {
 
       <Section title="2. Independent attempts">
         <p>
-          An answer given within 18 hours of seeing the correct answer to the same item is a <em>repeat</em>. Repeats count toward “repeat accuracy” but not toward mastery or review scheduling, because they measure short-term memory, not retention. This is what stops mastery from being
+          An answer given within 18 hours of seeing the correct answer to the same item is a <em>repeat</em>. Repeats count toward “repeat accuracy” but not toward mastery or review scheduling, because so soon after seeing the answer they may show memory of that answer rather than lasting understanding. The 18 hours are this app&rsquo;s choice. This is what stops mastery from being
           inflated by answering the same easy question over and over.
         </p>
         <p>
@@ -176,8 +176,9 @@ export function ScoringPage() {
           counts only for its diagnosis: the right root cause with at least half of the key evidence collected. A good mitigation does not make a wrong diagnosis right.
         </p>
         <p>
-          Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated needs the latest answer correct, correct answers on at least two different questions, one beyond recognising an option, one on every essential
-          objective the curriculum has a question for, and one graded automatically where the concept has such a question. Where the curriculum cannot assess something, the concept page says so: it is a gap in the curriculum, not in what you know. Paths, specializations, projects
+          Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated needs the latest answer correct, correct answers on at least two different questions, one on a question the curriculum marks as testing more than
+          recognition (the mechanism, an application or recall), a latest answer that is correct on every essential objective the curriculum has a question for, and one graded automatically
+          where the concept has such a question. Two questions is this app&rsquo;s choice, not a research finding. Where the curriculum cannot assess something, the concept page says so: it is a gap in the curriculum, not in what you know. Paths, specializations, projects
           and lessons call a concept shown only when it is Demonstrated, Retained or Needs review.
         </p>
         <p>

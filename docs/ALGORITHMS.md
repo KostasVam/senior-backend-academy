@@ -445,7 +445,7 @@ The concept state is the first that applies:
 | Not assessed | no independent answer on the concept. Lack of evidence is not lack of knowledge. |
 | Learning | assisted answers only (hints, guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence". |
 | Needs practice | the most recent independent answer was wrong, or a guess. |
-| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, every essential objective that has an item (Part 9A), and at least one graded automatically where the concept has such an item. Conditions the curriculum cannot meet are waived and shown as a limitation of the curriculum. The same rule as Test Out (section 11). |
+| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, every essential objective that has an item, judged by its latest independent answer (Part 9A), and at least one graded automatically where the concept has such an item. Conditions the curriculum cannot meet are waived and shown as a limitation of the curriculum. The same rule as Test Out (section 11). |
 | Retained | Demonstrated, plus a delayed correct answer (below) on a question not seen before. |
 
 **Shown.** Paths, specializations, projects and lessons call a concept *shown* when it is

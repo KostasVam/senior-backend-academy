@@ -122,6 +122,22 @@ describe('metamorphic: what must never raise a conclusion', () => {
     expect(stateAt([...wrong, ...answers(content, other, START + DAY)], now)).toEqual(stateAt(wrong, now))
   })
 
+  it('a wrong answer on an essential objective is not cancelled by a later correct answer on another objective', () => {
+    // java-hashmap: each essential objective has one question.
+    const shownSet = demonstrationSet(content, 'java-hashmap')
+    const shown = answers(content, shownSet, START)
+    const keys = itemsOf(content, 'java-hashmap', { objective: 'jh-keys', automatic: true })[0]!
+    const other = shownSet.find((id) => id !== keys)!
+    const lapse = answer(content, keys, START + 10 * DAY, { correct: false })
+    const later = answer(content, other, START + 11 * DAY)
+    const s = view(content, 'java-hashmap', [...shown, lapse, later], START + 11 * DAY + HOUR).state
+    expect(s.state).toBe('learning')
+    expect(s.coverage.nextEssential?.id).toBe('jh-keys')
+    // Answering that objective correctly again restores it.
+    const fixed = answer(content, keys, START + 12 * DAY)
+    expect(view(content, 'java-hashmap', [...shown, lapse, later, fixed], START + 12 * DAY + HOUR).state.state).toBe('demonstrated')
+  })
+
   it('changing the learning goal leaves the facts and the concept state as they were', () => {
     const shown = answers(content, set(), START)
     const before = structuredClone(shown)
