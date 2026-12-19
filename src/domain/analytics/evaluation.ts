@@ -13,10 +13,10 @@
  * application's effect: the phases differ in difficulty and items, and the learner chose what
  * and when to study. Pure.
  */
+import { classifyEvidence } from '@/domain/evidence/classify'
 import type { Concept } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import { DAY_MS } from '@/domain/constants'
-import { classifyAttempts, effectiveConfidence, isCorrect } from '@/domain/scoring'
 import type { Attempt, LearningEvent } from '@/domain/types'
 
 export const EVALUATION_PHASES = ['before', 'after', 'delayed', 'transfer'] as const
@@ -66,9 +66,9 @@ export function learningEvaluation(input: {
   now: number
 }): LearningEvaluation {
   const attempts = input.attempts.filter((a) => a.answeredAt <= input.now && a.itemKind !== 'flashcard')
-  const independent = classifyAttempts(attempts)
-    .filter((c) => c.independent)
-    .map((c) => c.attempt)
+  const facts = classifyEvidence(attempts)
+  const independent = facts.filter((f) => f.independent).map((f) => f.attempt)
+  const correctIds = new Set(facts.filter((f) => f.correct).map((f) => f.attempt.id))
   const lessonById = new Map(input.lessons.map((l) => [l.id, l]))
   const taughtBy = (lessonId: string | undefined) =>
     new Set((lessonId ? lessonById.get(lessonId)?.objectives : undefined)?.map((o) => o.concept) ?? [])
@@ -81,7 +81,7 @@ export function learningEvaluation(input: {
   for (const e of input.events) if (e.at <= input.now && e.lessonId) mark(taughtBy(e.lessonId), e.at)
   for (const a of attempts) if (a.context?.lessonId) mark(taughtBy(a.context.lessonId), a.answeredAt)
 
-  const correct = (a: Attempt) => !a.revealed && isCorrect(a) && effectiveConfidence(a) !== 'guessed'
+  const correct = (a: Attempt) => correctIds.has(a.id)
   // Any earlier attempt on the same question counts as exposure, independent or not.
   const firstSeen = new Map<string, number>()
   for (const a of attempts) firstSeen.set(a.itemId, Math.min(firstSeen.get(a.itemId) ?? Infinity, a.answeredAt))

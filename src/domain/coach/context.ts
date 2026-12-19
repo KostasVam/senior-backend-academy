@@ -13,6 +13,7 @@
  * session state (incident drafts and postmortems), or account data. Learner-authored text
  * (the coach background) is included only when the learner opts in, and only in `untrusted`.
  */
+import { classifyEvidence, evidenceOptions } from '@/domain/evidence/classify'
 import { subtopicKey } from '@/content/curriculum'
 import { GOAL_BY_ID } from '@/content/goals'
 import type { MetaIndex } from '@/content/repository'
@@ -43,7 +44,7 @@ import type { Specialization } from '@/domain/content/specialization'
 import type { Snapshot } from '@/domain/persistence/adapter'
 import { MINUTES, planForDay, type PlanActivity, type PlanTarget } from '@/domain/plan/daily'
 import { derive } from '@/domain/replay'
-import { classifyAttempts, isCorrect } from '@/domain/scoring'
+import { isCorrect } from '@/domain/scoring'
 import { specializationProgress } from '@/domain/specializations/progress'
 import { studyDayStart } from '@/domain/srs'
 import type { Attempt } from '@/domain/types'
@@ -113,6 +114,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
 
   // The same inputs the Analytics, concept and Foundations pages use (useConceptContext).
   const derived = derive(content, snapshot.attempts, settings.interviewDate, now)
+  const pathEvidence = { ...derived, concepts: content.knowledgeById }
   const ctx: ConceptContext = {
     concepts: content.knowledgeById,
     evidence: derived.conceptEvidence,
@@ -130,7 +132,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
   const inScope = (c: Concept) => inGoalScope(c, goal, content.questionById, priorities)
 
   // Answer counts per item, with the independence and correctness of the concept evidence.
-  const answerCounts = answerCountsByItem(derived.attempts, now)
+  const answerCounts = answerCountsByItem(derived.attempts, now, evidenceOptions(content))
   const conceptsOfItem = new Map<string, string[]>()
   for (const c of content.knowledge)
     for (const id of new Set(c.assessments.map((m) => m.id))) {
@@ -459,8 +461,9 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
   const inWindow = (t: number) => t > from && t <= now
   const windowAttempts = snapshot.attempts.filter((a) => inWindow(a.answeredAt))
   const windowSummary = summarize(windowAttempts, now)
-  const classifiedAll = classifyAttempts(
+  const classifiedAll = classifyEvidence(
     snapshot.attempts.filter((a) => a.itemKind !== 'flashcard' && a.answeredAt <= now),
+    evidenceOptions(content),
   )
   const windowClassified = classifiedAll.filter((c) => inWindow(c.attempt.answeredAt))
   const countBy = <T>(list: readonly T[], key: (t: T) => string) => {
@@ -513,7 +516,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
   // ---- paths and specialization (curriculum preset) -----------------------------------------
   const paths = sections.paths
     ? content.paths
-        .map((p) => ({ p, progress: pathProgress(p, derived) }))
+        .map((p) => ({ p, progress: pathProgress(p, pathEvidence) }))
         .filter((x) => x.progress.shown + x.progress.tried > 0)
         .sort((a, b) => b.progress.shown - a.progress.shown || a.p.id.localeCompare(b.p.id))
         .slice(0, caps.paths)
@@ -527,7 +530,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
     : undefined
   const specProgress =
     sections.paths && specialization && optIn.has('specialization')
-      ? specializationProgress(specialization, derived)
+      ? specializationProgress(specialization, pathEvidence)
       : undefined
 
   // ---- limitations --------------------------------------------------------------------------

@@ -93,14 +93,32 @@ const questionsOf = (c: Concept) => [
 const beyondRecognition = (c: Concept, id: string) =>
   c.assessments.some((m) => m.id === id && m.dimensions.some((d) => d !== 'recognition'))
 
-// A concept with three questions, the first of which shows more than recognition.
-const CONCEPT = content.knowledge.find(
-  (c) => questionsOf(c).length >= 3 && questionsOf(c).some((id) => beyondRecognition(c, id)),
-)!
+const objectiveOf = (c: Concept, id: string) => c.assessments.find((m) => m.id === id)!.objective
+const automatic = (id: string) => content.questionById.get(id)!.interaction !== 'open'
+/** One automatically graded question per essential objective with questions, deepest first. */
+const covering = (c: Concept) =>
+  c.objectives
+    .filter((o) => o.relevance === 'essential')
+    .map((o) => questionsOf(c).filter((id) => objectiveOf(c, id) === o.id && automatic(id)))
+    .filter((ids) => ids.length > 0)
+    .map((ids) => ids.find((id) => beyondRecognition(c, id)) ?? ids[0]!)
+
+// A concept whose essential objectives two automatically graded questions cover (Part 9A: a
+// demonstrated concept needs each of them), the first showing more than recognition, plus a
+// third question for retention. The three map to at most one other concept, so that a few
+// answers keep the context's evidence sparse.
+const CONCEPT = content.knowledge.find((c) => {
+  const cover = covering(c)
+  const essential = c.objectives.filter((o) => o.relevance === 'essential' && questionsOf(c).some((id) => objectiveOf(c, id) === o.id))
+  const third = questionsOf(c).find((id) => !cover.includes(id))
+  const mapped = new Set(
+    content.knowledge.filter((k) => k.assessments.some((m) => [...cover, third].includes(m.id))).map((k) => k.id),
+  )
+  return cover.length === 2 && essential.length === 2 && beyondRecognition(c, cover[0]!) && third !== undefined && mapped.size <= 2
+})!
 const ITEMS = (() => {
-  const all = questionsOf(CONCEPT)
-  const deep = all.find((id) => beyondRecognition(CONCEPT, id))!
-  return [deep, ...all.filter((id) => id !== deep)] as [string, string, string, ...string[]]
+  const cover = covering(CONCEPT)
+  return [...cover, ...questionsOf(CONCEPT).filter((id) => !cover.includes(id))] as [string, string, string, ...string[]]
 })()
 const entryOf = (ctx: CoachContext, id = CONCEPT.id) => ctx.evidence.concepts.find((c) => c.id === id)
 

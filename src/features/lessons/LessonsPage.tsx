@@ -14,7 +14,7 @@ export function LessonsPage() {
     () =>
       content.lessons.map((lesson) => ({
         lesson,
-        plan: planLesson(lesson, content.knowledgeById, derived.conceptEvidence),
+        plan: planLesson(lesson, content.knowledgeById, derived.conceptEvidence, derived.computedAt),
         progress: lessonProgress(lesson, events, attempts),
       })),
     [content, derived, events, attempts],

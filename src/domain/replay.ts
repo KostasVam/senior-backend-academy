@@ -5,6 +5,7 @@
  */
 import type { MetaIndex } from '@/content/repository'
 import { computeConceptEvidence, type ConceptEvidence } from './concepts/evidence'
+import { evidenceOptions } from './evidence/classify'
 import { historyByItem, summarize, type AnalyticsSummary, type ItemHistory } from './analytics/selectors'
 import { buildCatalog, computeMastery, type CatalogItem, type MasteryReport } from './mastery'
 import { rankWeaknesses, type WeaknessCandidate } from './sessions/weakness'
@@ -54,7 +55,7 @@ function deriveNow(content: MetaIndex, allAttempts: readonly Attempt[], intervie
     mastery,
     summary: summarize(graded, now),
     weaknesses: timed('weaknesses', () => rankWeaknesses(content.questions, history, reviews, mastery, now)),
-    conceptEvidence: timed('concept-evidence', () => computeConceptEvidence(content.knowledge ?? [], graded, now)),
+    conceptEvidence: timed('concept-evidence', () => computeConceptEvidence(content.knowledge ?? [], graded, now, evidenceOptions(content))),
     computedAt: now,
   }
 }

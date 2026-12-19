@@ -3,11 +3,12 @@
  * the rule that produced it and a one-sentence reason.
  *
  * The rules, in priority order:
- *  1. misconception       a confident wrong answer is the latest independent answer
+ *  1. misconception       the latest independent answer is wrong, and a confident mistake on the
+ *                         concept has not been answered correctly since (`isConfidentMistake`)
  *                         -> study the worked example or explanation, not the same item again
- *  2. repeated-failure    two or more independent wrong answers and no correct one
+ *  2. repeated-failure    two or more independent wrong answers and the concept not shown
  *                         -> the foundational explanation, or the primer
- *  3. prerequisite-gap    a wrong answer here, and a prerequisite with no correct answer
+ *  3. prerequisite-gap    a wrong answer here, and a prerequisite not shown (`shownStatus`)
  *                         -> look at the prerequisite first
  *  4. no-evidence         no independent attempt yet (never treated as failure)
  *                         -> Test Out if it may be known already, the lesson if it is new
@@ -27,8 +28,8 @@ import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { Attempt, LearningEvent } from '@/domain/types'
-import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
-import { conceptState } from './states'
+import { hasIndependentEvidence, type ConceptEvidence } from './evidence'
+import { conceptShown, conceptState, shownStatus } from './states'
 
 export type ConceptRule =
   | 'misconception'
@@ -105,11 +106,15 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
 
   const timeline = e?.timeline ?? []
   const wrong = timeline.filter((t) => !t.correct).length
-  const success = hasIndependentSuccess(e)
+  const success = conceptShown(concept, e, ctx.now)
   const latest = timeline.at(-1)
-  const confidentWrong = e ? Object.values(e.byDimension).some((d) => d.confidentWrong > 0) : false
 
-  if (latest && !latest.correct && confidentWrong) {
+  // An unresolved confident mistake: one not followed by an independent correct answer on the same
+  // question (the rule of `confidentMistakesByItem`). A mistake answered correctly since is not current.
+  const unresolved = timeline.some(
+    (t, i) => t.confidentMistake && !timeline.slice(i + 1).some((u) => u.itemId === t.itemId && u.correct),
+  )
+  if (latest && !latest.correct && unresolved) {
     study(
       'misconception',
       'Your latest answer here was wrong although you were sure of it. A misconception is corrected by studying why, not by retrying the same question.',
@@ -125,16 +130,17 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
 
   if (wrong > 0) {
     for (const id of concept.prerequisites) {
-      if (hasIndependentSuccess(ctx.evidence.get(id))) continue
       const p = ctx.concepts.get(id)
       if (!p) continue
-      const none = !hasIndependentEvidence(ctx.evidence.get(id))
+      const status = shownStatus(p, ctx.evidence.get(id), ctx.now)
+      if (status === 'shown') continue
+      const none = status === 'none'
       out.push({
         rule: 'prerequisite-gap',
         title: `Check the prerequisite “${p.title}”`,
         reason: none
           ? `This concept builds on ${p.title}, where there is no evidence yet. Checking it first may explain the mistakes here.`
-          : `This concept builds on ${p.title}, where no answer is correct yet.`,
+          : `This concept builds on ${p.title}, which is not shown yet.`,
         target: { kind: 'concept', conceptId: id },
       })
     }
@@ -153,7 +159,10 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
     return dedupe(filterOverridden(concept.id, out, ctx))
   }
 
-  const assessable = concept.objectives.filter((o) => questions.some((m) => m.objective === o.id))
+  // Essential objectives first: they are the ones a demonstrated concept needs.
+  const assessable = concept.objectives
+    .filter((o) => questions.some((m) => m.objective === o.id))
+    .sort((a, b) => Number(b.relevance === 'essential') - Number(a.relevance === 'essential'))
   const open = assessable.filter((o) => !e!.objectivesDemonstrated.includes(o.id))
   if (open.length) {
     const objective = open[0]!

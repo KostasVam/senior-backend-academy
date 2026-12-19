@@ -11,7 +11,12 @@
  *                     which condition is missing; the interface shows "Not enough evidence").
  *  4. demonstrated    the latest answer is correct, and the correct independent answers cover
  *                     two or more distinct items, at least one beyond recognising an option,
- *                     and at least one graded automatically.
+ *                     every essential objective the curriculum can assess, and at least one
+ *                     answer graded automatically (a choice, a numeric answer or an exercise's
+ *                     tests; not a self-assessed answer, a design or an incident). Where the
+ *                     curriculum has no item for an essential objective, or no automatically
+ *                     graded item for the concept, that condition is waived and reported as a
+ *                     limitation of the curriculum, never as the learner's.
  *  5. retained        demonstrated, plus a delayed correct answer (below) on a question not
  *                     seen before. A delayed correct answer only on a repeated question is
  *                     reported, but does not make the concept retained.
@@ -32,12 +37,11 @@
  * Reading, viewing examples and skipping are learning events; they never change a state except
  * that a lesson studied just before an answer stops that answer counting as delayed evidence.
  */
-import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
+import { INDEPENDENCE_WINDOW_MS, RETENTION_GAP_MS, REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
 import type { ConceptEvidence, DimensionEvidence, TimelineEntry } from './evidence'
-import { RETENTION_GAP_MS } from './testOut'
 
 export type ConceptState = 'not-assessed' | 'learning' | 'needs-practice' | 'demonstrated' | 'needs-review' | 'retained'
 
@@ -70,10 +74,7 @@ export const RETENTION_KIND_LABEL: Record<RetentionKind, string> = {
   'new-context': 'a new question in a different context',
 }
 
-/** A demonstrated concept needs review once its last correct answer is this old. */
-export const REVIEW_AFTER_MS = 21 * 24 * 3_600_000
-/** A retained concept needs review once its last correct answer is this old. */
-export const REVIEW_AFTER_RETAINED_MS = 56 * 24 * 3_600_000
+export { REVIEW_AFTER_MS, REVIEW_AFTER_RETAINED_MS } from '@/domain/constants'
 /** An answer this soon after studying a lesson on the concept is not delayed evidence. */
 export const STUDY_WINDOW_MS = INDEPENDENCE_WINDOW_MS
 /** Learning events that count as studying the concept's material. */
@@ -109,6 +110,10 @@ export interface ConceptStateResult {
   afterStudy: number
   /** When a delayed check becomes meaningful, for a demonstrated concept without retention evidence. */
   delayedCheckDueAt?: number
+  /** Objective coverage, for the evidence breakdown. */
+  coverage: ObjectiveCoverage
+  /** Conditions waived because the curriculum cannot assess them, in plain words. Empty when none. */
+  limitations: string[]
 }
 
 export interface StateContext {
@@ -117,13 +122,67 @@ export interface StateContext {
   now: number
 }
 
+/** The states that mean the concept was shown: one definition for every progress view. */
+export const SHOWN_STATES: ReadonlySet<ConceptState> = new Set(['demonstrated', 'needs-review', 'retained'])
+export const isShown = (state: ConceptState): boolean => SHOWN_STATES.has(state)
+
+/**
+ * Whether a concept is shown: the same answer as `isShown(conceptState(...).state)`, without the
+ * retention analysis, for views that only need shown or not (paths, specializations, projects,
+ * prerequisites). Shown does not depend on lessons or events, only on the answers.
+ */
+export function conceptShown(concept: Concept, e: ConceptEvidence | undefined, now: number): boolean {
+  const timeline = (e?.timeline ?? []).filter((t) => t.at <= now)
+  if (!timeline.at(-1)?.correct) return false
+  return !demonstrationGapFor(concept, e, now)
+}
+
+/** The three-way status the progress views show: shown, tried (independent answers, not shown yet), or none. */
+export type ShownStatus = 'shown' | 'tried' | 'none'
+
+/** The one wording of the shown status, wherever it appears. */
+export const SHOWN_STATUS_LABEL: Record<ShownStatus, string> = {
+  shown: 'Shown',
+  tried: 'Not shown yet',
+  none: 'No evidence yet',
+}
+/** What each status means, for a tooltip or a legend. */
+export const SHOWN_STATUS_MEANING: Record<ShownStatus, string> = {
+  shown:
+    'Demonstrated, retained or due for review: correct on your own on more than one question, covering every essential objective the curriculum can assess.',
+  tried: 'Answered on your own, but the answers do not show it yet. The concept page says what is missing.',
+  none: 'No answer on your own yet. That says nothing either way about what you know.',
+}
+export function shownStatus(concept: Concept | undefined, e: ConceptEvidence | undefined, now: number): ShownStatus {
+  if (concept && conceptShown(concept, e, now)) return 'shown'
+  return (e?.timeline ?? []).some((t) => t.at <= now) ? 'tried' : 'none'
+}
+
+/** What the curriculum can assess for a concept, and how much of it the answers cover. */
+export interface ObjectiveCoverage {
+  /** Essential objectives with at least one assessment item. */
+  essentialAssessable: number
+  /** Of those, objectives with an independent correct answer. */
+  essentialShown: number
+  /** Essential objectives the curriculum has no item for: a curriculum limitation. */
+  essentialWithoutItems: string[]
+  /** The first essential objective that can be assessed but has no correct answer yet. */
+  nextEssential?: { id: string; text: string } | undefined
+  /** Non-essential objectives with items but no independent attempt: reported, never required. */
+  othersUntested: number
+  /** Whether any item of the concept can be graded automatically. */
+  automaticAvailable: boolean
+}
+
 const DAY = 24 * 3_600_000
 
 export function conceptState(concept: Concept, e: ConceptEvidence | undefined, ctx: StateContext): ConceptStateResult {
   const dimensions = dimensionStates(concept, e, ctx.now)
   const timeline = (e?.timeline ?? []).filter((t) => t.at <= ctx.now)
   const { retention, afterStudy } = delayedEvidence(concept, e, timeline, ctx)
-  const base = { dimensions, retention, afterStudy }
+  const coverage = objectiveCoverage(concept, e, ctx.now)
+  const limitations = curriculumLimitations(concept, coverage)
+  const base = { dimensions, retention, afterStudy, coverage, limitations }
 
   if (!timeline.length) {
     const assisted = e ? Object.values(e.byDimension).some((d) => d.assisted > 0) : false
@@ -132,7 +191,8 @@ export function conceptState(concept: Concept, e: ConceptEvidence | undefined, c
           ...base,
           state: 'learning',
           enoughEvidence: false,
-          reason: 'Only guided practice or repeats within 18 hours so far. An answer on your own is needed to show it.',
+          reason:
+            'Only assisted answers so far: hints, guided practice, or repeats within 18 hours of seeing the answer. An answer on your own is needed to show it.',
         }
       : {
           ...base,
@@ -154,7 +214,7 @@ export function conceptState(concept: Concept, e: ConceptEvidence | undefined, c
   }
 
   const correct = timeline.filter((t) => t.correct)
-  const missing = demonstrationGap(correct)
+  const missing = demonstrationGap(correct, coverage)
   if (missing) return { ...base, state: 'learning', enoughEvidence: false, reason: missing }
 
   const sinceCorrect = ctx.now - latest.at
@@ -200,14 +260,58 @@ export function recognitionOnly(correct: readonly TimelineEntry[]): boolean {
 }
 
 /** Why the correct answers do not yet demonstrate the concept, or undefined when they do. */
-function demonstrationGap(correct: readonly TimelineEntry[]): string | undefined {
+function demonstrationGap(correct: readonly TimelineEntry[], coverage: ObjectiveCoverage): string | undefined {
   if (new Set(correct.map((t) => t.itemId)).size < 2)
     return 'One correct question is not enough evidence: a single answer can be a lucky one.'
   if (recognitionOnly(correct))
     return 'Every correct answer recognised an option. None yet shows the mechanism, recall or an application.'
-  if (!correct.some((t) => !t.self))
-    return 'Every correct answer was self-assessed. One automatically graded answer would confirm it.'
+  if (coverage.nextEssential)
+    return `${coverage.essentialShown} of ${coverage.essentialAssessable} essential objectives shown so far. Not yet: “${coverage.nextEssential.text}”`
+  if (coverage.automaticAvailable && !correct.some((t) => t.automatic))
+    return 'Every correct answer was self-assessed, a design or an incident. One automatically graded answer would confirm it.'
   return undefined
+}
+
+/**
+ * Why the independent correct answers on a concept do not yet demonstrate it, or undefined when
+ * they do. The one rule, shared by the concept state and Test Out.
+ */
+export function demonstrationGapFor(concept: Concept, e: ConceptEvidence | undefined, now: number): string | undefined {
+  const correct = (e?.timeline ?? []).filter((t) => t.correct && t.at <= now)
+  return demonstrationGap(correct, objectiveCoverage(concept, e, now))
+}
+
+/** The concept's objectives against its items and the independent correct answers. */
+export function objectiveCoverage(concept: Concept, e: ConceptEvidence | undefined, now: number): ObjectiveCoverage {
+  const hasItems = (id: string) => concept.assessments.some((m) => m.objective === id)
+  const essential = concept.objectives.filter((o) => o.relevance === 'essential')
+  const assessable = essential.filter((o) => hasItems(o.id))
+  const correctObjectives = new Set((e?.timeline ?? []).filter((t) => t.correct && t.at <= now).map((t) => t.objective))
+  const shown = assessable.filter((o) => correctObjectives.has(o.id))
+  const next = assessable.find((o) => !shown.includes(o))
+  const others = concept.objectives.filter((o) => o.relevance !== 'essential' && hasItems(o.id))
+  return {
+    essentialAssessable: assessable.length,
+    essentialShown: shown.length,
+    essentialWithoutItems: essential.filter((o) => !hasItems(o.id)).map((o) => o.id),
+    nextEssential: next ? { id: next.id, text: next.text } : undefined,
+    othersUntested: others.filter((o) => !e?.byObjective[o.id]?.independent).length,
+    automaticAvailable:
+      e?.automaticAvailable ?? concept.assessments.some((m) => m.kind === 'exercise' || m.kind === 'question'),
+  }
+}
+
+function curriculumLimitations(concept: Concept, coverage: ObjectiveCoverage): string[] {
+  const out: string[] = []
+  if (coverage.essentialWithoutItems.length)
+    out.push(
+      `${coverage.essentialWithoutItems.length} essential ${coverage.essentialWithoutItems.length === 1 ? 'objective has' : 'objectives have'} no question or exercise yet, so ${coverage.essentialWithoutItems.length === 1 ? 'it is' : 'they are'} not required. That is a gap in the curriculum, not in what you know.`,
+    )
+  if (!coverage.automaticAvailable && concept.assessments.length)
+    out.push(
+      'No question on this concept is graded automatically, so it rests on self-assessed answers, designs or incidents. That is a gap in the curriculum.',
+    )
+  return out
 }
 
 function delayedEvidence(

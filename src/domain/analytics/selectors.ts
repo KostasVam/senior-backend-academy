@@ -3,7 +3,7 @@ import { CONFIDENCE_FACTOR, DAY_MS } from '@/domain/constants'
 import { DIFFICULTIES, MODULE_IDS, type Difficulty, type ModuleId } from '@/domain/content/schema'
 import { attemptScore, classifyAttempts, effectiveConfidence, isCorrect, type ClassifiedAttempt } from '@/domain/scoring'
 import type { Attempt, Confidence } from '@/domain/types'
-import { evidenceCorrect, isConfidentWrong } from '@/domain/concepts/evidence'
+import { classifyEvidence, isConfidentMistake } from '@/domain/evidence/classify'
 
 export interface Tally {
   attempts: number
@@ -169,7 +169,7 @@ export function summarize(attempts: readonly Attempt[], now: number): AnalyticsS
     byDifficulty,
     calibration,
     confidenceOutcomes,
-    misconceptions: auto.filter((a) => a.confidence === 'knew' && !a.grading.correct).length,
+    misconceptions: classifyEvidence(graded).filter(isConfidentMistake).length,
     correctGuesses: auto.filter((a) => effectiveConfidence(a) === 'guessed' && a.grading.correct).length,
     uniqueItems: new Set(graded.map((a) => a.itemId)).size,
     totalActiveMs: graded.reduce((sum, a) => sum + a.activeMs, 0),
@@ -182,7 +182,7 @@ export function summarize(attempts: readonly Attempt[], now: number): AnalyticsS
   }
 }
 
-/** An item with independent confident mistakes, by the concept-evidence predicate (`isConfidentWrong`). */
+/** An item with independent confident mistakes (`isConfidentMistake`, domain/evidence/classify.ts). */
 export interface ConfidentMistakeItem {
   itemId: string
   module: ModuleId
@@ -190,24 +190,27 @@ export interface ConfidentMistakeItem {
   /** Independent confident wrong answers on the item. */
   count: number
   lastAt: number
-  /** The latest independent answer on the item came later and is correct. */
+  /**
+   * The latest independent answer on the item came later and is correct. Independent means no
+   * hint, no guided practice and not within 18 hours of feedback on the item, so reading the
+   * explanation and answering again at once never resolves a mistake.
+   */
   resolvedSince: boolean
 }
 
 /**
- * Items with confident mistakes, from independent attempts up to `now`. Unlike
- * `AnalyticsSummary.misconceptions`, which counts every automatic answer, repeats within 18
- * hours do not count, so a concept's `confidentWrong` is the sum over its items.
+ * Items with confident mistakes, from independent attempts up to `now`, by the one definition of
+ * a confident mistake that every view uses. Repeats within 18 hours and assisted answers do not
+ * count, so a concept's `confidentWrong` is the sum over its items.
  */
 export function confidentMistakesByItem(attempts: readonly Attempt[], now: number): ConfidentMistakeItem[] {
   const items = new Map<string, ConfidentMistakeItem>()
-  const latest = new Map<string, Attempt>()
-  for (const { attempt, independent } of classifyAttempts(
-    attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'),
-  )) {
+  const latest = new Map<string, { at: number; correct: boolean }>()
+  for (const fact of classifyEvidence(attempts.filter((a) => a.answeredAt <= now && a.itemKind !== 'flashcard'))) {
+    const { attempt, independent } = fact
     if (!independent) continue
-    latest.set(attempt.itemId, attempt)
-    if (!isConfidentWrong(attempt)) continue
+    latest.set(attempt.itemId, { at: attempt.answeredAt, correct: fact.correct })
+    if (!isConfidentMistake(fact)) continue
     const x = items.get(attempt.itemId)
     if (x) {
       x.count++
@@ -224,7 +227,7 @@ export function confidentMistakesByItem(attempts: readonly Attempt[], now: numbe
   }
   for (const x of items.values()) {
     const last = latest.get(x.itemId)!
-    x.resolvedSince = last.answeredAt > x.lastAt && evidenceCorrect(last)
+    x.resolvedSince = last.at > x.lastAt && last.correct
   }
   return [...items.values()]
 }

@@ -9,9 +9,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
 import type { ContentIndex } from '@/content/repository'
-import { confidentMistakesByItem } from '@/domain/analytics/selectors'
-import { computeConceptEvidence, evidenceCorrect, hasIndependentSuccess, isConfidentWrong } from '@/domain/concepts/evidence'
-import { conceptState } from '@/domain/concepts/states'
+import { confidentMistakesByItem, summarize } from '@/domain/analytics/selectors'
+import { computeConceptEvidence, evidenceCorrect, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { conceptShown, conceptState, isShown, shownStatus } from '@/domain/concepts/states'
+import { classifyEvidence, designEvidenceScore, evidenceOptions, isConfidentMistake } from '@/domain/evidence/classify'
 import { summarizeChecks, type CheckResult } from '@/domain/lab/checks'
 import { buildIncidentAttempt } from '@/domain/incident/attempt'
 import { classifyAttempts, isCorrect } from '@/domain/scoring'
@@ -43,126 +44,195 @@ const at = (itemId: string, when: number, extra: Partial<Attempt> = {}) =>
 const design = (itemId: string, when: number, raw: number) =>
   at(itemId, when, { itemKind: 'design', mode: 'lab', grading: { kind: 'blended', raw, correct: false } })
 
-describe('A: Demonstrated without coverage of the essential objectives', () => {
-  it('hash-partitioning: two items on one of three essential objectives give Demonstrated', () => {
+describe('A (AI-001): Demonstrated needs every essential objective the curriculum can assess', () => {
+  it('hash-partitioning: two items on one of three essential objectives are not enough', () => {
     // distsys-scaling-001 and sysdesign-scaling-005 both assess hp-remap; hp-ring and hp-skew are untouched.
     const s = stateOf('hash-partitioning', [at('distsys-scaling-001', START), at('sysdesign-scaling-005', START + HOUR)], START + 2 * HOUR)
-    expect(s.state).toBe('demonstrated')
-    const essential = concept('hash-partitioning').objectives.filter((o) => o.relevance === 'essential')
-    expect(essential.map((o) => o.id)).toEqual(['hp-ring', 'hp-remap', 'hp-skew'])
+    expect(s.state).toBe('learning')
+    expect(s.reason).toMatch(/1 of 3 essential objectives shown/)
+    expect(s.coverage).toMatchObject({ essentialAssessable: 3, essentialShown: 1 })
   })
 
-  it('authentication-and-authorization: one of four essential objectives is enough', () => {
+  it('authentication-and-authorization: one of four essential objectives is not enough', () => {
     const s = stateOf(
       'authentication-and-authorization',
       [at('security-identity-005', START), at('security-attacks-014', START + HOUR)],
       START + 2 * HOUR,
     )
-    expect(s.state).toBe('demonstrated')
+    expect(s.state).toBe('learning')
+    expect(s.reason).toMatch(/essential objectives shown/)
+  })
+
+  it('an essential objective without any item is a curriculum limitation, never a requirement', () => {
+    const c = concept('hash-partitioning')
+    const withGap = { ...c, objectives: [...c.objectives, { id: 'hp-new', level: 2 as const, text: 'New.', relevance: 'essential' as const }] }
+    const e = computeConceptEvidence([withGap], [], START).get(c.id)
+    const s = conceptState(withGap, e, { events: [], lessons: content.lessons, now: START })
+    expect(s.coverage.essentialWithoutItems).toEqual(['hp-new'])
+    expect(s.limitations.join(' ')).toMatch(/gap in the curriculum/)
   })
 })
 
-describe('B: blended scores are treated as automatic evidence', () => {
-  it('kafka-partitions-ordering: two design attempts alone, without any automatically graded answer, give Demonstrated', () => {
+describe('B (AI-002, AI-004): a design is not automatic evidence', () => {
+  it('kafka-partitions-ordering: two design attempts alone do not demonstrate it', () => {
     const s = stateOf(
       'kafka-partitions-ordering',
       [design('design-vessel-tracking', START, 0.75), design('design-event-driven-ecommerce', START + HOUR, 0.75)],
       START + 2 * HOUR,
     )
-    expect(s.state).toBe('demonstrated')
+    expect(s.state).toBe('learning')
   })
 
-  it('one design attempt is evidence for every concept the design maps to', () => {
+  it('one design attempt is correct so far for the concepts it maps to, but shows none of them', () => {
     const ids = [...content.knowledgeById.values()]
       .filter((k) => k.assessments.some((m) => m.id === 'design-bank-transfer'))
       .map((k) => k.id)
     expect(ids.length).toBe(4)
     const ev = computeConceptEvidence(ids.map(concept), [design('design-bank-transfer', START, 0.72)], START + HOUR)
-    expect(ids.every((id) => hasIndependentSuccess(ev.get(id)))).toBe(true)
+    for (const id of ids) {
+      expect(ev.get(id)!.timeline[0]).toMatchObject({ method: 'design', automatic: false })
+      expect(conceptShown(concept(id), ev.get(id), START + HOUR)).toBe(false)
+    }
   })
 
-  it('overriding every failed structural check turns the automatic fraction into 1', () => {
+  it('overridden checks are self-declared: the evidence score counts them as failed', () => {
     const check = (id: string, passed: boolean) =>
       ({ check: { id, severity: 'required', label: id }, passed }) as unknown as CheckResult
     const results = [check('a', true), check('b', false), check('c', false)]
-    expect(summarizeChecks(results).fraction).toBeCloseTo(1 / 3)
+    // The Studio still shows the learner's overrides as accepted.
     expect(summarizeChecks(results, ['b', 'c']).fraction).toBe(1)
+    const checklist = summarizeChecks(results, ['b', 'c'])
+    // Capacity 1 and the overridden checklist 1 give an automatic part of 1; every rubric criterion ticked.
+    const raw = 0.4 * 1 + 0.6 * 0.85 * 1
+    const a = at('design-bank-transfer', START, {
+      itemKind: 'design',
+      mode: 'lab',
+      grading: { kind: 'blended', raw, correct: false },
+      response: { checklist, overriddenChecks: ['b', 'c'], studioMode: 'interview' },
+    })
+    // Without the overrides the checklist is 1/3: the automatic part drops from 1 to 2/3.
+    expect(designEvidenceScore(a)).toBeCloseTo(raw - 0.2 * (1 - 1 / 3))
   })
 })
 
-describe('C: an incident with the wrong root cause counts as correct', () => {
-  it('hikari-pool-exhaustion: full investigation, wrong hypothesis, good mitigation and fixes score 0.70', () => {
-    const scenario = content.incidents.find((i) => i.id === 'incident-hikari-pool-exhaustion')!
-    const attempt = buildIncidentAttempt(
-      scenario,
+describe('C (AI-008): an incident is correct only with the right diagnosis', () => {
+  const scenario = () => content.incidents.find((i) => i.id === 'incident-hikari-pool-exhaustion')!
+  const run = (steps: string[], hypothesisId: string) =>
+    buildIncidentAttempt(
+      scenario(),
       { id: 's', startedAt: START - HOUR },
       {
-        steps: ['check-pool', 'check-db', 'trace'],
-        hypothesisId: 'pool-too-small',
+        steps,
+        hypothesisId,
         mitigationIds: ['disable-feature'],
         fixIds: ['move-call-out', 'timeouts-breaker', 'leak-detection', 'review-rule'],
         hypothesisText: '',
       },
-      { attemptId: 'inc-1', time: START, activeMs: 600_000 },
+      { attemptId: `inc-${hypothesisId}-${steps.length}`, time: START, activeMs: 600_000 },
     )
+  const options = () => evidenceOptions(content)
+
+  it('hikari-pool-exhaustion: full investigation, wrong hypothesis, good mitigation and fixes score 0.70 but are not correct', () => {
+    const attempt = run(['check-pool', 'check-db', 'trace'], 'pool-too-small')
     expect(attempt.grading).toMatchObject({ kind: 'blended', raw: 0.7, correct: false })
-    expect(isCorrect(attempt)).toBe(true)
-    expect(evidenceCorrect(attempt)).toBe(true)
-    // db-connection-pool maps this incident to dbpool-exhaustion (troubleshooting): it gets a correct answer.
-    const ev = computeConceptEvidence([concept('db-connection-pool')], [attempt], START + HOUR).get('db-connection-pool')!
-    expect(ev.timeline[0]).toMatchObject({ correct: true, objective: 'dbpool-exhaustion' })
+    expect(isCorrect(attempt)).toBe(false)
+    expect(evidenceCorrect(attempt, options())).toBe(false)
+    const ev = computeConceptEvidence([concept('db-connection-pool')], [attempt], START + HOUR, options()).get('db-connection-pool')!
+    expect(ev.timeline[0]).toMatchObject({ correct: false, objective: 'dbpool-exhaustion', method: 'incident' })
+  })
+
+  it('the right root cause with the key evidence collected is a correct diagnosis', () => {
+    const attempt = run(['check-pool', 'check-db', 'trace'], 'tx-external-call')
+    expect(evidenceCorrect(attempt, options())).toBe(true)
+  })
+
+  it('the right root cause picked without collecting the key evidence is not', () => {
+    const attempt = run(['kafka'], 'tx-external-call')
+    expect(attempt.grading.correct).toBe(true)
+    expect(evidenceCorrect(attempt, options())).toBe(false)
   })
 })
 
-describe('D: answers given with hints count as independent', () => {
-  it('one hint with "I knew it" scores 0.75 and is independent', () => {
+describe('D (AI-010, AI-011): an answer given with a hint is assisted', () => {
+  it('one hint with "I knew it" keeps its practice score and its independence for mastery and SRS, but is assisted evidence', () => {
     const a = at('java-contracts-005', START, { hintsUsed: 1 })
     expect(classifyAttempts([a])[0]!.independent).toBe(true)
-    expect(evidenceCorrect(a)).toBe(true)
+    const [fact] = classifyEvidence([a])
+    expect(fact).toMatchObject({ independent: false, assistance: ['hint'], correct: true })
   })
 
-  it('two hinted answers give Demonstrated', () => {
+  it('two hinted answers do not demonstrate a concept', () => {
     const s = stateOf(
       'object-equality-hashing',
       [at('java-contracts-001', START, { hintsUsed: 1 }), at('java-contracts-007', START + HOUR, { hintsUsed: 1 })],
       START + 2 * HOUR,
     )
-    expect(s.state).toBe('demonstrated')
+    expect(s.state).toBe('learning')
+    expect(s.reason).toMatch(/hints, guided practice/)
   })
 
-  it('a correct answer given with two hints and "I knew it" counts as a confident mistake', () => {
+  it('a correct answer given with two hints and "I knew it" is not a confident mistake', () => {
     const a = at('java-contracts-005', START, { hintsUsed: 2 })
     expect(a.grading.correct).toBe(true)
-    expect(isConfidentWrong(a)).toBe(true)
+    expect(classifyEvidence([a]).some(isConfidentMistake)).toBe(false)
+    expect(confidentMistakesByItem([a], START + HOUR)).toEqual([])
   })
 })
 
-describe('E: specializations and paths use a weaker "shown" than Demonstrated', () => {
-  it('one correct answer counts the concept as shown while its state is "learning"', () => {
+describe('E (AI-012, AI-013, AI-014): one definition of shown, everywhere', () => {
+  it('one correct answer is correct so far, but the concept is not shown', () => {
     const attempts = [at('distsys-scaling-001', START)]
     const ev = computeConceptEvidence([concept('hash-partitioning')], attempts, START + HOUR).get('hash-partitioning')
     expect(hasIndependentSuccess(ev)).toBe(true)
+    expect(shownStatus(concept('hash-partitioning'), ev, START + HOUR)).toBe('tried')
     expect(stateOf('hash-partitioning', attempts, START + HOUR).state).toBe('learning')
   })
 
-  it('a self-rated recall counts as success even when the choice answer was wrong', () => {
+  it('a self-rated recall is recall evidence, not a correct answer on the concept', () => {
     const a = at('distsys-scaling-004', START, {
       grading: { kind: 'auto', raw: 0, correct: false },
       recall: { text: 'x', dontKnow: false, selfRating: 1 },
     } as Partial<Attempt>)
-    const ev = computeConceptEvidence([concept('hash-partitioning')], [a], START + HOUR).get('hash-partitioning')
-    expect(hasIndependentSuccess(ev)).toBe(true)
+    const ev = computeConceptEvidence([concept('hash-partitioning')], [a], START + HOUR).get('hash-partitioning')!
+    expect(hasIndependentSuccess(ev)).toBe(false)
+    expect(ev.byDimension.recall).toMatchObject({ independentCorrect: 1, selfAssessed: 1 })
+  })
+
+  it('shown agrees with the concept state for every concept, on a mixed history', () => {
+    const attempts = [
+      at('distsys-scaling-001', START),
+      at('sysdesign-scaling-005', START + HOUR),
+      at('java-contracts-001', START),
+      at('java-contracts-007', START + HOUR),
+      at('collections-map-001', START),
+      at('collections-choice-004', START + HOUR),
+      at('collections-map-002', START + 2 * HOUR),
+    ]
+    const now = START + DAY
+    const ev = computeConceptEvidence(content.knowledge, attempts, now)
+    for (const c of content.knowledge) {
+      const s = conceptState(c, ev.get(c.id), { events: [], lessons: content.lessons, now })
+      expect(conceptShown(c, ev.get(c.id), now), c.id).toBe(isShown(s.state))
+    }
   })
 })
 
-describe('F: misconceptions', () => {
-  it('one later correct answer marks a confident mistake resolved', () => {
-    const attempts = [
-      at('java-contracts-005', START, { grading: { kind: 'auto', raw: 0, correct: false } }),
-      at('java-contracts-005', START + DAY, { startedAt: START + DAY - 60_000 }),
-    ]
-    const [item] = confidentMistakesByItem(attempts, START + 2 * DAY)
-    expect(item?.resolvedSince).toBeDefined()
+describe('F (AI-015, AI-016, AI-017): one misconception rule', () => {
+  it('a later independent correct answer resolves a confident mistake; one an hour after the feedback does not', () => {
+    const wrong = at('java-contracts-005', START, { grading: { kind: 'auto', raw: 0, correct: false } })
+    const soon = at('java-contracts-005', START + HOUR)
+    expect(confidentMistakesByItem([wrong, soon], START + 2 * HOUR)[0]).toMatchObject({ resolvedSince: false })
+    const later = at('java-contracts-005', START + DAY)
+    expect(confidentMistakesByItem([wrong, later], START + 2 * DAY)[0]).toMatchObject({ resolvedSince: true })
+    const hinted = at('java-contracts-005', START + DAY, { hintsUsed: 1 })
+    expect(confidentMistakesByItem([wrong, hinted], START + 2 * DAY)[0]).toMatchObject({ resolvedSince: false })
+  })
+
+  it('the analytics count, the weakness trainer and the roadmap use the same predicate', () => {
+    const wrongHinted = at('java-contracts-005', START, { hintsUsed: 2, grading: { kind: 'auto', raw: 0, correct: false } })
+    // Assisted: not a confident mistake anywhere.
+    expect(summarize([wrongHinted], START + HOUR).misconceptions).toBe(0)
+    expect(confidentMistakesByItem([wrongHinted], START + HOUR)).toEqual([])
   })
 })
 

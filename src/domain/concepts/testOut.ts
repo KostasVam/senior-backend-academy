@@ -8,6 +8,9 @@
  *  3. application: an item mapped with application, troubleshooting or transfer;
  *  4. misconception check: an item the learner once answered wrongly while sure, otherwise
  *     the unused item on the concept's highest-level objective.
+ * Within each slot, an item on an essential objective not yet shown is preferred, and places
+ * left after the four slots go first to essential objectives still uncovered, so that a test
+ * answered correctly can cover what a demonstrated concept requires (states.ts).
  * Items are distinct, and items answered in the last 18 hours are left out, because their
  * attempts would not be independent. Questions never answered before are preferred, so that a
  * check after a delay tests the concept rather than memory of one question. A slot without a
@@ -20,18 +23,20 @@ import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from '@/domain/rng'
-import { attemptScore, classifyAttempts, effectiveConfidence } from '@/domain/scoring'
+import { classifyEvidence, isConfidentMistake, type EvidenceOptions } from '@/domain/evidence/classify'
 import type { Attempt } from '@/domain/types'
-import { DEMONSTRATED_SCORE } from './evidence'
+import { computeConceptEvidence } from './evidence'
+import { demonstrationGapFor } from './states'
 
 export const TEST_OUT_PER_CONCEPT = 4
 /** With several concepts, fewer items each, and a cap on the whole session. */
 export const TEST_OUT_PER_CONCEPT_IN_GROUP = 3
 export const TEST_OUT_MAX_ITEMS = 12
 /** "Retained" needs an independent correct answer on the concept at least this long before the test. */
-export const RETENTION_GAP_MS = 7 * 24 * 3_600_000
+export { RETENTION_GAP_MS } from '@/domain/constants'
+import { RETENTION_GAP_MS } from '@/domain/constants'
 
-export type TestOutSlot = 'recall' | 'mechanism' | 'application' | 'misconception'
+export type TestOutSlot = 'objective' | 'recall' | 'mechanism' | 'application' | 'misconception'
 
 export interface TestOutPlan {
   itemIds: string[]
@@ -55,11 +60,9 @@ export function buildTestOut(
   const recent = new Set(
     attempts.filter((a) => now - (a.feedbackAt ?? a.answeredAt) < INDEPENDENCE_WINDOW_MS).map((a) => a.itemId),
   )
-  const confidentWrong = new Set(
-    attempts
-      .filter((a) => !a.revealed && attemptScore(a) < DEMONSTRATED_SCORE && effectiveConfidence(a) === 'knew')
-      .map((a) => a.itemId),
-  )
+  const facts = classifyEvidence(attempts.filter((a) => a.itemKind !== 'flashcard' && a.answeredAt <= now))
+  const confidentWrong = new Set(facts.filter(isConfidentMistake).map((f) => f.attempt.itemId))
+  const correctItems = new Set(facts.filter((f) => f.independent && f.correct).map((f) => f.attempt.itemId))
   const seen = new Set(attempts.map((a) => a.itemId))
   const perConcept = concepts.length > 1 ? TEST_OUT_PER_CONCEPT_IN_GROUP : TEST_OUT_PER_CONCEPT
   const used = new Set<string>()
@@ -72,11 +75,20 @@ export function buildTestOut(
       .shuffle(concept.assessments.filter((m) => m.kind === 'question' && questions.has(m.id) && !recent.has(m.id)))
       .sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)))
     if (pool.length < 2) plan.tooFewItems.push(concept.id)
+    // Essential objectives without an independent correct answer yet.
+    const needed = new Set(
+      concept.objectives
+        .filter((o) => o.relevance === 'essential')
+        .filter((o) => !concept.assessments.some((m) => m.objective === o.id && correctItems.has(m.id)))
+        .map((o) => o.id),
+    )
     const take = (slot: TestOutSlot, match: (m: (typeof pool)[number]) => boolean) => {
       if (plan.itemIds.length >= TEST_OUT_MAX_ITEMS) return
       if (Object.values(plan.slots).filter((s) => s.conceptId === concept.id).length >= perConcept) return
-      const m = pool.find((x) => !used.has(x.id) && match(x))
+      const candidates = pool.filter((x) => !used.has(x.id) && match(x))
+      const m = candidates.find((x) => needed.has(x.objective)) ?? candidates[0]
       if (!m) return
+      needed.delete(m.objective)
       used.add(m.id)
       plan.itemIds.push(m.id)
       plan.slots[m.id] = { conceptId: concept.id, slot }
@@ -92,7 +104,8 @@ export function buildTestOut(
       const highest = Math.max(0, ...unused.map((m) => levelOf.get(m.objective) ?? 0))
       take('misconception', (m) => levelOf.get(m.objective) === highest)
     }
-    // Fill the remaining places for this concept with any distinct item.
+    // Remaining places: essential objectives still uncovered first, then any distinct item.
+    for (const id of [...needed]) take('objective', (m) => m.objective === id)
     while (
       Object.values(plan.slots).filter((s) => s.conceptId === concept.id).length < Math.min(perConcept, pool.length)
     ) {
@@ -125,7 +138,6 @@ export interface ConceptTestOutResult {
   reason: string
 }
 
-const RECOGNITION_ONLY: readonly DeclarableDimension[] = ['recognition']
 
 /**
  * The outcome of a Test Out session for one concept. `sessionAttempts` are the attempts made
@@ -136,16 +148,13 @@ export function testOutOutcome(
   sessionAttempts: readonly Attempt[],
   history: readonly Attempt[],
   sessionStart: number,
+  options?: EvidenceOptions,
 ): ConceptTestOutResult {
   const mapping = new Map(concept.assessments.map((m) => [m.id, m]))
-  const independent = new Set(
-    classifyAttempts(history)
-      .filter((c) => c.independent)
-      .map((c) => c.attempt.id),
-  )
-  // A repeat within 18 hours of feedback is neither right nor wrong as evidence: leave it out.
+  const facts = new Map(classifyEvidence(history.filter((a) => a.itemKind !== 'flashcard')).map((f) => [f.attempt.id, f]))
+  // A repeat within 18 hours of feedback, or an answer given with a hint, is not independent evidence: leave it out.
   const answeredHere = sessionAttempts.filter((a) => mapping.has(a.itemId))
-  const mine = answeredHere.filter((a) => independent.has(a.id))
+  const mine = answeredHere.filter((a) => facts.get(a.id)?.independent)
   const result = (outcome: TestOutOutcome, reason: string, correct = 0): ConceptTestOutResult => ({
     conceptId: concept.id,
     outcome,
@@ -157,12 +166,12 @@ export function testOutOutcome(
     return result(
       'not-assessed',
       answeredHere.length
-        ? 'The questions answered here had been answered within the last 18 hours, so they are not independent evidence.'
+        ? 'The questions answered here were repeats within 18 hours or used a hint, so they are not independent evidence.'
         : 'No question on this concept was answered, so the test says nothing about it.',
     )
   }
 
-  const isCorrect = (a: Attempt) => independent.has(a.id) && !a.revealed && attemptScore(a) >= DEMONSTRATED_SCORE
+  const isCorrect = (a: Attempt) => Boolean(facts.get(a.id)?.independent && facts.get(a.id)?.correct)
   const correct = mine.filter(isCorrect)
   const wrong = mine.length - correct.length
   if (!correct.length)
@@ -174,29 +183,12 @@ export function testOutOutcome(
       correct.length,
     )
 
-  const items = new Set(correct.map((a) => a.itemId))
-  const beyondRecognition = correct.some((a) =>
-    mapping.get(a.itemId)!.dimensions.some((d) => !RECOGNITION_ONLY.includes(d)),
-  )
-  const autoGraded = correct.some((a) => a.grading.kind !== 'self')
-  if (items.size < 2)
-    return result(
-      'not-independently-demonstrated',
-      'One correct answer is not enough to show the concept: a single answer can be a lucky one.',
-      correct.length,
-    )
-  if (!beyondRecognition)
-    return result(
-      'not-independently-demonstrated',
-      'Every correct answer only recognised the right option; none showed the mechanism or an application.',
-      correct.length,
-    )
-  if (!autoGraded)
-    return result(
-      'not-independently-demonstrated',
-      'Every correct answer was self-assessed. Answer one automatically graded question to confirm it.',
-      correct.length,
-    )
+  // Every answer here was correct. Whether that demonstrates the concept is decided by the one
+  // rule of the concept states, over everything answered so far.
+  const end = Math.max(...answeredHere.map((a) => a.answeredAt))
+  const evidence = computeConceptEvidence([concept], history, end, options).get(concept.id)
+  const gap = demonstrationGapFor(concept, evidence, end)
+  if (gap) return result('not-independently-demonstrated', gap, correct.length)
 
   const earlier = history.some(
     (a) => mapping.has(a.itemId) && a.answeredAt <= sessionStart - RETENTION_GAP_MS && isCorrect(a),

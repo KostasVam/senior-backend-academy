@@ -8,6 +8,7 @@
  * concept, but never that it is retained. Concept states before and after are derived from the
  * attempts, so nothing here is stored. Pure: the same inputs give the same summary.
  */
+import { classifyEvidence } from '@/domain/evidence/classify'
 import type { Concept } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { ModuleId } from '@/domain/content/schema'
@@ -15,7 +16,7 @@ import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptContext } from '@/domain/concepts/next'
 import { conceptState, type ConceptState } from '@/domain/concepts/states'
 import { DAY_MS } from '@/domain/constants'
-import { attemptScore, classifyAttempts, effectiveConfidence, isCorrect } from '@/domain/scoring'
+import { attemptScore, effectiveConfidence, isCorrect } from '@/domain/scoring'
 import { DEMONSTRATED_SCORE } from '@/domain/concepts/evidence'
 import type { ReviewState } from '@/domain/srs'
 import type { Attempt, LearningEvent } from '@/domain/types'
@@ -88,7 +89,7 @@ export function sessionSummary(input: SummaryInput): SessionSummary {
   const own = attempts.filter((a) => a.sessionId === sessionId).sort((a, b) => a.answeredAt - b.answeredAt)
   const start = own.length ? Math.min(...own.map((a) => a.startedAt)) : now
   const earlier = attempts.filter((a) => a.sessionId !== sessionId && a.answeredAt < start)
-  const independent = new Map(classifyAttempts(attempts).map((c) => [c.attempt.id, c.independent]))
+  const independent = new Map(classifyEvidence(attempts.filter((a) => a.itemKind !== 'flashcard')).map((f) => [f.attempt.id, f.independent]))
 
   const conceptsOfItem = new Map<string, Concept[]>()
   for (const c of input.knowledge)

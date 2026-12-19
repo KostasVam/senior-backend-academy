@@ -95,7 +95,13 @@ describe('Test Out outcome', () => {
     expect(testOutOutcome(c, none, none, start).outcome).toBe('unfamiliar')
     const half = [s('collections-map-001', 1), s('collections-map-002', 2, wrong)]
     expect(testOutOutcome(c, half, half, start)).toMatchObject({ outcome: 'partial', answered: 2, correct: 1 })
-    const all = [s('collections-map-001', 1), s('collections-map-002', 2)]
+    // Two of java-hashmap's three essential objectives: correct, but not yet the whole concept.
+    const two = [s('collections-map-001', 1), s('collections-map-002', 2)]
+    expect(testOutOutcome(c, two, two, start)).toMatchObject({
+      outcome: 'not-independently-demonstrated',
+      reason: expect.stringMatching(/2 of 3 essential objectives/),
+    })
+    const all = [s('collections-map-001', 1), s('collections-choice-004', 2), s('collections-map-002', 3)]
     expect(testOutOutcome(c, all, all, start).outcome).toBe('demonstrated')
   })
 
@@ -112,20 +118,30 @@ describe('Test Out outcome', () => {
       assessments: concept('java-hashmap').assessments.map((m) => ({ ...m, dimensions: ['recognition' as const] })),
     }
     const all = [s('collections-map-001', 1), s('collections-map-002', 2)]
-    expect(testOutOutcome(c, all, all, start).reason).toMatch(/recognised the right option/)
+    expect(testOutOutcome(c, all, all, start).reason).toMatch(/recognised an option/)
   })
 
   it('needs one automatically graded answer', async () => {
     const { concept } = await setup()
     const self = { grading: { kind: 'self' as const, raw: 1, correct: true } }
-    const all = [s('collections-map-001', 1, self), s('collections-map-002', 2, self)]
+    const all = [s('collections-map-001', 1, self), s('collections-choice-004', 2, self), s('collections-map-002', 3, self)]
     expect(testOutOutcome(concept('java-hashmap'), all, all, start).reason).toMatch(/self-assessed/)
+  })
+
+  it('does not count an answer given with a hint', async () => {
+    const { concept } = await setup()
+    const hinted = [s('collections-map-001', 1, { hintsUsed: 1 })]
+    expect(testOutOutcome(concept('java-hashmap'), hinted, hinted, start)).toMatchObject({
+      outcome: 'not-assessed',
+      answered: 0,
+      reason: expect.stringMatching(/used a hint/),
+    })
   })
 
   it('gives Retained only with a correct answer at least a week before', async () => {
     const { concept } = await setup()
     const c = concept('java-hashmap')
-    const now = [s('collections-map-001', 1), s('collections-map-002', 2)]
+    const now = [s('collections-map-001', 1), s('collections-choice-004', 2), s('collections-map-002', 3)]
     const recentEarlier = makeAttempt({ itemId: 'collections-map-007', answeredAt: start - 3 * DAY })
     expect(testOutOutcome(c, now, [recentEarlier, ...now], start).outcome).toBe('demonstrated')
     const weekEarlier = makeAttempt({ itemId: 'collections-map-007', answeredAt: start - RETENTION_GAP_MS - HOUR })
@@ -139,7 +155,7 @@ describe('Test Out outcome', () => {
     const now = [s('collections-map-001', 1), s('collections-map-002', 2)]
     expect(testOutOutcome(c, now, [before, ...now], start)).toMatchObject({ outcome: 'not-independently-demonstrated', answered: 1, correct: 1 })
     const onlyRepeat = [s('collections-map-001', 1)]
-    expect(testOutOutcome(c, onlyRepeat, [before, ...onlyRepeat], start).reason).toMatch(/within the last 18 hours/)
+    expect(testOutOutcome(c, onlyRepeat, [before, ...onlyRepeat], start).reason).toMatch(/repeats within 18 hours/)
   })
 })
 

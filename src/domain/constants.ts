@@ -37,6 +37,13 @@ export const LAB_AUTO_SHARE = 0.4
 /** An attempt this soon after seeing feedback on the same item is not independent evidence. */
 export const INDEPENDENCE_WINDOW_MS = 18 * HOUR_MS
 
+/** A correct answer this long after an earlier one on the same concept is delayed (retention) evidence. */
+export const RETENTION_GAP_MS = 7 * DAY_MS
+/** A demonstrated concept needs review once its last correct answer is this old. */
+export const REVIEW_AFTER_MS = 21 * DAY_MS
+/** A retained concept needs review once its last correct answer is this old. */
+export const REVIEW_AFTER_RETAINED_MS = 56 * DAY_MS
+
 /** Weights of the most recent independent attempts on an item, newest first. */
 export const RECENT_ATTEMPT_WEIGHTS = [0.6, 0.3, 0.1] as const
 

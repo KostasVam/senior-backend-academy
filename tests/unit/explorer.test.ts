@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { validateExplorer } from '@/content-tools/explorer'
 import type { ComparisonInput, KnowledgePathInput, KnowledgePath } from '@/domain/content/explorer'
 import { comparisonsOf, nextPathStep, pathProgress, pathsThrough } from '@/domain/concepts/paths'
-import type { ItemHistory } from '@/domain/analytics/selectors'
-import { testContent } from '../helpers'
+import { historyByItem } from '@/domain/analytics/selectors'
+import type { Attempt } from '@/domain/types'
+import { DAY, HOUR, makeAttempt, T0, testContent } from '../helpers'
 
 const review = { status: 'draft' as const, on: '2026-12-07', by: 'author' as const, limitations: 'Fixture.' }
 const option = (label: string, concept?: string) => ({
@@ -150,14 +151,31 @@ describe('path progress', () => {
       { kind: 'question', ref: 'q-unseen', why: 'w' },
     ],
   }
+  const evidenceOf = (attempts: Attempt[]) => ({
+    conceptEvidence: new Map(),
+    history: historyByItem(attempts),
+    concepts: new Map(),
+    computedAt: T0 + DAY,
+  })
   it('counts only answers: reading steps carry no status and never count', () => {
-    const history = new Map<string, ItemHistory>([
-      ['q-right', { lastCorrect: true } as ItemHistory],
-      ['q-wrong', { lastCorrect: false } as ItemHistory],
-    ])
-    const progress = pathProgress(path, { conceptEvidence: new Map(), history })
+    const attempts = [
+      makeAttempt({ itemId: 'q-right', answeredAt: T0 }),
+      makeAttempt({ itemId: 'q-wrong', answeredAt: T0, grading: { kind: 'auto', raw: 0, correct: false } }),
+    ]
+    const progress = pathProgress(path, evidenceOf(attempts))
     expect(progress.statuses).toEqual(['none', 'reading', 'reading', 'shown', 'tried', 'none'])
     expect(progress).toMatchObject({ countable: 4, shown: 1, tried: 1 })
+  })
+
+  it('shows a practice step only from an independent correct answer: not with a hint, not from a repeat (Part 9A)', () => {
+    const hinted = [makeAttempt({ itemId: 'q-right', answeredAt: T0, hintsUsed: 1 })]
+    expect(pathProgress(path, evidenceOf(hinted)).statuses[3]).toBe('tried')
+    // Wrong, then correct an hour after seeing the answer: the repeat is not independent.
+    const repeat = [
+      makeAttempt({ itemId: 'q-right', answeredAt: T0, grading: { kind: 'auto', raw: 0, correct: false } }),
+      makeAttempt({ itemId: 'q-right', answeredAt: T0 + HOUR, startedAt: T0 + HOUR - 60_000 }),
+    ]
+    expect(pathProgress(path, evidenceOf(repeat)).statuses[3]).toBe('tried')
   })
 
   it('finds the comparisons and paths that involve a concept, including through a lesson', async () => {

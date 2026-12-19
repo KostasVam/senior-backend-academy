@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { recordEvents, useApp, useMeta, useDerived } from '@/app/store'
 import { newId, now } from '@/domain/clock'
@@ -11,7 +11,8 @@ import {
   type ConceptActionTarget,
   type ConceptContext,
 } from '@/domain/concepts/next'
-import { conceptState, type ConceptState, type ConceptStateResult, type DimensionState } from '@/domain/concepts/states'
+import { conceptState, shownStatus, type ConceptState, type ConceptStateResult, type DimensionState, type ShownStatus } from '@/domain/concepts/states'
+import type { PathEvidence } from '@/domain/concepts/paths'
 import type { Tone } from '@/ui/primitives'
 import { startCustomPractice, startTestOut } from '../session/create'
 
@@ -23,6 +24,8 @@ export const STATE_TONE: Record<ConceptState, Tone> = {
   'needs-review': 'warn',
   retained: 'ok',
 }
+
+export const SHOWN_STATUS_TONE: Record<ShownStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral' }
 
 export const DIMENSION_STATE_TONE: Record<DimensionState, Tone> = {
   'not-assessed': 'neutral',
@@ -50,6 +53,22 @@ export function useConceptContext(): ConceptContext {
       now: now(),
     }),
     [content, derived, attempts, events],
+  )
+}
+
+/** The inputs of path, specialization and concept-status views: the derived evidence with the registry. */
+export function usePathEvidence(): PathEvidence {
+  const content = useMeta()
+  const derived = useDerived()
+  return useMemo(() => ({ ...derived, concepts: content.knowledgeById }), [content, derived])
+}
+
+/** Shown, tried or none for a concept: the one status of progress views (states.ts `shownStatus`). */
+export function useShownStatus(): (conceptId: string) => ShownStatus {
+  const evidence = usePathEvidence()
+  return useCallback(
+    (id: string) => shownStatus(evidence.concepts.get(id), evidence.conceptEvidence.get(id), evidence.computedAt),
+    [evidence],
   )
 }
 

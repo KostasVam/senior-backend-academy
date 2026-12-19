@@ -20,7 +20,8 @@ import {
   type Segment,
 } from '@/domain/content/lesson'
 import type { Attempt, LearningEvent } from '@/domain/types'
-import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from '../concepts/evidence'
+import { hasIndependentEvidence, type ConceptEvidence } from '../concepts/evidence'
+import { shownStatus } from '../concepts/states'
 
 export type SegmentAdvice = 'recommended' | 'optional' | 'checkpoint'
 
@@ -64,17 +65,14 @@ export function planLesson(
   lesson: Lesson,
   concepts: ReadonlyMap<string, Concept>,
   evidence: ReadonlyMap<string, ConceptEvidence>,
+  now: number,
 ): LessonPlan {
   const prerequisites: PrerequisiteStatus[] = lesson.prerequisites.map((id) => {
-    const e = evidence.get(id)
+    const status = shownStatus(concepts.get(id), evidence.get(id), now)
     return {
       conceptId: id,
       title: title(concepts, id),
-      status: hasIndependentSuccess(e)
-        ? 'demonstrated'
-        : hasIndependentEvidence(e)
-          ? 'not-yet-demonstrated'
-          : 'no-evidence',
+      status: status === 'shown' ? 'demonstrated' : status === 'tried' ? 'not-yet-demonstrated' : 'no-evidence',
     }
   })
 
@@ -86,7 +84,7 @@ export function planLesson(
   const anyEvidence = taughtIds.some((id) => hasIndependentEvidence(evidence.get(id)))
   const struggling = taughtIds.filter((id) => {
     const e = evidence.get(id)
-    if (!e || hasIndependentSuccess(e)) return false
+    if (!e || shownStatus(concepts.get(id), e, now) === 'shown') return false
     return e.timeline.filter((t) => !t.correct).length >= STRUGGLE_MISTAKES
   })
 
@@ -104,7 +102,7 @@ export function planLesson(
           segment,
           advice: 'recommended',
           reason: wrong.length
-            ? `Your answers on ${wrong.map((p) => p.title).join(', ')} were not yet correct; review before going on.`
+            ? `Your answers on ${wrong.map((p) => p.title).join(', ')} do not show ${wrong.length === 1 ? 'it' : 'them'} yet; review before going on.`
             : `There is no evidence yet on ${missing.map((p) => p.title).join(', ')}. That is not a failure: check them or test out.`,
         }
       }

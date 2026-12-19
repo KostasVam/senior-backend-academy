@@ -4,7 +4,7 @@ Baseline: `v3.8.0` (release commit `0913dd0`), audited on branch `part9a` from `
 
 **The question.** What can the Academy legitimately conclude from the evidence it has observed?
 - **Method.** Every source file on the path from an answer to a conclusion was read: creation, storage, replay, aggregation, display, recommendation and the AI coach. The previous review's findings A to H were then reproduced as executable tests against the production functions and real curriculum items, in `tests/unit/integrity/findings.test.ts`. At the baseline commit of this branch those tests asserted the behaviour as found, and all 15 passed: each finding below marked *reproduced* has a test. When a finding was fixed, its test was changed to the expected behaviour in the same commit.
-- **Reviewer.** This audit was written by an AI model. Independent review (P9A.13) was done by further AI subagents. No human has reviewed it.
+- **Reviewer.** This audit was written by an AI model. Review by further, independent AI subagents is milestone P9A.13; its record is in `docs/PART9A_REPORT.md`. No human has reviewed it.
 
 Contents:
 1. Architecture and data flow
@@ -114,41 +114,41 @@ Constants are in `src/domain/constants.ts` unless another file is named.
 - **Read**: established by reading the code;
 - **Fixed**: in the commit named in `docs/PART9A_PROGRESS.md`.
 
-| ID | Brief | Class | Severity | Summary | Status at baseline |
-| --- | --- | --- | --- | --- | --- |
-| AI-001 | A | P | High | Demonstrated needs no coverage of the concept's essential objectives | Reproduced |
-| AI-002 | B | D | High | Blended grades count as "automatically graded" for Demonstrated | Reproduced |
-| AI-003 | B | P | Medium | One design or incident attempt credits every mapped concept and objective with the same aggregate score | Reproduced |
-| AI-004 | B | D | Medium | Overriding failed structural checks raises the automatic fraction to 1 | Reproduced |
-| AI-005 | B | D | Medium | Capacity answers stay editable after the baseline lock and after the reveal | Read |
-| AI-006 | B | D | High | Re-saving a design overwrites the attempt with a new `answeredAt` | Read |
-| AI-007 | B | D | Medium | Guided Studio mode is not treated as assistance | Read |
-| AI-008 | C | D | High | An incident with the wrong root cause can be a correct answer (raw 0.70) | Reproduced |
-| AI-009 | C | P | Low | Starting hypotheses shown during an incident are not treated as assistance | Read |
-| AI-010 | D | S | High | Answers with hints are independent, and one hint still scores 0.75 | Reproduced |
-| AI-011 | D | D | Medium | A correct answer with two hints and "knew" counts as a confident mistake | Reproduced |
-| AI-012 | E | S | High | Specializations and paths count a concept "shown" after one correct answer | Reproduced |
-| AI-013 | E | S | Medium | A self-rated recall counts as success when the choice answer was wrong | Reproduced |
-| AI-014 | E | S | Medium | Path practice steps read the last attempt, assisted or not, with `isCorrect` | Read |
-| AI-015 | F | S | Medium | Four different definitions of a confident mistake | Read |
-| AI-016 | F | Doc | Low | `next.ts` fires the misconception rule on any past confident mistake; its comment says the latest | Read |
-| AI-017 | F | P | Medium | A misconception is resolved by one later correct answer on the same question | Reproduced |
-| AI-018 | E | S | Medium | Test Out repeats its own copy of the Demonstrated rule | Read |
-| AI-019 | G | P | Medium | The diagnostic asks 1 to 3 questions per module and reports "no gaps found" | Reproduced |
-| AI-020 | G | L | Low | Diagnostic answers are ordinary independent evidence | Rejected as a defect |
-| AI-021 | H | D | Medium | Study-plan validation treats focus concepts as covered prerequisites | Reproduced |
-| AI-022 | H | D | Low | A prerequisite in `needs-practice` passes study-plan validation | Read |
-| AI-023 | H | D | Medium | Optional activities count as, and block, prerequisites of required ones | Read |
-| AI-024 | H | D | Medium | Cloud and Platform Engineering cannot be chosen as a goal | Reproduced |
-| AI-025 | H | P | Low | Senior, Lead and Staff goals produce identical plans | Read |
-| AI-026 | | Doc | Low | Mastery's subtopic field `demonstrated` means something unrelated to the Demonstrated state | Read |
-| AI-027 | | Doc | Low | ALGORITHMS §9 says one correct answer demonstrates an objective; §13 and the UI use stricter meanings | Read |
-| AI-028 | | Doc | Low | ROADMAP's "Owner decision" section is stale (7A listed as postponed) | Read |
-| AI-029 | | Doc | Low | State thresholds live outside `constants.ts`; the scoring page writes them as prose | Read |
-| AI-030 | | S | Low | `isCorrect` ignores hints, confidence and the incident verdict | Read |
-| AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis |
-| AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read |
-| AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis |
+| ID | Brief | Class | Severity | Summary | Status at baseline | Status now |
+| --- | --- | --- | --- | --- | --- | --- |
+| AI-001 | A | P | High | Demonstrated needs no coverage of the concept's essential objectives | Reproduced | Fixed (P9A.2) |
+| AI-002 | B | D | High | Blended grades count as "automatically graded" for Demonstrated | Reproduced | Fixed (P9A.2) |
+| AI-003 | B | P | Medium | One design or incident attempt credits every mapped concept and objective with the same aggregate score | Reproduced | In part (P9A.2): designs not automatic, incidents by diagnosis; per-capability mappings open |
+| AI-004 | B | D | Medium | Overriding failed structural checks raises the automatic fraction to 1 | Reproduced | Fixed for evidence (P9A.2); Studio label in P9A.5 |
+| AI-005 | B | D | Medium | Capacity answers stay editable after the baseline lock and after the reveal | Read | Open (P9A.5) |
+| AI-006 | B | D | High | Re-saving a design overwrites the attempt with a new `answeredAt` | Read | Open (P9A.5) |
+| AI-007 | B | D | Medium | Guided Studio mode is not treated as assistance | Read | Fixed for evidence (P9A.2) |
+| AI-008 | C | D | High | An incident with the wrong root cause can be a correct answer (raw 0.70) | Reproduced | Fixed (P9A.2) |
+| AI-009 | C | P | Low | Starting hypotheses shown during an incident are not treated as assistance | Read | Fixed (P9A.2) |
+| AI-010 | D | S | High | Answers with hints are independent, and one hint still scores 0.75 | Reproduced | Fixed for evidence (P9A.2); mastery and SRS unchanged by decision |
+| AI-011 | D | D | Medium | A correct answer with two hints and "knew" counts as a confident mistake | Reproduced | Fixed (P9A.2) |
+| AI-012 | E | S | High | Specializations and paths count a concept "shown" after one correct answer | Reproduced | Fixed (P9A.2) |
+| AI-013 | E | S | Medium | A self-rated recall counts as success when the choice answer was wrong | Reproduced | Fixed (P9A.2) |
+| AI-014 | E | S | Medium | Path practice steps read the last attempt, assisted or not, with `isCorrect` | Read | Fixed (P9A.2) |
+| AI-015 | F | S | Medium | Four different definitions of a confident mistake | Read | Fixed (P9A.2) |
+| AI-016 | F | Doc | Low | `next.ts` fires the misconception rule on any past confident mistake; its comment says the latest | Read | Fixed (P9A.2) |
+| AI-017 | F | P | Medium | A misconception is resolved by one later correct answer on the same question | Reproduced | Fixed in part (P9A.2): hinted retries no longer resolve; see the model §2.4 |
+| AI-018 | E | S | Medium | Test Out repeats its own copy of the Demonstrated rule | Read | Fixed (P9A.2) |
+| AI-019 | G | P | Medium | The diagnostic asks 1 to 3 questions per module and reports "no gaps found" | Reproduced | Open (P9A.8) |
+| AI-020 | G | L | Low | Diagnostic answers are ordinary independent evidence | Rejected as a defect | Rejected as a defect |
+| AI-021 | H | D | Medium | Study-plan validation treats focus concepts as covered prerequisites | Reproduced | Open (P9A.10) |
+| AI-022 | H | D | Low | A prerequisite in `needs-practice` passes study-plan validation | Read | Open (P9A.10) |
+| AI-023 | H | D | Medium | Optional activities count as, and block, prerequisites of required ones | Read | Open (P9A.10) |
+| AI-024 | H | D | Medium | Cloud and Platform Engineering cannot be chosen as a goal | Reproduced | Open (P9A.10) |
+| AI-025 | H | P | Low | Senior, Lead and Staff goals produce identical plans | Read | Open (documented) |
+| AI-026 | | Doc | Low | Mastery's subtopic field `demonstrated` means something unrelated to the Demonstrated state | Read | Open (P9A.9) |
+| AI-027 | | Doc | Low | ALGORITHMS §9 says one correct answer demonstrates an objective; §13 and the UI use stricter meanings | Read | Open (P9A.9) |
+| AI-028 | | Doc | Low | ROADMAP's "Owner decision" section is stale (7A listed as postponed) | Read | Open (P9A.15) |
+| AI-029 | | Doc | Low | State thresholds live outside `constants.ts`; the scoring page writes them as prose | Read | In part (P9A.2): constants moved; scoring page in P9A.9 |
+| AI-030 | | S | Low | `isCorrect` ignores hints, confidence and the incident verdict | Read | In part (P9A.2): incidents follow the diagnosis |
+| AI-031 | B | H | Low | A design re-saved differently on two devices raises a sync integrity conflict | Hypothesis | Open (P9A.5) |
+| AI-032 | | P | Low | No end-to-end test runs on a mobile viewport | Read | Open (P9A.9) |
+| AI-033 | H | H | Medium | Due reviews may displace new material indefinitely | Hypothesis | Open (P9A.10) |
 
 ### AI-001: Demonstrated without coverage of the essential objectives (finding A)
 

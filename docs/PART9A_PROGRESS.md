@@ -27,7 +27,11 @@ This file lets another session resume Part 9A without repeating the investigatio
 - **Coach contract.** The shape stays at schema v1, with no new fields: the deployed MCP function validates strictly and would reject unknown fields. The new semantics travel in `state`, `reason` and `dimensions`. Guide v5 is prepared but not deployed; deploying it is the owner's decision.
 - **Persistence.** No change, and `DATA_VERSION` stays 6. Conclusions are derived, never stored.
 - **Hints.** An answer given with a hint is assisted for concept evidence. Its practice score, mastery and review behaviour are unchanged.
-- **Incident starting hypotheses** are a hint for the diagnosis capability only.
+- **Incident starting hypotheses** are assistance (`starters`). Only diagnosis is concept evidence for an incident, so in practice they assist the diagnosis only.
+- **Shown** means demonstrated, needs review or retained, everywhere (`states.ts` `SHOWN_STATES`, `conceptShown`, `shownStatus`). "Correct so far" (`hasIndependentSuccess`) is kept only where that is the question.
+- **Misconception resolution.** Resolved by the latest independent answer on the item being correct. Hints and the 18-hour window already exclude immediate retries. A week-long gap was considered and not adopted: the approved plan asks for 18 hours, and a longer gap would leave the weakness trainer suggesting a corrected item for a week.
+- **Incident correctness.** `isCorrect` follows `grading.correct` for incidents (accuracy statistics, mastery, SRS). Concept evidence also needs half the scenario's key evidence (`DIAGNOSIS_KEY_EVIDENCE_SHARE`); the key steps travel in the start-up incident meta (`keySteps`).
+- **Explicit `capability` on mappings** was not added: with designs classified as self-assessed reasoning and incidents as diagnosis, no mapping needed another capability. Revisit in P9A.6 if a mapping assesses mitigation or capacity specifically.
 
 ## Milestones
 
@@ -35,9 +39,9 @@ This file lets another session resume Part 9A without repeating the investigatio
 | --- | --- | --- |
 | P9A.0 Audit | done | `docs/ASSESSMENT_INTEGRITY_AUDIT.md`, findings AI-001 to AI-033 |
 | P9A.1 Reproductions | done | `tests/unit/integrity/findings.test.ts`: 15 tests asserting the baseline behaviour, all passing at baseline |
-| P9A.2 Evidence model | next | `src/domain/evidence/`, `docs/LEARNING_EVIDENCE_MODEL.md` |
-| P9A.3 Objective level | | |
-| P9A.4 Inventory | | |
+| P9A.2 Evidence model | done | `src/domain/evidence/classify.ts`, `docs/LEARNING_EVIDENCE_MODEL.md`; findings A to F flipped to the expected behaviour |
+| P9A.3 Objective level | done with P9A.2 | per-objective evidence (`byObjective`), objective coverage and limitations on the state; UI disclosure in P9A.9 |
+| P9A.4 Inventory | next | |
 | P9A.5 Studio | | |
 | P9A.6 Incident | | |
 | P9A.7 Retention | | |
@@ -53,3 +57,4 @@ This file lets another session resume Part 9A without repeating the investigatio
 ## Log
 
 - **2026-12-19, P9A.0 and P9A.1.** Audit written. The 15 baseline reproductions pass on the unmodified code. Typecheck and lint pass.
+- **2026-12-19, P9A.2 and P9A.3.** One classification of each attempt (`evidence/classify.ts`) now feeds concept evidence, states, analytics, the weakness trainer, the roadmap, next actions, Test Out, session summaries, the learning evaluation, paths, specializations, projects, lessons, the daily plan's project block and the Coach context. Demonstrated needs every assessable essential objective. Existing tests whose fixtures demonstrated a concept with two answers on part of its objectives were given answers on the missing objectives; no assertion was weakened. `npm run check` passes (2236 tests before the classification tests were added).

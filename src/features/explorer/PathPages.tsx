@@ -4,6 +4,8 @@ import type { MetaIndex } from '@/content/repository'
 import type { PathStep, PathStepKind } from '@/domain/content/explorer'
 import { nextPathStep, pathProgress, pathReviews, type StepStatus } from '@/domain/concepts/paths'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
+import { SHOWN_STATUS_LABEL } from '@/domain/concepts/states'
+import { usePathEvidence } from '@/features/concepts/useConceptActions'
 import { RichText } from '@/ui/RichText'
 import { Badge, ButtonLink, Card, EmptyState, PageHeader, type Tone } from '@/ui/primitives'
 import { ReviewLine } from './ComparisonPages'
@@ -20,12 +22,7 @@ const KIND_LABEL: Record<PathStepKind, string> = {
   project: 'Project',
 }
 
-const STATUS_LABEL: Record<StepStatus, string> = {
-  shown: 'Answered correctly',
-  tried: 'Not yet correct',
-  none: 'No evidence yet',
-  reading: 'Reading, not evidence',
-}
+const STATUS_LABEL: Record<StepStatus, string> = { ...SHOWN_STATUS_LABEL, reading: 'Reading, not evidence' }
 const readingLabel = (kind: PathStepKind) =>
   kind === 'visualizer'
     ? 'Guided practice, not evidence'
@@ -92,7 +89,7 @@ function pathDomains(steps: readonly PathStep[], content: MetaIndex): string[] {
 
 export function PathsPage() {
   const content = useMeta()
-  const derived = useDerived()
+  const evidence = usePathEvidence()
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
@@ -106,7 +103,7 @@ export function PathsPage() {
         <Card>
           <ul className="divide-y divide-line">
             {content.paths.map((p) => {
-              const progress = pathProgress(p, derived)
+              const progress = pathProgress(p, evidence)
               return (
                 <li key={p.id} className="space-y-1 p-4">
                   <Link to={`/paths/${p.id}`} className="font-medium underline-offset-2 hover:underline">
@@ -137,9 +134,10 @@ export function PathPage() {
   const { id } = useParams()
   const content = useMeta()
   const derived = useDerived()
+  const evidence = usePathEvidence()
   const path = content.paths.find((p) => p.id === id)
   if (!path) return <EmptyState title="Path not found" action={<ButtonLink to="/paths">All paths</ButtonLink>} />
-  const progress = pathProgress(path, derived)
+  const progress = pathProgress(path, evidence)
   const later = pathReviews(path, derived.reviews, derived.computedAt)
   const next = nextPathStep(progress.statuses)
   return (

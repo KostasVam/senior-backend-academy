@@ -8,8 +8,11 @@ import type { RawContent } from '@/content/repository'
 import { SpecializationSchema, type Specialization, type SpecializationInput } from '@/domain/content/specialization'
 import { validateSpecializations } from '@/content-tools/specializations'
 import { specializationProgress, stepRoute } from '@/domain/specializations/progress'
-import type { ConceptEvidence } from '@/domain/concepts/evidence'
+import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import type { PathEvidence } from '@/domain/concepts/paths'
+import { historyByItem } from '@/domain/analytics/selectors'
+import type { Concept } from '@/domain/content/knowledge'
+import { DAY, HOUR, makeAttempt, T0 } from '../helpers'
 
 const review = { status: 'draft' as const, on: '2026-12-11' }
 
@@ -115,11 +118,28 @@ describe('specialization validation', () => {
 })
 
 describe('specialization progress', () => {
-  const evidence = (shown: string[], tried: string[]): PathEvidence => {
-    const e = (correct: number) => ({ byDimension: { recall: { independent: 1, independentCorrect: correct } } }) as unknown as ConceptEvidence
+  // Two toy concepts, each with one essential objective and two mechanism questions.
+  const toy = (id: string) =>
+    ({
+      id,
+      objectives: [{ id: `${id}-o`, level: 1, text: 'Explain it.', relevance: 'essential' }],
+      assessments: ['a', 'b'].map((x) => ({ kind: 'question', id: `${id}-${x}`, objective: `${id}-o`, dimensions: ['mechanism'] })),
+    }) as unknown as Concept
+  const concepts = [toy('c1'), toy('c3')]
+  const wrong = { grading: { kind: 'auto' as const, raw: 0, correct: false } }
+  /** `shown`: both questions correct; `tried`: one wrong answer; `once`: one correct answer only. */
+  const evidence = (shown: string[], tried: string[], once: string[] = []): PathEvidence => {
+    const attempts = [
+      ...shown.flatMap((c) => [makeAttempt({ itemId: `${c}-a`, answeredAt: T0 }), makeAttempt({ itemId: `${c}-b`, answeredAt: T0 + HOUR })]),
+      ...tried.map((c) => makeAttempt({ itemId: `${c}-a`, answeredAt: T0, ...wrong })),
+      ...once.map((c) => makeAttempt({ itemId: `${c}-a`, answeredAt: T0 })),
+      makeAttempt({ itemId: 'q1', answeredAt: T0 }),
+    ]
     return {
-      conceptEvidence: new Map([...shown.map((c) => [c, e(1)] as const), ...tried.map((c) => [c, e(0)] as const)]),
-      history: new Map([['q1', { lastCorrect: true }]]) as unknown as PathEvidence['history'],
+      conceptEvidence: computeConceptEvidence(concepts, attempts, T0 + DAY),
+      history: historyByItem(attempts),
+      concepts: new Map(concepts.map((c) => [c.id, c])),
+      computedAt: T0 + DAY,
     }
   }
 
@@ -134,6 +154,11 @@ describe('specialization progress', () => {
     expect(some.stages[1]!.steps).toEqual(['shown'])
     expect(some.next).toBe(1)
     expect(specializationProgress(s, evidence(['c1', 'c3'], [])).next).toBeUndefined()
+  })
+
+  it('counts a concept as shown only when it is demonstrated: one correct answer is not enough (Part 9A, finding E)', () => {
+    const s = SpecializationSchema.parse(spec()) as Specialization
+    expect(specializationProgress(s, evidence([], [], ['c1'])).concepts).toEqual({ shown: 0, tried: 1, total: 2 })
   })
 
   it('routes a project stage to the project page at that stage', () => {
