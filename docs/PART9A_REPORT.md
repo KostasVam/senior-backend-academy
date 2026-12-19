@@ -56,9 +56,10 @@ All findings, with sources, reproduction, expected behaviour, compatibility and 
 - **Fixed in part:** AI-017 (hinted retries no longer resolve a misconception; a same-item retry
   still does), AI-030 (`isCorrect` follows the diagnosis for incidents; hints and confidence stay
   practice factors by design), AI-047 (exercise-only objectives are named, not linked).
-- **Confirmed and kept, as an owner decision:** AI-033 (a large review backlog fills short days;
-  a reserve for new material conflicts with Part 8.3 acceptance K) and AI-031 (divergent re-saves
-  on two devices raise a sync conflict the learner resolves).
+- **Confirmed, unchanged in Part 9A:** AI-033 (a large review backlog fills short days; a reserve
+  for new material conflicts with Part 8.3 acceptance K). The owner decided to fix it in Part 9B
+  with a provisional 70/30 allocation (section 18). AI-031 (divergent re-saves on two devices raise
+  a sync conflict the learner resolves) is kept by design.
 - **Rejected as a defect:** AI-020 (diagnostic answers are ordinary independent evidence; that is
   correct, they are independent answers).
 - **Open:** AI-025 (role differentiation is a planner redesign), AI-035 (15 weak mappings on

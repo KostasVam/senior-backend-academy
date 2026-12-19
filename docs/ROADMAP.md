@@ -290,7 +290,7 @@ guide version 4 was deployed on 2026-12-14 during Part 7A (`docs/PRODUCTION_CHAN
 
 **Status.** Authorised by the owner on 2026-12-14, after the `v3.7.0` release; packages P7E.0 to P7E.10
 (`docs/PART7E_PLAN.md`). Released in `v3.8.0` on 2026-12-17. Part 7C and the content-loading
-maintenance phase (now part of 9B) are not started; Part 9A is in progress.
+maintenance phase (now part of 9B) are not started; Part 9A was released in `v3.9.0`.
 
 **Built so far.** 14 lessons, 52 questions (about three quarters not multiple choice), 12 new concepts,
 the observability platform design (the 20th), 18 glossary terms, the `cloud-platform-engineering`

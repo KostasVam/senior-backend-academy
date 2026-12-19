@@ -54,7 +54,7 @@ This file lets another session resume Part 9A without repeating the investigatio
 | P9A.12 Synthetic learners | done | 14 profiles, boundary tests at 0.7, 18 h, 7, 21 and 56 days, 8 metamorphic tests (`tests/unit/learners/`); LEARNING_EVIDENCE_MODEL §5 |
 | P9A.13 Review | done | seven AI reviewer agents; findings AI-036 to AI-049 fixed or recorded; one wrong mapping unmapped; LEARNING_SCIENCE §9 with checked sources |
 | P9A.14 Future requirements | done | `docs/FUTURE_CONTENT_REQUIREMENTS.md` |
-| P9A.15 Final | done | ROADMAP order and stale section, BACKLOG, README, `docs/PART9A_REPORT.md`, a draft item for `dbr-kinds`; pull request open, CI investigated |
+| P9A.15 Final | done | ROADMAP order and stale section, BACKLOG, README, `docs/PART9A_REPORT.md`, a draft item for `dbr-kinds`; merged in pull request #5 and released in `v3.9.0` (see the log) |
 
 ## Log
 
