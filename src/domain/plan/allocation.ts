@@ -114,15 +114,19 @@ const NEW_MATERIAL_EVENTS = new Set(['lesson-started', 'segment-completed', 'les
 /**
  * Study days between the last study of new material before `dayStart` and `dayStart` (1: the day
  * before). New material is a lesson begun, continued or finished; a new-material activity of the
- * plan marked done; a Test Out; or a first answer to a question not answered before, outside a
- * diagnostic (a primer or a concept page leads to such answers). Part 9B review: lessons alone
- * missed Test Outs, primers and lessons continued over several days.
-
+ * plan marked done; a Test Out; or, outside a diagnostic, the first answer on a concept not answered
+ * before (a primer or a concept page leads to such answers). Part 9B review: lessons alone missed
+ * Test Outs, primers and lessons continued over several days; and practice on concepts already
+ * studied is not new material.
+ *
+ * `conceptsOf` maps a question to its concepts. Without it, the first answer to each question
+ * counts instead.
  */
 export function daysSinceNewMaterial(
   events: readonly { type: string; at: number; activity?: string | undefined }[],
   dayStart: number,
   attempts: readonly { itemId: string; answeredAt: number; mode: string }[] = [],
+  conceptsOf?: (itemId: string) => readonly string[] | undefined,
 ): number {
   let last = -Infinity
   for (const e of events) {
@@ -131,13 +135,17 @@ export function daysSinceNewMaterial(
       NEW_MATERIAL_EVENTS.has(e.type) || (e.type === 'plan-activity-completed' && e.activity?.startsWith('new:') === true)
     if (isNew && e.at > last) last = e.at
   }
-  // The first answer to each question, found without sorting the history.
+  // The first answer on each concept (or question), found without sorting the history.
   const firstOf = new Map<string, { answeredAt: number; mode: string }>()
+  const note = (key: string, a: { answeredAt: number; mode: string }) => {
+    const known = firstOf.get(key)
+    if (!known || a.answeredAt < known.answeredAt) firstOf.set(key, a)
+  }
   for (const a of attempts) {
     if (a.answeredAt >= dayStart) continue
     if (a.mode === 'test-out' && a.answeredAt > last) last = a.answeredAt
-    const known = firstOf.get(a.itemId)
-    if (!known || a.answeredAt < known.answeredAt) firstOf.set(a.itemId, a)
+    if (conceptsOf) for (const c of conceptsOf(a.itemId) ?? []) note(c, a)
+    else note(a.itemId, a)
   }
   for (const a of firstOf.values()) if (a.mode !== 'diagnostic' && a.answeredAt > last) last = a.answeredAt
   if (last === -Infinity) return Infinity

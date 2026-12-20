@@ -433,6 +433,16 @@ describe('synthetic histories (brief §27): the day stays coherent and determini
 
   // Part 9B (AI-033, acceptance K superseded by K′): by default reviews keep about 70% of the time
   // and the new-material share goes to the plan's next activity, which the learner chose.
+  // Part 9B review (wave 2): only a plan activity that teaches something new takes the new-material share.
+  it('a plan activity for practice is not given the new-material share', () => {
+    const practise = structuredClone(SEVEN_DAY_EXAMPLE)
+    practise.activities[0]!.purpose = 'practise'
+    const p = plan({ studyPlan: adopt(practise), attempts: old(40), settings: { minutes: 30 } })
+    for (const a of fromPlan(p)) expect(a.reason).not.toMatch(/not crowded out|today is one of them/)
+    const learn = plan({ studyPlan: adopt(), attempts: old(40), settings: { minutes: 30 } })
+    expect(fromPlan(learn)[0]?.reason).toMatch(/not crowded out|today is one of them/)
+  })
+
   it('when due reviews fill a short day, reviews come first and the plan keeps the new-material share', () => {
     const p = plan({ studyPlan: adopt(), attempts: old(40), settings: { minutes: 30 } })
     expect(p.activities[0]!.kind).toBe('reviews')

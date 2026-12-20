@@ -225,6 +225,8 @@ export interface Candidate extends PlanActivity {
   extraOnly?: boolean
   /** How strongly new material matches the target role (Part 9B, AI-025); orders it within its kind. */
   roleScore?: number
+  /** A study-plan activity's purpose: only `learn` is new material for the split (Part 9B review). */
+  planPurpose?: AdoptedActivity['purpose']
 }
 
 const exerciseMinuteCache = new WeakMap<object, ReadonlyMap<string, number>>()
@@ -281,6 +283,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
     let minutes = c.minutes
     const capped = c.kind === 'reviews' && split.reviewCap !== undefined
     if (capped) minutes = Math.min(minutes, split.reviewCap!)
+    if (split.movedCap?.key === c.key && split.movedCap.minutes >= MINUTES.minLesson) minutes = Math.min(minutes, split.movedCap.minutes)
     if (activities.length < limit && !c.extraOnly && !(capped && minutes < MINUTES.minReviews)) {
       if (minutes > left && c.divisible && left >= MINUTES.minReviews) minutes = left
       if (minutes > left && c.splittable && left >= MINUTES.minLesson) minutes = left
@@ -374,6 +377,8 @@ function isNewMaterial(c: Candidate): boolean {
 interface Split {
   ordered: Candidate[]
   reviewCap?: number
+  /** New material (moved to today, or placed by the split), split to leave the rest of the day its minutes. */
+  movedCap?: { key: string; minutes: number }
   note?: string
   allocation?: Allocation
 }
@@ -397,17 +402,33 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
   // The reviews' own tier: moved from yesterday they come first, but repair still comes before them.
   const reviewTier = tierOf({ ...reviews, carried: false }, horizon)
   const fromPlan = (c: Candidate) => c.planTier !== undefined
-  const fixed = sorted.filter((c) => c !== reviews && !fromPlan(c) && tierOf(c, horizon) < FLEX_TIER)
-  // New material that already has a fixed place (moved from an earlier day, or in the study plan)
-  // is today's new material: nothing more is set aside for it (Part 9B review).
-  if (fixed.some(isNewMaterial)) return { ordered: sorted }
+  // New material moved from an earlier day keeps its first place and is today's new material: the
+  // split still caps the reviews for it, but places nothing more (Part 9B review).
+  const moved = sorted.find((c) => c.carried && isNewMaterial(c))
+  const fixed = sorted.filter((c) => c !== reviews && c !== moved && !fromPlan(c) && tierOf(c, horizon) < FLEX_TIER)
   // Slots as the packing fills them: work before the reviews, then the reviews, then the rest.
-  const before = fixed.filter((c) => tierOf(c, horizon) < reviewTier).slice(0, limit)
-  const after = fixed.filter((c) => tierOf(c, horizon) > reviewTier).slice(0, Math.max(0, limit - before.length - 1))
+  const before = fixed.filter((c) => tierOf(c, horizon) < reviewTier).slice(0, limit - (moved ? 1 : 0))
+  const beforeMinutes = before.reduce((sum, c) => sum + c.minutes, 0)
+  // Work after the reviews (the project block, rehearsal close to the interview) has its minutes set
+  // aside only when the smallest review block still fits beside it: reviews keep priority over it,
+  // as before Part 9B (Part 9B review: setting aside what does not fit let reviews take it anyway).
+  const after: Candidate[] = []
+  let room = budget - beforeMinutes - (moved?.minutes ?? 0)
+  for (const c of fixed.filter((x) => tierOf(x, horizon) > reviewTier)) {
+    if (after.length >= Math.max(0, limit - before.length - (moved ? 1 : 0) - 1)) break
+    if (room - c.minutes < MINUTES.minReviews) continue
+    after.push(c)
+    room -= c.minutes
+  }
   const kept = [...before, ...after]
-  const available = Math.max(0, budget - kept.reduce((sum, c) => sum + c.minutes, 0))
+  // The time shared between reviews and new material (moved new material included).
+  const available = Math.max(0, budget - beforeMinutes - after.reduce((sum, c) => sum + c.minutes, 0))
+  // The new material that gets the share: what was moved to today; else the study plan's next
+  // activity when it teaches something new (the learner chose it); else the planner's own.
   const fresh =
-    sorted.find((c) => c.planTier === STUDY_PLAN_TIER) ?? sorted.find((c) => isNewMaterial(c) && tierOf(c, horizon) >= FLEX_TIER)
+    moved ??
+    sorted.find((c) => c.planTier === STUDY_PLAN_TIER && c.planPurpose === 'learn') ??
+    sorted.find((c) => isNewMaterial(c) && tierOf(c, horizon) >= FLEX_TIER)
   const smallest = fresh ? (fresh.splittable ? Math.min(fresh.minutes, MINUTES.minLesson) : fresh.minutes) : undefined
   const allocation = allocate({
     available,
@@ -417,9 +438,13 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
     slots: limit - kept.length,
     mode,
     ...(input.reviewShare !== undefined ? { share: input.reviewShare } : {}),
-    // Reviews the learner moved to today make a short day a review day: new material does not
-    // take their place (Part 9B review).
-    daysSinceNew: reviews.carried ? 0 : daysSinceNewMaterial(input.events, input.dayStart, input.attempts),
+    // Reviews the learner moved here from yesterday make a short day a review day; new material
+    // moved here makes it a new-material day (Part 9B review).
+    daysSinceNew: moved
+      ? Infinity
+      : movedFromYesterday(input, reviews.key)
+        ? 0
+        : daysSinceNewMaterial(input.events, input.dayStart, input.attempts, conceptsOfItems(input.concepts)),
   })
   const due = reviews.target.kind === 'reviews' ? reviews.target.count : 0
   const modeNote =
@@ -427,7 +452,15 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
       ? 'Reviews only: due reviews take the time they need, and new material waits. Choose "Reviews and new material" to keep time for both.'
       : undefined
   const note = allocationNote(allocation, available, due, reviews.minutes) ?? modeNote
-  if (!fresh || !allocation.newPlacement) return { ordered: sorted, ...(note ? { note } : {}), allocation }
+  // With work set aside after the reviews, reviews never take its minutes, whatever the rule.
+  const reviewCap = allocation.reviewCap ?? (after.length ? available : undefined)
+  const capped = reviewCap !== undefined ? { reviewCap } : {}
+  if (moved) {
+    // The moved piece keeps its first place, and, when it can be split, the reviews keep their share.
+    const newCap = reviewCap !== undefined && moved.splittable ? { movedCap: { key: moved.key, minutes: available - reviewCap } } : {}
+    return { ordered: sorted, ...capped, ...newCap, ...(note ? { note } : {}), allocation }
+  }
+  if (!fresh || !allocation.newPlacement) return { ordered: sorted, ...capped, ...(note ? { note } : {}), allocation }
   const placed: Candidate = {
     ...fresh,
     reason:
@@ -439,12 +472,35 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
   // After the reviews and the fixed work that follows them; on a new-material day, before the reviews.
   const firstFlex = rest.findIndex((c) => fromPlan(c) || tierOf(c, horizon) >= FLEX_TIER)
   const at = allocation.newPlacement === 'first' ? rest.indexOf(reviews) : firstFlex === -1 ? rest.length : firstFlex
+  // Placed first on a short day, a lesson takes its share and leaves the set-aside work its minutes.
+  const newCap = reviewCap !== undefined && fresh.splittable ? { movedCap: { key: fresh.key, minutes: available - reviewCap } } : {}
   return {
     ordered: [...rest.slice(0, at), placed, ...rest.slice(at)],
-    ...(allocation.reviewCap !== undefined ? { reviewCap: allocation.reviewCap } : {}),
+    ...capped,
+    ...newCap,
     ...(note ? { note } : {}),
     allocation,
   }
+}
+
+/** True when the activity was postponed on the study day before `dayStart` (not earlier). */
+function movedFromYesterday(input: PlanInput, key: string): boolean {
+  const yesterday = new Date(input.dayStart)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const from = yesterday.getTime()
+  return input.events.some((e) => e.type === 'plan-activity-postponed' && e.activity === key && e.at >= from && e.at < input.dayStart)
+}
+
+const conceptIndex = new WeakMap<readonly Concept[], ReadonlyMap<string, readonly string[]>>()
+/** The concepts each question gives evidence for, from the concepts' assessment mappings. */
+function conceptsOfItems(concepts: readonly Concept[]): (itemId: string) => readonly string[] | undefined {
+  let index = conceptIndex.get(concepts)
+  if (!index) {
+    const map = new Map<string, string[]>()
+    for (const c of concepts) for (const m of c.assessments) map.set(m.id, [...(map.get(m.id) ?? []), c.id])
+    conceptIndex.set(concepts, (index = map))
+  }
+  return (id) => index.get(id)
 }
 
 /** The order the planner tries candidates in (exported for tests). */
@@ -915,6 +971,7 @@ function studyPlanCandidates(day: PlanDay, horizon: number | undefined): Candida
       level: 0,
       ...(target.kind === 'lesson' && !target.segmentId ? { splittable: true } : {}),
       planTier: within ? STUDY_PLAN_TIER : STUDY_PLAN_NEXT_TIER,
+      planPurpose: a.purpose,
       ...(urgent ? { extraOnly: true } : {}),
     })
     if (!within) break
