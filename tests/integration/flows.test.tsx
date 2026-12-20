@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { flushWrites, useApp } from '@/app/store'
 import type { ArchGraph, QuestionOf } from '@/domain/content/schema'
 import { IndexedDbAdapter } from '@/domain/persistence/idb'
@@ -10,6 +10,17 @@ import { OutlineEditor } from '@/features/lab/OutlineEditor'
 import { startCustomPractice } from '@/features/session/create'
 import { testContent } from '../helpers'
 import { bootApp, renderAt } from './harness'
+
+// The first visit of a page imports its lazy route module, which vitest transforms on demand: on a cold
+// run that took longer than a findBy wait while the router already showed the next path. Importing the
+// pages these flows open once, up front, keeps that transform time out of the assertions.
+beforeAll(async () => {
+  await Promise.all([
+    import('@/features/session/SessionPage'),
+    import('@/features/session/ReportPage'),
+    import('@/features/diagnostic/DiagnosticPage'),
+  ])
+}, 60_000)
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const keyedText = (q: QuestionOf<'single'>) => q.options.find((o) => o.id === q.answer)!.text
