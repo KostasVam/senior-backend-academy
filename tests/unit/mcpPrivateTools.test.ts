@@ -306,11 +306,19 @@ describe('no projection', () => {
     expect(bad.evidence).toBeUndefined()
     const other = data(
       await getProgressSummary(
-        ctx(fakeLearner({ payload: sampleCoachContext({ generatedAt: T0 }), schemaVersion: 2 })),
+        ctx(fakeLearner({ payload: sampleCoachContext({ generatedAt: T0 }), schemaVersion: 3 })),
         {},
       ),
     )
     expect(other).toMatchObject({ status: 'no-context', reason: 'unsupported-schema-version' })
+    // Part 9B: versions 1 and 2 are read, but the stored version must match the payload's.
+    const mismatch = data(
+      await getProgressSummary(
+        ctx(fakeLearner({ payload: sampleCoachContext({ generatedAt: T0 }), schemaVersion: 2 })),
+        {},
+      ),
+    )
+    expect(mismatch).toMatchObject({ status: 'no-context', reason: 'invalid-context' })
   })
 
   it('not configured, refused, unavailable, too large and rate-limited are stable error codes', async () => {

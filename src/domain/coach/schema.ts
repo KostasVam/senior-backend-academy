@@ -5,12 +5,24 @@
  * The schema is strict everywhere, so a field that is not listed here can never leak into a
  * context by accident. `schemaVersion` versions this contract only; it is independent of the
  * persisted data version (DATA_VERSION).
+ *
+ * Version 2 (Part 9B) is a superset of version 1: it adds structured fields (marked "v2") and
+ * changes none. One schema reads both; a refinement requires the v2 fields in a version 2 context
+ * and forbids them in a version 1 context, so that a version 1 reader (a server not yet updated)
+ * never meets a field it does not know. Meaning of absent, null and zero, for every field:
+ * - absent: not applicable, or not known (every v2 field is absent in a version 1 context);
+ * - null: never used;
+ * - zero: measured and zero.
  */
 import { z } from 'zod'
 import { RESOURCE_KINDS } from '@/domain/content/knowledge'
 
 export const COACH_FORMAT = 'sba-coach-context'
-export const COACH_SCHEMA_VERSION = 1
+/** The version this app writes. */
+export const COACH_SCHEMA_VERSION = 2
+/** The versions readers accept. */
+export const COACH_SCHEMA_VERSIONS = [1, 2] as const
+export type CoachSchemaVersion = (typeof COACH_SCHEMA_VERSIONS)[number]
 
 export const COACH_PRESETS = ['daily', 'weekly', 'interview', 'curriculum'] as const
 export type CoachPreset = (typeof COACH_PRESETS)[number]
@@ -50,7 +62,8 @@ export type CoachLink = z.infer<typeof CoachLinkSchema>
 
 /** What an activity points at, without the learner's data. */
 export const CoachTargetSchema = z.strictObject({
-  kind: z.enum(['lesson', 'primer', 'test-out', 'practice', 'concept', 'reviews', 'module', 'mock', 'project']),
+  /** `exercise`: v2 only. */
+  kind: z.enum(['lesson', 'primer', 'test-out', 'practice', 'concept', 'reviews', 'module', 'mock', 'project', 'exercise']),
   ids: z.array(Id).max(20).optional(),
   count: Count.optional(),
 })
@@ -83,6 +96,25 @@ export const NextActionSchema = z.strictObject({
 })
 export type NextAction = z.infer<typeof NextActionSchema>
 
+/** v2: why the evidence on a concept says less than it seems. Stable codes; `reason` strings stay. */
+export const CONCEPT_LIMITATIONS = [
+  /** Every correct answer recognised an option. */
+  'recognition-only',
+  /** Every correct answer was self-assessed, a design or an incident: none graded automatically. */
+  'self-assessed',
+  /** The curriculum has no automatically graded question on the concept. */
+  'no-automatic',
+  /** Since the concept was demonstrated, only questions answered before were answered correctly (AI-049). */
+  'familiar-only',
+  /** An essential objective has no item, or a condition was waived because the curriculum cannot assess it. */
+  'curriculum-gap',
+  /** Every independent answer on the concept came from a diagnostic: a sample, not practice. */
+  'diagnostic-sample',
+] as const
+export type ConceptLimitation = (typeof CONCEPT_LIMITATIONS)[number]
+
+const MAX_IDS = 20
+
 export const ConceptEntrySchema = z.strictObject({
   id: Id,
   title: Title,
@@ -107,8 +139,42 @@ export const ConceptEntrySchema = z.strictObject({
   retention: z.array(z.enum(RETENTION_KINDS)),
   lastEvidenceAt: Iso.optional(),
   nextCheckDueAt: Iso.optional(),
+  /** v2: essential objectives. `missing`: assessable, not yet shown; `unassessable`: no item. At most 20 ids each. */
+  coverage: z
+    .strictObject({
+      essentialTotal: Count,
+      essentialShown: Count,
+      missing: z.array(Id).max(MAX_IDS),
+      unassessable: z.array(Id).max(MAX_IDS),
+    })
+    .optional(),
+  /** v2: correct independent answers graded automatically (a choice, a numeric answer, an exercise's tests). */
+  automaticCorrect: Count.optional(),
+  /** v2: stable limitation codes, never dropped while the concept is listed. Empty: none known. */
+  limitations: z.array(z.enum(CONCEPT_LIMITATIONS)).max(CONCEPT_LIMITATIONS.length).optional(),
+  /** v2: what the review clock runs from (AI-049). */
+  reviewClock: z
+    .strictObject({
+      /** The latest correct answer; absent when there is none. */
+      lastCorrectAt: Iso.optional(),
+      lastCorrectFamiliar: z.boolean(),
+      /** The latest delayed correct answer on a question not seen before; absent when there is none. */
+      lastNewItemAt: Iso.optional(),
+      familiarOnly: z.boolean(),
+    })
+    .optional(),
 })
 export type ConceptEntry = z.infer<typeof ConceptEntrySchema>
+
+/** v2: how today's minutes are shared between due reviews and new material (Part 9B, AI-033). */
+export const ScheduleSchema = z.strictObject({
+  mode: z.enum(['mixed', 'review-only', 'new-focus']),
+  /** The review share the mode uses, 0 to 1. */
+  reviewShare: Share,
+  rule: z.enum(['unchanged', 'share', 'deficit-new-day', 'deficit-review-day', 'no-room']),
+  /** The cap on review minutes; absent when reviews were not capped. */
+  reviewCapMinutes: Count.optional(),
+})
 
 const MasteryRowFields = {
   state: z.enum(MASTERY_STATES),
@@ -122,7 +188,7 @@ const MasteryRowFields = {
 
 export const CoachContextSchema = z.strictObject({
   format: z.literal(COACH_FORMAT),
-  schemaVersion: z.literal(COACH_SCHEMA_VERSION),
+  schemaVersion: z.union([z.literal(1), z.literal(2)]),
   metadata: z.strictObject({
     appVersion: z.string().max(40),
     curriculumVersion: z.string().max(80).optional(),
@@ -147,6 +213,10 @@ export const CoachContextSchema = z.strictObject({
   preferences: z.strictObject({
     goal: z.strictObject({ id: Id, title: Title.optional() }).optional(),
     targetRole: z.enum(['junior', 'mid', 'senior', 'lead', 'staff']).optional(),
+    /** v2: what the target role brings forward among new material (ROLE_PROFILES), in one line. */
+    roleEmphasis: Reason.optional(),
+    /** v2: the plan mode; absent without plan settings. */
+    planMode: z.enum(['mixed', 'review-only', 'new-focus']).optional(),
     priorities: z.array(z.string()).optional(),
     minutesPerDay: Count.optional(),
     daysPerWeek: Count.optional(),
@@ -284,6 +354,8 @@ export const CoachContextSchema = z.strictObject({
       activities: z.array(PlanActivityOutSchema),
       optional: z.array(PlanActivityOutSchema),
       notes: z.array(Reason),
+      /** v2: absent when no reviews were due or there is no plan today. */
+      schedule: ScheduleSchema.optional(),
     }),
     nextActions: z.array(NextActionSchema),
     /** For a learner with too little evidence: diagnostic places to start, from the Foundations order. */
@@ -300,3 +372,66 @@ export const CoachContextSchema = z.strictObject({
 })
 
 export type CoachContext = z.infer<typeof CoachContextSchema>
+
+/** v2 field names, by where they are. */
+const V2_CONCEPT_FIELDS = ['coverage', 'automaticCorrect', 'limitations', 'reviewClock'] as const
+const V2_CONCEPT_REQUIRED = ['coverage', 'automaticCorrect', 'limitations', 'reviewClock'] as const
+const V2_PREFERENCE_FIELDS = ['roleEmphasis', 'planMode'] as const
+
+/** Problems with the v2 fields for the context's version: required in 2, absent in 1. */
+export function versionIssues(ctx: CoachContext): string[] {
+  const issues: string[] = []
+  const targets = [
+    ...ctx.recommendations.today.activities,
+    ...ctx.recommendations.today.optional,
+    ...ctx.recommendations.nextActions,
+    ...(ctx.recommendations.startingPoints ?? []),
+    ...(ctx.recommendations.minimumNextAssessment ? [ctx.recommendations.minimumNextAssessment] : []),
+  ]
+  if (ctx.schemaVersion === 1) {
+    for (const c of ctx.evidence.concepts)
+      for (const f of V2_CONCEPT_FIELDS) if (c[f] !== undefined) issues.push(`evidence.concepts.${c.id}.${f}: a version 2 field`)
+    for (const f of V2_PREFERENCE_FIELDS) if (ctx.preferences[f] !== undefined) issues.push(`preferences.${f}: a version 2 field`)
+    if (ctx.recommendations.today.schedule) issues.push('recommendations.today.schedule: a version 2 field')
+    if (targets.some((t) => t.target?.kind === 'exercise')) issues.push('target kind exercise: version 2 only')
+  } else {
+    for (const c of ctx.evidence.concepts)
+      for (const f of V2_CONCEPT_REQUIRED) if (c[f] === undefined) issues.push(`evidence.concepts.${c.id}.${f}: required in version 2`)
+  }
+  return issues
+}
+
+/** The schema with the version rule: what a reader of either version accepts. */
+export const VersionedCoachContextSchema = CoachContextSchema.superRefine((ctx, z2) => {
+  for (const message of versionIssues(ctx)) z2.addIssue({ code: 'custom', message })
+})
+
+/**
+ * A version 1 copy of a version 2 context: the v2 fields removed, nothing else changed. For a
+ * server that does not accept version 2 yet (a partial deployment).
+ */
+export function toVersion1(ctx: CoachContext): CoachContext {
+  const strip = <T extends object>(o: T, keys: readonly string[]): T => {
+    const out = { ...o }
+    for (const k of keys) delete (out as Record<string, unknown>)[k]
+    return out
+  }
+  const target = <T extends { target?: CoachTarget | undefined }>(a: T): T =>
+    a.target?.kind === 'exercise' ? strip(a, ['target']) : a
+  const { schedule: _schedule, ...today } = ctx.recommendations.today
+  return {
+    ...ctx,
+    schemaVersion: 1,
+    preferences: strip(ctx.preferences, V2_PREFERENCE_FIELDS),
+    evidence: { ...ctx.evidence, concepts: ctx.evidence.concepts.map((c) => strip(c, V2_CONCEPT_FIELDS)) },
+    recommendations: {
+      ...ctx.recommendations,
+      today: { ...today, activities: today.activities.map(target), optional: today.optional.map(target) },
+      nextActions: ctx.recommendations.nextActions.map(target),
+      ...(ctx.recommendations.startingPoints ? { startingPoints: ctx.recommendations.startingPoints.map(target) } : {}),
+      ...(ctx.recommendations.minimumNextAssessment
+        ? { minimumNextAssessment: target(ctx.recommendations.minimumNextAssessment) }
+        : {}),
+    },
+  }
+}

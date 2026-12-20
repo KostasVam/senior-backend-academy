@@ -54,7 +54,7 @@ import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
 import { conceptState, shownStatus } from '@/domain/concepts/states'
 import type { MasteryReport } from '@/domain/mastery'
-import { allocate, allocationNote, daysSinceNewMaterial, shareFor, type Allocation } from '@/domain/plan/allocation'
+import { allocate, allocationNote, daysSinceNewMaterial, shareFor, type Allocation, type AllocationRule, type PlanMode } from '@/domain/plan/allocation'
 import { deriveShared } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
 import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings, ProjectWorkspace } from '@/domain/types'
@@ -95,6 +95,8 @@ export interface DailyPlan {
   /** Days until the interview, when there is one. */
   horizonDays?: number
   notes: string[]
+  /** How due reviews and new material shared the time (Part 9B, AI-033); absent without due reviews. */
+  schedule?: { mode: PlanMode; share: number; rule: AllocationRule; reviewCap?: number }
 }
 
 export const PLAN_KIND_LABEL: Record<PlanActivityKind, string> = {
@@ -325,7 +327,15 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
   if (input.projectFinished) notes.push('The project chosen for your project block is marked finished. Choose another one in the plan settings, or turn the block off.')
   if (input.studyPlan) notes.push(...studyPlanNotes(input.studyPlan, horizon))
   if (extra.length) notes.push('More is listed below in case you have time. None of it is required.')
-  return { budget, activities, extra, ...(horizon !== undefined ? { horizonDays: horizon } : {}), notes }
+  const schedule = split.allocation
+    ? {
+        mode: settings.mode ?? 'mixed',
+        share: split.allocation.share,
+        rule: split.allocation.rule,
+        ...(split.reviewCap !== undefined ? { reviewCap: split.reviewCap } : {}),
+      }
+    : undefined
+  return { budget, activities, extra, ...(horizon !== undefined ? { horizonDays: horizon } : {}), notes, ...(schedule ? { schedule } : {}) }
 }
 
 function finish(c: Candidate, minutes: number): PlanActivity {

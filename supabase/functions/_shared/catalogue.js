@@ -1203,9 +1203,20 @@ function sectionsPath(ref, part) {
  * The schema is strict everywhere, so a field that is not listed here can never leak into a
  * context by accident. `schemaVersion` versions this contract only; it is independent of the
  * persisted data version (DATA_VERSION).
+ *
+ * Version 2 (Part 9B) is a superset of version 1: it adds structured fields (marked "v2") and
+ * changes none. One schema reads both; a refinement requires the v2 fields in a version 2 context
+ * and forbids them in a version 1 context, so that a version 1 reader (a server not yet updated)
+ * never meets a field it does not know. Meaning of absent, null and zero, for every field:
+ * - absent: not applicable, or not known (every v2 field is absent in a version 1 context);
+ * - null: never used;
+ * - zero: measured and zero.
  */
 var COACH_FORMAT = 'sba-coach-context'
-var COACH_SCHEMA_VERSION = 1
+/** The version this app writes. */
+var COACH_SCHEMA_VERSION = 2
+/** The versions readers accept. */
+var COACH_SCHEMA_VERSIONS = [1, 2]
 var COACH_PRESETS = ['daily', 'weekly', 'interview', 'curriculum']
 var COACH_DETAILS = ['compact', 'detailed']
 /** Learner-authored fields that are included only when the learner opts in. */
@@ -1230,7 +1241,19 @@ var CoachLinkSchema = z.strictObject({
 })
 /** What an activity points at, without the learner's data. */
 var CoachTargetSchema = z.strictObject({
-  kind: z.enum(['lesson', 'primer', 'test-out', 'practice', 'concept', 'reviews', 'module', 'mock', 'project']),
+  /** `exercise`: v2 only. */
+  kind: z.enum([
+    'lesson',
+    'primer',
+    'test-out',
+    'practice',
+    'concept',
+    'reviews',
+    'module',
+    'mock',
+    'project',
+    'exercise',
+  ]),
   ids: z.array(Id).max(20).optional(),
   count: Count.optional(),
 })
@@ -1258,6 +1281,16 @@ var NextActionSchema = z.strictObject({
   target: CoachTargetSchema.optional(),
   link: CoachLinkSchema.optional(),
 })
+/** v2: why the evidence on a concept says less than it seems. Stable codes; `reason` strings stay. */
+var CONCEPT_LIMITATIONS = [
+  'recognition-only',
+  'self-assessed',
+  'no-automatic',
+  'familiar-only',
+  'curriculum-gap',
+  'diagnostic-sample',
+]
+var MAX_IDS = 20
 var ConceptEntrySchema = z.strictObject({
   id: Id,
   title: Title,
@@ -1282,6 +1315,39 @@ var ConceptEntrySchema = z.strictObject({
   retention: z.array(z.enum(RETENTION_KINDS)),
   lastEvidenceAt: Iso.optional(),
   nextCheckDueAt: Iso.optional(),
+  /** v2: essential objectives. `missing`: assessable, not yet shown; `unassessable`: no item. At most 20 ids each. */
+  coverage: z
+    .strictObject({
+      essentialTotal: Count,
+      essentialShown: Count,
+      missing: z.array(Id).max(MAX_IDS),
+      unassessable: z.array(Id).max(MAX_IDS),
+    })
+    .optional(),
+  /** v2: correct independent answers graded automatically (a choice, a numeric answer, an exercise's tests). */
+  automaticCorrect: Count.optional(),
+  /** v2: stable limitation codes, never dropped while the concept is listed. Empty: none known. */
+  limitations: z.array(z.enum(CONCEPT_LIMITATIONS)).max(CONCEPT_LIMITATIONS.length).optional(),
+  /** v2: what the review clock runs from (AI-049). */
+  reviewClock: z
+    .strictObject({
+      /** The latest correct answer; absent when there is none. */
+      lastCorrectAt: Iso.optional(),
+      lastCorrectFamiliar: z.boolean(),
+      /** The latest delayed correct answer on a question not seen before; absent when there is none. */
+      lastNewItemAt: Iso.optional(),
+      familiarOnly: z.boolean(),
+    })
+    .optional(),
+})
+/** v2: how today's minutes are shared between due reviews and new material (Part 9B, AI-033). */
+var ScheduleSchema = z.strictObject({
+  mode: z.enum(['mixed', 'review-only', 'new-focus']),
+  /** The review share the mode uses, 0 to 1. */
+  reviewShare: Share,
+  rule: z.enum(['unchanged', 'share', 'deficit-new-day', 'deficit-review-day', 'no-room']),
+  /** The cap on review minutes; absent when reviews were not capped. */
+  reviewCapMinutes: Count.optional(),
 })
 var MasteryRowFields = {
   state: z.enum(MASTERY_STATES),
@@ -1294,7 +1360,7 @@ var MasteryRowFields = {
 }
 var CoachContextSchema = z.strictObject({
   format: z.literal(COACH_FORMAT),
-  schemaVersion: z.literal(1),
+  schemaVersion: z.union([z.literal(1), z.literal(2)]),
   metadata: z.strictObject({
     appVersion: z.string().max(40),
     curriculumVersion: z.string().max(80).optional(),
@@ -1324,6 +1390,10 @@ var CoachContextSchema = z.strictObject({
       })
       .optional(),
     targetRole: z.enum(['junior', 'mid', 'senior', 'lead', 'staff']).optional(),
+    /** v2: what the target role brings forward among new material (ROLE_PROFILES), in one line. */
+    roleEmphasis: Reason.optional(),
+    /** v2: the plan mode; absent without plan settings. */
+    planMode: z.enum(['mixed', 'review-only', 'new-focus']).optional(),
     priorities: z.array(z.string()).optional(),
     minutesPerDay: Count.optional(),
     daysPerWeek: Count.optional(),
@@ -1521,6 +1591,8 @@ var CoachContextSchema = z.strictObject({
       activities: z.array(PlanActivityOutSchema),
       optional: z.array(PlanActivityOutSchema),
       notes: z.array(Reason),
+      /** v2: absent when no reviews were due or there is no plan today. */
+      schedule: ScheduleSchema.optional(),
     }),
     nextActions: z.array(NextActionSchema),
     /** For a learner with too little evidence: diagnostic places to start, from the Foundations order. */
@@ -1540,12 +1612,49 @@ var CoachContextSchema = z.strictObject({
     })
     .optional(),
 })
+/** v2 field names, by where they are. */
+var V2_CONCEPT_FIELDS = ['coverage', 'automaticCorrect', 'limitations', 'reviewClock']
+var V2_CONCEPT_REQUIRED = ['coverage', 'automaticCorrect', 'limitations', 'reviewClock']
+var V2_PREFERENCE_FIELDS = ['roleEmphasis', 'planMode']
+/** Problems with the v2 fields for the context's version: required in 2, absent in 1. */
+function versionIssues(ctx) {
+  const issues = []
+  const targets = [
+    ...ctx.recommendations.today.activities,
+    ...ctx.recommendations.today.optional,
+    ...ctx.recommendations.nextActions,
+    ...(ctx.recommendations.startingPoints ?? []),
+    ...(ctx.recommendations.minimumNextAssessment ? [ctx.recommendations.minimumNextAssessment] : []),
+  ]
+  if (ctx.schemaVersion === 1) {
+    for (const c of ctx.evidence.concepts)
+      for (const f of V2_CONCEPT_FIELDS)
+        if (c[f] !== void 0) issues.push(`evidence.concepts.${c.id}.${f}: a version 2 field`)
+    for (const f of V2_PREFERENCE_FIELDS)
+      if (ctx.preferences[f] !== void 0) issues.push(`preferences.${f}: a version 2 field`)
+    if (ctx.recommendations.today.schedule) issues.push('recommendations.today.schedule: a version 2 field')
+    if (targets.some((t) => t.target?.kind === 'exercise')) issues.push('target kind exercise: version 2 only')
+  } else
+    for (const c of ctx.evidence.concepts)
+      for (const f of V2_CONCEPT_REQUIRED)
+        if (c[f] === void 0) issues.push(`evidence.concepts.${c.id}.${f}: required in version 2`)
+  return issues
+}
+/** The schema with the version rule: what a reader of either version accepts. */
+var VersionedCoachContextSchema = CoachContextSchema.superRefine((ctx, z2) => {
+  for (const message of versionIssues(ctx))
+    z2.addIssue({
+      code: 'custom',
+      message,
+    })
+})
 export {
   CATALOGUE_KINDS,
   CATALOGUE_SCHEMA_VERSION,
   COACH_DIR,
   COACH_FORMAT,
   COACH_SCHEMA_VERSION,
+  COACH_SCHEMA_VERSIONS,
   CoachContextSchema,
   DEFAULT_LIMIT,
   DIFFICULTIES,
@@ -1559,6 +1668,7 @@ export {
   SECTIONS_TOTAL_CHARS,
   SECTION_MAX_CHARS,
   UNTRUSTED_WARNING,
+  VersionedCoachContextSchema,
   boundSections,
   checkCatalogueVersion,
   lookupEntries,

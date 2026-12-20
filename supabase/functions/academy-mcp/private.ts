@@ -26,7 +26,7 @@
  * - Every link is a full URL: ACADEMY_SITE_URL + '#' + route.
  */
 import { z } from 'zod'
-import { COACH_SCHEMA_VERSION, CoachContextSchema, UNTRUSTED_WARNING, type CoachContext } from '../_shared/catalogue.js'
+import { COACH_SCHEMA_VERSIONS, UNTRUSTED_WARNING, VersionedCoachContextSchema, type CoachContext } from '../_shared/catalogue.js'
 import { LearnerDataError, type LearnerData } from './learner.ts'
 import type { Site } from './site.ts'
 import {
@@ -301,10 +301,14 @@ async function privateTool<I>(
     })
   if (data.projection.payloadBytes > MAX_PROJECTION_BYTES)
     return toolError('context-too-large', `The stored coach context is over ${MAX_PROJECTION_BYTES} bytes.`)
-  const result =
-    data.projection.schemaVersion === COACH_SCHEMA_VERSION
-      ? CoachContextSchema.safeParse(data.projection.payload)
-      : undefined
+  // Version 1 and 2 (Part 9B) are read alike: version 2 only adds fields, which the tools pass on
+  // when present; a stored version 1 context stays readable, without them.
+  const version = data.projection.schemaVersion
+  const parsed0 = (COACH_SCHEMA_VERSIONS as readonly number[]).includes(version)
+    ? VersionedCoachContextSchema.safeParse(data.projection.payload)
+    : undefined
+  // The stored version and the payload's own must agree.
+  const result = parsed0?.success && parsed0.data.schemaVersion !== version ? { success: false as const } : parsed0
   if (!result?.success)
     return ok({
       status: 'no-context',
@@ -425,6 +429,8 @@ function priorityGaps(l: Loaded) {
     state: c.state,
     reason: c.reason,
     counts: c.counts,
+    // Version 2 contexts (Part 9B): stable limitation codes; absent in a version 1 context.
+    ...(c.limitations ? { limitations: c.limitations } : {}),
     url: conceptUrl(l, c.id),
   })
   const weak = bounded(
@@ -594,6 +600,8 @@ function dailyPlan(l: Loaded) {
         activitiesOmitted: activities.omitted,
         optional: optional.items,
         notes: today.notes.slice(0, 10),
+        // Version 2 (Part 9B): how reviews and new material shared the time; absent in version 1.
+        ...(today.schedule ? { schedule: today.schedule } : {}),
       },
       l.url,
     ),

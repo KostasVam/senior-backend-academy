@@ -26,7 +26,7 @@ import {
 import { readShareRecord, useCoachShare, writeShareRecord } from '@/app/coach/shareStatus'
 import { useApp } from '@/app/store'
 import { useSyncStatus } from '@/app/sync/status'
-import type { CoachContext } from '@/domain/coach/schema'
+import { COACH_SCHEMA_VERSION, VersionedCoachContextSchema, type CoachContext } from '@/domain/coach/schema'
 import { getLearnerContext } from '../../supabase/functions/academy-mcp/private'
 import type { Site } from '../../supabase/functions/academy-mcp/site'
 import { bootApp, renderAt } from './harness'
@@ -114,7 +114,7 @@ describe('pushing the coach context', () => {
     expect(args).toMatchObject({
       p_snapshot_revision: 4,
       p_curriculum_version: VERSION,
-      p_schema_version: 1,
+      p_schema_version: 2,
       p_generated_at: new Date(T0).toISOString(),
     })
     expect(Object.keys(args).sort()).toEqual([
@@ -154,7 +154,7 @@ describe('pushing the coach context', () => {
         projection: {
           snapshotRevision: 9,
           curriculumVersion: VERSION,
-          schemaVersion: 1,
+          schemaVersion: COACH_SCHEMA_VERSION,
           generatedAt: new Date(T0).toISOString(),
           updatedAt: new Date(T0).toISOString(),
           payload,
@@ -370,6 +370,35 @@ describe('the account’s sharing state in the cloud', () => {
     expect(useCoachShare.getState()).toMatchObject({ state: 'idle', message: SHARING_OFF_ELSEWHERE })
   })
 
+  it('Part 9B: a server that knows only version 1 gets version 1, and keeps getting it', async () => {
+    for (const refusal of ['invalid_payload', 'unsupported_schema_version']) {
+      const { client, calls } = mockClient(async (call) =>
+        (call.args?.p_schema_version as number) === 1 ? { error: null, status: 204 } : { error: { message: refusal }, status: 400 },
+      )
+      const s = sharer(client)
+      s.afterSync({ revision: 5, pending: false })
+      await flush()
+      expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1])
+      const v1 = calls[1]!.args!.p_payload as CoachContext
+      expect(v1.schemaVersion).toBe(1)
+      expect(VersionedCoachContextSchema.safeParse(v1).success).toBe(true)
+      expect(JSON.stringify(v1)).not.toMatch(/"reviewClock"|"automaticCorrect"|"planMode"|"roleEmphasis"|"schedule"/)
+      expect(useCoachShare.getState().state).toBe('shared')
+      // The next push goes straight to version 1.
+      clock += 60 * 60_000
+      s.afterSync({ revision: 6, pending: false })
+      await flush()
+      expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1, 1])
+    }
+  })
+
+  it('Part 9B: a version 2 summary that the cloud refuses for another reason is not sent again as version 1', async () => {
+    const { client, calls } = mockClient(async () => ({ error: { message: 'context_too_large' }, status: 400 }))
+    sharer(client).afterSync({ revision: 5, pending: false })
+    await flush()
+    expect(calls).toHaveLength(1)
+  })
+
   it('a refused older revision is reported and not retried', async () => {
     const { client, calls } = mockClient(async () => ({ error: { message: 'stale_context_revision' }, status: 400 }))
     sharer(client).afterSync({ revision: 3, pending: false })
@@ -459,7 +488,8 @@ describe('turning sharing off', () => {
     sharing = false
     expect(await s.turnOff()).toBe(true)
     await flush(120_000)
-    expect(calls.map((c) => c.fn)).toEqual(['push_coach_context', 'delete_coach_context'])
+    // Version 2, then version 1 (Part 9B: invalid_payload may be a server that knows only version 1).
+    expect(calls.map((c) => c.fn)).toEqual(['push_coach_context', 'push_coach_context', 'delete_coach_context'])
   })
 
   it('waits for a push already sent, so the deletion comes last', async () => {

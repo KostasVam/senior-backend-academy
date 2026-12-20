@@ -37,6 +37,13 @@ export type {
 } from './catalogue/sections'
 export { COACH_DIR, sectionsPath } from './catalogue/emit'
 export { DIFFICULTIES } from '@/domain/content/schema'
-export { COACH_FORMAT, COACH_SCHEMA_VERSION, CoachContextSchema, UNTRUSTED_WARNING } from './schema'
+export {
+  COACH_FORMAT,
+  COACH_SCHEMA_VERSION,
+  COACH_SCHEMA_VERSIONS,
+  CoachContextSchema,
+  UNTRUSTED_WARNING,
+  VersionedCoachContextSchema,
+} from './schema'
 export type { CoachContext } from './schema'
 export { RELEVANCE } from '@/domain/content/knowledge'
