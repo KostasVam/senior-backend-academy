@@ -28,6 +28,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "bench/suites", "bench/synthetic", "bench/measure.ts"],
   "exclude": ["tests/e2e", "tests/node"]
 }
