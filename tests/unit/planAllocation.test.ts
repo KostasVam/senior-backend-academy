@@ -82,6 +82,10 @@ describe('daysSinceNewMaterial', () => {
     expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 4, 'practice')])).toBe(4)
     // A second answer to the same question is a review, not new material.
     expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 6, 'practice'), answer('q1', 1, 'weakness')])).toBe(6)
+    // With concepts known, practice on a concept answered before is not new material (wave 2).
+    const conceptsOf = (id: string) => ({ q1: ['c1'], q2: ['c1'], q3: ['c2'] })[id]
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 5, 'practice'), answer('q2', 1, 'practice')], conceptsOf)).toBe(5)
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 5, 'practice'), answer('q3', 2, 'practice')], conceptsOf)).toBe(2)
     // A diagnostic samples what is known; it is not new material.
     expect(daysSinceNewMaterial([], DAY_START, [answer('q2', 1, 'diagnostic')])).toBe(Infinity)
     // Answers from today do not count for today.
@@ -213,9 +217,34 @@ describe('the daily plan with a review backlog', async () => {
     const kinds = p.activities.map((a) => a.kind)
     expect(kinds).toContain('project')
     expect(total(p)).toBeLessThanOrEqual(60)
-    const fresh = kinds.indexOf('new-concept')
-    if (fresh >= 0) expect(kinds.indexOf('project')).toBeLessThan(fresh)
+    expect(kinds).toContain('new-concept')
+    expect(kinds.indexOf('project')).toBeLessThan(kinds.indexOf('new-concept'))
     expect(p.activities.find((a) => a.kind === 'reviews')!.minutes).toBeLessThanOrEqual(Math.ceil(0.7 * 45))
+  })
+
+  // Part 9B review (wave 2): minutes set aside for the project block were taken by uncapped reviews,
+  // and a block that leaves no room for reviews was set aside anyway.
+  it('a project block that fits beside the smallest review block keeps its minutes on every rule', () => {
+    const lesson = (daysAgo: number): LearningEvent => ({ id: `l${daysAgo}`, type: 'lesson-started', at: DAY_START - daysAgo * DAY + 3_600_000, lessonId: 'x' })
+    for (const events of [[], [lesson(1)], [lesson(2)]]) {
+      const p = plan(45, { events, extra: { project: { projectId: 'lru-cache', minutes: 30 } } })
+      expect(p.activities.map((a) => a.kind), JSON.stringify(events)).toContain('project')
+      expect(p.activities.find((a) => a.kind === 'reviews')?.minutes ?? 0).toBeLessThanOrEqual(15)
+      expect(total(p)).toBeLessThanOrEqual(45)
+    }
+  })
+
+  it('a project block as long as the day does not push out the reviews, which keep priority', () => {
+    const p = plan(30, { extra: { project: { projectId: 'lru-cache', minutes: 30 } } })
+    expect(p.activities[0]!.kind).toBe('reviews')
+    expect(p.extra.some((a) => a.kind === 'project')).toBe(true)
+    expect(p.notes.join(' ')).toMatch(/project block did not fit/)
+    expect(total(p)).toBeLessThanOrEqual(30)
+  })
+
+  it('reviews postponed more than a day ago do not make every short day a review day', () => {
+    const old: LearningEvent = { id: 'o1', type: 'plan-activity-postponed', at: DAY_START - 10 * DAY, activity: 'reviews' }
+    expect(plan(15, { events: [old] }).activities.map((a) => a.kind)).toEqual(['new-concept'])
   })
 
   // Part 9B review (P3): new material moved from an earlier day is today's new material.
@@ -237,7 +266,9 @@ describe('the daily plan with a review backlog', async () => {
     expect(tomorrow.activities[0]).toMatchObject({ key: fresh.key, carried: true })
     // Only the moved piece: no second piece of new material, and no note about a share for it.
     expect([...tomorrow.activities, ...tomorrow.extra].filter((a) => a.key.startsWith('new:'))).toHaveLength(1)
-    expect(tomorrow.notes.join(' ')).not.toMatch(/new material/i)
+    // The moved lesson is split so that due reviews keep about their share (Part 9B review, wave 2).
+    const reviews = tomorrow.activities.find((a) => a.kind === 'reviews')!
+    expect(reviews.minutes).toBeGreaterThanOrEqual(Math.floor(0.6 * 45))
     expect(total(tomorrow)).toBeLessThanOrEqual(45)
   })
 
