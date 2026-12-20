@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { recordEvents, useApp, useMeta, useDerived } from '@/app/store'
+import { recordEvents, useApp, useMeta, useDerived, useDerivedHistory } from '@/app/store'
 import { newId, now } from '@/domain/clock'
 import type { Concept } from '@/domain/content/knowledge'
 import { resourceRoute } from '@/domain/content/resources'
@@ -39,8 +39,8 @@ export const DIMENSION_STATE_TONE: Record<DimensionState, Tone> = {
 /** The context the concept rules need, from the store. */
 export function useConceptContext(): ConceptContext {
   const content = useMeta()
-  const derived = useDerived()
-  const attempts = useApp((s) => s.attempts)
+  // The history the evidence was derived from, not the store's newest: both are deferred together.
+  const { derived, attempts } = useDerivedHistory()
   const events = useApp((s) => s.events)
   return useMemo(
     () => ({

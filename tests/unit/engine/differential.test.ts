@@ -135,4 +135,58 @@ describe('Part 9B engine changes are exact', () => {
     const { attempts, events } = syntheticHistory(content, 'consistent', 3_000, NOW)
     compareAll(content, attempts, [...events, ...eventsFor(content, attempts, 7)], NOW)
   }, 300_000)
+
+  // Part 9B review: the cases the inputs above may never produce.
+  it('matches Part 9A when the indexes are reused across times, as the app reuses them', async () => {
+    const content = await testContent()
+    const { attempts, events } = syntheticHistory(content, 'consistent', 1_500, NOW)
+    const allEvents = [...events, ...eventsFor(content, attempts, 3)]
+    const derived = derive(content, attempts, undefined, NOW)
+    // The same arrays at every time: the new code's remembered lookups are hit, the old code reads afresh.
+    const shared = { lessons: [...content.lessons], attempts: [...derived.attempts], events: [...allEvents] }
+    for (const now of [NOW, NOW + 3_600_000, NOW + 9 * DAY, NOW + 40 * DAY]) {
+      const ctxNew: ConceptContext = {
+        concepts: content.knowledgeById,
+        evidence: derived.conceptEvidence,
+        questionIds: new Set(content.questionById.keys()),
+        ...shared,
+        now,
+      }
+      const ctxOld: ConceptContext = { ...ctxNew, lessons: [...content.lessons], attempts: [...derived.attempts], events: [...allEvents] }
+      for (const c of content.knowledge) {
+        const e = derived.conceptEvidence.get(c.id)
+        expect(conceptState(c, e, ctxNew)).toEqual(frozenStates.conceptState(c, e, ctxOld))
+        expect(conceptActions(c, ctxNew)).toEqual(frozenNext.conceptActions(c, ctxOld))
+      }
+    }
+  }, 300_000)
+
+  it('matches Part 9A on the learning order with ties in every key and a prerequisite cycle', async () => {
+    const content = await testContent()
+    const inTopics = new Set(content.foundations.flatMap((t) => JSON.stringify(t).match(/"[a-z0-9-]+"/g) ?? []).map((s) => s.slice(1, -1)))
+    const ids = content.knowledge.filter((c) => inTopics.has(c.id)).map((c) => c.id)
+    expect(ids.length).toBeGreaterThan(10)
+    const [a, b, c] = ids
+    const knowledge = content.knowledge.map((k, i) => {
+      // Every second concept shares one title, so that only the position can break the tie.
+      const title = i % 2 === 0 ? 'Same title' : k.title
+      const prerequisites = k.id === a ? [b!] : k.id === b ? [c!] : k.id === c ? [a!] : k.prerequisites
+      return { ...k, title, prerequisites }
+    })
+    const byId = new Map(knowledge.map((k) => [k.id, k]))
+    const derived = derive(content, [], undefined, NOW)
+    const ctx = (): ConceptContext => ({
+      concepts: byId,
+      evidence: derived.conceptEvidence,
+      lessons: [...content.lessons],
+      questionIds: new Set(content.questionById.keys()),
+      attempts: [],
+      events: [],
+      now: NOW,
+    })
+    expect(foundationsOverview(knowledge, content.foundations, ctx())).toEqual(
+      frozenFoundations.foundationsOverview(knowledge, content.foundations, ctx()),
+    )
+  })
 })
+

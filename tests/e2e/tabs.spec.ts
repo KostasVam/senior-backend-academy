@@ -21,6 +21,17 @@ function storedAttempts(page: Page): Promise<number> {
 
 /** A single-choice question and one of its options (content, not learner data). */
 const QUESTION = 'collections-map-007'
+
+/** The stored settings record. */
+function storedSettings(page: Page): Promise<Record<string, unknown>> {
+  return page.evaluate(`new Promise((resolve) => {
+    const open = indexedDB.open('senior-backend-academy')
+    open.onsuccess = () => {
+      const get = open.result.transaction('kv').objectStore('kv').get('settings')
+      get.onsuccess = () => resolve(get.result ?? {})
+    }
+  })`)
+}
 const OPTION = /An array of exactly 1,000 buckets/
 
 async function answer(page: Page) {
@@ -62,3 +73,20 @@ test('answers given in two tabs are all kept', async ({ context }) => {
   await answer(b)
   await expect.poll(() => storedAttempts(a), { timeout: 15_000 }).toBe(2)
 })
+
+test('a settings change in the other tab after an import keeps the imported settings', async ({ context }) => {
+  const a = await context.newPage()
+  const b = await context.newPage()
+  await b.goto('./#/settings')
+  await expect(b.getByText('0 attempts recorded.')).toBeVisible()
+  await a.goto('./#/settings')
+  await a.getByLabel('Choose a progress file').setInputFiles(FIXTURE)
+  await a.getByRole('button', { name: 'Replace' }).click()
+  await expect(a.getByText('4 attempts recorded.')).toBeVisible()
+  // The imported file sets an interview date; the other tab had none. It changes the theme at once.
+  await b.bringToFront()
+  await b.getByRole('radio', { name: 'Light' }).click()
+  await expect.poll(async () => (await storedSettings(b)).theme, { timeout: 15_000 }).toBe('light')
+  expect((await storedSettings(b)).interviewDate).toBe('2026-04-15')
+})
+

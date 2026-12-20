@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { recordEvents, useApp, useContent, useDerived } from '@/app/store'
+import { recordEvents, useApp, useContent, useDerived, useMeta } from '@/app/store'
 import { LEVEL_LABEL } from '@/domain/content/knowledge'
 import type { Lesson, PracticeRef, Segment } from '@/domain/content/lesson'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
@@ -60,7 +60,9 @@ function PracticeStep({
   attempts: readonly Attempt[]
   startedAt: number | undefined
 }) {
-  const content = useContent()
+  // Titles from the start-up metadata: the lesson page loads only the lesson's own body, not those
+  // of its practice items (Part 9B review).
+  const meta = useMeta()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
   const stage = stageOf(segment)!
@@ -88,7 +90,7 @@ function PracticeStep({
       )}
       <ul className="list-disc pl-5 text-sm">
         {refs.map((r) => (
-          <li key={`${r.kind}:${r.id}`}>{itemTitle(content, r)}</li>
+          <li key={`${r.kind}:${r.id}`}>{itemTitle(meta, r)}</li>
         ))}
       </ul>
       <p className="text-[13px] text-muted">

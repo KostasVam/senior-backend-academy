@@ -20,20 +20,21 @@ interface Message {
 
 let channel: BroadcastChannel | undefined
 let announceTimer: ReturnType<typeof setTimeout> | undefined
-let pendingKind: ChangeKind | undefined
+/** The strongest pending kind per profile: a switch of profile within the interval announces both. */
+const pending = new Map<string, ChangeKind>()
 
 const key = (profile: string | undefined) => profile ?? 'local'
 
 /** Tells other tabs that this tab stored a change for the profile. Coalesced: one message per short interval. */
 export function announceChange(profile: string | undefined, kind: ChangeKind): void {
   if (!channel) return
-  pendingKind = pendingKind === 'replace' || kind === 'replace' ? 'replace' : 'write'
+  const k = key(profile)
+  pending.set(k, pending.get(k) === 'replace' || kind === 'replace' ? 'replace' : 'write')
   if (announceTimer) return
   announceTimer = setTimeout(() => {
     announceTimer = undefined
-    const message: Message = { profile: key(profile), kind: pendingKind ?? kind }
-    pendingKind = undefined
-    channel?.postMessage(message)
+    for (const [p, kind] of pending) channel?.postMessage({ profile: p, kind } satisfies Message)
+    pending.clear()
   }, ANNOUNCE_EVERY_MS)
 }
 
@@ -59,8 +60,15 @@ export function listenForChanges(options: { profile: () => string | undefined; r
     if (document.visibilityState === 'visible') reloadSoon()
     else stale = true
   }
+  // A tab that was hidden reloads as soon as it is shown, without the delay: until then it would
+  // write its old settings or stories over the other tab's change (Part 9B review).
   const visible = () => {
-    if (stale && document.visibilityState === 'visible') reloadSoon()
+    if (stale && document.visibilityState === 'visible') {
+      stale = false
+      if (timer) clearTimeout(timer)
+      timer = undefined
+      void options.reload()
+    }
   }
   document.addEventListener('visibilitychange', visible)
   return () => {

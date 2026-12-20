@@ -53,7 +53,7 @@ export function deriveShared(content: MetaIndex, attempts: readonly Attempt[], i
   return value
 }
 
-/** Forgets every remembered derivation (tests, and a profile reset or switch). */
+/** Forgets every remembered derivation (tests; the store calls it on an import, a reset and a profile switch). */
 export function clearDerivedCache(): void {
   shared.length = 0
 }
