@@ -38,6 +38,7 @@ export function measure(name: string, fn: () => unknown, options: MeasureOptions
     size = sizeOf(out) ?? size
   }
   const sorted = [...times].sort((a, b) => a - b)
+  console.error(`    ${name}: median ${quantile(sorted, 0.5).toFixed(1)} ms over ${times.length} runs`)
   return {
     name,
     runs: times.length,

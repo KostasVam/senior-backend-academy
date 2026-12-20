@@ -1,8 +1,12 @@
 /**
  * Named timings in the browser's own performance timeline ("sba:" entries), read by
- * scripts/measure-startup.ts. Nothing is recorded anywhere else or sent anywhere.
+ * scripts/measure-startup.ts, and with opt-in diagnostics on, logged to the console
+ * (domain/diagnostics.ts). Nothing is recorded anywhere else or sent anywhere.
  */
+import { diagnose } from './diagnostics'
+
 function measure(name: string, start: number): void {
+  diagnose('timing', { name, ms: Math.round((performance.now() - start) * 10) / 10 })
   try {
     performance.measure(`sba:${name}`, { start, end: performance.now() })
   } catch {

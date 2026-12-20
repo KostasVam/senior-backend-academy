@@ -1,14 +1,15 @@
 /**
- * Work that waits until the first page has rendered, so that it never delays it:
+ * Work that waits until the first page has rendered, so that it never delays it.
  *
- * 1. Load the full content in the background, so that opening a question or a lesson next is
- *    immediate. Skipped when the browser asks to save data; pages then load it when opened.
- * 2. Then register the service worker. It stores every file for offline use; registering it
- *    after step 1 lets it take most files from the HTTP cache instead of downloading them a
- *    second time while the first page is still loading. When the browser asks to save data,
- *    this download (about 4 MiB compressed) waits until the learner asks for it in Settings.
+ * Part 9B (P9B.4): the full content is no longer loaded in the background. Item pages load only
+ * the files of the items they show, and pages that list everything load it when opened; at the
+ * curriculum sizes Parts 9C to 9E plan, loading and parsing every body on every visit would cost
+ * more than it saves. The service worker is registered when the browser is idle: it stores
+ * every file for offline use (about 4 MiB compressed today). When the browser asks to save
+ * data, that download waits until the learner asks for it in Settings.
  */
-import { ensureContent } from './store'
+import { prefetchItems } from '@/content/repository'
+import { useApp } from './store'
 
 let started = false
 
@@ -22,7 +23,10 @@ export function startBackgroundWork(): void {
   started = true
   if (saveDataRequested()) return
   whenIdle(() => {
-    void ensureContent().finally(registerServiceWorker)
+    // The files of unfinished sessions, and the map of where items are: the next item opened is
+    // usually one of those, and then it opens without a round trip.
+    const sessions = Object.values(useApp.getState().sessions).filter((s) => s.status === 'active')
+    void prefetchItems(sessions.flatMap((s) => s.itemIds.slice(0, 50).map((id) => ({ kind: 'question' as const, id })))).finally(registerServiceWorker)
   })
 }
 

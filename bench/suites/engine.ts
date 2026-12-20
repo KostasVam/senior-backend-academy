@@ -10,6 +10,7 @@ import { QuestionSchema } from '@/domain/content/schema'
 import { ConceptSchema } from '@/domain/content/knowledge'
 import { LessonSchema } from '@/domain/content/lesson'
 import { ExerciseSchema } from '@/domain/content/exercise'
+import * as replay from '@/domain/replay'
 import { derive } from '@/domain/replay'
 import { classifyEvidence, evidenceOptions } from '@/domain/evidence/classify'
 import { planForDay } from '@/domain/plan/daily'
@@ -104,7 +105,10 @@ export async function run(args: { profile: string; distribution: Distribution; a
 
   const dayStart = studyDayStart(NOW)
   const planInput = { content, attempts, events, settings: PLAN, goal: undefined, interviewDate: undefined, dailyReviewCap: 30, dayStart }
-  measurements.push(measure('today: planForDay', () => planForDay(planInput).activities.length, heavy))
+  // Cold: nothing remembered, as on the first plan of the day. Part 9B added `clearDerivedCache`; before it nothing was remembered.
+  const clear = (replay as { clearDerivedCache?: () => void }).clearDerivedCache ?? (() => {})
+  measurements.push(measure('today: planForDay', () => (clear(), planForDay(planInput).activities.length), heavy))
+  measurements.push(measure('today: planForDay again, same day', () => planForDay(planInput).activities.length, heavy))
 
   const ctx: ConceptContext = {
     concepts: content.knowledgeById,

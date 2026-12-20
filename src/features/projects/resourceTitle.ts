@@ -1,8 +1,8 @@
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import type { ResourceRef } from '@/domain/content/knowledge'
 
-/** A title for a resource reference, from the loaded content. */
-export function resourceTitle(content: ContentIndex, ref: ResourceRef): string {
+/** A title for a resource reference. Titles are in the start-up metadata, so no item body is needed (Part 9B). */
+export function resourceTitle(content: MetaIndex, ref: ResourceRef): string {
   const found =
     ref.kind === 'lesson'
       ? content.lessonById.get(ref.id)?.title

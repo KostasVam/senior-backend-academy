@@ -88,6 +88,15 @@ export function learningEvaluation(input: {
   const firstSeen = new Map<string, number>()
   for (const a of attempts) firstSeen.set(a.itemId, Math.min(firstSeen.get(a.itemId) ?? Infinity, a.answeredAt))
 
+  // Independent answers by question (P9B.5): each concept reads its own questions' answers
+  // instead of scanning every answer. The tallies below are counts, so the order does not matter.
+  const independentByItem = new Map<string, Attempt[]>()
+  for (const a of independent) {
+    const list = independentByItem.get(a.itemId)
+    if (list) list.push(a)
+    else independentByItem.set(a.itemId, [a])
+  }
+
   const concepts: ConceptEvaluation[] = []
   for (const concept of input.concepts) {
     const start = instructed.get(concept.id)
@@ -96,7 +105,7 @@ export function learningEvaluation(input: {
     const transfer = new Set(concept.assessments.filter((m) => m.dimensions.includes('transfer')).map((m) => m.id))
     const phases = { before: empty(), after: empty(), delayed: empty(), transfer: empty() }
     let repeatedDelayed = 0
-    for (const a of independent.filter((x) => items.has(x.itemId))) {
+    for (const a of [...items].flatMap((id) => independentByItem.get(id) ?? [])) {
       let phase: EvaluationPhase | undefined
       if (a.mode === 'diagnostic' || a.answeredAt < start) phase = 'before'
       else if (transfer.has(a.itemId)) phase = 'transfer'

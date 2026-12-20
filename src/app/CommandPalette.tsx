@@ -4,7 +4,7 @@ import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { Badge } from '@/ui/primitives'
 import { buildSearchIndex, search, SEARCH_KIND_LABEL } from './search'
-import { useContentIfLoaded, useMeta } from './store'
+import { ensureContent, useContentIfLoaded, useMeta } from './store'
 import { timed } from '@/domain/perf'
 
 /** Global search (Ctrl+K or /). A modal dialog with a listbox of results. */
@@ -22,6 +22,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     const d = dialog.current
     if (!d) return
     if (open && !d.open) {
+      // Item text joins the index once the full content is in. Part 9B (P9B.4): it is no longer
+      // loaded in the background on every visit, so opening the search starts it, as the search page does.
+      void ensureContent()
       setQuery('')
       setActive(0)
       if (typeof d.showModal === 'function') d.showModal()

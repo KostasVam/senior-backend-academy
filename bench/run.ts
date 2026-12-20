@@ -57,6 +57,7 @@ const distributions = process.argv.includes('--all-learners') ? DISTRIBUTIONS : 
 const attempts = arg('attempts')
 const quick = process.argv.includes('--quick')
 const label = arg('label', 'run')!
+const timeoutMin = Number(arg('timeout-min', '90'))
 const out = arg('out', join(tmpdir(), 'sba-bench'))!
 mkdirSync(out, { recursive: true })
 
@@ -79,11 +80,11 @@ outer: for (const profile of profiles) {
     const child = spawnSync(
       process.execPath,
       [`--max-old-space-size=${need.heap}`, 'bench/worker.ts', '--suite', suite, '--profile', profile, '--distribution', distribution, ...(quick ? ['--quick'] : []), ...(attempts ? ['--attempts', attempts] : [])],
-      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30 * 60_000 },
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: timeoutMin * 60_000, stdio: ['ignore', 'pipe', 'inherit'] },
     )
     const lastLine = child.stdout?.trim().split('\n').at(-1) ?? ''
     if (child.status !== 0 || !lastLine.startsWith('{')) {
-      skipped.push(`${profile}/${distribution}: worker failed (status ${child.status}, signal ${child.signal}) ${child.stderr?.slice(-800) ?? ''}`)
+      skipped.push(`${profile}/${distribution}: worker failed (status ${child.status}, signal ${child.signal}${child.signal === 'SIGTERM' ? `, likely the ${timeoutMin}-minute limit` : ''})`)
       console.error(skipped.at(-1))
       break outer
     }

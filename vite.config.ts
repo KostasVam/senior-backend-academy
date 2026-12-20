@@ -197,7 +197,7 @@ function contentSecurityPolicyPlugin(): Plugin {
  * development the module is regenerated when a content file changes.
  */
 type CoachModule = { coachFiles(content: unknown, appVersion: string): { files: { fileName: string; source: string }[] } }
-async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; meta: unknown; coach: CoachModule }> {
+async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; meta: unknown; bodies: unknown; coach: CoachModule }> {
   const server = await createServer({
     configFile: false,
     root: fileURLToPath(new URL('.', import.meta.url)),
@@ -210,10 +210,10 @@ async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; m
   try {
     await server.ssrLoadModule('/src/zodConfig.ts')
     const repository = (await server.ssrLoadModule('/src/content/repository.ts')) as { loadRawContent(): Promise<{ projects: ProjectSpec[] }> }
-    const metaModule = (await server.ssrLoadModule('/src/content/meta.ts')) as { projectMeta(raw: unknown): unknown }
+    const metaModule = (await server.ssrLoadModule('/src/content/meta.ts')) as { projectMeta(raw: unknown): unknown; bodyFiles(raw: unknown): unknown }
     const coach = (await server.ssrLoadModule('/src/domain/coach/catalogue/emit.ts')) as CoachModule
     const raw = await repository.loadRawContent()
-    return { raw, meta: metaModule.projectMeta(raw), coach }
+    return { raw, meta: metaModule.projectMeta(raw), bodies: metaModule.bodyFiles(raw), coach }
   } finally {
     await server.close()
   }
@@ -229,17 +229,16 @@ function sharedContent(): ReturnType<typeof loadBuildContent> {
   return buildContent
 }
 
-function contentMeta(): Plugin {
-  const ID = 'virtual:content-meta'
+function contentMeta(ID = 'virtual:content-meta', pick: (c: Awaited<ReturnType<typeof loadBuildContent>>) => unknown = (c) => c.meta): Plugin {
   const RESOLVED = `\0${ID}`
   let pending: Promise<string> | undefined
   async function generate(): Promise<string> {
-    const { meta } = await sharedContent()
+    const meta = pick(await sharedContent())
     // JSON.parse of a string literal is parsed faster than the same data as an object literal.
     return `export default JSON.parse(${JSON.stringify(JSON.stringify(meta))})\n`
   }
   return {
-    name: 'content-meta',
+    name: ID.replace('virtual:', ''),
     resolveId: (id) => (id === ID ? RESOLVED : undefined),
     load(id) {
       if (id !== RESOLVED) return undefined
@@ -338,7 +337,7 @@ function coachCatalogue(): Plugin {
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), coachCatalogue(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), mcpUrlCheck(), contentSecurityPolicyPlugin()],
+  plugins: [react(), tailwindcss(), contentMeta(), contentMeta('virtual:content-bodies', (c) => c.bodies), projectArtifacts(), coachCatalogue(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), mcpUrlCheck(), contentSecurityPolicyPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

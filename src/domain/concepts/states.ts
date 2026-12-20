@@ -43,6 +43,7 @@ import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
 import { objectivesLatestCorrect, type ConceptEvidence, type DimensionEvidence, type TimelineEntry } from './evidence'
+import { eventsByLesson, lessonsByConcept } from './indexes'
 
 export type ConceptState = 'not-assessed' | 'learning' | 'needs-practice' | 'demonstrated' | 'needs-review' | 'retained'
 
@@ -364,15 +365,14 @@ function delayedEvidence(
   ctx: StateContext,
   demonstratedAt: number | undefined,
 ): { retention: RetentionEvidence[]; afterStudy: number } {
-  const lessonIds = new Set(
-    ctx.lessons.filter((l) => l.objectives.some((o) => o.concept === concept.id)).map((l) => l.id),
-  )
-  const studied = ctx.events
-    .filter((ev) => STUDY_EVENTS.has(ev.type) && ev.lessonId !== undefined && lessonIds.has(ev.lessonId))
-    .map((ev) => ev.at)
   const retention: RetentionEvidence[] = []
   let afterStudy = 0
   if (demonstratedAt === undefined) return { retention, afterStudy }
+  // When lessons on the concept were studied (P9B.5: from per-input indexes, not a scan per concept).
+  const lessonIds = new Set((lessonsByConcept(ctx.lessons).get(concept.id) ?? []).map((l) => l.id))
+  const byLesson = eventsByLesson(ctx.events)
+  const studied: number[] = []
+  for (const id of lessonIds) for (const ev of byLesson.get(id) ?? []) if (STUDY_EVENTS.has(ev.type)) studied.push(ev.at)
   for (const t of timeline) {
     if (!t.correct || t.at < demonstratedAt) continue
     if (t.at - demonstratedAt < RETENTION_GAP_MS) continue

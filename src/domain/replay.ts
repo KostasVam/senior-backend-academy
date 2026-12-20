@@ -34,6 +34,37 @@ export function derive(content: MetaIndex, allAttempts: readonly Attempt[], inte
   return timed('derive', () => deriveNow(content, allAttempts, interviewDate, now))
 }
 
+const SHARED_SIZE = 2
+const shared: { content: MetaIndex; attempts: readonly Attempt[]; interviewDate: string | undefined; now: number; value: Derived }[] = []
+
+/**
+ * `derive`, remembered for the last few inputs (P9B.5). For callers that rebuild the same
+ * history as a new array on every call, such as the daily plan's "attempts before today": the
+ * result is reused when the content and the settings are the same objects and the attempts are
+ * the same attempt objects in the same order. Attempts are immutable records, so equal inputs
+ * give an equal result; the cache holds derived data only and is never written to elsewhere.
+ */
+export function deriveShared(content: MetaIndex, attempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
+  for (const c of shared)
+    if (c.content === content && c.interviewDate === interviewDate && c.now === now && sameAttempts(c.attempts, attempts)) return c.value
+  const value = derive(content, attempts, interviewDate, now)
+  shared.unshift({ content, attempts, interviewDate, now, value })
+  shared.length = Math.min(shared.length, SHARED_SIZE)
+  return value
+}
+
+/** Forgets every remembered derivation (tests, and a profile reset or switch). */
+export function clearDerivedCache(): void {
+  shared.length = 0
+}
+
+function sameAttempts(a: readonly Attempt[], b: readonly Attempt[]): boolean {
+  if (a === b) return true
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
 function deriveNow(content: MetaIndex, allAttempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
   const catalog = buildCatalog(content)
   const catalogById = new Map(catalog.map((c) => [c.id, c]))

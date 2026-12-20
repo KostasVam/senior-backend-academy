@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import type { Lesson } from '@/domain/content/lesson'
 import { nextAfterLesson } from '@/domain/guided/next'
 import { ButtonLink, Card } from '@/ui/primitives'
@@ -18,7 +18,8 @@ export function LessonEnd({
   completed: boolean
   fromToday: boolean
 }) {
-  const content = useContent()
+  // The metadata, which is complete: a lesson page loads only its own body (Part 9B, P9B.4).
+  const content = useMeta()
   const steps = useMemo(
     () =>
       nextAfterLesson(

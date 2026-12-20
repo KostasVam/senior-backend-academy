@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent } from '@/app/store'
+import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent, useMeta } from '@/app/store'
 import { useShownStatus } from '@/features/concepts/useConceptActions'
 import { projectBlock } from '@/domain/projects/plan'
 import { ASSISTANCE_LEVELS, stageOrder, type AssistanceLevel, type Project } from '@/domain/content/project'
@@ -59,7 +59,8 @@ export function ProjectPage() {
 }
 
 function ProjectBody({ project }: { project: Project }) {
-  const content = useContent()
+  // Titles of linked items come from the start-up metadata: the page loads only the project (Part 9B).
+  const meta = useMeta()
   const ws = useApp((s) => s.projects[project.id])
   const attempts = useApp((s) => s.attempts)
   const [params, setParams] = useSearchParams()
@@ -156,13 +157,13 @@ function ProjectBody({ project }: { project: Project }) {
               })}
             </ol>
           </nav>
-          <StageView key={current.id} project={project} stage={current} ws={ws} apply={apply} content={content} answered={answered} />
+          <StageView key={current.id} project={project} stage={current} ws={ws} apply={apply} content={meta} answered={answered} />
         </div>
       )}
       {view === 'acceptance' && <AcceptanceView project={project} ws={ws} apply={apply} />}
       {view === 'records' && ws && <RecordsView project={project} ws={ws} apply={apply} />}
       {view === 'review' && ws && <ReviewView project={project} ws={ws} apply={apply} />}
-      {view === 'assessment' && <AssessmentView project={project} content={content} answered={answered} />}
+      {view === 'assessment' && <AssessmentView project={project} content={meta} answered={answered} />}
     </div>
   )
 }

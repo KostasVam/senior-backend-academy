@@ -3,7 +3,8 @@ import { createHashRouter } from 'react-router'
 import { NotFound, RouteError } from './RouteFallbacks'
 import { Shell } from './Shell'
 import { Start } from './StartPage'
-import { WithContent } from './WithContent'
+import { WithContent, type ItemScope } from './WithContent'
+import type { BodyRef } from '@/content/meta'
 
 /** Each page is its own chunk, loaded on first visit. */
 function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
@@ -66,6 +67,14 @@ const GetStarted = page(() => import('@/features/guided/GetStartedPage'), 'GetSt
 
 /** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
 const full = (element: ReactNode) => <WithContent>{element}</WithContent>
+/** Pages that show a few known items: they load only those items' files (Part 9B, P9B.4). */
+const scoped = (items: ItemScope, element: ReactNode) => <WithContent items={items}>{element}</WithContent>
+const one =
+  (kind: BodyRef['kind']): ItemScope =>
+  (params) =>
+    params.id ? [{ kind, id: params.id }] : []
+const sessionItems: ItemScope = (params, state) =>
+  (state.sessions[params.id ?? '']?.itemIds ?? []).map((id) => ({ kind: 'question' as const, id }))
 
 export const routes = [
   {
@@ -88,9 +97,9 @@ export const routes = [
           { path: 'diagnostic', element: <Diagnostic /> },
           { path: 'modules', element: <Modules /> },
           { path: 'modules/:moduleId', element: <ModuleDetail /> },
-          { path: 'question/:id', element: full(<QuestionPage />) },
-          { path: 'session/:id', element: full(<Session />) },
-          { path: 'session/:id/report', element: full(<SessionReport />) },
+          { path: 'question/:id', element: scoped(one('question'), <QuestionPage />) },
+          { path: 'session/:id', element: scoped(sessionItems, <Session />) },
+          { path: 'session/:id/report', element: scoped(sessionItems, <SessionReport />) },
           { path: 'exam', element: <Exam /> },
           { path: 'trainer', element: <Trainer /> },
           { path: 'flashcards', element: full(<Flashcards />) },
@@ -101,9 +110,9 @@ export const routes = [
           { path: 'coach', element: <Coach /> },
           { path: 'sync/conflicts', element: <SyncConflicts /> },
           { path: 'lab', element: <Labs /> },
-          { path: 'lab/:id', element: full(<Lab />) },
+          { path: 'lab/:id', element: scoped(one('design'), <Lab />) },
           { path: 'incidents', element: <Incidents /> },
-          { path: 'incidents/:id', element: full(<Incident />) },
+          { path: 'incidents/:id', element: scoped(one('incident'), <Incident />) },
           { path: 'interviews', element: full(<Interviews />) },
           { path: 'interviews/:id', element: full(<Interview />) },
           { path: 'track', element: <Track /> },
@@ -111,10 +120,10 @@ export const routes = [
           { path: 'code', element: <CodeLab /> },
           { path: 'drills', element: <Drills /> },
           { path: 'stories', element: <Stories /> },
-          { path: 'code/:id', element: full(<ExercisePage />) },
+          { path: 'code/:id', element: scoped(one('exercise'), <ExercisePage />) },
           { path: 'coverage', element: full(<Coverage />) },
           { path: 'lessons', element: full(<Lessons />) },
-          { path: 'lessons/:id', element: full(<Lesson />) },
+          { path: 'lessons/:id', element: scoped(one('lesson'), <Lesson />) },
           { path: 'concepts', element: <Concepts /> },
           { path: 'concepts/:id', element: full(<Concept />) },
           { path: 'plan', element: <Plan /> },
@@ -128,7 +137,7 @@ export const routes = [
           { path: 'visualizers', element: <Visualizers /> },
           { path: 'visualizers/:id', element: <VisualizerDetail /> },
           { path: 'projects', element: <Projects /> },
-          { path: 'projects/:id', element: full(<ProjectDetail />) },
+          { path: 'projects/:id', element: scoped(one('project'), <ProjectDetail />) },
           { path: 'specializations', element: full(<Specializations />) },
           { path: 'specializations/:id', element: full(<SpecializationDetail />) },
           { path: '*', element: <NotFound /> },

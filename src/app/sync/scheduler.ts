@@ -6,7 +6,7 @@
  * One tab syncs a profile at a time (Web Locks). Without Web Locks, tabs may both sync; the
  * database's compare-and-swap keeps that safe, at the cost of a wasted round.
  */
-import { currentAdapter, reloadFromStorage, useApp, writesSettled } from '@/app/store'
+import { currentAdapter, reloadFromStorage, showingOtherTabChange, useApp, writesSettled } from '@/app/store'
 import { authClient, storedSession } from './auth'
 import { afterSyncOutcome } from './coachHook'
 import { syncOnce, type SyncOutcome } from './engine'
@@ -42,7 +42,8 @@ export function startScheduler(): void {
   if (started || typeof window === 'undefined') return
   started = true
   const unsubscribe = useApp.subscribe((s, prev) => {
-    if (applying) return
+    // Showing what this tab or another tab already stored is not a change to push.
+    if (applying || showingOtherTabChange()) return
     const changed =
       s.attempts !== prev.attempts ||
       s.events !== prev.events ||
