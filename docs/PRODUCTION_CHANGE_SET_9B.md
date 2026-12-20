@@ -69,13 +69,18 @@ Before step 1, check what the function deploy would ship, since it replaces the 
   function changes the branch does not have, and deploying from the branch would undo them: merge `main` into the
   branch (and let CI pass) first.
 
-1. **Migration.** From a checkout of `part9b-coach-v2`, linked to the production project: `npx supabase db push`.
-   It should list only `20261220000000_coach_context_v2.sql`; stop if it lists anything else.
+1. **Migration.** From a checkout of `part9b-coach-v2`, against the production project:
+   `npx supabase migration list --remote`, then `npx supabase db push --remote --dry-run`, then
+   `npx supabase db push --remote`. In Supabase CLI 3.x, `db push` without `--remote` targets the **local** database
+   (`docs/CLOUD_SYNC_SETUP.md`). The dry run should list only `20261220000000_coach_context_v2.sql`; stop if it lists
+   anything else. The CLI reads the local stack's configuration even for a remote command: a throwaway signing key
+   (`npx supabase gen signing-key --algorithm ES256`) in a clean checkout, deleted afterwards, is enough.
    *Verify:* in the SQL editor,
    `select pg_get_functiondef('public.push_coach_context(jsonb,bigint,text,integer,timestamptz)'::regprocedure) like '%unsupported_schema_version%';`
    returns `true`. If coach sharing is on in your Academy: change something (answer a question), sync, and the Coach
    page says "Shared" again: the live client's version 1 is still accepted.
-2. **Function.** From the same checkout: `npx supabase functions deploy academy-mcp --no-verify-jwt`.
+2. **Function.** From the same checkout: `npx supabase functions deploy academy-mcp --no-verify-jwt --use-api`
+   (bundled by the API, no Docker), with `--remote=<project ref>` or a linked project.
    *Verify:* a `POST` without a token gives 401; in Claude, `get_coaching_guide` returns `guideVersion: 6`, and
    `get_learner_context` still answers with the stored version 1 summary.
 3. **Client.** Merge the pull requests; wait for the CI `deploy` job on `main` to finish.
