@@ -44,6 +44,8 @@ import {
   inGoalScope,
   RELEVANCE_RANK,
   ROLE_MAX_LEVEL,
+  roleScore,
+  TARGET_ROLE_LABEL,
   type Goal,
 } from '@/domain/content/goal'
 import type { LessonMeta, QuestionMeta } from '@/content/meta'
@@ -213,6 +215,8 @@ interface Candidate extends PlanActivity {
   planTier?: number
   /** Listed only in case there is time (a study-plan activity the day before the interview). */
   extraOnly?: boolean
+  /** How strongly new material matches the target role (Part 9B, AI-025); orders it within its kind. */
+  roleScore?: number
 }
 
 export function buildDailyPlan(input: PlanInput): DailyPlan {
@@ -408,7 +412,7 @@ function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: num
     (a, b) =>
       tier(a) - tier(b) ||
       (tier(a) === 5 ? flexIndex(a) - flexIndex(b) : 0) ||
-      a.rank - b.rank ||
+      a.rank - (a.roleScore ?? 0) - (b.rank - (b.roleScore ?? 0)) ||
       a.level - b.level ||
       a.key.localeCompare(b.key),
   )
@@ -505,8 +509,13 @@ function collectCandidates(input: PlanInput, horizon: number | undefined): Candi
         const pick = isFoundation ? (testOut ?? study) : (study ?? testOut)
         if (!pick) break
         const lesson = lessonOf(pick)
+        const role = settings.targetRole ?? 'senior'
+        const fit = roleScore(concept, role)
+        const roleNote =
+          fit.score > 0 ? ` Earlier for a ${TARGET_ROLE_LABEL[role]} goal: ${fit.signals.join(', ')}.` : ''
         out.push({
           ...base,
+          ...(fit.score > 0 ? { roleScore: fit.score } : {}),
           key: `new:${targetKey(pick.target)}`,
           kind: isFoundation ? 'foundations' : 'new-concept',
           title: lesson
@@ -514,7 +523,7 @@ function collectCandidates(input: PlanInput, horizon: number | undefined): Candi
             : pick.target.kind === 'test-out'
               ? `Test out: ${concept.title}`
               : `Read about ${concept.title}`,
-          reason: pick.reason,
+          reason: pick.reason + roleNote,
           minutes: lesson ? lesson.minutes : pick.target.kind === 'test-out' ? MINUTES.testOut : MINUTES.primer,
           target: lesson ? { kind: 'lesson', lessonId: lesson.id } : pick.target,
           ...(lesson ? { splittable: true } : {}),
