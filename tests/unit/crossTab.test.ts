@@ -57,9 +57,28 @@ describe('the cross-tab channel', () => {
     expect(reload).not.toHaveBeenCalled()
     visibility.mockReturnValue('visible')
     document.dispatchEvent(new Event('visibilitychange'))
+    // At once, not after the delay a visible tab waits for: a hidden tab could otherwise write its
+    // old settings over the other tab's change in the meantime.
+    expect(reload).toHaveBeenCalledTimes(1)
     await wait(400)
     expect(reload).toHaveBeenCalledTimes(1)
     other.close()
     visibility.mockRestore()
+  })
+
+  it('announces each profile changed within the interval, so a quick switch loses no message', async () => {
+    stop = listenForChanges({ profile: () => 'user-b', reload: async () => {} })
+    const other = new BroadcastChannel('sba-store')
+    const received: unknown[] = []
+    other.onmessage = (e) => received.push(e.data)
+    announceChange('user-a', 'write')
+    announceChange('user-b', 'replace')
+    announceChange('user-a', 'write')
+    await wait(500)
+    expect(received).toEqual([
+      { profile: 'user-a', kind: 'write' },
+      { profile: 'user-b', kind: 'replace' },
+    ])
+    other.close()
   })
 })

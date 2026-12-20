@@ -22,7 +22,7 @@ import { tombstoneFor } from '@/domain/sync/merge'
 import { activeProfile } from './profile'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
-import { derive, type Derived } from '@/domain/replay'
+import { clearDerivedCache, derive, type Derived } from '@/domain/replay'
 import { timedAsync } from '@/domain/perf'
 import {
   DEFAULT_SETTINGS,
@@ -105,7 +105,11 @@ export function saveErrorMessage(error: unknown): string {
   return error instanceof Error && error.message ? error.message : 'The browser refused to save.'
 }
 
+/** Counts this tab's own changes, so a reload from storage can tell that one happened while it read. */
+let localChanges = 0
+
 function persist(write: Promise<void>): void {
+  localChanges++
   const tracked = write.catch((error: unknown) => {
     const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : 'unknown'
     diagnose('save-failed', { error: name })
@@ -237,6 +241,7 @@ export async function openProfile(profile: string | undefined, given?: Persisten
   deletedStories = []
   if (adapter instanceof IndexedDbAdapter) adapter.close()
   const snapshot = await openStorage(given, profile)
+  forgetDerived()
   applySnapshot(snapshot)
   applyTheme(snapshot.settings.theme)
   useApp.setState({ storage: adapter.kind, saveError: null })
@@ -289,6 +294,7 @@ export function recordEvents(events: readonly LearningEvent[]): void {
 const pendingWrites = new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>()
 
 function schedule(key: string, run: () => void): void {
+  localChanges++
   const existing = pendingWrites.get(key)
   if (existing) clearTimeout(existing.timer)
   const fire = () => {
@@ -458,7 +464,7 @@ export function updateSettings(patch: { [K in keyof Settings]?: Settings[K] | un
   const next = merged as unknown as Settings
   useApp.setState({ settings: next })
   if (patch.theme) applyTheme(patch.theme)
-  persist(adapter.putSettings(next))
+  persist(adapter.patchSettings(patch))
 }
 
 /** Replaces all stored progress (import, or "delete all data"). */
@@ -467,6 +473,7 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
   pendingWrites.clear()
   deletedStories = []
   await adapter.replaceAll(snapshot)
+  forgetDerived()
   applySnapshot(snapshot)
   applyTheme(snapshot.settings.theme)
   announceChange(openProfileId, 'replace')
@@ -476,10 +483,27 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
  * Shows what is stored now, after a sync applied changes in this tab or another one. Pending
  * debounced writes are flushed first, so they are part of what is stored.
  */
-export async function reloadFromStorage(): Promise<void> {
-  await writesSettled()
-  const { snapshot } = await adapter.readForSync()
-  applySnapshot(snapshot)
+export async function reloadFromStorage(options: { otherTab?: boolean } = {}): Promise<void> {
+  // A change made in this tab while the stored data was being read is not in what was read, and
+  // showing the read would put the old record back on screen, from where the next debounced write
+  // would store it (Part 9B review). Read again until no change came in between; after a few tries
+  // keep what is on screen, which then reaches storage through its own write.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await writesSettled()
+    const before = localChanges
+    const { snapshot } = await adapter.readForSync()
+    if (localChanges === before && pendingWrites.size === 0 && inFlight.size === 0) {
+      // Only the state change itself is marked as another tab's: a learner change made while the
+      // read ran is this tab's own, and the sync scheduler must still see it.
+      reloadingForOtherTab = options.otherTab ?? false
+      try {
+        applySnapshot(snapshot)
+      } finally {
+        reloadingForOtherTab = false
+      }
+      return
+    }
+  }
 }
 
 let reloadingForOtherTab = false
@@ -493,14 +517,7 @@ let stopCrossTab: (() => void) | undefined
 export function startCrossTab(): void {
   stopCrossTab ??= listenForChanges({
     profile: () => openProfileId,
-    reload: async () => {
-      reloadingForOtherTab = true
-      try {
-        await reloadFromStorage()
-      } finally {
-        reloadingForOtherTab = false
-      }
-    },
+    reload: () => reloadFromStorage({ otherTab: true }),
   })
 }
 
@@ -549,6 +566,16 @@ export function useContentIfLoaded(): ContentIndex | null {
   return useApp((s) => s.content)
 }
 
+/**
+ * Drops every remembered derivation when the history is replaced or another profile opens, so that
+ * no cache keeps deleted or another profile's data reachable (results were already correct: the
+ * caches compare their inputs; Part 9B review).
+ */
+function forgetDerived(): void {
+  derivedCache = []
+  clearDerivedCache()
+}
+
 /** The last two derivations: the current history, and the one before it while a deferred render catches up. */
 let derivedCache: { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived }[] = []
 
@@ -576,11 +603,21 @@ export function getDerived(): Derived {
  * call `getDerived()`, which is never deferred.
  */
 export function useDerived(): Derived {
+  return useDerivedHistory().derived
+}
+
+/**
+ * The derived progress together with the history it was derived from. Both are the deferred
+ * value, so a view that reads raw attempts next to the evidence (the concept rules' recently
+ * answered items) never sees a new answer with the old evidence (Part 9B review).
+ */
+export function useDerivedHistory(): { derived: Derived; attempts: readonly Attempt[] } {
   const content = useApp((s) => s.meta)
   const attempts = useDeferredValue(useApp((s) => s.attempts))
   const interviewDate = useApp((s) => s.settings.interviewDate)
-  return useMemo(() => {
+  const derived = useMemo(() => {
     if (!content) throw new Error('Content is not loaded yet')
     return derivedFor(content, attempts, interviewDate)
   }, [content, attempts, interviewDate])
+  return { derived, attempts }
 }

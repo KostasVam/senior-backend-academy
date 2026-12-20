@@ -281,6 +281,10 @@ const bodyLoaders: Record<string, Loader<unknown>> = {
   ...lessonFiles,
   ...projectFiles,
 }
+
+/** The pause before the one retry of a content file that did not load. */
+const RETRY_AFTER_MS = 500
+
 /**
  * Loads content files by path, each once; concurrent callers share the request. A failed load is
  * retried once, then forgotten so that a later call tries again. A path the build does not have
@@ -293,8 +297,9 @@ export function fileLoader(loaders: Readonly<Record<string, Loader<unknown>>>): 
     if (existing) return existing
     const loader = loaders[path]
     if (!loader) return Promise.reject(new ContentVersionError(`No content file ${path} in this version of the Academy.`))
+    // One retry, after a short pause, so that a brief network drop does not use up both tries.
     const load = loader()
-      .catch(() => loader())
+      .catch(() => new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS)).then(() => loader()))
       .then((m) => m.default)
     loads.set(path, load)
     load.catch(() => loads.delete(path))
@@ -350,7 +355,7 @@ export async function loadItems(refs: readonly BodyRef[], meta: MetaIndex): Prom
   return buildIndex({ ...small, ...large, primers: primers as RawContent['primers'], specializations: [], sources: {} })
 }
 
-function checkRevisions(large: Pick<LargeContent, 'questions' | 'designs' | 'incidents' | 'exercises'>, meta: MetaIndex): void {
+function checkRevisions(large: Pick<LargeContent, 'questions' | 'designs' | 'incidents' | 'exercises' | 'projects'>, meta: MetaIndex): void {
   const check = (kind: string, items: readonly { id: string; rev: number }[], byId: ReadonlyMap<string, { rev: number }>) => {
     for (const item of items) {
       const known = byId.get(item.id)
@@ -362,6 +367,8 @@ function checkRevisions(large: Pick<LargeContent, 'questions' | 'designs' | 'inc
   check('design', large.designs, meta.designById)
   check('incident', large.incidents, meta.incidentById)
   check('exercise', large.exercises, meta.exerciseById)
+  check('project', large.projects, meta.projectById)
+  // Lessons have no revision; their files are named by content hash, as every chunk is.
 }
 
 /**

@@ -100,6 +100,14 @@ describe('loading items', () => {
     await expect(loadItems([{ kind: 'question', id: q.id }], stale)).rejects.toBeInstanceOf(ContentVersionError)
   })
 
+  it('refuses a project body whose revision differs too', async () => {
+    const content = await testContent()
+    const p = content.projects[0]!
+    const meta = metaOf(content)
+    const stale = { ...meta, projectById: new Map(meta.projectById).set(p.id, { ...meta.projectById.get(p.id)!, rev: p.rev + 1 }) }
+    await expect(loadItems([{ kind: 'project', id: p.id }], stale)).rejects.toBeInstanceOf(ContentVersionError)
+  })
+
   it('loads the specialization tracks on their own', async () => {
     const content = await testContent()
     expect(await loadSpecializations()).toEqual(content.specializations)
