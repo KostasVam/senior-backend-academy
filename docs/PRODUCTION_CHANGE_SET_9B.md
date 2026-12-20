@@ -62,8 +62,12 @@ are done.
 
 ## Steps, for the owner to run or watch
 
-Before step 1, check what else the function deploy would ship:
-`git log <last-deployed-commit>..part9b-coach-v2 -- supabase/functions` (the deploy replaces the whole bundle).
+Before step 1, check what the function deploy would ship, since it replaces the whole bundle:
+
+- `git log <last-deployed-commit>..part9b-coach-v2 -- supabase/functions` lists what it adds;
+- `git log part9b-coach-v2..origin/main -- supabase` must print nothing. If it lists commits, `main` has database or
+  function changes the branch does not have, and deploying from the branch would undo them: merge `main` into the
+  branch (and let CI pass) first.
 
 1. **Migration.** From a checkout of `part9b-coach-v2`, linked to the production project: `npx supabase db push`.
    It should list only `20261220000000_coach_context_v2.sql`; stop if it lists anything else.
@@ -84,9 +88,10 @@ Before step 1, check what else the function deploy would ship:
 
 In the reverse order: client first, so that nothing sends version 2 any more.
 
-1. **Client.** Revert the merge on `main` (a revert commit through a pull request); its push redeploys Pages with
-   the previous client, which sends version 1, which every combination accepts. Open Academies keep the new
-   build until they reload.
+1. **Client.** Revert the three Part 9B merges on `main` (C, then B, then A; or only C, which holds the coach
+   client change, if the rest is to stay), as revert commits through a pull request. The push redeploys Pages with
+   a client that sends version 1, which every combination accepts. Open Academies keep the new build until they
+   reload.
 2. **Function.** Redeploy the function from the last deployed commit before Part 9B. A version 2 row stored
    before the rollback is then answered with `no-context` until the learner's next sync replaces it with
    version 1.

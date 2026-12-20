@@ -101,6 +101,9 @@ export interface SyncInfo {
 
 const utf8 = (text: string) => new TextEncoder().encode(text).length
 
+/** Refusals of a version 1 summary that show the cloud read it: about the data, not the version. */
+const VERSION_NEUTRAL_REFUSALS = new Set(['stale_context_revision', 'sharing_off', 'context_too_large'])
+
 /**
  * The size of `value` as PostgreSQL's jsonb text, which the database's limit measures: JSON with a
  * space after every `:` and `,`. An upper bound for keys in any order.
@@ -292,15 +295,17 @@ export function createCoachSharer(deps: SharerDeps) {
     let result = await push(context)
     // A server that knows only version 1 answers invalid_payload (before Part 9B) or
     // unsupported_schema_version (after): share version 1 instead. This page keeps to version 1
-    // only once the cloud has taken version 1 (or refused it for a reason other than its form);
-    // when version 1 is refused as malformed too, the summary itself is at fault, not its version.
+    // only once the cloud has taken it, or refused it for a reason about the data rather than the
+    // form (a newer revision is stored, or sharing is off). A network or server failure, or a
+    // version 1 refused as malformed too, proves nothing about the version: the next push tries
+    // version 2 again (Part 9B review).
     const refusedForm = (message: string | undefined) => message === 'invalid_payload' || message === 'unsupported_schema_version'
     if (gen === generation && context.schemaVersion !== 1 && refusedForm(result.error?.message)) {
       const refused = { refused: context.schemaVersion, error: result.error!.message }
       context = toVersion1(context)
       bytes = jsonbTextBytes(context)
       result = await push(context)
-      if (!refusedForm(result.error?.message)) version1Only = true
+      if (gen === generation && (!result.error || VERSION_NEUTRAL_REFUSALS.has(result.error.message ?? ''))) version1Only = true
       diagnose('coach-share-version-1', { ...refused, bytes, kept: version1Only })
     }
     if (gen !== generation) return

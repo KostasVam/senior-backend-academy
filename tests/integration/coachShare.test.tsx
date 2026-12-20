@@ -406,6 +406,24 @@ describe('the account’s sharing state in the cloud', () => {
     expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1, 2, 1])
   })
 
+  it('Part 9B: a network failure of the version 1 retry does not keep the page on version 1', async () => {
+    let calls1 = 0
+    const { client, calls } = mockClient(async (call) => {
+      if ((call.args?.p_schema_version as number) !== 1) return { error: { message: 'unsupported_schema_version' }, status: 400 }
+      calls1++
+      return calls1 === 1 ? { error: { message: 'Failed to fetch' }, status: 0 } : { error: null, status: 204 }
+    })
+    const s = sharer(client)
+    s.afterSync({ revision: 5, pending: false })
+    await flush()
+    expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1])
+    clock += 60 * 60_000
+    s.afterSync({ revision: 6, pending: false })
+    await flush()
+    // Version 2 is tried again; version 1 is taken this time, and then kept.
+    expect(calls.map((c) => c.args?.p_schema_version).slice(0, 4)).toEqual([2, 1, 2, 1])
+  })
+
   it('Part 9B: the size recorded after a fallback is the size of the version 1 summary sent', async () => {
     const { client, calls } = mockClient(async (call) =>
       (call.args?.p_schema_version as number) === 1 ? { error: null, status: 204 } : { error: { message: 'unsupported_schema_version' }, status: 400 },
