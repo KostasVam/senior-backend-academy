@@ -209,7 +209,8 @@ export function horizonOf(
   return Math.max(1, Math.ceil((interviewAt - dayStart) / DAY))
 }
 
-interface Candidate extends PlanActivity {
+/** A planned activity before packing (exported for tests). */
+export interface Candidate extends PlanActivity {
   rank: number
   level: number
   /** A lesson can be started with less than its full time. */
@@ -367,29 +368,48 @@ interface Split {
   allocation?: Allocation
 }
 
+/** The tier of flexible work (new material, practice, refreshers): everything below it is placed first. */
+const FLEX_TIER = 5
+
 /**
  * Shares the time between due reviews and new material (Part 9B, AI-033; `allocation.ts`).
- * Work that always comes first (moved work, repair, rehearsal the day before the interview, and
- * study-plan work that the plan puts first) keeps its place; the time left is what is shared.
+ * Work with a fixed place keeps it, and its minutes are set aside before the split: work that comes
+ * before the reviews (moved work, repair, rehearsal the day before the interview) and work that
+ * comes after them (the project block, rehearsal close to the interview). The time left is shared.
+ * The new material that gets the share is the adopted study plan's next activity when there is
+ * one (the learner chose it), otherwise the planner's own; it goes after that fixed work.
  */
 function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | undefined, limit: number): Split {
   const reviews = sorted.find((c) => c.kind === 'reviews')
   if (!reviews) return { ordered: sorted }
   const budget = input.settings.minutes
   const mode = input.settings.mode ?? 'mixed'
-  const first = sorted.filter((c) => tierOf(c, horizon) < tierOf(reviews, horizon)).slice(0, limit - 1)
-  const available = Math.max(0, budget - first.reduce((sum, c) => sum + c.minutes, 0))
-  const fresh = sorted.find(isNewMaterial)
+  // The reviews' own tier: moved from yesterday they come first, but repair still comes before them.
+  const reviewTier = tierOf({ ...reviews, carried: false }, horizon)
+  const fromPlan = (c: Candidate) => c.planTier !== undefined
+  const fixed = sorted.filter((c) => c !== reviews && !fromPlan(c) && tierOf(c, horizon) < FLEX_TIER)
+  // New material that already has a fixed place (moved from an earlier day, or in the study plan)
+  // is today's new material: nothing more is set aside for it (Part 9B review).
+  if (fixed.some(isNewMaterial)) return { ordered: sorted }
+  // Slots as the packing fills them: work before the reviews, then the reviews, then the rest.
+  const before = fixed.filter((c) => tierOf(c, horizon) < reviewTier).slice(0, limit)
+  const after = fixed.filter((c) => tierOf(c, horizon) > reviewTier).slice(0, Math.max(0, limit - before.length - 1))
+  const kept = [...before, ...after]
+  const available = Math.max(0, budget - kept.reduce((sum, c) => sum + c.minutes, 0))
+  const fresh =
+    sorted.find((c) => c.planTier === STUDY_PLAN_TIER) ?? sorted.find((c) => isNewMaterial(c) && tierOf(c, horizon) >= FLEX_TIER)
   const smallest = fresh ? (fresh.splittable ? Math.min(fresh.minutes, MINUTES.minLesson) : fresh.minutes) : undefined
   const allocation = allocate({
     available,
     reviewMinutes: reviews.minutes,
     newMinutes: smallest,
     minReviews: MINUTES.minReviews,
-    slots: limit - first.length,
+    slots: limit - kept.length,
     mode,
     ...(input.reviewShare !== undefined ? { share: input.reviewShare } : {}),
-    daysSinceNew: daysSinceNewMaterial(input.events, input.dayStart),
+    // Reviews the learner moved to today make a short day a review day: new material does not
+    // take their place (Part 9B review).
+    daysSinceNew: reviews.carried ? 0 : daysSinceNewMaterial(input.events, input.dayStart, input.attempts),
   })
   const due = reviews.target.kind === 'reviews' ? reviews.target.count : 0
   const modeNote =
@@ -406,7 +426,9 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
         : `${fresh.reason} It keeps a place next to the reviews, so that new material is not crowded out.`,
   }
   const rest = sorted.filter((c) => c !== fresh)
-  const at = rest.indexOf(reviews) + (allocation.newPlacement === 'first' ? 0 : 1)
+  // After the reviews and the fixed work that follows them; on a new-material day, before the reviews.
+  const firstFlex = rest.findIndex((c) => fromPlan(c) || tierOf(c, horizon) >= FLEX_TIER)
+  const at = allocation.newPlacement === 'first' ? rest.indexOf(reviews) : firstFlex === -1 ? rest.length : firstFlex
   return {
     ordered: [...rest.slice(0, at), placed, ...rest.slice(at)],
     ...(allocation.reviewCap !== undefined ? { reviewCap: allocation.reviewCap } : {}),
@@ -415,19 +437,35 @@ function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | unde
   }
 }
 
-function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: number | undefined): Candidate[] {
+/** The order the planner tries candidates in (exported for tests). */
+export function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: number | undefined): Candidate[] {
   const flex = FLEX_ORDER[settings.balance]
   const preferred = new Set(settings.preferred)
   const tier = (c: Candidate): number => tierOf(c, horizon)
   const flexIndex = (c: Candidate) => (preferred.has(c.kind) ? -1 : 0) * 100 + flex.indexOf(c.kind)
-  return [...list].sort(
+  const sorted = [...list].sort(
     (a, b) =>
       tier(a) - tier(b) ||
       (tier(a) === 5 ? flexIndex(a) - flexIndex(b) : 0) ||
-      a.rank - (a.roleScore ?? 0) - (b.rank - (b.roleScore ?? 0)) ||
+      a.rank - b.rank ||
       a.level - b.level ||
       a.key.localeCompare(b.key),
   )
+  // The target role reorders new material among the places new material already has, and nothing
+  // else: repair, reviews, prerequisite gaps and practice keep exactly their places (AI-025; Part 9B
+  // review: a shared comparison let a weighted new concept pass an essential prerequisite gap).
+  if (!sorted.some((c) => isNewMaterial(c) && c.roleScore)) return sorted
+  const fresh = sorted.flatMap((c, i) => (isNewMaterial(c) ? [{ c, i }] : []))
+  const reordered = [...fresh].sort(
+    (a, b) =>
+      tier(a.c) - tier(b.c) ||
+      (tier(a.c) === 5 ? flexIndex(a.c) - flexIndex(b.c) : 0) ||
+      a.c.rank - (a.c.roleScore ?? 0) - (b.c.rank - (b.c.roleScore ?? 0)) ||
+      a.c.level - b.c.level ||
+      a.i - b.i,
+  )
+  fresh.forEach(({ i }, k) => (sorted[i] = reordered[k]!.c))
+  return sorted
 }
 
 function collectCandidates(input: PlanInput, horizon: number | undefined): Candidate[] {

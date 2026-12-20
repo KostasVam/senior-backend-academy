@@ -79,6 +79,8 @@ export function ReportPage() {
       : null
   // Part 9B (P9B.8): follow-up checks of this diagnostic, shown next to it, never merged into it.
   const followUps = diagnostic ? followUpResults(session.id, Object.values(sessions), allAttempts) : new Map<string, FollowUpResult[]>()
+  // Only follow-ups of groups this report shows (a group can vanish when the content changes).
+  const followUpRows = diagnostic ? diagnostic.groups.flatMap((g) => (followUps.get(g.key) ?? []).map((f) => ({ g, f }))) : []
 
   const practiseMissed = () => {
     const result = startCustomPractice(`Review · ${session.title}`, missed.map((q) => q.id))
@@ -184,26 +186,24 @@ export function ReportPage() {
                 </div>
               </div>
             )}
-            {followUps.size > 0 && (
+            {followUpRows.length > 0 && (
               <div className="mt-4">
                 <h3 className="text-sm font-semibold">Follow-up checks</h3>
                 <p className="text-[13px] text-muted">
                   Checked after this diagnostic, with no hints and feedback at the end. The diagnostic's own result above is unchanged.
                 </p>
                 <ul className="mt-1 space-y-1 text-[13px]">
-                  {diagnostic.groups.flatMap((g) =>
-                    (followUps.get(g.key) ?? []).map((f) => (
-                      <li key={f.sessionId}>
-                        <Link to={`/session/${f.sessionId}${f.status === 'active' ? '' : '/report'}`} className="underline underline-offset-2">
-                          {g.title}
-                        </Link>
-                        {': '}
-                        {f.status === 'active'
-                          ? 'in progress'
-                          : `${f.correct} of ${f.answered} correct${f.answered < f.asked ? `, ${f.asked - f.answered} not answered` : ''}`}
-                      </li>
-                    )),
-                  )}
+                  {followUpRows.map(({ g, f }) => (
+                    <li key={f.sessionId}>
+                      <Link to={`/session/${f.sessionId}${f.status === 'active' ? '' : '/report'}`} className="underline underline-offset-2">
+                        {g.title}
+                      </Link>
+                      {': '}
+                      {f.status === 'active'
+                        ? 'in progress'
+                        : `${f.correct} of ${f.answered} correct${f.answered < f.asked ? `, ${f.asked - f.answered} not answered` : ''}`}
+                    </li>
+                  ))}
                 </ul>
               </div>
             )}

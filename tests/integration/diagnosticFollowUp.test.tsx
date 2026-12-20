@@ -52,4 +52,44 @@ describe('diagnostic follow-up', () => {
     expect(screen.getByText(/The diagnostic's own result above is unchanged/)).toBeVisible()
     expect(screen.getByText(new RegExp(`1 of 2 correct`))).toBeVisible()
   }, 30_000)
+
+  // Part 9B review: only this diagnostic's follow-ups are its own; a group the report no longer
+  // shows gets no empty heading.
+  it("leaves out other sessions and other diagnostics' follow-ups, and an unknown group", () => {
+    const session = (id: string, params: Record<string, unknown>) => ({
+      id,
+      status: 'submitted' as const,
+      itemIds: ['q1'],
+      startedAt: 1,
+      config: { params },
+    })
+    const sessions = [
+      session('mine', { followUpOf: 'd1', group: 'g' }),
+      session('other', { followUpOf: 'd2', group: 'g' }),
+      session('plain', {}),
+      session('half', { followUpOf: 'd1' }),
+    ]
+    const attempts = [makeAttempt({ id: 'x', itemId: 'q1', sessionId: 'other' })]
+    const results = followUpResults('d1', sessions, attempts)
+    expect([...results.keys()]).toEqual(['g'])
+    expect(results.get('g')).toEqual([expect.objectContaining({ sessionId: 'mine', answered: 0 })])
+    expect(followUpResults('d3', sessions, attempts).size).toBe(0)
+  })
+
+  it('shows no follow-up heading when the follow-up names a group the report does not have', async () => {
+    await bootApp()
+    const d = startDiagnostic(20)
+    if (!d.ok) throw new Error(d.reason)
+    const diagnostic = finishSession(d.session)
+    useApp.setState((s) => ({
+      sessions: {
+        ...s.sessions,
+        orphan: { ...diagnostic, id: 'orphan', mode: 'practice', config: { ...diagnostic.config, params: { followUpOf: diagnostic.id, group: 'no-such-group' } } },
+      },
+    }))
+    renderAt(`/session/${diagnostic.id}/report`)
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Follow-up checks' })).toBeNull()
+  }, 30_000)
 })
+

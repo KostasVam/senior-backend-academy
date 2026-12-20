@@ -2,11 +2,12 @@
  * Part 9B (AI-033): how a day's minutes are shared between due reviews and new material.
  * The pure rule (`allocation.ts`) and the daily planner that applies it.
  */
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { GOAL_BY_ID } from '@/content/goals'
 import { allocate, daysSinceNewMaterial, type PlanMode } from '@/domain/plan/allocation'
 import { planForDay, type DailyPlan } from '@/domain/plan/daily'
-import { DEFAULT_PLAN_SETTINGS, type Attempt, type LearningEvent, type PlanSettings } from '@/domain/types'
+import { SettingsSchema } from '@/domain/persistence/schema'
+import { DEFAULT_PLAN_SETTINGS, DEFAULT_SETTINGS, type Attempt, type LearningEvent, type PlanSettings } from '@/domain/types'
 import { DAY, makeAttempt, T0, testContent } from '../helpers'
 
 const DAY_START = T0 + 60 * DAY
@@ -71,6 +72,21 @@ describe('daysSinceNewMaterial', () => {
     expect(daysSinceNewMaterial([ev('plan-activity-completed', DAY_START - 1000, 'reviews')], DAY_START)).toBe(Infinity)
     expect(daysSinceNewMaterial([ev('lesson-started', DAY_START + 1000)], DAY_START)).toBe(Infinity)
   })
+
+  // Part 9B review: lessons alone missed Test Outs, primers and lessons continued over several days.
+  it('also counts a continued lesson, a Test Out and a first answer outside a diagnostic', () => {
+    const at = (daysAgo: number) => DAY_START - daysAgo * DAY + 3_600_000
+    const answer = (itemId: string, daysAgo: number, mode: string) => ({ itemId, answeredAt: at(daysAgo), mode })
+    expect(daysSinceNewMaterial([ev('segment-completed', at(2))], DAY_START)).toBe(2)
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 3, 'test-out')])).toBe(3)
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 4, 'practice')])).toBe(4)
+    // A second answer to the same question is a review, not new material.
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q1', 6, 'practice'), answer('q1', 1, 'weakness')])).toBe(6)
+    // A diagnostic samples what is known; it is not new material.
+    expect(daysSinceNewMaterial([], DAY_START, [answer('q2', 1, 'diagnostic')])).toBe(Infinity)
+    // Answers from today do not count for today.
+    expect(daysSinceNewMaterial([], DAY_START, [{ itemId: 'q3', answeredAt: DAY_START + 1000, mode: 'practice' }])).toBe(Infinity)
+  })
 })
 
 describe('the daily plan with a review backlog', async () => {
@@ -130,12 +146,19 @@ describe('the daily plan with a review backlog', async () => {
   it('keeps repair first: a misconception is repaired before the split', () => {
     const wrong = (id: string, n: number): Attempt[] =>
       Array.from({ length: 2 }, (_, k) =>
-        makeAttempt({ id: `w${id}${k}`, itemId: id, answeredAt: DAY_START - (n + k) * 3_600_000, grading: { kind: 'auto', raw: 0, correct: false } }),
+        makeAttempt({
+          id: `w${id}${k}`,
+          itemId: id,
+          answeredAt: DAY_START - (n + k) * 3_600_000,
+          grading: { kind: 'auto', raw: 0, correct: false },
+          confidence: 'knew',
+        }),
       )
-    const target = content.questions.find((q) => q.interaction !== 'open' && !items.includes(q))!
-    const p = plan(60, { attempts: [...backlog, ...wrong(target.id, 5)] })
+    // A HashMap question: in the goal's scope, so its confident mistake is repaired.
+    const p = plan(60, { attempts: [...backlog, ...wrong('collections-map-001', 5)] })
     const kinds = p.activities.map((a) => a.kind)
-    if (kinds.includes('repair')) expect(kinds.indexOf('repair')).toBeLessThan(kinds.indexOf('reviews'))
+    expect(kinds).toContain('repair')
+    expect(kinds.indexOf('repair')).toBeLessThan(kinds.indexOf('reviews'))
     expect(total(p)).toBeLessThanOrEqual(60)
   })
 
@@ -153,5 +176,129 @@ describe('the daily plan with a review backlog', async () => {
       })
       expect(p.activities.some((a) => a.kind === 'new-concept')).toBe(false)
     }
+  })
+
+  it('reviews moved from yesterday keep their place on a short day; new material does not take it', () => {
+    const moved: LearningEvent = { id: 'm1', type: 'plan-activity-postponed', at: DAY_START - 3_600_000, activity: 'reviews' }
+    for (const minutes of [15, 30, 45]) {
+      const p = plan(minutes, { events: [moved] })
+      expect(p.activities[0], `${minutes}`).toMatchObject({ kind: 'reviews', carried: true })
+      expect(total(p)).toBeLessThanOrEqual(minutes)
+    }
+  })
+
+  it('a custom interview dated tomorrow holds no new material either, and stays within the budget', () => {
+    const tomorrow = new Date(DAY_START + DAY).toISOString().slice(0, 10)
+    for (const mode of ['mixed', 'new-focus'] as const)
+      for (const minutes of [15, 45, 90]) {
+        const p = planForDay({
+          content,
+          attempts: backlog,
+          events: [],
+          settings: { ...DEFAULT_PLAN_SETTINGS, minutes, goalId: 'custom-interview', mode },
+          goal: GOAL_BY_ID.get('custom-interview'),
+          interviewDate: tomorrow,
+          dailyReviewCap: 30,
+          dayStart: DAY_START,
+        })
+        expect(p.horizonDays, `${mode} ${minutes}`).toBe(1)
+        expect(p.activities.some((a) => a.kind === 'new-concept')).toBe(false)
+        expect(total(p)).toBeLessThanOrEqual(minutes)
+      }
+  })
+
+  // Part 9B review (P2): the project block keeps its place and its minutes; new material comes after it.
+  it('keeps the project block, and sets its minutes aside before sharing', () => {
+    const p = plan(60, { extra: { project: { projectId: 'lru-cache', minutes: 15 } } })
+    const kinds = p.activities.map((a) => a.kind)
+    expect(kinds).toContain('project')
+    expect(total(p)).toBeLessThanOrEqual(60)
+    const fresh = kinds.indexOf('new-concept')
+    if (fresh >= 0) expect(kinds.indexOf('project')).toBeLessThan(fresh)
+    expect(p.activities.find((a) => a.kind === 'reviews')!.minutes).toBeLessThanOrEqual(Math.ceil(0.7 * 45))
+  })
+
+  // Part 9B review (P3): new material moved from an earlier day is today's new material.
+  it('a postponed piece of new material keeps its first place and nothing more is set aside', () => {
+    const today = plan(45)
+    const fresh = today.activities.find((a) => a.key.startsWith('new:'))!
+    expect(fresh).toBeDefined()
+    const postponed: LearningEvent = { id: 'p1', type: 'plan-activity-postponed', at: DAY_START + 3_600_000, activity: fresh.key }
+    const tomorrow = planForDay({
+      content,
+      attempts: backlog,
+      events: [postponed],
+      settings: { ...DEFAULT_PLAN_SETTINGS, minutes: 45, goalId: 'java-backend' },
+      goal: GOAL_BY_ID.get('java-backend'),
+      interviewDate: undefined,
+      dailyReviewCap: 30,
+      dayStart: DAY_START + DAY,
+    })
+    expect(tomorrow.activities[0]).toMatchObject({ key: fresh.key, carried: true })
+    // Only the moved piece: no second piece of new material, and no note about a share for it.
+    expect([...tomorrow.activities, ...tomorrow.extra].filter((a) => a.key.startsWith('new:'))).toHaveLength(1)
+    expect(tomorrow.notes.join(' ')).not.toMatch(/new material/i)
+    expect(total(tomorrow)).toBeLessThanOrEqual(45)
+  })
+
+  // Part 9B review (P6): a one-activity day taken by repair says nothing about new material.
+  it('on a one-activity day that repair takes, the plan does not promise new material', () => {
+    const wrong = Array.from({ length: 2 }, (_, k) =>
+      makeAttempt({
+        id: `r${k}`,
+        itemId: 'collections-map-001',
+        answeredAt: DAY_START - (5 + k) * 3_600_000,
+        grading: { kind: 'auto', raw: 0, correct: false },
+        confidence: 'knew',
+      }),
+    )
+    const p = plan(15, { attempts: [...backlog, ...wrong] })
+    expect(p.activities.map((a) => a.kind)).toEqual(['repair'])
+    expect(p.notes.join(' ')).not.toMatch(/new material/i)
+  })
+})
+
+// Part 9B review (P5): the mode is an optional field of the synced plan settings. Version 3.9.0
+// reads the same settings without it, and zod objects drop unknown keys, so a 3.9.0 device that
+// writes the settings back drops the mode: the plan falls back to the default, "mixed".
+describe('the plan mode in stored settings', () => {
+  const withMode = (mode: PlanMode) => ({ ...DEFAULT_SETTINGS, plan: { ...DEFAULT_PLAN_SETTINGS, mode } })
+  // The 3.9.0 settings schema: the current one without the mode (the only difference, by git diff).
+  const plan39 = SettingsSchema.shape.plan.unwrap().omit({ mode: true })
+  const Settings39 = SettingsSchema.extend({ plan: plan39.optional() })
+
+  it('this version keeps the mode through a save and a read', () => {
+    for (const mode of ['mixed', 'review-only', 'new-focus'] as const)
+      expect(SettingsSchema.parse(JSON.parse(JSON.stringify(withMode(mode)))).plan?.mode).toBe(mode)
+  })
+
+  it('3.9.0 reads settings with a mode, and a rewrite there returns the plan to the default', () => {
+    const stored = JSON.parse(JSON.stringify(withMode('review-only')))
+    const rewritten = Settings39.parse(stored)
+    expect(rewritten.plan).toBeDefined()
+    expect('mode' in rewritten.plan!).toBe(false)
+    expect(SettingsSchema.parse(rewritten).plan?.mode ?? 'mixed').toBe('mixed')
+  })
+})
+
+// Part 9B review (P6): a 25-hour day (the autumn change) counted as two days.
+describe('days since new material across a daylight-saving change (Europe/Athens)', () => {
+  const tz = process.env.TZ
+  beforeAll(() => {
+    process.env.TZ = 'Europe/Athens'
+  })
+  afterAll(() => {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  })
+
+  it('a lesson early on the 25-hour day before is one day back; on the 23-hour day too', () => {
+    const lesson = (at: number) => [{ type: 'lesson-started', at }]
+    // 2027-10-31 has 25 hours in Athens; the next day starts at midnight on 1 November.
+    expect(daysSinceNewMaterial(lesson(new Date(2027, 9, 31, 0, 30).getTime()), new Date(2027, 10, 1).getTime())).toBe(1)
+    expect(daysSinceNewMaterial(lesson(new Date(2027, 9, 30, 23, 30).getTime()), new Date(2027, 10, 1).getTime())).toBe(2)
+    // 2027-03-28 has 23 hours.
+    expect(daysSinceNewMaterial(lesson(new Date(2027, 2, 28, 0, 30).getTime()), new Date(2027, 2, 29).getTime())).toBe(1)
+    expect(daysSinceNewMaterial(lesson(new Date(2027, 2, 27, 23, 30).getTime()), new Date(2027, 2, 29).getTime())).toBe(2)
   })
 })

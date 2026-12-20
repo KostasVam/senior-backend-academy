@@ -108,13 +108,21 @@ export function allocate(input: AllocationInput): Allocation {
   return { rule: 'deficit-review-day', share, everyDays }
 }
 
-/** Events that show new material was studied. */
-const NEW_MATERIAL_EVENTS = new Set(['lesson-started', 'lesson-completed'])
+/** Events that show new material was studied: a lesson begun, continued or finished. */
+const NEW_MATERIAL_EVENTS = new Set(['lesson-started', 'segment-completed', 'lesson-completed'])
 
-/** Whole days between the last study of new material before `dayStart` and `dayStart`. */
+/**
+ * Study days between the last study of new material before `dayStart` and `dayStart` (1: the day
+ * before). New material is a lesson begun, continued or finished; a new-material activity of the
+ * plan marked done; a Test Out; or a first answer to a question not answered before, outside a
+ * diagnostic (a primer or a concept page leads to such answers). Part 9B review: lessons alone
+ * missed Test Outs, primers and lessons continued over several days.
+
+ */
 export function daysSinceNewMaterial(
   events: readonly { type: string; at: number; activity?: string | undefined }[],
   dayStart: number,
+  attempts: readonly { itemId: string; answeredAt: number; mode: string }[] = [],
 ): number {
   let last = -Infinity
   for (const e of events) {
@@ -123,7 +131,32 @@ export function daysSinceNewMaterial(
       NEW_MATERIAL_EVENTS.has(e.type) || (e.type === 'plan-activity-completed' && e.activity?.startsWith('new:') === true)
     if (isNew && e.at > last) last = e.at
   }
-  return last === -Infinity ? Infinity : Math.floor((dayStart - last) / DAY_MS) + 1
+  // The first answer to each question, found without sorting the history.
+  const firstOf = new Map<string, { answeredAt: number; mode: string }>()
+  for (const a of attempts) {
+    if (a.answeredAt >= dayStart) continue
+    if (a.mode === 'test-out' && a.answeredAt > last) last = a.answeredAt
+    const known = firstOf.get(a.itemId)
+    if (!known || a.answeredAt < known.answeredAt) firstOf.set(a.itemId, a)
+  }
+  for (const a of firstOf.values()) if (a.mode !== 'diagnostic' && a.answeredAt > last) last = a.answeredAt
+  if (last === -Infinity) return Infinity
+  return studyDaysBefore(last, dayStart)
+}
+
+/**
+ * The number of study days from the one holding `at` to the one starting at `dayStart`: 1 for the
+ * day before. Each earlier day starts at the same local clock time as `dayStart`, so days of 23 or
+ * 25 hours (daylight saving) count as one day each.
+ */
+function studyDaysBefore(at: number, dayStart: number): number {
+  const start = new Date(dayStart)
+  for (let k = 1; k <= 400; k++) {
+    const earlier = new Date(start)
+    earlier.setDate(start.getDate() - k)
+    if (at >= earlier.getTime()) return k
+  }
+  return Math.floor((dayStart - at) / DAY_MS) + 1
 }
 
 /** The plan note that explains the split, or undefined when nothing was shared. */
