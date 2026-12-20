@@ -392,6 +392,42 @@ describe('the account’s sharing state in the cloud', () => {
     }
   })
 
+  // Part 9B review: keep to version 1 only when version 1 was taken, and record what was sent.
+  it('Part 9B: when version 1 is refused as malformed too, the next push tries version 2 again', async () => {
+    const { client, calls } = mockClient(async () => ({ error: { message: 'invalid_payload' }, status: 400 }))
+    const s = sharer(client)
+    s.afterSync({ revision: 5, pending: false })
+    await flush()
+    expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1])
+    expect(useCoachShare.getState().state).toBe('failed')
+    clock += 60 * 60_000
+    s.afterSync({ revision: 6, pending: false })
+    await flush()
+    expect(calls.map((c) => c.args?.p_schema_version)).toEqual([2, 1, 2, 1])
+  })
+
+  it('Part 9B: the size recorded after a fallback is the size of the version 1 summary sent', async () => {
+    const { client, calls } = mockClient(async (call) =>
+      (call.args?.p_schema_version as number) === 1 ? { error: null, status: 204 } : { error: { message: 'unsupported_schema_version' }, status: 400 },
+    )
+    // A history with a plan, so the version 2 summary carries fields version 1 does not.
+    const withSchedule: SharerDeps['build'] = (options) => {
+      const ctx = buildSharedContext(options)
+      return {
+        ...ctx,
+        recommendations: {
+          ...ctx.recommendations,
+          today: { ...ctx.recommendations.today, schedule: { mode: 'mixed', reviewShare: 0.7, rule: 'share', reviewCapMinutes: 21 } },
+        },
+      } as CoachContext
+    }
+    sharer(client, { build: withSchedule }).afterSync({ revision: 5, pending: false })
+    await flush()
+    const sent = calls[1]!.args!.p_payload as CoachContext
+    expect(readShareRecord(PROFILE).last?.bytes).toBe(jsonbTextBytes(sent))
+    expect(jsonbTextBytes(sent)).toBeLessThan(jsonbTextBytes(calls[0]!.args!.p_payload as CoachContext))
+  })
+
   it('Part 9B: a version 2 summary that the cloud refuses for another reason is not sent again as version 1', async () => {
     const { client, calls } = mockClient(async () => ({ error: { message: 'context_too_large' }, status: 400 }))
     sharer(client).afterSync({ revision: 5, pending: false })

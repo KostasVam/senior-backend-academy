@@ -379,7 +379,8 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         return { kind: t.kind, ids: [t.projectId] }
       case 'resource':
       case 'exercise':
-        // Named by its link; the contract has no target kind for it.
+        // Named by its link, which an existing exercise always has; the contract has no target
+        // kind for it, so a missing one is left out rather than named.
         return undefined
     }
   }

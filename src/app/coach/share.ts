@@ -263,7 +263,8 @@ export function createCoachSharer(deps: SharerDeps) {
       fail('The summary could not be prepared.', false)
       return
     }
-    const bytes = jsonbTextBytes(context)
+    if (version1Only && context.schemaVersion !== 1) context = toVersion1(context)
+    let bytes = jsonbTextBytes(context)
     diagnose('coach-share', { bytes, limit: MAX_CONTEXT_BYTES })
     if (bytes > MAX_CONTEXT_BYTES) {
       target = undefined
@@ -288,19 +289,19 @@ export function createCoachSharer(deps: SharerDeps) {
         p_schema_version: payload.schemaVersion,
         p_generated_at: payload.metadata.generatedAt,
       })
-    if (version1Only && context.schemaVersion !== 1) context = toVersion1(context)
     let result = await push(context)
     // A server that knows only version 1 answers invalid_payload (before Part 9B) or
-    // unsupported_schema_version (after): share version 1 instead, once, and keep to it.
-    if (
-      gen === generation &&
-      context.schemaVersion !== 1 &&
-      (result.error?.message === 'invalid_payload' || result.error?.message === 'unsupported_schema_version')
-    ) {
-      version1Only = true
-      diagnose('coach-share-version-1', { refused: context.schemaVersion, error: result.error.message })
+    // unsupported_schema_version (after): share version 1 instead. This page keeps to version 1
+    // only once the cloud has taken version 1 (or refused it for a reason other than its form);
+    // when version 1 is refused as malformed too, the summary itself is at fault, not its version.
+    const refusedForm = (message: string | undefined) => message === 'invalid_payload' || message === 'unsupported_schema_version'
+    if (gen === generation && context.schemaVersion !== 1 && refusedForm(result.error?.message)) {
+      const refused = { refused: context.schemaVersion, error: result.error!.message }
       context = toVersion1(context)
+      bytes = jsonbTextBytes(context)
       result = await push(context)
+      if (!refusedForm(result.error?.message)) version1Only = true
+      diagnose('coach-share-version-1', { ...refused, bytes, kept: version1Only })
     }
     if (gen !== generation) return
     if (result.error?.message === 'sharing_off') {

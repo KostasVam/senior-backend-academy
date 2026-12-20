@@ -248,6 +248,9 @@ from the evidence sections, which use only current revisions.
 All are additive. In a version 2 context the per-concept fields are present on every listed
 concept; in a version 1 context every one of them is absent.
 
+A Code Lab exercise that a recommendation points to (AI-047) is named by its `link`
+(`kind: "exercise"`), in both versions; there is no `exercise` target kind.
+
 **Absent, null and zero.** Absent means not applicable or not known (always so in version 1). Null is
 never used. Zero is measured and zero. A coach must read an absent field as "unknown", never as
 "none" or "zero".
@@ -267,7 +270,6 @@ never used. Zero is measured and zero. A coach must read an absent field as "unk
 | `preferences` | `planMode` | `mixed`, `review-only` or `new-focus` (AI-033). Absent without plan settings. |
 | | `roleEmphasis` | One line: what the target role brings forward among new material (AI-025). Absent without plan settings. |
 | `recommendations.today` | `schedule` | `{ mode, reviewShare, rule, reviewCapMinutes? }`: how due reviews and new material shared the day. Absent when no reviews were due or there is no plan. |
-| targets | `kind: "exercise"` | A Code Lab exercise (AI-047). Version 2 only; in version 1 the link names it. |
 
 **Limitation codes.** `recognition-only` (every correct answer recognised an option);
 `self-assessed` (no correct answer was graded automatically); `no-automatic` (the curriculum has no

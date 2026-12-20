@@ -33,19 +33,28 @@ function bundle, so it ships with step 2.
 
 ## Order
 
-The database first, then the function, then the client. Each step leaves production working:
+The database first, then the function, then the client. Each step leaves production working.
+
+**Merging is the client release.** The CI workflow deploys GitHub Pages on every push to `main`
+(`.github/workflows/ci.yml`), so merging the Part 9B pull requests ships the new client at once. Steps 1 and 2
+therefore run **before the merge**, from a checkout of the reviewed branch tip (`part9b-coach-v2`, the commit the
+pull request shows):
 
 1. **Database migration.** After it, the database accepts version 1 (today's client) and version 2.
-2. **Function deploy.** After it, the function reads version 1 and version 2. The current client still sends
+2. **Function deploy.** After it, the function reads version 1 and version 2. The live client still sends
    version 1, so nothing changes for learners yet.
-3. **Client release** (the next version tag, GitHub Pages). Learners' Academies send version 2 after their next
-   sync.
+3. **Client: merge the pull requests** (A, then B, then C). The push to `main` deploys Pages; learners' Academies
+   send version 2 after their next sync once they load the new build. The release tag is a separate step.
+
+If the pull requests are merged before steps 1 and 2, the client still works: the database refuses version 2 and
+the client falls back to version 1 (first row of the table below). Coaches then see version 1 until steps 1 and 2
+are done.
 
 ## Behaviour during a partial deployment
 
 | Database | Function | Client | What happens |
 | --- | --- | --- | --- |
-| old | old | new | The database refuses version 2 (`invalid_payload`); the client sends version 1 and keeps to it until reloaded. Coaches see version 1. |
+| old | old | new | The database refuses version 2 (`invalid_payload`); the client sends version 1 and, once that is accepted, keeps to it until reloaded. Coaches see version 1. |
 | new | old | new | **Avoid.** The database stores version 2, which the Part 8 function cannot read: coaches get `no-context` ("cannot read it; do not guess") until step 2. Nothing is invented, but coaching has no context. This is why the function goes before the client. |
 | new | new | old | Version 1, as today. |
 | new | new | new | Version 2. |
@@ -54,30 +63,33 @@ The database first, then the function, then the client. Each step leaves product
 ## Steps, for the owner to run or watch
 
 Before step 1, check what else the function deploy would ship:
-`git log <last-deployed-commit>..HEAD -- supabase/functions` (the deploy replaces the whole bundle).
+`git log <last-deployed-commit>..part9b-coach-v2 -- supabase/functions` (the deploy replaces the whole bundle).
 
-1. **Migration.** From a checkout of the merged commit, linked to the production project:
-   `npx supabase db push` (it applies only `20261220000000_coach_context_v2.sql`; check the list it prints before
-   confirming).
+1. **Migration.** From a checkout of `part9b-coach-v2`, linked to the production project: `npx supabase db push`.
+   It should list only `20261220000000_coach_context_v2.sql`; stop if it lists anything else.
    *Verify:* in the SQL editor,
    `select pg_get_functiondef('public.push_coach_context(jsonb,bigint,text,integer,timestamptz)'::regprocedure) like '%unsupported_schema_version%';`
-   returns `true`. Then open the Academy, sync, and check that the Coach page still says "Shared" (version 1 from
-   the current client).
-2. **Function.** `npx supabase functions deploy academy-mcp --no-verify-jwt`.
+   returns `true`. If coach sharing is on in your Academy: change something (answer a question), sync, and the Coach
+   page says "Shared" again: the live client's version 1 is still accepted.
+2. **Function.** From the same checkout: `npx supabase functions deploy academy-mcp --no-verify-jwt`.
    *Verify:* a `POST` without a token gives 401; in Claude, `get_coaching_guide` returns `guideVersion: 6`, and
    `get_learner_context` still answers with the stored version 1 summary.
-3. **Client.** Release the next version as usual (owner's release process).
-   *Verify:* after a sync, `get_priority_gaps` lists concepts with `limitations`, and `get_daily_plan` has a
-   `schedule` when reviews are due. With `localStorage['sba:diagnostics'] = '1'`, the console shows
-   `coach-share` with the size and no `coach-share-version-1` line.
+3. **Client.** Merge the pull requests; wait for the CI `deploy` job on `main` to finish.
+   *Verify:* reload the Academy, answer a question and sync; `get_learner_context` reports `schemaVersion: 2`,
+   `get_priority_gaps` lists concepts with `limitations`, and `get_daily_plan` has a `schedule` when reviews are
+   due. With `localStorage['sba:diagnostics'] = '1'`, the console shows `coach-share` with the size and no
+   `coach-share-version-1` line.
 
 ## Rollback
 
 In the reverse order: client first, so that nothing sends version 2 any more.
 
-1. **Client.** Redeploy the previous release. It sends version 1, which every combination accepts.
-2. **Function.** Redeploy the previous commit's function. A version 2 row stored before the rollback is then
-   answered with `no-context` until the learner's next sync replaces it with version 1.
+1. **Client.** Revert the merge on `main` (a revert commit through a pull request); its push redeploys Pages with
+   the previous client, which sends version 1, which every combination accepts. Open Academies keep the new
+   build until they reload.
+2. **Function.** Redeploy the function from the last deployed commit before Part 9B. A version 2 row stored
+   before the rollback is then answered with `no-context` until the learner's next sync replaces it with
+   version 1.
 3. **Database.** Run `supabase/rollback/part9b_coach_v2_down.sql` as `postgres` in one transaction. It restores the
    version 1 function and removes the migration from the history; it deletes no stored context. To remove version 2
    rows at once: `delete from public.coach_context where schema_version = 2;` (learners' next sync shares again).
@@ -86,7 +98,8 @@ In the reverse order: client first, so that nothing sends version 2 any more.
 
 - Unit and integration (local and CI): `tests/unit/coachSchemaV2.test.ts` (both versions, the version rule,
   malformed and unknown versions, the version 1 copy, size budgets); `tests/integration/coachShare.test.tsx`
-  (fallback to version 1 on either refusal, kept for later pushes; no fallback on other errors);
+  (fallback to version 1 on either refusal, kept for later pushes only once version 1 is accepted, with the size
+  of what was sent; no fallback on other errors);
   `tests/unit/mcpPrivateTools.test.ts` (version 3 unsupported, a stored version that differs from the payload's is
   `invalid-context`); `tests/unit/mcpTools.test.ts` (guide version 6, word limit).
 - Database (CI only; the local Supabase stack is not started on this machine):

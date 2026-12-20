@@ -73,6 +73,34 @@ describe('coach context version 2', () => {
     expect(noPlan.recommendations.today.schedule).toBeUndefined()
   })
 
+  // Part 9B review: the contract named an exercise target that was never written. A Code Lab
+  // exercise is named by its link, in both versions.
+  it('names a Code Lab exercise by its link; there is no exercise target kind', () => {
+    const ctx = build(history())
+    const all = [
+      ...ctx.recommendations.today.activities,
+      ...ctx.recommendations.today.optional,
+      ...ctx.recommendations.nextActions,
+      ...(ctx.recommendations.startingPoints ?? []),
+    ]
+    for (const a of all) if (a.link?.ref.kind === 'exercise') expect(a.target).toBeUndefined()
+    const withTarget = structuredClone(ctx)
+    withTarget.recommendations.nextActions = [
+      {
+        rule: 'objectives-open',
+        conceptId: 'c',
+        conceptTitle: 'C',
+        title: 't',
+        reason: 'r',
+        minutes: 5,
+        target: { kind: 'exercise', ids: ['x'] },
+      } as never,
+    ]
+    expect(VersionedCoachContextSchema.safeParse(withTarget).success).toBe(false)
+    withTarget.recommendations.nextActions[0]!.target = { kind: 'lesson', ids: ['x'] }
+    expect(VersionedCoachContextSchema.safeParse(withTarget).success).toBe(true)
+  })
+
   it('a stored version 1 context stays readable, without the v2 fields', () => {
     const v1 = sampleCoachContext({ generatedAt: T0 })
     expect(v1.schemaVersion).toBe(1)

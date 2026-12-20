@@ -62,8 +62,8 @@ export type CoachLink = z.infer<typeof CoachLinkSchema>
 
 /** What an activity points at, without the learner's data. */
 export const CoachTargetSchema = z.strictObject({
-  /** `exercise`: v2 only. */
-  kind: z.enum(['lesson', 'primer', 'test-out', 'practice', 'concept', 'reviews', 'module', 'mock', 'project', 'exercise']),
+  /** A Code Lab exercise has no target kind: it always has a link (AI-047; Part 9B review). */
+  kind: z.enum(['lesson', 'primer', 'test-out', 'practice', 'concept', 'reviews', 'module', 'mock', 'project']),
   ids: z.array(Id).max(20).optional(),
   count: Count.optional(),
 })
@@ -381,19 +381,11 @@ const V2_PREFERENCE_FIELDS = ['roleEmphasis', 'planMode'] as const
 /** Problems with the v2 fields for the context's version: required in 2, absent in 1. */
 export function versionIssues(ctx: CoachContext): string[] {
   const issues: string[] = []
-  const targets = [
-    ...ctx.recommendations.today.activities,
-    ...ctx.recommendations.today.optional,
-    ...ctx.recommendations.nextActions,
-    ...(ctx.recommendations.startingPoints ?? []),
-    ...(ctx.recommendations.minimumNextAssessment ? [ctx.recommendations.minimumNextAssessment] : []),
-  ]
   if (ctx.schemaVersion === 1) {
     for (const c of ctx.evidence.concepts)
       for (const f of V2_CONCEPT_FIELDS) if (c[f] !== undefined) issues.push(`evidence.concepts.${c.id}.${f}: a version 2 field`)
     for (const f of V2_PREFERENCE_FIELDS) if (ctx.preferences[f] !== undefined) issues.push(`preferences.${f}: a version 2 field`)
     if (ctx.recommendations.today.schedule) issues.push('recommendations.today.schedule: a version 2 field')
-    if (targets.some((t) => t.target?.kind === 'exercise')) issues.push('target kind exercise: version 2 only')
   } else {
     for (const c of ctx.evidence.concepts)
       for (const f of V2_CONCEPT_REQUIRED) if (c[f] === undefined) issues.push(`evidence.concepts.${c.id}.${f}: required in version 2`)
@@ -416,8 +408,6 @@ export function toVersion1(ctx: CoachContext): CoachContext {
     for (const k of keys) delete (out as Record<string, unknown>)[k]
     return out
   }
-  const target = <T extends { target?: CoachTarget | undefined }>(a: T): T =>
-    a.target?.kind === 'exercise' ? strip(a, ['target']) : a
   const { schedule: _schedule, ...today } = ctx.recommendations.today
   return {
     ...ctx,
@@ -426,12 +416,7 @@ export function toVersion1(ctx: CoachContext): CoachContext {
     evidence: { ...ctx.evidence, concepts: ctx.evidence.concepts.map((c) => strip(c, V2_CONCEPT_FIELDS)) },
     recommendations: {
       ...ctx.recommendations,
-      today: { ...today, activities: today.activities.map(target), optional: today.optional.map(target) },
-      nextActions: ctx.recommendations.nextActions.map(target),
-      ...(ctx.recommendations.startingPoints ? { startingPoints: ctx.recommendations.startingPoints.map(target) } : {}),
-      ...(ctx.recommendations.minimumNextAssessment
-        ? { minimumNextAssessment: target(ctx.recommendations.minimumNextAssessment) }
-        : {}),
+      today,
     },
   }
 }
