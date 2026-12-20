@@ -437,8 +437,12 @@ code, then fixed with a test or rejected with a reason.
 | 2 | CI (PR D) | D1 readiness could pass on the old page; D2 lab 2 store mismatch skipped; D3 an earlier recovered 429 retried a later failure; D4 events by name; D5 log read unguarded; D6 heading check relaxed | All fixed with tests |
 | 2 | The wave 1 fixes | W1 set-aside project minutes taken by uncapped reviews; W2 one postponement shaped two weeks; W3 reload gave up; W4 reload across a profile switch; W5 nested settings; W6 any first answer counted as new; W7 any plan activity counted as new; W8 runbook could roll back main's function; W9 latch on network errors; W10 cache kept after another tab's delete; W11 sync flag over edits; W12 weak assertions | Fixed with tests, except W5 (recorded in section 16: nested patches need a wider change) |
 
-Transient: a diagnostic flow test ran 5.1 s under a loaded full local run (limit 5 s) and passed alone. Its limit
-is now 15 s.
+A local test failure first taken as transient was not: the diagnostic flow test failed in a loaded full run
+(5.1 s, limit 5 s) and, its limit raised to 15 s, failed again in the final full run. Run alone, it failed on every cold
+run, back to the first Part 9B engine commit, and passed on the baseline. On a cold run, the first visit of a page
+waited for vitest to transform its lazy route module, longer than a `findBy` wait. The integration flows now import
+those pages before they run (`c58cdb9`). With that change the test passed alone on 3 cold runs out of 3, and the whole
+file passed.
 
 ## 16. Known limitations
 
