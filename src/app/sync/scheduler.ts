@@ -22,7 +22,6 @@ const CHANNEL = 'sba-sync'
 let timer: ReturnType<typeof setTimeout> | undefined
 let retries = 0
 let started = false
-let applying = false
 let inTab = false
 let stopListening: (() => void) | undefined
 let channel: BroadcastChannel | undefined
@@ -43,7 +42,7 @@ export function startScheduler(): void {
   started = true
   const unsubscribe = useApp.subscribe((s, prev) => {
     // Showing what this tab or another tab already stored is not a change to push.
-    if (applying || showingOtherTabChange()) return
+    if (showingOtherTabChange()) return
     const changed =
       s.attempts !== prev.attempts ||
       s.events !== prev.events ||
@@ -90,13 +89,12 @@ export function stopScheduler(): void {
   retries = 0
 }
 
+/**
+ * Shows what a sync stored. Only the state change itself is marked as not this tab's own: learner
+ * changes made while the stored data is read still schedule a push (Part 9B review).
+ */
 async function showStored(): Promise<void> {
-  applying = true
-  try {
-    await reloadFromStorage()
-  } finally {
-    applying = false
-  }
+  await reloadFromStorage({ otherTab: true })
 }
 
 /**
