@@ -52,6 +52,13 @@ export interface PersistenceAdapter {
   /** Stories are few and small, so the whole list is written at once. */
   putStories(stories: readonly Story[], tombstones?: readonly Tombstone[]): Promise<void>
   putSettings(settings: Settings): Promise<void>
+  /**
+   * Applies a change to the stored settings in one transaction: the keys of `patch` replace the
+   * stored ones (an `undefined` value removes the key) and the rest of what is stored is kept. A tab
+   * whose settings on screen are older than what another tab stored therefore changes only what the
+   * learner changed (Part 9B review).
+   */
+  patchSettings(patch: Readonly<Record<string, unknown>>): Promise<void>
   /** Replaces all data in one transaction. */
   replaceAll(snapshot: Snapshot): Promise<void>
   /** Keeps a copy of the data as it was before a migration (the last two are retained). */

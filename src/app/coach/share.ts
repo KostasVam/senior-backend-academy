@@ -29,7 +29,8 @@
  *   the revision moved, nothing is pushed (the next sync shares), so unsynced changes are never
  *   labelled with an older revision.
  */
-import { currentAdapter, currentSnapshot, updateSettings, useApp } from '@/app/store'
+import { diagnose } from '@/domain/diagnostics'
+import { currentAdapter, currentSnapshot, ensureSpecializations, updateSettings, useApp } from '@/app/store'
 import { authClient, storedSession } from '@/app/sync/auth'
 import { APP_VERSION } from '@/app/version'
 import { now as clockNow } from '@/domain/clock'
@@ -71,6 +72,8 @@ export interface SharerDeps {
   sharingOn: () => boolean
   includeBackground: () => boolean
   build: (request: BuildRequest) => CoachContext
+  /** Loads what `build` reads beyond the start-up content (the specialization tracks). */
+  prepare?: () => Promise<unknown>
   curriculumVersion: () => Promise<string>
   now: () => number
   /** Asks for a sync now (turning sharing on); the share follows the sync. */
@@ -233,6 +236,7 @@ export function createCoachSharer(deps: SharerDeps) {
     let context: CoachContext
     try {
       const curriculumVersion = await deps.curriculumVersion()
+      await deps.prepare?.()
       // Changes made since the sync would be labelled with its revision: then the next sync shares.
       if (deps.currentSync) {
         const now = await deps.currentSync()
@@ -254,6 +258,7 @@ export function createCoachSharer(deps: SharerDeps) {
       return
     }
     const bytes = jsonbTextBytes(context)
+    diagnose('coach-share', { bytes, limit: MAX_CONTEXT_BYTES })
     if (bytes > MAX_CONTEXT_BYTES) {
       target = undefined
       setCoachShare({
@@ -445,7 +450,8 @@ export async function siteCurriculumVersion(): Promise<string> {
 export function buildSharedContext(request: BuildRequest): CoachContext {
   const s = useApp.getState()
   if (!s.meta) throw new Error('Content is not loaded yet')
-  const content = s.content ? { ...s.meta, specializations: s.content.specializations } : s.meta
+  const specializations = s.content?.specializations ?? s.specializations
+  const content = specializations ? { ...s.meta, specializations } : s.meta
   return buildCoachContext({
     snapshot: currentSnapshot(),
     content,
@@ -472,6 +478,7 @@ export function coachSharer(): CoachSharer {
     sharingOn: sharingActive,
     includeBackground: () => useApp.getState().settings.coach?.shareBackground === true,
     build: buildSharedContext,
+    prepare: ensureSpecializations,
     curriculumVersion: siteCurriculumVersion,
     now: clockNow,
     requestSync: () => {

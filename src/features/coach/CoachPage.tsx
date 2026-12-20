@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { currentSnapshot, flushWrites, updateSettings, useApp, useContentIfLoaded, useMeta } from '@/app/store'
+import { currentSnapshot, ensureSpecializations, flushWrites, updateSettings, useApp, useContentIfLoaded, useMeta } from '@/app/store'
 import { buildCoachContext, coachContextToJson, type CoachContent } from '@/domain/coach/context'
 import { coachContextToMarkdown } from '@/domain/coach/markdown'
 import type { CoachContext, CoachDetail, CoachOptionalField, CoachPreset } from '@/domain/coach/schema'
@@ -176,6 +176,11 @@ function summarize(ctx: CoachContext): { section: string; items: string[] }[] {
 export function CoachPage() {
   const meta = useMeta()
   const full = useContentIfLoaded()
+  // The specialization tracks alone, so the preview matches the shared summary (Part 9B).
+  const loadedSpecializations = useApp((s) => s.specializations)
+  useEffect(() => {
+    void ensureSpecializations().catch(() => undefined)
+  }, [])
   const coach = useApp((s) => s.settings.coach)
   // The context reads these through currentSnapshot(); they are listed so it is rebuilt when they change.
   const attempts = useApp((s) => s.attempts)
@@ -192,8 +197,11 @@ export function CoachPage() {
   const [message, setMessage] = useState<string | null>(null)
 
   const content = useMemo<CoachContent>(
-    () => (full ? { ...meta, specializations: full.specializations } : meta),
-    [meta, full],
+    () => {
+      const specializations = full?.specializations ?? loadedSpecializations
+      return specializations ? { ...meta, specializations } : meta
+    },
+    [meta, full, loadedSpecializations],
   )
 
   // Everything the summary depends on. The store slices are read through currentSnapshot(); they

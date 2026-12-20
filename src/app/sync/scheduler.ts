@@ -6,7 +6,7 @@
  * One tab syncs a profile at a time (Web Locks). Without Web Locks, tabs may both sync; the
  * database's compare-and-swap keeps that safe, at the cost of a wasted round.
  */
-import { currentAdapter, reloadFromStorage, useApp, writesSettled } from '@/app/store'
+import { currentAdapter, reloadFromStorage, showingOtherTabChange, useApp, writesSettled } from '@/app/store'
 import { authClient, storedSession } from './auth'
 import { afterSyncOutcome } from './coachHook'
 import { syncOnce, type SyncOutcome } from './engine'
@@ -22,7 +22,6 @@ const CHANNEL = 'sba-sync'
 let timer: ReturnType<typeof setTimeout> | undefined
 let retries = 0
 let started = false
-let applying = false
 let inTab = false
 let stopListening: (() => void) | undefined
 let channel: BroadcastChannel | undefined
@@ -42,7 +41,8 @@ export function startScheduler(): void {
   if (started || typeof window === 'undefined') return
   started = true
   const unsubscribe = useApp.subscribe((s, prev) => {
-    if (applying) return
+    // Showing what this tab or another tab already stored is not a change to push.
+    if (showingOtherTabChange()) return
     const changed =
       s.attempts !== prev.attempts ||
       s.events !== prev.events ||
@@ -89,13 +89,12 @@ export function stopScheduler(): void {
   retries = 0
 }
 
+/**
+ * Shows what a sync stored. Only the state change itself is marked as not this tab's own: learner
+ * changes made while the stored data is read still schedule a push (Part 9B review).
+ */
 async function showStored(): Promise<void> {
-  applying = true
-  try {
-    await reloadFromStorage()
-  } finally {
-    applying = false
-  }
+  await reloadFromStorage({ otherTab: true })
 }
 
 /**

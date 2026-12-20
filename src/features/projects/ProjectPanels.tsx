@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import artifacts from 'virtual:project-artifacts'
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import type { Project, ProjectStage } from '@/domain/content/project'
 import { resourceRoute, RESOURCE_DESCRIPTORS } from '@/domain/content/resources'
 import type { ResourceRef } from '@/domain/content/knowledge'
@@ -69,7 +69,7 @@ const STATUS_EVENT: Partial<Record<ProjectStageStatus, LearningEventType>> = {
   finished: 'project-stage-implemented',
 }
 
-export function ResourceList({ content, items }: { content: ContentIndex; items: readonly { ref: ResourceRef; why: string }[] }) {
+export function ResourceList({ content, items }: { content: MetaIndex; items: readonly { ref: ResourceRef; why: string }[] }) {
   if (!items.length) return null
   return (
     <ul className="space-y-1.5 text-[13px]">
@@ -270,7 +270,7 @@ export function StageView({
   stage: ProjectStage
   ws: ProjectWorkspace | undefined
   apply: Apply
-  content: ContentIndex
+  content: MetaIndex
   answered: ReadonlySet<string>
 }) {
   const state = ws ? stageState(ws, stage.id) : undefined

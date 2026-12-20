@@ -124,3 +124,44 @@ export function projectMeta(full: LargeContent): ContentMeta {
     })),
   }
 }
+
+/** The kinds whose bodies load on demand, file by file (Part 9B, P9B.4). */
+export const BODY_KINDS = ['question', 'design', 'incident', 'exercise', 'lesson', 'project'] as const
+export type BodyKind = (typeof BODY_KINDS)[number]
+export interface BodyRef {
+  kind: BodyKind
+  id: string
+}
+
+/**
+ * Which content file holds each item of the large kinds: `files` lists the files (as the
+ * repository's import.meta.glob keys), `of` maps `kind:id` to an index into it. Generated at
+ * build time (`virtual:content-bodies`) and loaded only when a page needs some item bodies.
+ */
+export interface BodyFiles {
+  files: string[]
+  of: Record<string, number>
+}
+
+export function bodyFiles(full: LargeContent & { sources: Record<string, string> }): BodyFiles {
+  const files: string[] = []
+  const index = new Map<string, number>()
+  const of: Record<string, number> = {}
+  const add = (kind: BodyKind, id: string, path: string | undefined) => {
+    if (!path) return
+    let i = index.get(path)
+    if (i === undefined) {
+      i = files.length
+      files.push(path)
+      index.set(path, i)
+    }
+    of[`${kind}:${id}`] = i
+  }
+  for (const q of full.questions) add('question', q.id, full.sources[q.id])
+  for (const d of full.designs) add('design', d.id, full.sources[d.id])
+  for (const i of full.incidents) add('incident', i.id, full.sources[i.id])
+  for (const e of full.exercises) add('exercise', e.id, full.sources[e.id])
+  for (const l of full.lessons) add('lesson', l.id, full.sources[`lesson:${l.id}`])
+  for (const p of full.projects) add('project', p.id, full.sources[`project:${p.id}`])
+  return { files, of }
+}

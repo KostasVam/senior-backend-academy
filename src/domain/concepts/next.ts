@@ -25,12 +25,12 @@
  * A suggestion the learner sets aside is recorded as a learning event, and that rule is not
  * suggested again for the concept for a week. Pure: the same inputs give the same list.
  */
-import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { hasIndependentEvidence, type ConceptEvidence } from './evidence'
 import { conceptShown, conceptState, shownStatus } from './states'
+import { lessonsByConcept, overridesByConcept, recentlyAnsweredItems } from './indexes'
 
 export type ConceptRule =
   | 'misconception'
@@ -77,7 +77,7 @@ export interface ConceptContext {
 }
 
 export function lessonsTeaching<L extends LessonMeta>(conceptId: string, lessons: readonly L[]): L[] {
-  return lessons.filter((l) => l.objectives.some((o) => o.concept === conceptId))
+  return [...(lessonsByConcept(lessons).get(conceptId) ?? [])]
 }
 
 export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAction[] {
@@ -85,9 +85,7 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
   const lesson = lessonsTeaching(concept.id, ctx.lessons)[0]
   const primer = concept.resources.find((r) => r.kind === 'primer')
   const questions = concept.assessments.filter((m) => m.kind === 'question' && ctx.questionIds.has(m.id))
-  const recent = new Set(
-    ctx.attempts.filter((a) => ctx.now - (a.feedbackAt ?? a.answeredAt) < INDEPENDENCE_WINDOW_MS).map((a) => a.itemId),
-  )
+  const recent = recentlyAnsweredItems(ctx.attempts, ctx.now)
   const out: ConceptAction[] = []
 
   const study = (rule: ConceptRule, reason: string, prefer: 'worked-example' | 'explanation') => {
@@ -224,7 +222,7 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
 
 function filterOverridden(conceptId: string, actions: ConceptAction[], ctx: ConceptContext): ConceptAction[] {
   const quiet = new Set(
-    ctx.events
+    (overridesByConcept(ctx.events).get(conceptId) ?? [])
       .filter(
         (ev) =>
           ev.type === 'recommendation-overridden' &&

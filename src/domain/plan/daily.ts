@@ -52,7 +52,7 @@ import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
 import { conceptState, shownStatus } from '@/domain/concepts/states'
 import type { MasteryReport } from '@/domain/mastery'
-import { derive } from '@/domain/replay'
+import { deriveShared } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
 import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings, ProjectWorkspace } from '@/domain/types'
 import { projectBlock, type ProjectBlock, type ProjectStep } from '@/domain/projects/plan'
@@ -665,7 +665,8 @@ export function planForDay(input: {
   studyPlan?: AdoptedStudyPlan
 }): DailyPlan {
   const before = input.attempts.filter((a) => a.answeredAt < input.dayStart)
-  const base = derive(input.content, before, input.interviewDate, input.dayStart)
+  // Reused across the pages and hooks that plan the same day (P9B.5): the history before the day does not change during it.
+  const base = deriveShared(input.content, before, input.interviewDate, input.dayStart)
   const dueReviews = [...base.reviews.values()].filter(
     (r) => isDue(r, input.dayStart) && !r.itemId.startsWith('fc-') && !r.itemId.startsWith('concept-'),
   ).length

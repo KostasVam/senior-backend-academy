@@ -29,7 +29,8 @@ import type { Visualizer } from '@/domain/content/visualizer'
 import type { Project } from '@/domain/content/project'
 import type { Specialization } from '@/domain/content/specialization'
 import { subtopicKey } from './curriculum'
-import type { ContentMeta, LargeContent } from './meta'
+import { diagnose } from '@/domain/diagnostics'
+import type { BodyFiles, BodyRef, ContentMeta, LargeContent } from './meta'
 
 type Loader<T> = () => Promise<{ default: T }>
 
@@ -258,4 +259,142 @@ export function loadMeta(): Promise<MetaIndex> {
     cachedMeta = undefined
   })
   return cachedMeta
+}
+
+// ---------------------------------------------------------------------------
+// Item bodies on demand (Part 9B, P9B.4)
+// ---------------------------------------------------------------------------
+
+/** The content was published again while the page was open: what is loaded and what is asked for differ. */
+export class ContentVersionError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ContentVersionError'
+  }
+}
+
+const bodyLoaders: Record<string, Loader<unknown>> = {
+  ...questionFiles,
+  ...designFiles,
+  ...incidentFiles,
+  ...exerciseFiles,
+  ...lessonFiles,
+  ...projectFiles,
+}
+
+/** The pause before the one retry of a content file that did not load. */
+const RETRY_AFTER_MS = 500
+
+/**
+ * Loads content files by path, each once; concurrent callers share the request. A failed load is
+ * retried once, then forgotten so that a later call tries again. A path the build does not have
+ * (a page of an older version asking for a file that no longer exists) is a `ContentVersionError`.
+ */
+export function fileLoader(loaders: Readonly<Record<string, Loader<unknown>>>): (path: string) => Promise<unknown> {
+  const loads = new Map<string, Promise<unknown>>()
+  return (path) => {
+    const existing = loads.get(path)
+    if (existing) return existing
+    const loader = loaders[path]
+    if (!loader) return Promise.reject(new ContentVersionError(`No content file ${path} in this version of the Academy.`))
+    // One retry, after a short pause, so that a brief network drop does not use up both tries.
+    const load = loader()
+      .catch(() => new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS)).then(() => loader()))
+      .then((m) => m.default)
+    loads.set(path, load)
+    load.catch(() => loads.delete(path))
+    return load
+  }
+}
+const loadFile = fileLoader(bodyLoaders)
+
+let bodyMap: Promise<BodyFiles> | undefined
+function loadBodyMap(): Promise<BodyFiles> {
+  // Retried once, as content files are.
+  bodyMap ??= import('virtual:content-bodies')
+    .catch(() => import('virtual:content-bodies'))
+    .then((m) => m.default)
+  bodyMap.catch(() => {
+    bodyMap = undefined
+  })
+  return bodyMap
+}
+
+/** The files already loaded, by path, for building a partial index. */
+const loadedFiles = new Map<string, unknown>()
+
+/**
+ * The bodies of the given items, with every other body loaded so far (Part 9B, P9B.4): a
+ * `ContentIndex` whose lookups by id are complete for the items asked for. Lists in it
+ * (`questions`, `lessons`…) hold only what is loaded: a page that needs whole lists uses
+ * `loadContent`. Items the metadata does not know are ignored, as a missing id is today.
+ *
+ * Each loaded item is checked against the start-up metadata: an item whose revision differs
+ * means the files come from another version of the Academy, and a `ContentVersionError` says
+ * so rather than mixing versions.
+ */
+export async function loadItems(refs: readonly BodyRef[], meta: MetaIndex): Promise<ContentIndex> {
+  const map = await loadBodyMap()
+  const paths = [...new Set(refs.flatMap((r) => (map.of[`${r.kind}:${r.id}`] === undefined ? [] : [map.files[map.of[`${r.kind}:${r.id}`]!]!])))]
+  diagnose('content-items', { items: refs.length, files: paths.length, cached: paths.filter((p) => loadedFiles.has(p)).length })
+  const values = await Promise.all(paths.map(async (p) => [p, await loadFile(p)] as const))
+  for (const [p, v] of values) loadedFiles.set(p, v)
+  const pick = <T,>(files: Record<string, Loader<T>>): [string, T][] =>
+    [...loadedFiles].filter(([p]) => p in files).sort(([a], [b]) => a.localeCompare(b)) as [string, T][]
+  const listOf = <T,>(pairs: [string, T | T[]][]): T[] => pairs.flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
+  const large = {
+    questions: listOf(pick(questionFiles)),
+    designs: listOf(pick(designFiles)),
+    incidents: listOf(pick(incidentFiles)),
+    exercises: listOf(pick(exerciseFiles)),
+    lessons: listOf(pick(lessonFiles)),
+    projects: listOf(pick(projectFiles)),
+  }
+  checkRevisions(large, meta)
+  const { questions: _q, designs: _d, incidents: _i, exercises: _e, primers, lessons: _l, projects: _p, questionById: _a, designById: _b, incidentById: _c, conceptById: _cc, exerciseById: _ee, primerBySubtopic: _pp, knowledgeById: _k, lessonById: _ll, projectById: _pj, questionsByModule: _m, questionsBySubtopic: _s, ...small } = meta
+  return buildIndex({ ...small, ...large, primers: primers as RawContent['primers'], specializations: [], sources: {} })
+}
+
+function checkRevisions(large: Pick<LargeContent, 'questions' | 'designs' | 'incidents' | 'exercises' | 'projects'>, meta: MetaIndex): void {
+  const check = (kind: string, items: readonly { id: string; rev: number }[], byId: ReadonlyMap<string, { rev: number }>) => {
+    for (const item of items) {
+      const known = byId.get(item.id)
+      if (known && known.rev !== item.rev)
+        throw new ContentVersionError(`The ${kind} ${item.id} is at revision ${item.rev} in the loaded files and ${known.rev} in this page's index.`)
+    }
+  }
+  check('question', large.questions, meta.questionById)
+  check('design', large.designs, meta.designById)
+  check('incident', large.incidents, meta.incidentById)
+  check('exercise', large.exercises, meta.exerciseById)
+  check('project', large.projects, meta.projectById)
+  // Lessons have no revision; their files are named by content hash, as every chunk is.
+}
+
+/**
+ * Loads the files of items that are likely to be opened next, without building anything, so
+ * that opening them is quick (Part 9B, P9B.4). Best effort: a failure is ignored here and
+ * reported when the page itself asks for the item.
+ */
+export async function prefetchItems(refs: readonly BodyRef[]): Promise<number> {
+  try {
+    const map = await loadBodyMap()
+    const paths = [...new Set(refs.flatMap((r) => (map.of[`${r.kind}:${r.id}`] === undefined ? [] : [map.files[map.of[`${r.kind}:${r.id}`]!]!])))]
+    const values = await Promise.all(paths.map(async (p) => [p, await loadFile(p)] as const))
+    for (const [p, v] of values) loadedFiles.set(p, v)
+    diagnose('content-prefetch', { items: refs.length, files: paths.length })
+    return paths.length
+  } catch {
+    return 0
+  }
+}
+
+let specializationLoad: Promise<Specialization[]> | undefined
+/** The specialization tracks alone (small), for the coach summary, which must not depend on what pages were opened. */
+export function loadSpecializations(): Promise<Specialization[]> {
+  specializationLoad ??= loadAll(specializationFiles).then((pairs) => pairs.map(([, s]) => s))
+  specializationLoad.catch(() => {
+    specializationLoad = undefined
+  })
+  return specializationLoad
 }
