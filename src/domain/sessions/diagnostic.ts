@@ -211,3 +211,57 @@ export function diagnosticFollowUp(
   )
   return [...first, ...rest].map((q) => q.id)
 }
+
+/**
+ * A follow-up check of one diagnostic group (Part 9B, P9B.8). It is an independent check: no
+ * hints, feedback at the end, as in the diagnostic itself. Its result is shown next to the
+ * diagnostic's, never merged into it: the diagnostic record is not changed.
+ */
+export interface FollowUpResult {
+  sessionId: string
+  groupKey: string
+  status: 'active' | 'submitted' | 'abandoned'
+  asked: number
+  answered: number
+  correct: number
+  at: number
+}
+
+/** The params a follow-up session stores, so that its diagnostic can find it. */
+export interface FollowUpParams {
+  followUpOf: string
+  group: string
+}
+
+export function isFollowUpParams(params: Record<string, unknown>): params is Record<string, unknown> & FollowUpParams {
+  return typeof params.followUpOf === 'string' && typeof params.group === 'string'
+}
+
+/** The follow-up checks of a diagnostic, by group, the latest last. */
+export function followUpResults(
+  diagnosticId: string,
+  sessions: readonly { id: string; status: FollowUpResult['status']; itemIds: readonly string[]; startedAt: number; config: { params: Record<string, unknown> } }[],
+  attempts: readonly Attempt[],
+): Map<string, FollowUpResult[]> {
+  const out = new Map<string, FollowUpResult[]>()
+  const mine = sessions.filter((s) => isFollowUpParams(s.config.params) && s.config.params.followUpOf === diagnosticId)
+  if (!mine.length) return out
+  const ids = new Set(mine.map((s) => s.id))
+  const bySession = new Map<string, Attempt[]>()
+  for (const a of attempts) if (ids.has(a.sessionId)) bySession.set(a.sessionId, [...(bySession.get(a.sessionId) ?? []), a])
+  for (const s of [...mine].sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id))) {
+    const group = s.config.params.group as string
+    const own = bySession.get(s.id) ?? []
+    const result: FollowUpResult = {
+      sessionId: s.id,
+      groupKey: group,
+      status: s.status,
+      asked: s.itemIds.length,
+      answered: own.length,
+      correct: own.filter((a) => isCorrect(a)).length,
+      at: s.startedAt,
+    }
+    out.set(group, [...(out.get(group) ?? []), result])
+  }
+  return out
+}

@@ -157,6 +157,8 @@ export interface PlanInput {
   projectFinished?: boolean
   /** The adopted study plan and where it stands today (Part 8.3); absent without one. */
   studyPlan?: { plan: AdoptedStudyPlan; day: PlanDay }
+  /** Code Lab exercises that exist, with their minutes (Part 9B, AI-047). */
+  exerciseMinutes?: ReadonlyMap<string, number>
   /** The review share in mixed mode (Part 9B, AI-033); defaults to `REVIEW_SHARE`. For the simulator. */
   reviewShare?: number
 }
@@ -186,6 +188,9 @@ export function targetKey(target: PlanTarget): string {
       return `practice:${[...target.itemIds].sort().join('+')}`
     case 'concept':
       return `concept:${target.conceptId}`
+    case 'exercise':
+      // The same key as an exercise from a study plan, so that the two are one activity.
+      return `resource:exercise:${target.id}`
     case 'project':
       return `project:${target.projectId}`
     case 'resource':
@@ -217,6 +222,13 @@ interface Candidate extends PlanActivity {
   extraOnly?: boolean
   /** How strongly new material matches the target role (Part 9B, AI-025); orders it within its kind. */
   roleScore?: number
+}
+
+const exerciseMinuteCache = new WeakMap<object, ReadonlyMap<string, number>>()
+function exerciseMinutes(exercises: readonly { id: string; estimatedMinutes: number }[]): ReadonlyMap<string, number> {
+  let hit = exerciseMinuteCache.get(exercises)
+  if (!hit) exerciseMinuteCache.set(exercises, (hit = new Map(exercises.map((e) => [e.id, e.estimatedMinutes]))))
+  return hit
 }
 
 export function buildDailyPlan(input: PlanInput): DailyPlan {
@@ -429,6 +441,7 @@ function collectCandidates(input: PlanInput, horizon: number | undefined): Candi
     evidence: input.evidence,
     lessons: input.lessons,
     questionIds: new Set(input.questions.keys()),
+    ...(input.exerciseMinutes ? { exerciseIds: new Set(input.exerciseMinutes.keys()) } : {}),
     attempts: input.attempts,
     events: input.events.filter((e) => e.at < dayStart),
     now: dayStart,
@@ -532,6 +545,19 @@ function collectCandidates(input: PlanInput, horizon: number | undefined): Candi
       }
       case 'objectives-open':
       case 'narrow-evidence':
+        if (first.target.kind === 'exercise') {
+          // Part 9B (AI-047): an objective only a Code Lab exercise assesses.
+          out.push({
+            ...base,
+            key: targetKey(first.target),
+            kind: 'practice',
+            title: `${concept.title}: ${first.title.toLowerCase()}`,
+            reason: first.reason,
+            minutes: input.exerciseMinutes?.get(first.target.id) ?? MINUTES.repair,
+            target: first.target,
+          })
+          break
+        }
         if (first.target.kind !== 'practice') break
         out.push({
           ...base,
@@ -685,6 +711,8 @@ export function activityStatus(
       const done = new Set(attempted(t.itemIds).map((a) => a.itemId))
       return done.size >= t.itemIds.length ? 'done' : done.size ? 'started' : 'todo'
     }
+    case 'exercise':
+      return attempted([t.id]).length ? 'done' : 'todo'
     case 'project':
       // Project work happens in the learner's environment: recording progress on the project
       // today shows it started; the learner marks it done.
@@ -760,6 +788,7 @@ export function planForDay(input: {
     conceptsById: input.content.knowledgeById,
     questions: input.content.questionById,
     lessons: input.content.lessons,
+    exerciseMinutes: exerciseMinutes(input.content.exercises),
     evidence: base.conceptEvidence,
     attempts: base.attempts.filter((a) => a.itemKind !== 'flashcard'),
     events: input.events,

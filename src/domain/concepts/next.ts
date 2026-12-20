@@ -47,6 +47,8 @@ export type ConceptActionTarget =
   | { kind: 'test-out'; conceptIds: string[] }
   | { kind: 'practice'; itemIds: string[] }
   | { kind: 'concept'; conceptId: string }
+  /** A Code Lab exercise (Part 9B, AI-047): for an objective that only an exercise assesses. */
+  | { kind: 'exercise'; id: string }
 
 export interface ConceptAction {
   rule: ConceptRule
@@ -71,6 +73,11 @@ export interface ConceptContext {
   lessons: readonly LessonMeta[]
   /** Question ids that exist, for picking practice and judging whether Test Out can work. */
   questionIds: ReadonlySet<string>
+  /**
+   * Code Lab exercises that exist (Part 9B, AI-047). With it, an objective that only an exercise
+   * assesses points to that exercise; without it, to the explanation, as in Part 9A.
+   */
+  exerciseIds?: ReadonlySet<string>
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
   now: number
@@ -180,6 +187,14 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
         target: { kind: 'practice', itemIds: [item.id] },
       })
     } else if (!questions.some((m) => m.objective === objective.id)) {
+      const exercise = ctx.exerciseIds && exercises.find((m) => m.objective === objective.id && ctx.exerciseIds!.has(m.id))
+      if (exercise)
+        out.push({
+          rule: 'objectives-open',
+          title: 'Solve the Code Lab exercise for this objective',
+          reason: `Only a Code Lab exercise assesses this objective: ${objective.text}. Solving it without help shows it; a Test Out cannot.`,
+          target: { kind: 'exercise', id: exercise.id },
+        })
       study(
         'objectives-open',
         `Only a Code Lab exercise assesses this objective: ${objective.text}. Solve it in the Code Lab to show it; a Test Out cannot.`,

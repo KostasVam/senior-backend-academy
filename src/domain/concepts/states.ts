@@ -415,3 +415,36 @@ export function dimensionState(x: DimensionEvidence | undefined, now: number): D
     return { state: 'needs-review', reason: 'The last correct answer is three weeks old or more.' }
   return { state: 'demonstrated', reason: `Correct on ${x.distinctItemsCorrect} different questions.` }
 }
+
+/**
+ * Part 9B (AI-049): what keeps the review clock of a concept going. The clock ("needs review"
+ * after three or eight weeks) runs from the latest correct answer, whatever the question; a
+ * question answered before can be remembered as an answer rather than understood again. This
+ * says when that is all there is. It is transparency only: no state, evidence or schedule
+ * changes because of it.
+ */
+export interface ReviewClock {
+  /** The latest correct answer, which the review clock runs from. */
+  lastCorrectAt?: number
+  /** That answer was on a question the learner had answered before. */
+  lastCorrectFamiliar: boolean
+  /** Correct answers since the concept was demonstrated. */
+  correctSince: number
+  /** Every one of them was on a question answered before: the concept is kept fresh only by familiar questions. */
+  familiarOnly: boolean
+}
+
+export function reviewClock(concept: Concept, e: ConceptEvidence | undefined, now: number): ReviewClock {
+  const timeline = (e?.timeline ?? []).filter((t) => t.at <= now)
+  const correct = timeline.filter((t) => t.correct)
+  const last = correct.at(-1)
+  const familiar = (t: TimelineEntry) => (e?.firstSeen[t.itemId] ?? t.at) < t.at
+  const since = demonstratedSince(concept, timeline, objectiveCoverage(concept, e, now).automaticAvailable)
+  const after = since === undefined ? [] : correct.filter((t) => t.at > since)
+  return {
+    ...(last ? { lastCorrectAt: last.at } : {}),
+    lastCorrectFamiliar: last ? familiar(last) : false,
+    correctSince: after.length,
+    familiarOnly: after.length > 0 && after.every(familiar),
+  }
+}

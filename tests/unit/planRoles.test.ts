@@ -63,7 +63,7 @@ describe('target roles', async () => {
         id: `h${i}`,
         itemId: q.id,
         answeredAt: DAY_START - 30 * DAY + i * 60_000,
-        ...(i % 7 === 0 ? { grading: { kind: 'auto' as const, raw: 0, correct: false }, confidence: 'high' as const } : {}),
+        ...(i % 7 === 0 ? { grading: { kind: 'auto' as const, raw: 0, correct: false }, confidence: 'knew' as const } : {}),
       }),
     )
     const others = (p: DailyPlan) => p.activities.filter((a) => !a.key.startsWith('new:')).map((a) => a.key)

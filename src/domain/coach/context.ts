@@ -120,6 +120,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
     evidence: derived.conceptEvidence,
     lessons: content.lessons,
     questionIds: new Set(content.questionById.keys()),
+    exerciseIds: new Set(content.exerciseById.keys()),
     attempts: snapshot.attempts,
     events: snapshot.events,
     now,
@@ -285,6 +286,8 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
           : undefined
       case 'primer':
         return content.primerBySubtopic.has(t.id) ? link({ kind: 'primer', id: t.id }) : undefined
+      case 'exercise':
+        return content.exerciseById.has(t.id) ? link({ kind: 'exercise', id: t.id }) : undefined
       case 'practice':
         return t.itemIds[0] !== undefined ? link(itemRef(t.itemIds[0])) : undefined
       case 'module': {
@@ -321,6 +324,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       case 'project':
         return { kind: t.kind, ids: [t.projectId] }
       case 'resource':
+      case 'exercise':
         // Named by its link; the contract has no target kind for it.
         return undefined
     }
@@ -339,6 +343,8 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         return t.itemIds.length * MINUTES.perQuestion
       case 'concept':
         return MINUTES.prerequisite
+      case 'exercise':
+        return content.exerciseById.get(t.id)?.estimatedMinutes ?? MINUTES.repair
     }
   }
   const toNext = (concept: Concept, a: ConceptAction): NextAction => {
