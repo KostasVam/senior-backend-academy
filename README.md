@@ -502,9 +502,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
     use" in Settings. A new version takes over after all tabs of the old one are closed;
     until then, offline, the stored version is served whole.
   - Start-up loads compact metadata, not the full content: progress, planning, lists and
-    search by title are available at once, and item bodies load in the background. On a
-    slow connection, opening a question in the first seconds can wait for that load.
-    Measurements are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+    search by title are available at once. A page that shows questions, lessons or projects
+    loads only the files of those items; search, coverage and the roadmap load the whole
+    curriculum. If the Academy was updated while a tab was open, the page asks for a reload
+    rather than mixing versions. Measurements are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
+    and [docs/PERFORMANCE_BUDGETS.md](docs/PERFORMANCE_BUDGETS.md).
 
 ## Licensing
 
