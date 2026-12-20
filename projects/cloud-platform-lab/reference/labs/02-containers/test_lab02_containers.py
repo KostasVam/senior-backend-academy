@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 from labkit import sh
-from labkit.docker import Compose, docker, remove_image
+from labkit.docker import Compose, build, docker, image_store, remove_image
 
 LAB = Path(__file__).resolve().parent
 APP = sh.ROOT / 'app'
@@ -143,7 +143,7 @@ def test_misconfiguration_fails_fast_and_says_why(stack):
 
 
 def build_plain(context: Path, tag: str) -> str:
-    r = docker('build', '--progress=plain', '-t', tag, str(context), check=False, timeout=1200)
+    r = build('--progress=plain', '-t', tag, str(context), timeout=1200)
     assert r.ok, r.text[-3000:]
     return r.text
 
@@ -200,17 +200,25 @@ def test_report_matches_the_measured_image(stack):
     report = yaml.safe_load((LAB / 'report.yaml').read_text(encoding='utf-8')) or {}
     actual = int(docker('image', 'inspect', IMAGE, '--format', '{{.Size}}').out.strip()) / 1e6
     # The build stage alone, as the README measures it (its layers are cached by the build of the image).
-    r = docker('build', '--target', 'build', '-t', BUILD_STAGE_IMAGE, str(sh.ROOT / 'app'), check=False, timeout=1200)
+    r = build('--target', 'build', '-t', BUILD_STAGE_IMAGE, str(sh.ROOT / 'app'), timeout=1200)
     assert r.ok, r.text[-3000:]
     try:
         stage = int(docker('image', 'inspect', BUILD_STAGE_IMAGE, '--format', '{{.Size}}').out.strip()) / 1e6
     finally:
         remove_image(BUILD_STAGE_IMAGE)
-    print(f'measured: image {actual:.1f} MB, build stage {stage:.1f} MB')
+    store = image_store()
+    print(f'measured: image {actual:.1f} MB, build stage {stage:.1f} MB, image store {store}')
+    assert stage > actual, 'the build stage should be the larger one'
+    text = str(report.get('not_proven_by_size_or_user') or '')
+    assert len(text.split()) >= 8, 'say what image size and a non-root user do not prove'
+    # Part 9B (P9B.11 D): sizes are compared only with sizes from the same image store. `docker image inspect`
+    # reports different figures for the same image in the containerd store and in the classic overlay2 store.
+    stated_store = str(report.get('image_store') or '').strip()
+    assert stated_store, f'say which image store your sizes come from (this Docker uses {store!r})'
+    if stated_store != store:
+        pytest.skip(f'the report\'s sizes come from the {stated_store} image store and this Docker uses {store}: '
+                    f'the sizes cannot be compared (measured here: image {actual:.1f} MB, build stage {stage:.1f} MB)')
     stated = float(report.get('image_size_mb') or 0)
     assert abs(stated - actual) <= max(5.0, actual * 0.05), f'measured {actual:.0f} MB, report says {stated}'
     stated_stage = float(report.get('build_stage_size_mb') or 0)
     assert abs(stated_stage - stage) <= max(5.0, stage * 0.05), f'build stage measured {stage:.0f} MB, report says {stated_stage}'
-    assert stage > actual, 'the build stage should be the larger one'
-    text = str(report.get('not_proven_by_size_or_user') or '')
-    assert len(text.split()) >= 8, 'say what image size and a non-root user do not prove'

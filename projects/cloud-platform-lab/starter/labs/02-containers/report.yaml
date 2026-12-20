@@ -5,5 +5,8 @@ image_size_mb: 0
 # The same for the build stage alone, to see what the second stage saved:
 #   docker build --target build -t sba-lab/containers-ferry-build:1 app
 build_stage_size_mb: 0
+# The image store the sizes come from: containerd if `docker info --format '{{json .DriverStatus}}'` mentions
+# io.containerd.snapshotter, otherwise `docker info --format '{{.Driver}}'` (for example overlay2).
+image_store: ""
 # What a smaller or non-root image does NOT prove. One or two sentences.
 not_proven_by_size_or_user: ""

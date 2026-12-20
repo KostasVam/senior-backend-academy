@@ -19,6 +19,30 @@ def docker(*args: str, check: bool = True, timeout: float = 600, stdin: str | No
     return sh.run([sh.tool('docker'), *args], check=check, timeout=timeout, stdin=stdin)
 
 
+# Part 9B (P9B.11 A): a registry that rate-limits the download is an environment failure, not a lab result.
+# Maven already retries a 429 itself (three times, five seconds apart, by default); in CI that was not enough
+# for Maven Central's limit, and the lab failed before any check. Only these messages are retried; a failure
+# of the build itself (a compile error, a missing file, a test) is returned at once.
+RATE_LIMITED = re.compile(r'status code: 429|Too Many Requests|toomanyrequests', re.IGNORECASE)
+BUILD_RETRY_WAITS_S = (60, 180)
+
+
+def build(*args: str, timeout: float = 1800, waits: tuple[float, ...] = BUILD_RETRY_WAITS_S,
+          sleep=None) -> sh.Result:
+    """``docker build`` with at most ``len(waits)`` more attempts when, and only when, the output says a registry
+    rate-limited a download. Each retry is printed with its reason, so the job log shows it."""
+    import time
+    pause = sleep or time.sleep
+    result = docker('build', *args, check=False, timeout=timeout)
+    for wait in waits:
+        if result.ok or not RATE_LIMITED.search(result.text[-20000:]):
+            return result
+        print(f'docker build: a registry rate-limited a download; retrying in {wait:g} s', flush=True)
+        pause(wait)
+        result = docker('build', *args, check=False, timeout=timeout)
+    return result
+
+
 PROJECT_LABEL = 'com.docker.compose.project'
 WORKING_DIR_LABEL = 'com.docker.compose.project.working_dir'
 # Compose commands that only read; every other one first checks that the project is this lab's.
@@ -230,3 +254,14 @@ def remove_container(name: str) -> None:
 
 def image_size(tag: str) -> int:
     return int(docker('image', 'inspect', tag, '--format', '{{.Size}}').out.strip())
+
+
+def image_store() -> str:
+    """The image store this Docker uses: ``containerd`` (the containerd image store) or the classic storage driver's
+    name, such as ``overlay2``. ``docker image inspect``'s
+    ``.Size`` is not comparable between the two: on the runners measured, the containerd store's figure was well
+    under half the overlay2 store's for the same image (docs/INFRASTRUCTURE_LAB_VERIFICATION.md)."""
+    status = docker('info', '--format', '{{json .DriverStatus}}', check=False).out
+    if 'io.containerd.snapshotter' in status:
+        return 'containerd'
+    return docker('info', '--format', '{{.Driver}}', check=False).out.strip() or 'unknown'

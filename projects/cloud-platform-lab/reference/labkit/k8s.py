@@ -135,6 +135,41 @@ def port_forward(target: str, ns: str, remote_port: int) -> Iterator[int]:
             proc.kill()
 
 
+def probe_diagnostics(ns: str, name: str, log_lines: int = 20) -> str:
+    """A bounded description of a probe Pod that did not finish: its phase, each container's waiting or
+    terminated reason and exit code, the Pod's own events and the last lines of its log. Read-only, best
+    effort, and free of secrets: the probe Pods run test commands with no credentials."""
+    lines: list[str] = [f'Diagnostics for Pod {ns}/{name}:']
+    try:
+        pod = json.loads(cluster.kubectl('get', 'pod', name, '-n', ns, '-o', 'json', check=False).out or '{}')
+        status = pod.get('status', {})
+        lines.append(f'  phase: {status.get("phase", "unknown")}')
+        for c in (status.get('initContainerStatuses') or []) + (status.get('containerStatuses') or []):
+            for kind, detail in (c.get('state') or {}).items():
+                reason = (detail or {}).get('reason', '')
+                code = (detail or {}).get('exitCode')
+                message = ((detail or {}).get('message') or '')[:200]
+                lines.append(f'  container {c.get("name")}: {kind} {reason} {"" if code is None else f"exit {code}"} {message}'.rstrip())
+        for cond in status.get('conditions') or []:
+            if cond.get('status') != 'True':
+                lines.append(f'  condition {cond.get("type")}: {cond.get("reason", "")} {(cond.get("message") or "")[:200]}'.rstrip())
+    except Exception as error:  # noqa: BLE001 - diagnostics must never hide the original timeout
+        lines.append(f'  pod status unavailable: {type(error).__name__}')
+    try:
+        own = [e for e in events(ns) if (e.get('involvedObject') or {}).get('name') == name][-10:]
+        for e in own:
+            lines.append(f'  event {e.get("type", "")} {e.get("reason", "")}: {(e.get("message") or "")[:200]}')
+        if not own:
+            lines.append('  no events for the Pod')
+    except Exception as error:  # noqa: BLE001
+        lines.append(f'  events unavailable: {type(error).__name__}')
+    logs = cluster.kubectl('logs', name, '-n', ns, f'--tail={log_lines}', check=False)
+    tail = (logs.out or '').strip().splitlines()[-log_lines:]
+    lines.append('  log tail:' if tail else '  no log output')
+    lines.extend(f'    {line[:200]}' for line in tail)
+    return '\n'.join(lines)
+
+
 def probe_pod(ns: str, command: list[str], *, image: str, name: str = 'sba-probe', timeout_s: int = 90,
               labels: str = '') -> sh.Result:
     """Runs a short-lived Pod in the namespace and returns its exit code and output (used to test in-cluster
@@ -148,7 +183,11 @@ def probe_pod(ns: str, command: list[str], *, image: str, name: str = 'sba-probe
         def finished():
             pod = get('pod', ns, name)
             return pod if pod.get('status', {}).get('phase') in ('Succeeded', 'Failed') else None
-        pod = wait_for(finished, timeout_s, 1, f'probe Pod {name} to finish')
+        try:
+            pod = wait_for(finished, timeout_s, 1, f'probe Pod {name} to finish')
+        except TimeoutError as timeout:
+            # Part 9B (P9B.11 C): say why before the Pod is deleted, instead of a bare "last value: None".
+            raise TimeoutError(f'{timeout}\n{probe_diagnostics(ns, name)}') from None
         state = pod['status']['containerStatuses'][0]['state'].get('terminated') or {}
         logs = cluster.kubectl('logs', name, '-n', ns, check=False)
         return sh.Result(int(state.get('exitCode', 1)), logs.out, logs.err)

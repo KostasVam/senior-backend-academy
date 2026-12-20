@@ -80,6 +80,8 @@ jobs:
           npm run e2e
         env:
           PW_CHANNEL: ''
+          # The Build step above made dist/; the preview server serves it instead of building a second time.
+          PW_PREBUILT: '1'
       # Tests above run local-only. The deployed build enables cloud sync only when the owner has set
       # both public values as repository variables (docs/CLOUD_SYNC_SETUP.md); otherwise it stays
       # local-only. Never a secret: these values are embedded in the public site.

@@ -281,7 +281,7 @@ export function Shell() {
         <StorageBanner />
         <GuidedOffer />
         <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
-          <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+          <Suspense fallback={<p className="text-sm text-muted" role="status" data-loading>Loading…</p>}>
             <Outlet />
             <AfterFirstPage />
           </Suspense>

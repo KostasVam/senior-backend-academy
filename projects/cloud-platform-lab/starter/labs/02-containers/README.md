@@ -57,6 +57,7 @@ The first build downloads the Maven dependencies, which takes a few minutes.
 6. **Measure and record in `report.yaml`:**
    - the size of the final image;
    - the size of the build stage alone (`docker build --target build ...`);
+   - the image store the sizes come from (`containerd` or, for example, `overlay2`; see the comment in `report.yaml`). The same image has different sizes in the two;
    - one or two sentences on what a small image or a non-root user does **not** prove.
 
 7. **Verify:** `python lab.py verify containers`. **Clean up:** `python lab.py down containers`, which also removes the volume.
@@ -77,7 +78,7 @@ The first build downloads the Maven dependencies, which takes a few minutes.
 - **The build:**
   - after a source edit, the dependency step is `CACHED` and the package step runs;
   - a 5 MB file in `target/` and a `.env` file change nothing, and the context sent is under 1 MB.
-- **The report:** your sizes are within 5% of the measured ones, and the build stage is larger.
+- **The report:** your sizes are within 5% of the measured ones, measured with the same image store, and the build stage is larger.
 
 ## Failure examples
 
@@ -89,7 +90,7 @@ The first build downloads the Maven dependencies, which takes a few minutes.
 
 - No scanning, signing or SBOM. A small image is a smaller target, not a secure one, and running as non-root limits damage without preventing it. The lesson "Supply chain security" covers provenance.
 - Compose secrets are bind-mounted files on your machine, not a secret manager: anyone who can read `secrets/db_password.txt` has the password.
-- Measured sizes depend on the base images' current digests.
+- Measured sizes depend on the base images' current digests and on the image store: `docker image inspect` gives a much smaller figure for the same image in the containerd image store than in the classic `overlay2` store. Compare sizes only within one store.
 
 ## Related in the Academy
 

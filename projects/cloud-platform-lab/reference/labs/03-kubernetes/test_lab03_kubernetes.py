@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from labkit import cluster, k8s, sh
-from labkit.docker import docker
+from labkit.docker import build
 
 LAB = Path(__file__).resolve().parent
 NS = 'sba-kubernetes'
@@ -24,8 +24,7 @@ TOMORROW_PLUS = lambda days: time.strftime('%Y-%m-%d', time.gmtime(time.time() +
 def deployed():
     cluster.up()
     for tag, version in ((IMAGE_V1, '1'), (IMAGE_V2, '2')):
-        r = docker('build', '--build-arg', f'APP_VERSION={version}', '-t', tag, str(sh.ROOT / 'app'), check=False,
-                   timeout=1800)
+        r = build('--build-arg', f'APP_VERSION={version}', '-t', tag, str(sh.ROOT / 'app'), timeout=1800)
         assert r.ok, r.text[-3000:]
         cluster.load_image(tag)
     with k8s.namespace('kubernetes') as ns:
