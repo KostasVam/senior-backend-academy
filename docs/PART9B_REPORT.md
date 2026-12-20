@@ -522,11 +522,13 @@ cd projects/cloud-platform-lab/reference && python -m pytest -q -p no:cacheprovi
 
 ## Pull requests and CI
 
-| Pull request | Branch | Base |
-| --- | --- | --- |
-| A | `part9b` | `main` |
-| B | `part9b-planning` | `part9b` |
-| C | `part9b-coach-v2` | `part9b-planning` |
-| D | `part9b-ci` | `main` |
+| Pull request | Branch | Base | CI |
+| --- | --- | --- | --- |
+| A, #7 | `part9b` | `main` | 50640690396: passed |
+| B, #8 | `part9b-planning` | `part9b` | 50640694544: passed |
+| C, #9 | `part9b-coach-v2` | `part9b-planning` | 50640698275: passed; rerun for this record |
+| D, #10 | `part9b-ci` | `main` | 50640703018: failed as expected (the lab's verification record was stale after the labkit change); the record from that run's `infra-record` artifact was committed (`66518e0`); 50645172105: passed |
 
-None is merged. CI runs, including failures and retries, are recorded in [PART9B_PROGRESS.md](PART9B_PROGRESS.md).
+None is merged. Every job passed in each run above, `infra` (8 labs), `infra-record`, `cloud`, `projects` and
+`check` included; `deploy` is skipped on pull requests. No lab build met a registry rate limit in these runs, so the
+new retry was not exercised in CI: its evidence is the earlier failed runs and the safety tests.
