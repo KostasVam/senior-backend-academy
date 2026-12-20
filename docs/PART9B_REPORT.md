@@ -444,6 +444,13 @@ waited for vitest to transform its lazy route module, longer than a `findBy` wai
 those pages before they run (`c58cdb9`). With that change the test passed alone on 3 cold runs out of 3, and the whole
 file passed.
 
+The final local e2e run on pull request C (132 passed, 2 failed) found two more:
+- The coach smoke test still expected the version 1 header, though the client now prepares version 2. This was a
+  missed test update, now fixed.
+- "Every page is titled after its main heading" timed out on a page still loading under the full parallel run.
+  It also failed 1 time in 3 on the baseline, so it predates Part 9B. Pull request D moves it to the readiness
+  helper.
+
 ## 16. Known limitations
 
 - PERF-008: `derive` is about 1.2 s at 100,000 attempts and runs after each answer.
