@@ -3,7 +3,7 @@
  * scenarios (two devices, interrupted and repeated pushes, another account's profile, an
  * unreachable cloud, the size limit) are in syncEngine.test.ts; two tabs in tests/e2e/tabs.spec.ts.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bootstrap, openProfile, recordAttempts, reloadFromStorage, updateSettings, useApp, writesSettled } from '@/app/store'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { mergeSnapshots } from '@/domain/persistence/exportImport'
@@ -106,6 +106,50 @@ describe('reloading what is stored', () => {
     expect((await slow.readForSync()).snapshot.settings.theme).toBe('dark')
     // The read was repeated instead of showing the one that missed the change.
     expect(slow.reads).toBeGreaterThanOrEqual(3)
+  })
+
+  // Part 9B review (wave 2).
+  it('a read of the profile that was open is dropped when another profile opens meanwhile', async () => {
+    const content = await testContent()
+    const slow = new SlowReads()
+    await bootstrap({ adapter: slow, content })
+    await recordAttempts([makeAttempt({ id: 'old-profile', itemId: 'collections-map-001' })])
+    await writesSettled()
+    const reload = reloadFromStorage({ otherTab: true })
+    await new Promise((r) => setTimeout(r, 10))
+    await openProfile('someone-else', new MemoryAdapter())
+    slow.release()
+    await reload
+    expect(useApp.getState().attempts).toEqual([])
+  })
+
+  it('a reload that keeps meeting local changes tries again later instead of giving up', async () => {
+    const content = await testContent()
+    const busy = new (class extends MemoryAdapter {
+      reads = 0
+      override async readForSync() {
+        this.reads++
+        const read = structuredClone(await super.readForSync())
+        // For the first three reads the learner changes something while the read runs.
+        if (this.reads <= 3) updateSettings({ theme: this.reads % 2 ? 'dark' : 'light' })
+        return read
+      }
+    })()
+    await bootstrap({ adapter: busy, content })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const shown = useApp.getState().attempts
+      // Another tab stores an answer.
+      await busy.putAttempts([makeAttempt({ id: 'from-the-other-tab', itemId: 'collections-map-001' })])
+      const first = reloadFromStorage({ otherTab: true })
+      await vi.advanceTimersByTimeAsync(1_000)
+      await first
+      expect(useApp.getState().attempts).toBe(shown)
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(useApp.getState().attempts.map((a) => a.id)).toContain('from-the-other-tab')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

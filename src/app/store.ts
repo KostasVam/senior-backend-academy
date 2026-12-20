@@ -483,20 +483,26 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
  * Shows what is stored now, after a sync applied changes in this tab or another one. Pending
  * debounced writes are flushed first, so they are part of what is stored.
  */
-export async function reloadFromStorage(options: { otherTab?: boolean } = {}): Promise<void> {
+export async function reloadFromStorage(options: { otherTab?: boolean } = {}, round = 0): Promise<void> {
   // A change made in this tab while the stored data was being read is not in what was read, and
   // showing the read would put the old record back on screen, from where the next debounced write
-  // would store it (Part 9B review). Read again until no change came in between; after a few tries
-  // keep what is on screen, which then reaches storage through its own write.
+  // would store it (Part 9B review). Read again until no change came in between.
+  const store = adapter
   for (let attempt = 0; attempt < 3; attempt++) {
     await writesSettled()
     const before = localChanges
-    const { snapshot } = await adapter.readForSync()
+    const { snapshot } = await store.readForSync()
+    // The profile was switched (or replaced) while this read ran: what was read is not this tab's
+    // any more, and the newly opened profile was loaded by its own opening (Part 9B review).
+    if (adapter !== store) return
     if (localChanges === before && pendingWrites.size === 0 && inFlight.size === 0) {
-      // Only the state change itself is marked as another tab's: a learner change made while the
-      // read ran is this tab's own, and the sync scheduler must still see it.
+      // Only the state change itself is marked as not this tab's own: a learner change made while
+      // the read ran is this tab's own, and the sync scheduler must still see it.
       reloadingForOtherTab = options.otherTab ?? false
       try {
+        // What another tab or a sync replaced may include deleted data: no derivation of the old
+        // history stays cached.
+        forgetDerived()
         applySnapshot(snapshot)
       } finally {
         reloadingForOtherTab = false
@@ -504,10 +510,23 @@ export async function reloadFromStorage(options: { otherTab?: boolean } = {}): P
       return
     }
   }
+  // The learner keeps changing things: try again once they pause, rather than leave another tab's
+  // import or deletion unshown, where a later whole-list write could undo it (Part 9B review).
+  if (round < RELOAD_ROUNDS)
+    setTimeout(() => {
+      if (adapter === store) void reloadFromStorage(options, round + 1)
+    }, RELOAD_RETRY_MS)
 }
 
+/** A reload that kept meeting local changes tries again this much later, this many times. */
+const RELOAD_RETRY_MS = 2_000
+const RELOAD_ROUNDS = 10
+
 let reloadingForOtherTab = false
-/** True while this tab shows a change another tab stored: not a change of this tab's own (sync scheduler). */
+/**
+ * True while this tab shows a change that is not its own (another tab's, or one a sync stored),
+ * which the sync scheduler must not push back.
+ */
 export function showingOtherTabChange(): boolean {
   return reloadingForOtherTab
 }

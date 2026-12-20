@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { startTransition, useEffect, useState, type ReactNode } from 'react'
 import { useParams, type Params } from 'react-router'
 import { ContentVersionError, loadItems, type ContentIndex } from '@/content/repository'
 import type { BodyRef } from '@/content/meta'
@@ -84,7 +84,10 @@ function WithItems({ items, children }: { items: ItemScope; children: ReactNode 
     if (full || !meta) return
     let live = true
     loadItems(JSON.parse(key) as BodyRef[], meta).then(
-      (content) => live && setState({ key, content }),
+      // In a transition: the page's own code (a lazy route) can still be loading, and React then
+      // keeps this placeholder instead of showing the route's fallback, whose reveal it holds back
+      // for up to 300 ms (Part 9B: measured as a fixed ~300 ms on every page that loads items).
+      (content) => live && startTransition(() => setState({ key, content })),
       (error: unknown) => live && setState({ key, error: error instanceof Error ? error : new Error(String(error)) }),
     )
     return () => {
