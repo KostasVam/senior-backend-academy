@@ -137,7 +137,7 @@ owner performs.
 | H   | Learner cancels before adoption                           | Integration: settings and events unchanged                                                                          | Local: passes |
 | I   | Learner pauses or removes an adopted plan                 | Integration (pause, resume, confirmed removal); unit (a paused plan leaves the day unchanged)                       | Local: passes |
 | J   | Deterministic recommendations intact without a plan       | Unit: identical day with no, paused or closed plan over several days; all earlier planner tests unchanged           | Local: passes |
-| K   | Due reviews and repair keep their priority                | Unit: repair and reviews before plan activities; §27 histories; reviews filling a short day                         | Local: passes |
+| K   | Due reviews and repair keep their priority                | Unit: repair and reviews before plan activities; §27 histories; reviews filling a short day                         | Superseded by K′ (Part 9B); see below |
 | L   | An activity done through a plan gives the same evidence   | Unit: done comes only from the activity's own records or marking it done; inputs unchanged                          | Local: passes |
 | M   | Attempts and mastery unchanged by import, edit or delete  | Integration: attempts and events equal before and after adopting, editing, removing                                 | Local: passes |
 | N   | A missed study day                                        | Unit: the day's share stays capped; "continues where you left off"; histories with missed days                      | Local: passes |
@@ -153,6 +153,24 @@ owner performs.
 | X   | A real Claude-generated proposal validated and adopted    | Owner acceptance; steps below                                                                                       | **Pending**   |
 | Y   | A new review activity changes the next recommendation     | Unit: a confident mistake puts repair first in the coach's view of the next day, with no added record               | Local: passes |
 | Z   | Existing learners upgrade without loss or a surprise plan | Unit: v1–v5 golden exports upgrade unchanged, no plan appears; the planner without a plan is unchanged              | Local: passes |
+
+**Acceptance K, superseded in Part 9B (AI-033).** The original K above ("due reviews and repair keep their
+priority") is kept here as it was accepted. As implemented, it meant that every day of up to 45 minutes held reviews
+only while 30 or more reviews were due, so a learner with a backlog could go weeks without new material (Part 9A
+finding AI-033). Part 9B replaces it with **K′**:
+
+- repair, moved work, the day-before-interview rehearsal and study-plan work that the plan puts first keep their
+  place before the split;
+- due reviews keep priority up to about 70% of the remaining time (by minutes; configurable in
+  `src/domain/plan/allocation.ts`), and one piece of new material gets the rest;
+- on days too short for both, new material comes every few days (a deficit rule over when it was last studied);
+- the "Reviews only" mode keeps the original K behaviour exactly.
+
+K′ is verified by `tests/unit/planAllocation.test.ts`, the rewritten AI-033 test in
+`tests/unit/integrity/findings.test.ts`, and the scheduling simulator (`docs/PART9B_REPORT.md`). The §27 tests below
+pass unchanged: the time kept for new material goes to ordinary new material, so a study-plan activity is still never
+forced in ahead of reviews. One older planner test, "shrinks the review block to fit" (`tests/unit/plan.test.ts`), now
+runs in "Reviews only" mode, where it asserts the original behaviour.
 
 **Deterministic planning tests (§27).** `tests/unit/studyPlanPlanner.test.ts` runs ten synthetic histories:
 

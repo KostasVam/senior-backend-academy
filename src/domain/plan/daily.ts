@@ -52,6 +52,7 @@ import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
 import { conceptState, shownStatus } from '@/domain/concepts/states'
 import type { MasteryReport } from '@/domain/mastery'
+import { allocate, allocationNote, daysSinceNewMaterial, shareFor, type Allocation } from '@/domain/plan/allocation'
 import { deriveShared } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
 import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings, ProjectWorkspace } from '@/domain/types'
@@ -154,6 +155,8 @@ export interface PlanInput {
   projectFinished?: boolean
   /** The adopted study plan and where it stands today (Part 8.3); absent without one. */
   studyPlan?: { plan: AdoptedStudyPlan; day: PlanDay }
+  /** The review share in mixed mode (Part 9B, AI-033); defaults to `REVIEW_SHARE`. For the simulator. */
+  reviewShare?: number
 }
 
 const DAY = 24 * 3_600_000
@@ -235,25 +238,31 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
       .map((e) => e.activity!),
   )
 
-  const ordered = orderCandidates(
+  const sorted = orderCandidates(
     candidates
       .filter((c) => !replaced.has(c.key))
       .map((c) => (postponedEarlier.has(c.key) ? { ...c, carried: true } : c)),
     settings,
     horizon,
   )
+  const limit = maxActivities(budget) + (input.project ? 1 : 0)
+
+  // Part 9B (AI-033): the time between due reviews and new material.
+  const split = splitTime(sorted, input, horizon, limit)
+  const ordered = split.ordered
 
   const activities: PlanActivity[] = []
   const extra: PlanActivity[] = []
   let left = budget
-  const limit = maxActivities(budget) + (input.project ? 1 : 0)
   const concepts = new Set<string>()
   const keys = new Set<string>()
   for (const c of ordered) {
     if ((c.conceptId && concepts.has(c.conceptId)) || keys.has(c.key)) continue
     keys.add(c.key)
     let minutes = c.minutes
-    if (activities.length < limit && !c.extraOnly) {
+    const capped = c.kind === 'reviews' && split.reviewCap !== undefined
+    if (capped) minutes = Math.min(minutes, split.reviewCap!)
+    if (activities.length < limit && !c.extraOnly && !(capped && minutes < MINUTES.minReviews)) {
       if (minutes > left && c.divisible && left >= MINUTES.minReviews) minutes = left
       if (minutes > left && c.splittable && left >= MINUTES.minLesson) minutes = left
       if (minutes <= left) {
@@ -287,6 +296,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
             : `About ${horizon} days to the interview.`,
     )
   }
+  if (split.note) notes.push(split.note)
   notes.push(
     `At ${budget} minutes on ${settings.daysPerWeek} ${settings.daysPerWeek === 1 ? 'day' : 'days'} a week, that is about ${Math.round((budget * settings.daysPerWeek) / 6) / 10} hours a week.`,
   )
@@ -317,20 +327,82 @@ function finish(c: Candidate, minutes: number): PlanActivity {
   return out
 }
 
+function tierOf(c: Candidate, horizon: number | undefined): number {
+  if (c.carried) return 0
+  if (c.planTier !== undefined) return c.planTier
+  if (c.kind === 'repair') return 1
+  if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 1) return 2
+  if (c.kind === 'reviews') return 3
+  // Urgent interview preparation keeps its place: close to the interview the block comes after rehearsal.
+  if (c.kind === 'project') return horizon !== undefined && horizon <= 3 ? 4.5 : 3.5
+  if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 3) return 4
+  return 5
+}
+
+/** New material for the split: a new concept, or a foundation refresh of an unstudied concept. */
+function isNewMaterial(c: Candidate): boolean {
+  return c.kind === 'new-concept' || (c.kind === 'foundations' && c.key.startsWith('new:'))
+}
+
+interface Split {
+  ordered: Candidate[]
+  reviewCap?: number
+  note?: string
+  allocation?: Allocation
+}
+
+/**
+ * Shares the time between due reviews and new material (Part 9B, AI-033; `allocation.ts`).
+ * Work that always comes first (moved work, repair, rehearsal the day before the interview, and
+ * study-plan work that the plan puts first) keeps its place; the time left is what is shared.
+ */
+function splitTime(sorted: Candidate[], input: PlanInput, horizon: number | undefined, limit: number): Split {
+  const reviews = sorted.find((c) => c.kind === 'reviews')
+  if (!reviews) return { ordered: sorted }
+  const budget = input.settings.minutes
+  const mode = input.settings.mode ?? 'mixed'
+  const first = sorted.filter((c) => tierOf(c, horizon) < tierOf(reviews, horizon)).slice(0, limit - 1)
+  const available = Math.max(0, budget - first.reduce((sum, c) => sum + c.minutes, 0))
+  const fresh = sorted.find(isNewMaterial)
+  const smallest = fresh ? (fresh.splittable ? Math.min(fresh.minutes, MINUTES.minLesson) : fresh.minutes) : undefined
+  const allocation = allocate({
+    available,
+    reviewMinutes: reviews.minutes,
+    newMinutes: smallest,
+    minReviews: MINUTES.minReviews,
+    slots: limit - first.length,
+    mode,
+    ...(input.reviewShare !== undefined ? { share: input.reviewShare } : {}),
+    daysSinceNew: daysSinceNewMaterial(input.events, input.dayStart),
+  })
+  const due = reviews.target.kind === 'reviews' ? reviews.target.count : 0
+  const modeNote =
+    mode === 'review-only' && fresh && reviews.minutes > shareFor('mixed') * available
+      ? 'Reviews only: due reviews take the time they need, and new material waits. Choose "Reviews and new material" to keep time for both.'
+      : undefined
+  const note = allocationNote(allocation, available, due, reviews.minutes) ?? modeNote
+  if (!fresh || !allocation.newPlacement) return { ordered: sorted, ...(note ? { note } : {}), allocation }
+  const placed: Candidate = {
+    ...fresh,
+    reason:
+      allocation.newPlacement === 'first'
+        ? `${fresh.reason} On short days new material comes every few days; today is one of them.`
+        : `${fresh.reason} It keeps a place next to the reviews, so that new material is not crowded out.`,
+  }
+  const rest = sorted.filter((c) => c !== fresh)
+  const at = rest.indexOf(reviews) + (allocation.newPlacement === 'first' ? 0 : 1)
+  return {
+    ordered: [...rest.slice(0, at), placed, ...rest.slice(at)],
+    ...(allocation.reviewCap !== undefined ? { reviewCap: allocation.reviewCap } : {}),
+    ...(note ? { note } : {}),
+    allocation,
+  }
+}
+
 function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: number | undefined): Candidate[] {
   const flex = FLEX_ORDER[settings.balance]
   const preferred = new Set(settings.preferred)
-  const tier = (c: Candidate): number => {
-    if (c.carried) return 0
-    if (c.planTier !== undefined) return c.planTier
-    if (c.kind === 'repair') return 1
-    if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 1) return 2
-    if (c.kind === 'reviews') return 3
-    // Urgent interview preparation keeps its place: close to the interview the block comes after rehearsal.
-    if (c.kind === 'project') return horizon !== undefined && horizon <= 3 ? 4.5 : 3.5
-    if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 3) return 4
-    return 5
-  }
+  const tier = (c: Candidate): number => tierOf(c, horizon)
   const flexIndex = (c: Candidate) => (preferred.has(c.kind) ? -1 : 0) * 100 + flex.indexOf(c.kind)
   return [...list].sort(
     (a, b) =>
