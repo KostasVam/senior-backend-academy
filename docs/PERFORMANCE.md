@@ -13,12 +13,19 @@ from loading every content file to loading compact metadata; the details of that
    entries, tracks, flashcards).
 2. Stored progress is read from IndexedDB and replayed against the metadata. The metadata is
    complete for every item, so progress is never computed from a partial state.
-3. The first page renders. Afterwards, in idle time, the full content loads in the
-   background, and then the service worker is registered and stores every file for offline
-   use. When the browser asks to save data, both are skipped; Settings offers "Store for
-   offline use".
-4. A page that shows item bodies before the full content has arrived shows "Loading the
-   content…" and renders when it is in; a failed load offers "Try again" and "Reload".
+3. The first page renders. Afterwards, in idle time, the service worker is registered and stores
+   every file for offline use. Since Part 9B the full content is no longer loaded in the
+   background: only the questions of active sessions are. When the browser asks to save data,
+   this is skipped; Settings offers "Store for offline use".
+4. A page that shows item bodies loads the files of those items only (Part 9B,
+   `loadItems`), checks each body's revision against the metadata, and shows "Loading the
+   content…" meanwhile. A failed load is retried once and then offers "Try again" and "Reload";
+   a body from another version of the Academy offers "Reload". Pages that need the whole
+   curriculum (search, coverage, roadmap) still load it.
+
+Part 9B's measurements, before and after, are in [PERFORMANCE_BUDGETS.md](PERFORMANCE_BUDGETS.md); the
+findings in [PERFORMANCE_AUDIT.md](PERFORMANCE_AUDIT.md). The engine benchmarks (`npm run bench`) are described
+there too.
 
 The SQL and Python engines load only in the Code Lab, as before.
 
