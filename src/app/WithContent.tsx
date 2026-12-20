@@ -106,7 +106,14 @@ function WithItems({ items, children }: { items: ItemScope; children: ReactNode 
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {!updated && (
-            <Button size="sm" onClick={() => setAttempt((n) => n + 1)}>
+            <Button
+              size="sm"
+              onClick={() => {
+                // Show the loading state while the retry runs, not the old error (Part 9B review).
+                setState(undefined)
+                setAttempt((n) => n + 1)
+              }}
+            >
               Try again
             </Button>
           )}

@@ -32,6 +32,16 @@ const ADAPTERS: [string, () => Promise<PersistenceAdapter>][] = [
 ]
 
 describe.each(ADAPTERS)('%s adapter: generation and sync store', (_name, open) => {
+  it('applies a settings change on top of what is stored, keeping the rest (Part 9B)', async () => {
+    const a = await open()
+    await a.putSettings({ ...golden().settings, theme: 'dark', interviewDate: '2026-04-15', dailyReviewCap: 30 })
+    await a.patchSettings({ theme: 'light', interviewDate: undefined })
+    const { settings } = (await a.readForSync()).snapshot
+    expect(settings.theme).toBe('light')
+    expect(settings.dailyReviewCap).toBe(30)
+    expect('interviewDate' in settings).toBe(false)
+  })
+
   it('increments the generation on every learner-data write', async () => {
     const a = await open()
     const s = golden()
@@ -47,6 +57,7 @@ describe.each(ADAPTERS)('%s adapter: generation and sync store', (_name, open) =
       () => a.putProject(s.projects[0]!),
       () => a.putStories([]),
       () => a.putSettings(s.settings),
+      () => a.patchSettings({ theme: 'light' }),
       () => a.deleteSession(s.sessions[0]!.id),
       () => a.deleteDesign(s.designs[0]!.id),
       () => a.deleteProject(s.projects[0]!.id),

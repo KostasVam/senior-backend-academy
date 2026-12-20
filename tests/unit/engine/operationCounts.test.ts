@@ -99,6 +99,15 @@ describe('operation counts (Part 9B guards)', async () => {
     const other = deriveShared(content, before.slice(1), undefined, NOW)
     expect(other).not.toBe(first)
     expect(other.attempts.length).toBe(first.attempts.length - 1)
+    // Every other input is part of the key (Part 9B review): a later time, an interview date, other
+    // content and one attempt swapped at the same length are each derived afresh.
+    expect(deriveShared(content, before, undefined, NOW + 1)).not.toBe(first)
+    expect(deriveShared(content, before, '2027-01-15', NOW)).not.toBe(first)
+    expect(deriveShared({ ...content }, before, undefined, NOW)).not.toBe(first)
+    const swapped = [...before]
+    swapped[0] = { ...before[0]!, hintsUsed: before[0]!.hintsUsed + 1 }
+    const derivedSwapped = deriveShared(content, swapped, undefined, NOW)
+    expect(derivedSwapped).toEqual(derive(content, swapped, undefined, NOW))
     // planForDay goes through it: the same plan twice in a row.
     const plan = () =>
       planForDay({
