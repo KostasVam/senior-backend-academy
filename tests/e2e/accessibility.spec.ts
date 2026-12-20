@@ -116,7 +116,7 @@ for (const theme of ['light', 'dark'] as const) {
     await loadFixture(page)
     const found: string[] = []
     for (const route of ROUTES) {
-      await openRoute(page, route)
+      await openRoute(page, route, { anyHeading: true })
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
@@ -150,7 +150,7 @@ for (const theme of ['light', 'dark'] as const) {
     await loadFixture(page)
     const found: string[] = []
     for (const route of GUIDED_ROUTES) {
-      await openRoute(page, route)
+      await openRoute(page, route, { anyHeading: true })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practise' })).toBeVisible()
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

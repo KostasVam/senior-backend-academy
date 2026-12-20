@@ -384,7 +384,8 @@ def test_a_rate_limited_build_is_retried_and_then_succeeds(lab_state):
     runner = Builds(sh.Result(1, '', MAVEN_429), sh.Result(0, 'built', ''))
     sh.set_runner(runner)
     waits: list[float] = []
-    r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
+    with pytest.warns(RuntimeWarning, match='rate-limited'):
+        r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
     assert r.ok and runner.builds == 2 and waits == [60]
 
 
@@ -392,9 +393,21 @@ def test_a_rate_limited_build_gives_up_after_the_last_wait(lab_state):
     runner = Builds(*(sh.Result(1, '', MAVEN_429) for _ in range(3)))
     sh.set_runner(runner)
     waits: list[float] = []
-    r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
+    with pytest.warns(RuntimeWarning):
+        r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
     assert not r.ok and runner.builds == 3 and waits == [60, 180]
     assert 'status code: 429' in r.text
+
+
+def test_a_429_that_maven_got_past_does_not_make_a_later_error_a_rate_limit(lab_state):
+    # Maven retried the 429 itself and went on; the build then failed on a compile error at the end.
+    output = '\n'.join([MAVEN_429, *(f'[INFO] Downloaded artifact {i}' for i in range(100)),
+                        '[ERROR] COMPILATION ERROR : Main.java:[3,1] class, interface, enum, or record expected'])
+    runner = Builds(sh.Result(1, '', output))
+    sh.set_runner(runner)
+    waits: list[float] = []
+    r = docker.build('-t', 'sba-lab/x:1', '.', sleep=waits.append)
+    assert not r.ok and runner.builds == 1 and waits == []
 
 
 @pytest.mark.parametrize('output', [
@@ -416,9 +429,13 @@ def test_a_probe_pod_that_times_out_reports_its_state(lab_state, monkeypatch):
     pod = {'status': {'phase': 'Pending', 'containerStatuses': [
         {'name': 'probe', 'state': {'waiting': {'reason': 'ImagePullBackOff', 'message': 'Back-off pulling image'}}}],
         'conditions': [{'type': 'Ready', 'status': 'False', 'reason': 'ContainersNotReady'}]}}
+    pod['metadata'] = {'name': 'sba-probe', 'uid': 'uid-now'}
     events = {'items': [
-        {'type': 'Warning', 'reason': 'Failed', 'message': 'Failed to pull image', 'involvedObject': {'name': 'sba-probe'}},
-        {'type': 'Normal', 'reason': 'Scheduled', 'message': 'other pod', 'involvedObject': {'name': 'someone-else'}}]}
+        {'type': 'Warning', 'reason': 'Failed', 'message': 'Failed to pull image',
+         'involvedObject': {'name': 'sba-probe', 'uid': 'uid-now'}},
+        {'type': 'Normal', 'reason': 'Scheduled', 'message': 'other pod', 'involvedObject': {'name': 'someone-else'}},
+        # An earlier probe Pod of the same name (Part 9B review): its events are not this Pod's.
+        {'type': 'Normal', 'reason': 'Completed', 'message': 'earlier probe', 'involvedObject': {'name': 'sba-probe', 'uid': 'uid-old'}}]}
 
     def runner(args, stdin, timeout, env):
         args = list(args)
@@ -441,7 +458,19 @@ def test_a_probe_pod_that_times_out_reports_its_state(lab_state, monkeypatch):
     text = str(raised.value)
     assert 'phase: Pending' in text and 'ImagePullBackOff' in text
     assert 'event Warning Failed: Failed to pull image' in text and 'other pod' not in text
+    assert 'earlier probe' not in text
     assert 'ContainersNotReady' in text
+
+
+def test_a_failing_log_read_does_not_replace_the_timeout(lab_state, monkeypatch):
+    def kubectl(*args, **kwargs):
+        if 'logs' in args:
+            raise RuntimeError('cluster guard refused')
+        return sh.Result(0, '{}', '')
+    monkeypatch.setattr(k8s.cluster, 'kubectl', kubectl)
+    monkeypatch.setattr(k8s, 'events', lambda ns: [])
+    text = k8s.probe_diagnostics('sba-test', 'sba-probe')
+    assert 'log unavailable: RuntimeError' in text
 
 
 # Part 9B (P9B.11 D): lab 2 compares sizes only within one image store. The containerd store's marker is the one

@@ -57,7 +57,7 @@ The first build downloads the Maven dependencies, which takes a few minutes.
 6. **Measure and record in `report.yaml`:**
    - the size of the final image;
    - the size of the build stage alone (`docker build --target build ...`);
-   - the image store the sizes come from (`containerd` or, for example, `overlay2`; see the comment in `report.yaml`). The same image has different sizes in the two;
+   - the image store the sizes come from (`containerd` or, for example, `overlay2`; see the comment in `report.yaml`). The same image has different sizes in the two, and the check fails when the store you write is not the one your Docker uses;
    - one or two sentences on what a small image or a non-root user does **not** prove.
 
 7. **Verify:** `python lab.py verify containers`. **Clean up:** `python lab.py down containers`, which also removes the volume.

@@ -25,19 +25,31 @@ def docker(*args: str, check: bool = True, timeout: float = 600, stdin: str | No
 # of the build itself (a compile error, a missing file, a test) is returned at once.
 RATE_LIMITED = re.compile(r'status code: 429|Too Many Requests|toomanyrequests', re.IGNORECASE)
 BUILD_RETRY_WAITS_S = (60, 180)
+# Only the end of the output, where the error that stopped the build is: a 429 that Maven got past earlier
+# in the same build must not make a later compile error look like a rate limit.
+RATE_LIMIT_TAIL_LINES = 60
+
+
+def rate_limited(text: str) -> bool:
+    """True when the error at the end of a failed build's output is a registry rate limit."""
+    return bool(RATE_LIMITED.search('\n'.join(text.splitlines()[-RATE_LIMIT_TAIL_LINES:])))
 
 
 def build(*args: str, timeout: float = 1800, waits: tuple[float, ...] = BUILD_RETRY_WAITS_S,
           sleep=None) -> sh.Result:
-    """``docker build`` with at most ``len(waits)`` more attempts when, and only when, the output says a registry
-    rate-limited a download. Each retry is printed with its reason, so the job log shows it."""
+    """``docker build`` with at most ``len(waits)`` more attempts when, and only when, the end of the output says a
+    registry rate-limited a download. Each retry is also raised as a warning, so pytest's summary (``-ra``) lists
+    it even when the test passes and its output is not shown."""
     import time
+    import warnings
     pause = sleep or time.sleep
     result = docker('build', *args, check=False, timeout=timeout)
     for wait in waits:
-        if result.ok or not RATE_LIMITED.search(result.text[-20000:]):
+        if result.ok or not rate_limited(result.text):
             return result
-        print(f'docker build: a registry rate-limited a download; retrying in {wait:g} s', flush=True)
+        message = f'docker build: a registry rate-limited a download; retrying in {wait:g} s'
+        print(message, flush=True)
+        warnings.warn(message, RuntimeWarning, stacklevel=2)
         pause(wait)
         result = docker('build', *args, check=False, timeout=timeout)
     return result

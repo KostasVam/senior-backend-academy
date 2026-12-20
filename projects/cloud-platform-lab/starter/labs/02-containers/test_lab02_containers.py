@@ -22,6 +22,9 @@ PROJECT = 'sba-containers'
 IMAGE = 'sba-lab/containers-ferry:1'
 CACHE_IMAGE = 'sba-lab/containers-cachetest:1'
 BUILD_STAGE_IMAGE = 'sba-lab/containers-ferry-build:1'
+# The course's reference record (image store, image MB, build stage MB), measured on the machine named in
+# docs/INFRASTRUCTURE_LAB_VERIFICATION.md. Only this exact record is skipped on a Docker with another image store.
+REFERENCE_RECORD = ('containerd', 141.2, 296.5)
 
 
 def password_file() -> Path:
@@ -213,9 +216,17 @@ def test_report_matches_the_measured_image(stack):
     assert len(text.split()) >= 8, 'say what image size and a non-root user do not prove'
     # Part 9B (P9B.11 D): sizes are compared only with sizes from the same image store. `docker image inspect`
     # reports different figures for the same image in the containerd store and in the classic overlay2 store.
-    stated_store = str(report.get('image_store') or '').strip()
+    stated_store = str(report.get('image_store') or '').strip().lower()
     assert stated_store, f'say which image store your sizes come from (this Docker uses {store!r})'
-    if stated_store != store:
+    assert store != 'unknown', 'docker info did not say which image store this Docker uses; is Docker running?'
+    if stated_store != store.lower():
+        # Only the course's own reference record was measured on another machine (docs/INFRASTRUCTURE_LAB_
+        # VERIFICATION.md); a learner measures on the Docker that runs this test, so a different store is a mistake
+        # in the report, not a reason to skip the comparison (Part 9B review).
+        recorded = (stated_store, report.get('image_size_mb'), report.get('build_stage_size_mb'))
+        if recorded != REFERENCE_RECORD:
+            pytest.fail(f'the report says image store {stated_store!r}, but this Docker uses {store!r}: write the '
+                        f'store `docker info` reports and the sizes measured with it')
         pytest.skip(f'the report\'s sizes come from the {stated_store} image store and this Docker uses {store}: '
                     f'the sizes cannot be compared (measured here: image {actual:.1f} MB, build stage {stage:.1f} MB)')
     stated = float(report.get('image_size_mb') or 0)

@@ -140,8 +140,10 @@ def probe_diagnostics(ns: str, name: str, log_lines: int = 20) -> str:
     terminated reason and exit code, the Pod's own events and the last lines of its log. Read-only, best
     effort, and free of secrets: the probe Pods run test commands with no credentials."""
     lines: list[str] = [f'Diagnostics for Pod {ns}/{name}:']
+    uid = None
     try:
         pod = json.loads(cluster.kubectl('get', 'pod', name, '-n', ns, '-o', 'json', check=False).out or '{}')
+        uid = (pod.get('metadata') or {}).get('uid')
         status = pod.get('status', {})
         lines.append(f'  phase: {status.get("phase", "unknown")}')
         for c in (status.get('initContainerStatuses') or []) + (status.get('containerStatuses') or []):
@@ -156,17 +158,24 @@ def probe_diagnostics(ns: str, name: str, log_lines: int = 20) -> str:
     except Exception as error:  # noqa: BLE001 - diagnostics must never hide the original timeout
         lines.append(f'  pod status unavailable: {type(error).__name__}')
     try:
-        own = [e for e in events(ns) if (e.get('involvedObject') or {}).get('name') == name][-10:]
+        # By uid when known: earlier probe Pods of the same name leave events in the namespace.
+        def mine(e: dict) -> bool:
+            obj = e.get('involvedObject') or {}
+            return obj.get('uid') == uid if uid else obj.get('name') == name
+        own = [e for e in events(ns) if mine(e)][-10:]
         for e in own:
             lines.append(f'  event {e.get("type", "")} {e.get("reason", "")}: {(e.get("message") or "")[:200]}')
         if not own:
             lines.append('  no events for the Pod')
     except Exception as error:  # noqa: BLE001
         lines.append(f'  events unavailable: {type(error).__name__}')
-    logs = cluster.kubectl('logs', name, '-n', ns, f'--tail={log_lines}', check=False)
-    tail = (logs.out or '').strip().splitlines()[-log_lines:]
-    lines.append('  log tail:' if tail else '  no log output')
-    lines.extend(f'    {line[:200]}' for line in tail)
+    try:
+        logs = cluster.kubectl('logs', name, '-n', ns, f'--tail={log_lines}', check=False)
+        tail = (logs.out or '').strip().splitlines()[-log_lines:]
+        lines.append('  log tail:' if tail else '  no log output')
+        lines.extend(f'    {line[:200]}' for line in tail)
+    except Exception as error:  # noqa: BLE001
+        lines.append(f'  log unavailable: {type(error).__name__}')
     return '\n'.join(lines)
 
 
