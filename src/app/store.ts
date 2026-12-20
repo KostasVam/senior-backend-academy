@@ -97,10 +97,19 @@ export function currentAdapter(): { adapter: PersistenceAdapter; profile: string
 
 const inFlight = new Set<Promise<void>>()
 
+/** What the learner is told when a write fails (Part 9B: a full disk is named as such). */
+export function saveErrorMessage(error: unknown): string {
+  const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : ''
+  if (name === 'QuotaExceededError')
+    return 'The browser’s storage for this site is full, so this change was not saved.'
+  return error instanceof Error && error.message ? error.message : 'The browser refused to save.'
+}
+
 function persist(write: Promise<void>): void {
   const tracked = write.catch((error: unknown) => {
-    diagnose('save-failed', { error: error instanceof Error ? error.name : 'unknown' })
-    useApp.setState({ saveError: error instanceof Error ? error.message : 'The browser refused to save.' })
+    const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : 'unknown'
+    diagnose('save-failed', { error: name })
+    useApp.setState({ saveError: saveErrorMessage(error) })
   })
   inFlight.add(tracked)
   void tracked.finally(() => inFlight.delete(tracked))
