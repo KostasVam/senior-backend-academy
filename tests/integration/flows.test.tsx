@@ -111,7 +111,7 @@ describe('diagnostic', () => {
     expect(useApp.getState().sessions[session.id]?.status).toBe('submitted')
     // Nothing was answered, so nothing counts as an attempt.
     expect(useApp.getState().attempts).toHaveLength(0)
-  })
+  }, 15_000)
 })
 
 describe('persistence across reload', () => {

@@ -20,6 +20,7 @@ import {
   DIMENSION_STATE_LABEL,
   RETENTION_KIND_LABEL,
   type ConceptStateResult,
+  type ReviewClock,
 } from '@/domain/concepts/states'
 import {
   Badge,
@@ -40,6 +41,7 @@ import {
   STATE_TONE,
   useConceptActions,
   useConceptState,
+  useReviewClock,
   useRunTarget,
   useShownStatus,
 } from './useConceptActions'
@@ -54,7 +56,7 @@ import { HandbookViewBody } from './HandbookViews'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-function RetentionNote({ state }: { state: ConceptStateResult }) {
+function RetentionNote({ state, clock }: { state: ConceptStateResult; clock: ReviewClock }) {
   const last = state.retention.at(-1)
   return (
     <>
@@ -65,6 +67,8 @@ function RetentionNote({ state }: { state: ConceptStateResult }) {
           : 'No delayed answer yet.'}
       {state.afterStudy > 0 &&
         ` ${state.afterStudy} later correct ${state.afterStudy === 1 ? 'answer was' : 'answers were'} given within 18 hours of studying the lesson, so not counted as delayed.`}
+      {clock.familiarOnly &&
+        ` Since it was demonstrated, ${clock.correctSince === 1 ? 'the one correct answer was' : `all ${clock.correctSince} correct answers were`} on questions answered before: the review clock is kept going by familiar questions only. A question not seen before would show more.`}
     </>
   )
 }
@@ -134,6 +138,7 @@ export function ConceptPage() {
   const concept = content.knowledgeById.get(id)
   const actions = useConceptActions(concept)
   const state = useConceptState(concept)
+  const clock = useReviewClock(concept)
   const { run, error } = useRunTarget()
   const [params, setParams] = useSearchParams()
   const book = useMemo(() => (concept ? conceptHandbook(concept, content) : undefined), [concept, content])
@@ -356,7 +361,7 @@ export function ConceptPage() {
                 </table>
                 <p className="mt-3 text-[13px]">
                   <span className="font-medium">Delayed retention: </span>
-                  <RetentionNote state={state} />
+                  <RetentionNote state={state} clock={clock!} />
                 </p>
               </div>
             ) : (
