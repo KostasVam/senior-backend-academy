@@ -28,6 +28,7 @@ export type RemoteErrorCode =
   | 'epoch_mismatch'
   | 'snapshot_too_large'
   | 'data_version_downgrade'
+  | 'sync_format_downgrade'
   | 'invalid_payload'
   /** Part 9B.1: a head named a history part the cloud does not hold; nothing was written. */
   | 'missing_part'
@@ -96,6 +97,7 @@ const SERVER_CODES: readonly RemoteErrorCode[] = [
   'epoch_mismatch',
   'snapshot_too_large',
   'data_version_downgrade',
+  'sync_format_downgrade',
   'invalid_payload',
   'missing_part',
   'part_too_large',

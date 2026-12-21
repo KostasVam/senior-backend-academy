@@ -48,7 +48,7 @@ describe('cloud recovery', () => {
       // The first push always records a backup (supabase/migrations: the first revision is due).
       throw new Error(`no backup of revision 1: ${JSON.stringify(backups.map((x) => [x.revision, x.reason]))}`)
     }
-    expect((await readBackup(remote, withDesign.id)).snapshot.designs.map((d) => d.id)).toContain(design.id)
+    expect((await readBackup(a, remote, withDesign.id)).snapshot.designs.map((d) => d.id)).toContain(design.id)
     const { revision } = await restoreBackup(a, remote, withDesign.id)
     expect(revision).toBeGreaterThan(2)
     const local = await a.load()

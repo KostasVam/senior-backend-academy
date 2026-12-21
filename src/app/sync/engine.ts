@@ -18,13 +18,14 @@ import {
   SYNC_FORMAT_PARTS,
   type CloudEnvelope,
 } from '@/domain/sync/envelope'
-import { partition, verifyPart, type PartBody, type PartRef } from '@/domain/sync/history'
+import { partition, type PartBody, type PartRef } from '@/domain/sync/history'
 import { sameValue } from '@/domain/sync/canonical'
 import { mergeSnapshots3, tombstonesStillApplying, type Conflict, type Tombstone } from '@/domain/sync/merge'
 import { splitSettings } from '@/domain/sync/settings'
 import { DEFAULT_SETTINGS } from '@/domain/types'
 import type { PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
-import { PARTS_PER_REQUEST, RemoteError, type Remote, type RemoteSnapshot } from './remote'
+import { RemoteError, type Remote, type RemoteSnapshot } from './remote'
+import { fetchParts } from './parts'
 import { diagnose } from '@/domain/diagnostics'
 
 /**
@@ -81,48 +82,12 @@ export interface SyncStorage {
   partBytes: number
 }
 
-type PartsRead = { ok: true; parts: Map<string, PartBody> } | { ok: false; outcome: SyncOutcome }
-
-/**
- * The bodies of the named parts: from the device, and what is missing from the cloud. Every part
- * downloaded is checked against its id before it is stored or used; one that fails stops the sync
- * without changing anything.
- */
-async function loadParts(adapter: PersistenceAdapter, remote: Remote, ids: readonly string[]): Promise<PartsRead> {
-  const parts = await adapter.getParts(ids)
-  const missing = ids.filter((id) => !parts.has(id))
-  if (!missing.length) return { ok: true, parts }
-  if (!remote.parts) return { ok: false, outcome: { kind: 'invalid-remote', message: 'the cloud copy needs history parts this version cannot read' } }
-  for (let i = 0; i < missing.length; i += PARTS_PER_REQUEST) {
-    const batch = missing.slice(i, i + PARTS_PER_REQUEST)
-    let rows: { id: string; body: unknown }[]
-    try {
-      rows = await remote.parts.get(batch)
-    } catch (error) {
-      return { ok: false, outcome: failure(error) }
-    }
-    const verified: { id: string; body: PartBody }[] = []
-    for (const id of batch) {
-      const row = rows.find((r) => r.id === id)
-      if (!row) return { ok: false, outcome: { kind: 'invalid-remote', message: `history part ${id.slice(0, 12)} is missing in the cloud` } }
-      const check = await verifyPart(id, row.body)
-      if (!check.ok) {
-        diagnose('sync-part-invalid', { reason: check.reason })
-        return { ok: false, outcome: { kind: 'invalid-remote', message: check.reason } }
-      }
-      verified.push({ id, body: check.body })
-      parts.set(id, check.body)
-    }
-    await adapter.putParts(verified)
-  }
-  return { ok: true, parts }
-}
-
 function failure(error: unknown): SyncOutcome {
   if (error instanceof RemoteError) {
     if (error.code === 'auth') return { kind: 'auth-required' }
     if (error.code === 'network') return { kind: 'retry-later', message: error.message }
-    if (error.code === 'data_version_downgrade') return { kind: 'newer-version', version: DATA_VERSION + 1 }
+    if (error.code === 'data_version_downgrade' || error.code === 'sync_format_downgrade')
+      return { kind: 'newer-version', version: DATA_VERSION + 1 }
   }
   return { kind: 'retry-later', message: error instanceof Error ? error.message : String(error) }
 }
@@ -233,9 +198,13 @@ export async function syncOnce(
     }
     const cloudParts = cloud && cloud.payload !== null ? partIds(cloud.payload) : []
     const baseParts = read.sync.base ? partIds(read.sync.base) : []
-    const loaded = await loadParts(adapter, remote, cloudParts)
-    if (!loaded.ok) return loaded.outcome
-    const parts = loaded.parts
+    let parts: Map<string, PartBody>
+    try {
+      parts = await fetchParts(adapter, remote, cloudParts)
+    } catch (error) {
+      if (error instanceof RemoteError && error.code === 'invalid_payload') return { kind: 'invalid-remote', message: error.message }
+      return failure(error)
+    }
     // The base's own parts are normally on the device; one that is not makes the merge run without a base.
     for (const [id, body] of await adapter.getParts(baseParts.filter((id) => !parts.has(id)))) parts.set(id, body)
 
@@ -288,15 +257,18 @@ export async function syncOnce(
     // Device settings (theme, last export) stay on the device: the cloud copy carries shared ones only.
     const shared = { ...DEFAULT_SETTINGS, ...splitSettings(merged.snapshot.settings).shared }
     const full: Snapshot = { ...merged.snapshot, settings: shared, dataVersion: DATA_VERSION }
-    let envelope: CloudEnvelope
+    const cloudFormat = (cloud?.payload as { syncFormat?: number } | null | undefined)?.syncFormat
+    let envelope: CloudEnvelope = buildEnvelope(full, merged.tombstones)
     let sealed: { id: string; body: PartBody }[] = []
     if (partsOn) {
-      // Part 9B.1: the parts the cloud holds are kept; settled records not in them are sealed.
+      // Part 9B.1: the parts the cloud holds are kept; settled records not in them are sealed. A history
+      // too small for a single part stays in format 1, which v3.10.0 clients still read and write; once
+      // the cloud holds a head it stays in format 2 (the database refuses going back).
       const split = await partition(full as unknown as Parameters<typeof partition>[0], keptParts, parts)
-      sealed = split.sealed.map((p) => ({ id: p.ref.id, body: p.body }))
-      envelope = buildHeadEnvelope(full, merged.tombstones, split.head as Pick<Snapshot, 'attempts' | 'events' | 'sessions'>, split.manifest)
-    } else {
-      envelope = buildEnvelope(full, merged.tombstones)
+      if (split.manifest.parts.length || (cloudFormat ?? 1) >= SYNC_FORMAT_PARTS) {
+        sealed = split.sealed.map((p) => ({ id: p.ref.id, body: p.body }))
+        envelope = buildHeadEnvelope(full, merged.tombstones, split.head as Pick<Snapshot, 'attempts' | 'events' | 'sessions'>, split.manifest)
+      }
     }
     const bytes = envelopeBytes(envelope)
 
@@ -305,7 +277,6 @@ export async function syncOnce(
     const expectedEpoch = cloud?.epoch ?? 0
     const opId = newOpId()
     const pending: PendingPush = { opId, expectedRevision, expectedEpoch, generation: read.generation, envelope }
-    const cloudFormat = (cloud?.payload as { syncFormat?: number } | null | undefined)?.syncFormat
     if (merged.conflicts.length) pending.backupReason = 'before-conflict'
     // The first head over a whole-snapshot copy: the database keeps that copy as a backup.
     else if (envelope.syncFormat === SYNC_FORMAT_PARTS && cloudFormat !== undefined && cloudFormat < SYNC_FORMAT_PARTS)

@@ -218,6 +218,26 @@ describe('sync with history parts', () => {
     expect(readEnvelopeV3_10(cloud.row!.payload)).toMatchObject({ ok: false, reason: 'newer-format', version: 2 })
   }, 120_000)
 
+  it('keeps a history too small for a part in format 1, which v3.10.0 still reads; switches once a part is sealed, and stays', async () => {
+    const cloud = new PartsCloud()
+    const small = syntheticSnapshot(content, 'mixed', 300, NOW, 7).snapshot
+    const a = new MemoryAdapter(structuredClone(small))
+    expect(await sync(a, cloud, true)).toMatchObject({ kind: 'up-to-date' })
+    expect((cloud.row!.payload as { syncFormat: number }).syncFormat).toBe(1)
+    expect(cloud.parts.size).toBe(0)
+    const old = readEnvelopeV3_10(cloud.row!.payload)
+    expect(old.ok).toBe(true)
+    // The history grows past a part: the next sync writes a head and keeps the format 1 copy as a backup.
+    await a.putAttempts(structuredClone(big.attempts.slice(0, 2000)))
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+    expect((cloud.row!.payload as { syncFormat: number }).syncFormat).toBe(2)
+    expect(cloud.backups.map((b) => b.reason)).toEqual(['before-format-change'])
+    // Even if the history later fits in the head alone, the cloud stays in format 2.
+    await a.putAttempts([newAttempt(small, 'later', NOW - 10)])
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+    expect((cloud.row!.payload as { syncFormat: number }).syncFormat).toBe(2)
+  }, 120_000)
+
   it('on a database without the migration, writes the whole snapshot as before, and says it is too large past 5 MiB', async () => {
     const cloud = new PartsCloud()
     cloud.supported = false

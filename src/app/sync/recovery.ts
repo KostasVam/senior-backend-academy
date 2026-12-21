@@ -10,10 +10,11 @@
  * No React and no Supabase import here: the adapter and the remote are passed in.
  */
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
-import { readEnvelope, type CloudEnvelope } from '@/domain/sync/envelope'
+import { partIds, readEnvelope, type CloudEnvelope } from '@/domain/sync/envelope'
 import { splitSettings } from '@/domain/sync/settings'
 import type { SyncMeta } from '@/domain/sync/state'
 import { RemoteError, type RecoveryRemote } from './remote'
+import { fetchParts } from './parts'
 
 export interface BackupContent {
   snapshot: Snapshot
@@ -21,16 +22,22 @@ export interface BackupContent {
   revision: number
 }
 
-/** A backup's content, readable by this version of the app (or an explanation why not). */
-export async function readBackup(remote: RecoveryRemote, id: string): Promise<BackupContent> {
+/**
+ * A backup's content, readable by this version of the app (or an explanation why not). A backup in
+ * format 2 names history parts (Part 9B.1): they are read from this device or downloaded and checked.
+ */
+export async function readBackup(adapter: PersistenceAdapter, remote: RecoveryRemote, id: string): Promise<BackupContent> {
   const { info, payload } = await remote.getBackup(id)
-  const env = readEnvelope(payload)
+  const parts = await fetchParts(adapter, remote, partIds(payload))
+  const env = readEnvelope(payload, parts)
   if (!env.ok) {
     throw new RemoteError(
       'invalid_payload',
       env.reason === 'invalid'
         ? `The backup could not be read: ${env.message}`
-        : 'The backup was written by a newer version of the Academy.',
+        : env.reason === 'missing-parts'
+          ? 'The backup names history parts that are not in the cloud any more.'
+          : 'The backup was written by a newer version of the Academy.',
     )
   }
   return { snapshot: env.snapshot, createdAt: info.createdAt, revision: info.revision }
@@ -93,12 +100,12 @@ export async function restoreBackup(
 ): Promise<{ revision: number }> {
   const before = await adapter.readForSync()
   await meta(adapter)
-  const backup = await readBackup(remote, id)
+  const backup = await readBackup(adapter, remote, id)
   await adapter.backup(before.snapshot)
   const current = await remote.pull()
   const committed = await remote.restoreBackup(id, current?.revision ?? 0, opId)
   const restoredCloud = await remote.pull()
-  const env = readEnvelope(restoredCloud?.payload)
+  const env = readEnvelope(restoredCloud?.payload, await fetchParts(adapter, remote, partIds(restoredCloud?.payload)))
   await commitLocal(adapter, ({ snapshot, meta: m }) => {
     const next: SyncMeta = { ...m, revision: committed.revision, epoch: committed.epoch, syncedGeneration: -1 }
     delete next.epochMismatch
@@ -127,7 +134,7 @@ export async function mergeBackup(
   id: string,
   merge: (local: Snapshot, backup: Snapshot) => Snapshot,
 ): Promise<void> {
-  const backup = await readBackup(remote, id)
+  const backup = await readBackup(adapter, remote, id)
   await adapter.backup((await adapter.readForSync()).snapshot)
   await commitLocal(adapter, ({ snapshot, meta: m }) => ({
     patch: { meta: { ...m, syncedGeneration: -1 } },

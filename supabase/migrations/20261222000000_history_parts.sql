@@ -29,6 +29,10 @@ create policy history_parts_owner on public.history_parts for all to authenticat
 revoke all on public.history_parts from anon, authenticated, public;
 -- No update: a part never changes. Insert and delete stay under RLS like the other progress tables.
 grant select, insert, delete on public.history_parts to authenticated;
+-- As for progress, backups and sync_ops (20261212000000, P8.1.1): an OAuth (coach) token gets nothing.
+create policy history_parts_first_party on public.history_parts as restrictive for all to public
+  using ((select not (coalesce(auth.jwt(), '{}'::jsonb) ? 'client_id')))
+  with check ((select not (coalesce(auth.jwt(), '{}'::jsonb) ? 'client_id')));
 
 -- The new backup reason.
 alter table public.backups drop constraint backups_reason_check;
@@ -98,6 +102,7 @@ language sql stable
 security invoker
 set search_path = ''
 as $$
+  select private.require_first_party(); -- P8.1.1
   select jsonb_build_object('parts', true, 'headLimitBytes', 5242880, 'partLimitBytes', 4194304)
 $$;
 
@@ -111,6 +116,7 @@ declare
   v_uid uuid := auth.uid();
   v_size integer;
 begin
+  perform private.require_first_party(); -- P8.1.1
   if v_uid is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -136,6 +142,7 @@ security invoker
 set search_path = ''
 as $$
 begin
+  perform private.require_first_party(); -- P8.1.1
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -146,7 +153,7 @@ begin
 end;
 $$;
 
--- The compare-and-swap write of 20261211000000_progress_sync.sql, with three additions (marked 9B.1).
+-- push_snapshot as in 20261212000000_coach_access.sql (with its first-party guard), with the additions marked 9B.1.
 create or replace function public.push_snapshot(
   p_expected_revision bigint,
   p_expected_epoch integer,
@@ -168,6 +175,7 @@ declare
   v_epoch integer;
   v_backed_up boolean := false;
 begin
+  perform private.require_first_party(); -- P8.1.1
   if v_uid is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -246,7 +254,7 @@ begin
 end;
 $$;
 
--- 20261211000000 restore_backup, refusing a backup whose parts are gone (9B.1).
+-- restore_backup as in 20261212000000, refusing a backup whose parts are gone (9B.1).
 create or replace function public.restore_backup(p_id uuid, p_expected_revision bigint, p_op_id uuid)
 returns table (revision bigint, epoch integer)
 language plpgsql
@@ -258,6 +266,7 @@ declare
   v_row public.progress;
   v_backup public.backups;
 begin
+  perform private.require_first_party(); -- P8.1.1
   if v_uid is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -285,7 +294,7 @@ begin
 end;
 $$;
 
--- 20261211000000 reset_progress; without a kept backup the parts go too (9B.1).
+-- reset_progress as in 20261212000000; without a kept backup the parts go too (9B.1).
 create or replace function public.reset_progress(p_expected_epoch integer, p_keep_backup boolean)
 returns table (revision bigint, epoch integer)
 language plpgsql
@@ -296,6 +305,7 @@ declare
   v_uid uuid := auth.uid();
   v_row public.progress;
 begin
+  perform private.require_first_party(); -- P8.1.1
   if v_uid is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -316,11 +326,12 @@ begin
     set revision = v_row.revision + 1, epoch = v_row.epoch + 1, payload = null, size_bytes = 0, last_op_id = null
     where p.user_id = v_uid;
   delete from public.sync_ops o where o.user_id = v_uid;
+  perform public.delete_coach_context(); -- P8.1.1: the projection goes with the data
   return query select v_row.revision + 1, v_row.epoch + 1;
 end;
 $$;
 
--- 20261211000000 delete_cloud_data, with the parts (9B.1).
+-- delete_cloud_data as in 20261213000000_coach_sharing.sql, with the parts (9B.1).
 create or replace function public.delete_cloud_data() returns void
 language plpgsql
 security invoker
@@ -329,6 +340,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
 begin
+  perform private.require_first_party(); -- P8.1.1
   if v_uid is null then
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
@@ -336,6 +348,8 @@ begin
   delete from public.sync_ops o where o.user_id = v_uid;
   delete from public.history_parts h where h.user_id = v_uid;
   delete from public.progress p where p.user_id = v_uid;
+  perform public.delete_coach_context(); -- the projection goes with the data, sharing off
+  perform private.forget_coach_sharing(); -- P8.1.2: and no sharing state is kept
 end;
 $$;
 
