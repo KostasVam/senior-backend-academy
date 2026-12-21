@@ -563,7 +563,7 @@ export interface PlanSettings {
   project?: { projectId: string; minutes: number }
   /**
    * How due reviews and new material share the time (Part 9B, AI-033). Absent means mixed. A
-   * 3.9.0 client drops it when it rewrites the settings, and plans as "reviews only".
+   * 3.9.0 client ignores it (it plans reviews first) and may drop it when it rewrites the settings.
    */
   mode?: 'mixed' | 'review-only' | 'new-focus'
 }

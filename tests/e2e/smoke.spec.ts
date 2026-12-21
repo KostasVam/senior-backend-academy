@@ -744,7 +744,7 @@ test('AI Coach: a compact daily summary is prepared on the device with no consol
   await page.getByRole('radiogroup', { name: 'Detail' }).getByRole('radio', { name: 'Compact' }).click()
   await expect(page.getByRole('status').filter({ hasText: /^Ready: / })).toBeVisible()
   await page.getByText('Show the text exactly as it is copied').click()
-  await expect(page.getByLabel('Summary text')).toContainText('# Coach context (sba-coach-context v1, daily, compact)')
+  await expect(page.getByLabel('Summary text')).toContainText('# Coach context (sba-coach-context v2, daily, compact)')
   await expect(page.getByRole('button', { name: 'Download JSON' })).toBeEnabled()
   expect(errors).toEqual([])
 })

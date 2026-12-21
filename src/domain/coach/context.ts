@@ -20,7 +20,7 @@ import type { MetaIndex } from '@/content/repository'
 import { conceptAnalytics } from '@/domain/analytics/concepts'
 import { learningEvaluation } from '@/domain/analytics/evaluation'
 import { confidentMistakesByItem, summarize } from '@/domain/analytics/selectors'
-import { answerCountsByItem, conceptAnswerCounts } from '@/domain/concepts/evidence'
+import { answerCountsByItem, conceptAnswerCounts, objectivesLatestCorrect, type ConceptEvidence, type TimelineEntry } from '@/domain/concepts/evidence'
 import { foundationsOverview } from '@/domain/concepts/foundations'
 import {
   conceptActions,
@@ -33,10 +33,11 @@ import {
   conceptState,
   recognitionOnly,
   REVIEW_AFTER_MS,
+  reviewClock,
   type ConceptState,
   type ConceptStateResult,
 } from '@/domain/concepts/states'
-import { inGoalScope } from '@/domain/content/goal'
+import { inGoalScope, ROLE_PROFILES } from '@/domain/content/goal'
 import type { Concept, ResourceRef } from '@/domain/content/knowledge'
 import { resourceRoute } from '@/domain/content/resources'
 import type { ModuleId } from '@/domain/content/schema'
@@ -57,6 +58,7 @@ import {
   type CoachLink,
   type CoachTarget,
   type ConceptEntry,
+  type ConceptLimitation,
   type NextAction,
 } from './schema'
 
@@ -101,6 +103,49 @@ const MASTERY_ORDER: Record<string, number> = {
 const SHOWN_DIMENSION = new Set(['demonstrated', 'needs-review'])
 
 const iso = (ms: number) => new Date(ms).toISOString()
+
+/** The version 2 fields of a concept entry (Part 9B), from the same evidence as its state. */
+function conceptV2(
+  concept: Concept,
+  e: ConceptEvidence | undefined,
+  state: ConceptStateResult,
+  timeline: readonly TimelineEntry[],
+  modesByItem: ReadonlyMap<string, ReadonlySet<string>>,
+  now: number,
+): Pick<ConceptEntry, 'coverage' | 'automaticCorrect' | 'limitations' | 'reviewClock'> {
+  const correct = timeline.filter((t) => t.correct)
+  const shown = objectivesLatestCorrect(timeline)
+  const hasItems = (id: string) => concept.assessments.some((m) => m.objective === id)
+  const essential = concept.objectives.filter((o) => o.relevance === 'essential')
+  const missing = essential.filter((o) => hasItems(o.id) && !shown.has(o.id)).map((o) => o.id)
+  const unassessable = essential.filter((o) => !hasItems(o.id)).map((o) => o.id)
+  const clock = reviewClock(concept, e, now)
+  const lastNew = state.retention.filter((r) => r.kind !== 'same-item').at(-1)
+  const modes = [...new Set(concept.assessments.map((m) => m.id))].flatMap((id) => [...(modesByItem.get(id) ?? [])])
+  const limitations: ConceptLimitation[] = []
+  if (recognitionOnly(correct)) limitations.push('recognition-only')
+  if (correct.length && correct.every((t) => !t.automatic)) limitations.push('self-assessed')
+  if (!state.coverage.automaticAvailable) limitations.push('no-automatic')
+  if (clock.familiarOnly) limitations.push('familiar-only')
+  if (unassessable.length || state.limitations.length) limitations.push('curriculum-gap')
+  if (modes.length && modes.every((m) => m === 'diagnostic')) limitations.push('diagnostic-sample')
+  return {
+    coverage: {
+      essentialTotal: essential.length,
+      essentialShown: state.coverage.essentialShown,
+      missing: missing.slice(0, 20),
+      unassessable: unassessable.slice(0, 20),
+    },
+    automaticCorrect: correct.filter((t) => t.automatic).length,
+    limitations,
+    reviewClock: {
+      ...(clock.lastCorrectAt !== undefined ? { lastCorrectAt: iso(clock.lastCorrectAt) } : {}),
+      lastCorrectFamiliar: clock.lastCorrectFamiliar,
+      ...(lastNew ? { lastNewItemAt: iso(lastNew.at) } : {}),
+      familiarOnly: clock.familiarOnly,
+    },
+  }
+}
 const round3 = (x: number) => Math.round(x * 1000) / 1000
 
 export function buildCoachContext(input: CoachContextInput): CoachContext {
@@ -142,6 +187,14 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       else conceptsOfItem.set(id, [c.id])
     }
 
+  // The session modes of each item's answers, for the diagnostic-sample limitation (v2).
+  const modesByItem = new Map<string, Set<string>>()
+  for (const a of derived.attempts) {
+    const set = modesByItem.get(a.itemId)
+    if (set) set.add(a.mode)
+    else modesByItem.set(a.itemId, new Set([a.mode]))
+  }
+
   // ---- concepts -----------------------------------------------------------------------------
   const entries: { concept: Concept; entry: ConceptEntry; lastAt: number }[] = []
   for (const concept of content.knowledge) {
@@ -172,6 +225,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         retention: [...new Set(state.retention.map((r) => r.kind))].sort(),
         ...(lastAt !== undefined ? { lastEvidenceAt: iso(lastAt) } : {}),
         ...(state.delayedCheckDueAt !== undefined ? { nextCheckDueAt: iso(state.delayedCheckDueAt) } : {}),
+        ...conceptV2(concept, e, state, timeline, modesByItem, now),
       },
     })
   }
@@ -325,7 +379,8 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
         return { kind: t.kind, ids: [t.projectId] }
       case 'resource':
       case 'exercise':
-        // Named by its link; the contract has no target kind for it.
+        // Named by its link, which an existing exercise always has; the contract has no target
+        // kind for it, so a missing one is left out rather than named.
         return undefined
     }
   }
@@ -458,6 +513,16 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
       activities: daily.activities.map(activityOut),
       optional: daily.extra.slice(0, caps.planOptional).map(activityOut),
       notes: daily.notes,
+      ...(daily.schedule
+        ? {
+            schedule: {
+              mode: daily.schedule.mode,
+              reviewShare: Math.round(daily.schedule.share * 1000) / 1000,
+              rule: daily.schedule.rule,
+              ...(daily.schedule.reviewCap !== undefined ? { reviewCapMinutes: daily.schedule.reviewCap } : {}),
+            },
+          }
+        : {}),
     }
   }
 
@@ -584,6 +649,7 @@ export function buildCoachContext(input: CoachContextInput): CoachContext {
     preferences: {
       ...(plan?.goalId ? { goal: { id: plan.goalId, ...(goal ? { title: goal.title } : {}) } } : {}),
       ...(plan?.targetRole ? { targetRole: plan.targetRole } : {}),
+      ...(plan ? { roleEmphasis: ROLE_PROFILES[plan.targetRole ?? 'senior'].summary, planMode: plan.mode ?? 'mixed' } : {}),
       ...(plan ? { priorities: [...plan.priorities] } : {}),
       ...(plan ? { minutesPerDay: plan.minutes, daysPerWeek: plan.daysPerWeek } : {}),
       ...(plan ? { balance: plan.balance, foundations: plan.foundations } : {}),

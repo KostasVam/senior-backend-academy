@@ -18,7 +18,7 @@ import { matchRoutes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { routes } from '@/app/router'
 import { buildCoachContext } from '@/domain/coach/context'
-import { CoachContextSchema, type CoachContext } from '@/domain/coach/schema'
+import { COACH_SCHEMA_VERSION, CoachContextSchema, type CoachContext } from '@/domain/coach/schema'
 import { DATA_VERSION, type Snapshot } from '@/domain/persistence/adapter'
 import { maxActivities } from '@/domain/plan/daily'
 import {
@@ -130,7 +130,7 @@ function learnerSource(shared: Shared | null): LearnerSource {
         projection: {
           snapshotRevision: shared.revision,
           curriculumVersion: SITE_VERSION,
-          schemaVersion: 1,
+          schemaVersion: COACH_SCHEMA_VERSION,
           generatedAt: new Date(shared.generatedAt).toISOString(),
           updatedAt: new Date(shared.generatedAt + 1000).toISOString(),
           payload,

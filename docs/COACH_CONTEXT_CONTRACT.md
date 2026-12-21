@@ -45,7 +45,7 @@ Learner-authored text is a fifth kind, kept apart in `untrusted` (below).
 | Field           | Source                                                     |
 | --------------- | ---------------------------------------------------------- |
 | `format`        | Always `sba-coach-context`.                                |
-| `schemaVersion` | `COACH_SCHEMA_VERSION` (1). Independent of `DATA_VERSION`. |
+| `schemaVersion` | `COACH_SCHEMA_VERSION` (2 since Part 9B; readers accept 1 and 2). Independent of `DATA_VERSION`. |
 
 ### `metadata`
 
@@ -228,6 +228,10 @@ from the evidence sections, which use only current revisions.
   are never automatic; an incident counts for its diagnosis), `.reason` carries objective coverage
   and limitations, and confident mistakes use `isConfidentMistake`. Structured fields for coverage
   and limitations would need a coordinated redeploy of the function; that is an owner decision.
+- **Part 9B (schema version 2).** A superset of version 1: structured fields were added and none
+  was removed, renamed or changed. One schema reads both (`VersionedCoachContextSchema`); a
+  refinement requires the v2 fields in version 2 and forbids them in version 1, so a version 1
+  reader never meets a field it does not know. See "Version 2 fields" below.
 - `schemaVersion` is independent of `DATA_VERSION`. The coach settings (`settings.coach`:
   `preferredClient`, `shareWithConnector`, `consentAt`, `specialization`, `background` up to
   1,000 characters) are an optional key of the non-strict `SettingsSchema`, so data version 5
@@ -238,3 +242,54 @@ from the evidence sections, which use only current revisions.
   device setting. It travels in exports, but **not** in the cloud envelope, which carries the shared
   settings only (`src/app/sync/engine.ts`). Each device keeps its own client choice and sharing
   consent. (Corrected in Part 8.3: this paragraph said earlier that it travels in the envelope.)
+
+## Version 2 fields (Part 9B)
+
+All are additive. In a version 2 context the per-concept fields are present on every listed
+concept; in a version 1 context every one of them is absent.
+
+A Code Lab exercise that a recommendation points to (AI-047) is named by its `link`
+(`kind: "exercise"`), in both versions; there is no `exercise` target kind.
+
+**Absent, null and zero.** Absent means not applicable or not known (always so in version 1). Null is
+never used. Zero is measured and zero. A coach must read an absent field as "unknown", never as
+"none" or "zero".
+
+| Where | Field | Meaning |
+| --- | --- | --- |
+| `evidence.concepts[]` | `coverage.essentialTotal` | Essential objectives of the concept, with or without an item. |
+| | `coverage.essentialShown` | Essential objectives with an item and a correct independent answer (as `state`). |
+| | `coverage.missing` | Ids of essential objectives that have an item but are not shown yet. At most 20. |
+| | `coverage.unassessable` | Ids of essential objectives without any item. At most 20. |
+| | `automaticCorrect` | Correct independent answers graded without the learner's judgement. |
+| | `limitations` | Stable codes (below). Empty: none known. Never dropped while the concept is listed. |
+| | `reviewClock.lastCorrectAt` | The latest correct answer, which the "needs review" clock runs from. Absent: none. |
+| | `reviewClock.lastCorrectFamiliar` | That answer was on a question answered before. |
+| | `reviewClock.lastNewItemAt` | The latest delayed correct answer on a question not seen before. Absent: none. |
+| | `reviewClock.familiarOnly` | Since the concept was demonstrated, only questions answered before were answered correctly (AI-049). |
+| `preferences` | `planMode` | `mixed`, `review-only` or `new-focus` (AI-033). Absent without plan settings. |
+| | `roleEmphasis` | One line: what the target role brings forward among new material (AI-025). Absent without plan settings. |
+| `recommendations.today` | `schedule` | `{ mode, reviewShare, rule, reviewCapMinutes? }`: how due reviews and new material shared the day. Absent when no reviews were due or there is no plan. |
+
+**Limitation codes.** `recognition-only` (every correct answer recognised an option);
+`self-assessed` (no correct answer was graded automatically); `no-automatic` (the curriculum has no
+automatically graded question on the concept); `familiar-only` (above); `curriculum-gap` (an
+essential objective has no item, or a condition was waived because the curriculum cannot assess
+it); `diagnostic-sample` (every answer on the concept came from a diagnostic). A limitation never
+changes `state`: the state is computed as before, and the limitation says why it is weaker than it
+looks. The `reason` strings stay.
+
+**Not added.** A per-concept next action was considered and left out: the detailed preset went
+over its 64 KB budget with it, and `recommendations.nextActions` (by `conceptId`) and
+`get_concept_evidence` already give it.
+
+**Size.** On the 3,000-attempt history of `tests/unit/coachContext.test.ts`, compact contexts are
+14–15 KB (budget 16 KB) and detailed contexts within 64 KB; the 256 KiB database limit is far.
+
+**Compatibility.** The app writes version 2. When the cloud refuses it (`invalid_payload` from a
+database without the Part 9B migration, or `unsupported_schema_version`), the app sends the same
+context as version 1 (`toVersion1`: the v2 fields removed, nothing else changed) and keeps to
+version 1 until the page is reloaded. The academy-mcp function reads versions 1 and 2 and requires
+the stored version to equal the payload's. The order of deployment is in
+`docs/PRODUCTION_CHANGE_SET_9B.md`.
+

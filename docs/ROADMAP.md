@@ -34,7 +34,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); released in `v3.5.0` (2026-12-13) |
 | Part 8.3 | AI-assisted Study Plans                                                 | Built 2026-12-14 (P8.3.0–P8.3.7; `docs/PART8_3_REPORT.md`); released in `v3.6.0` (2026-12-14) |
 | Part 9A  | Assessment Integrity and Learning Evidence                              | Merged into `main` (2026-12-19, pull request #5, `9c2749c`); released in `v3.9.0` (release commit `aa7aaa2`, CI run 50539996554; `docs/PART9A_REPORT.md`); coaching guide v5 deployed |
-| Part 9B  | Performance, platform reliability, technical debt, per-resource content loading, preparation for private hosting | Proposed by the owner; needs a specification; not started |
+| Part 9B  | Performance, platform reliability, technical debt, per-resource content loading, preparation for private hosting | Built 2026-12-20 (P9B.0–P9B.18; `docs/PART9B_REPORT.md`); four pull requests open, not merged; coach schema v2 not deployed |
 | Part 9C  | External curriculum benchmarking and comprehensive educational gap analysis | Proposed by the owner; needs a specification; not started |
 | Part 9D  | Teaching quality, worked examples, interactive visual learning, external educational content integration | Proposed by the owner; needs a specification; not started |
 | Part 9E  | Practical Java Engineering Academy: executable exercises, debugging, refactoring, testing, progressive coding labs | Proposed by the owner; needs a specification; not started |
@@ -210,6 +210,8 @@ real learners (9F) comes after the content it would validate. Nothing earlier is
 unfinished items of earlier parts (manual and cross-device checks of 6.1, 8.1 and 8.3, macOS lab
 verification of 7E, the open BACKLOG items) stay open and are not marked done by this order.
 Each part needs its own specification and approval; none of 9B to 10, nor 7C, is started in 9A.
+Part 9B was specified and authorised by the owner on 2026-12-20 and built the same day
+(`docs/PART9B_REPORT.md`); 9C to 10 and 7C are not started.
 
 ## Part 8.0 and Part 8.1 — Coach Context, Curriculum Discovery and the External AI Coach
 
@@ -399,5 +401,6 @@ Findings and their status: `docs/ASSESSMENT_INTEGRITY_AUDIT.md`; the model:
 
 **Not done.** No human review. Content gaps found (weak mappings, single-item objectives, one
 essential objective resting on a single draft item) are for Parts 9C to 9E. Coach context schema
-v2 and the AI-033 review/new allocation are owner-approved Part 9B work (`docs/BACKLOG.md`).
+v2 and the AI-033 review/new allocation are owner-approved Part 9B work, built in Part 9B
+(`docs/PART9B_REPORT.md`; schema v2 is not deployed).
 

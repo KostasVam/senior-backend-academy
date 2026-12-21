@@ -320,7 +320,7 @@ describe('get_coaching_guide', () => {
     expect(v.text).toBe(GUIDE_TEXT)
     expect(v.privateLearnerToolsAvailable).toBe(false)
     expect(GUIDE_TEXT.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1600)
-    expect(v.guideVersion).toBe(5)
+    expect(v.guideVersion).toBe(6)
     for (const topic of [
       /Missing evidence is not weakness/,
       /Independent vs assisted/,

@@ -131,9 +131,32 @@ The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/AS
 
 ## Resolved in Part 9B (not merged yet)
 
+The record is `docs/PART9B_REPORT.md`. Pull requests A to C are stacked (`part9b`, `part9b-planning`,
+`part9b-coach-v2`); D (`part9b-ci`) is independent.
+
 - **AI-033**: short days keep time for new material: reviews take about 70% of the time left after repair, with a deficit rule for very short days and modes mixed, reviews only and new material first. Part 8.3 acceptance K is recorded as superseded by K′ (`docs/PART8_3_REPORT.md`).
 - **AI-047**: an objective only a Code Lab exercise assesses has a direct exercise action, on the concept page, in the daily plan and in coach links.
 - **AI-025, in part**: Lead and Staff goals order new material by transparent weights. Still open: leadership content is thin (3 concepts, 1 lesson, 20 questions; nothing on mentoring or influence), for Part 7C or 9C.
+- **Coach context schema v2** (from Part 9A): built, with migration, rollback, pgTAP tests, function, guide 6 and a runbook (`docs/PRODUCTION_CHANGE_SET_9B.md`). **Not deployed**: it needs the owner's approval, and the migration and function go before the merge.
+- **Evidence derivation at large histories** (from Part 9A), in part: every "all concepts" view, the day plan and the coach context reuse one derivation and indexes (LARGE: Concepts page 9.6 s to about 0.1 s, day plan 10.7 s to about 1.4 s). `derive` itself is unchanged (PERF-008, below).
+- **The diagnostic follow-up** (from Part 9A) is an independent check (no hints, feedback at the end), shown next to the diagnostic, which is never changed.
+- **AI-049, transparency only**: the concept page and the coach say when the review clock was kept going only by questions answered before. The rule itself is unchanged.
+- **Per-resource content loading** (the maintenance phase recorded at Part 7E): pages load only the files of the items they show, with a version check.
+- **Part 7E items, in pull request D**: `probe_pod` reports the Pod's state, events and log before deleting it; lab builds retry a registry rate limit (Maven Central `429`) twice; lab 2 compares sizes only within one image store; `scripts/projects.ts` names what keeps it running and exits on a watchdog. The root cause of the rare hang is still unknown.
+
+## Open after Part 9B
+
+| Item | Value | Priority | Depends on |
+| --- | --- | --- | --- |
+| PERF-008: `derive` classifies the history more than once; about 1.2 s at 100,000 attempts, paid after each answer (after the feedback is shown) | Large histories stay responsive after an answer | Medium | Incremental derivation, with a differential test |
+| PERF-013: `learnerFacts` (study plan page) is linear in the history: about 1.2 s at LARGE; 4–15% slower than before in the final back-to-back A/B, not explained | The plan page opens quickly with long histories | Low | None |
+| PERF-014: the cloud snapshot is limited to 5 MiB; 10,000 attempts export to about 4.4 MB | Sync keeps working past about 10,000 attempts | Medium | Owner decision: compress, trim or raise the limit |
+| Settings are patched by top-level key: two tabs that change different fields of the plan or coach settings at once can still overwrite each other's field, and the sync merge still reads and writes all settings | No lost setting between tabs | Low | Nested patches by field |
+| Stories are written as one list: a tab with an old list can write it back over another tab's story change | No lost story between tabs | Low | Per-story writes |
+| The shared derivation cache recognises a changed history by identity and length only (an in-place edit of the same array would not be seen; the store never does this) | A guard against a future misuse | Low | None |
+| Opening a page after start-up loads its file (a question 89 ms against 70 ms; a project page on the slow mobile profile about 210 ms slower), where before the whole curriculum was loaded in the background | Faster first open of a page | Low | Prefetch of the likely next page |
+| Leadership content for Lead and Staff goals (AI-025) | Role weights have something to bring forward | Medium | Part 7C or 9C |
+| No human has reviewed Part 9B; its reviews were by AI agents only | An independent human check | High | A human reviewer |
 
 ## Resolved in Part 9A
 

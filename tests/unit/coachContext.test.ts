@@ -251,7 +251,7 @@ describe('coach context: histories', () => {
   it('an empty account: insufficient evidence, starting points from the Foundations order, nothing called weak', () => {
     const ctx = build(snap(), T0)
     expect(ctx.format).toBe('sba-coach-context')
-    expect(ctx.schemaVersion).toBe(1)
+    expect(ctx.schemaVersion).toBe(2)
     expect(ctx.evidence.insufficientEvidence).toBe(true)
     expect(ctx.evidence.conceptsWithEvidence).toBe(0)
     expect(ctx.evidence.concepts).toEqual([])
