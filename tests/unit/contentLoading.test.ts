@@ -4,7 +4,8 @@
  * from another version of the Academy are refused rather than mixed with this one.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { ContentVersionError, fileLoader, loadItems, loadSpecializations } from '@/content/repository'
+import { ContentVersionError, fileLoader, loadItems, loadSpecializations, versionAware } from '@/content/repository'
+import { anotherBuildPublished } from '@/content/published'
 import { bodyFiles } from '@/content/meta'
 import bodies from 'virtual:content-bodies'
 import { metaOf } from '@/app/store'
@@ -55,6 +56,7 @@ describe('the body map', () => {
       ...content.exercises.map((e) => `exercise:${e.id}`),
       ...content.lessons.map((l) => `lesson:${l.id}`),
       ...content.projects.map((p) => `project:${p.id}`),
+      ...content.primers.map((p) => `primer:${p.module}/${p.subtopic}`),
     ].filter((key) => bodies.of[key] === undefined)
     expect(missing).toEqual([])
   })
@@ -113,4 +115,61 @@ describe('loading items', () => {
     expect(await loadSpecializations()).toEqual(content.specializations)
   })
 
+})
+
+describe('a failed load after a new version was published (Part 9B.1)', () => {
+  it('is reported as an update when the site serves another build, and as a failure otherwise', async () => {
+    const failing = () => Promise.reject(new Error('Failed to fetch dynamically imported module'))
+    await expect(versionAware(failing(), async () => true)).rejects.toBeInstanceOf(ContentVersionError)
+    await expect(versionAware(failing(), async () => false)).rejects.toThrow('Failed to fetch')
+    await expect(versionAware(Promise.resolve(1), async () => true)).resolves.toBe(1)
+  })
+
+  it('asks the site once, and says yes only when its page names another entry script', async () => {
+    const script = document.createElement('script')
+    script.type = 'module'
+    script.src = '/academy/assets/index-old111.js'
+    document.head.append(script)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="/academy/assets/index-new222.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(true)
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="/academy/assets/index-old111.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(false)
+      fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
+      expect(await anotherBuildPublished()).toBe(false)
+      fetchMock.mockRejectedValueOnce(new TypeError('offline'))
+      expect(await anotherBuildPublished()).toBe(false)
+      // A page that is not the app (a captive portal, an error page) is not taken for a new version.
+      fetchMock.mockResolvedValueOnce(new Response('<html><body>Sign in to the network</body></html>'))
+      expect(await anotherBuildPublished()).toBe(false)
+      expect(fetchMock).toHaveBeenCalledTimes(5)
+      expect(fetchMock.mock.calls[0]![1]).toMatchObject({ cache: 'no-store' })
+    } finally {
+      vi.unstubAllGlobals()
+      script.remove()
+    }
+  })
+
+  it('compares relative sources as the build writes them, under a path as on GitHub Pages (Part 9B.1 review)', async () => {
+    window.history.replaceState(null, '', '/academy/#/concepts/hash-table')
+    const script = document.createElement('script')
+    script.type = 'module'
+    script.setAttribute('src', './assets/main-old111.js')
+    document.head.append(script)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="./assets/main-old111.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(false)
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="./assets/main-new222.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(true)
+      expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/academy\/$/)
+    } finally {
+      vi.unstubAllGlobals()
+      script.remove()
+      window.history.replaceState(null, '', '/')
+    }
+  })
 })

@@ -5,6 +5,7 @@ import { Shell } from './Shell'
 import { Start } from './StartPage'
 import { WithContent, type ItemScope } from './WithContent'
 import type { BodyRef } from '@/content/meta'
+import { conceptItems } from '@/content/conceptItems'
 
 /** Each page is its own chunk, loaded on first visit. */
 function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
@@ -73,6 +74,8 @@ const one =
   (kind: BodyRef['kind']): ItemScope =>
   (params) =>
     params.id ? [{ kind, id: params.id }] : []
+/** Part 9B.1: a concept page loads its own lessons, primers and assessment items, not the whole curriculum. */
+const conceptScope: ItemScope = (params, state) => (state.meta ? conceptItems(params.id ?? '', state.meta) : [])
 const sessionItems: ItemScope = (params, state) =>
   (state.sessions[params.id ?? '']?.itemIds ?? []).map((id) => ({ kind: 'question' as const, id }))
 
@@ -125,7 +128,7 @@ export const routes = [
           { path: 'lessons', element: full(<Lessons />) },
           { path: 'lessons/:id', element: scoped(one('lesson'), <Lesson />) },
           { path: 'concepts', element: <Concepts /> },
-          { path: 'concepts/:id', element: full(<Concept />) },
+          { path: 'concepts/:id', element: scoped(conceptScope, <Concept />) },
           { path: 'plan', element: <Plan /> },
           { path: 'study-plan', element: <StudyPlan /> },
           { path: 'foundations', element: <Foundations /> },
