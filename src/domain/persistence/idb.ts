@@ -1,3 +1,4 @@
+import type { PartBody } from '@/domain/sync/history'
 import { openDB, type IDBPDatabase, type IDBPTransaction } from 'idb'
 import { mergeTombstones, type Tombstone } from '@/domain/sync/merge'
 import { EMPTY_SYNC, type SyncPatch, type SyncRecords } from '@/domain/sync/state'
@@ -271,6 +272,28 @@ export class IndexedDbAdapter implements PersistenceAdapter {
     return { snapshot, generation: (generation as number | undefined) ?? 0, sync: records }
   }
 
+  async readSyncState() {
+    const tx = this.db.transaction(['kv', 'sync'], 'readonly')
+    const [generation, meta, base, tombstones, conflicts, pending] = await Promise.all([
+      tx.objectStore('kv').get('generation'),
+      tx.objectStore('sync').get('meta'),
+      tx.objectStore('sync').get('base'),
+      tx.objectStore('sync').get('tombstones'),
+      tx.objectStore('sync').get('conflicts'),
+      tx.objectStore('sync').get('pending'),
+    ])
+    await tx.done
+    const records: SyncRecords = {
+      ...EMPTY_SYNC,
+      tombstones: (tombstones as Tombstone[] | undefined) ?? [],
+      conflicts: (conflicts as SyncRecords['conflicts'] | undefined) ?? [],
+    }
+    if (meta) records.meta = meta as NonNullable<SyncRecords['meta']>
+    if (base) records.base = base as NonNullable<SyncRecords['base']>
+    if (pending) records.pending = pending as NonNullable<SyncRecords['pending']>
+    return { generation: (generation as number | undefined) ?? 0, sync: records }
+  }
+
   async commitSync(expectedGeneration: number, sync: SyncPatch, snapshot?: Snapshot) {
     const tx = this.db.transaction([...DATA_STORES, 'sync'], 'readwrite') as unknown as Tx
     const generation = ((await tx.objectStore('kv').get('generation')) as number | undefined) ?? 0
@@ -296,10 +319,39 @@ export class IndexedDbAdapter implements PersistenceAdapter {
     await tx.done
   }
 
+  /** Part 9B.1: sealed history parts, in the sync store under `part:<id>`. */
+  async getParts(ids: readonly string[]) {
+    const tx = this.db.transaction('sync', 'readonly')
+    const bodies = await Promise.all(ids.map((id) => tx.store.get(`${PART_KEY}${id}`) as Promise<PartBody | undefined>))
+    await tx.done
+    const out = new Map<string, PartBody>()
+    ids.forEach((id, i) => {
+      if (bodies[i]) out.set(id, bodies[i]!)
+    })
+    return out
+  }
+
+  async putParts(parts: readonly { id: string; body: PartBody }[]) {
+    if (!parts.length) return
+    const tx = this.db.transaction('sync', 'readwrite')
+    for (const p of parts) void tx.store.put(p.body, `${PART_KEY}${p.id}`)
+    await tx.done
+  }
+
+  async pruneParts(keep: ReadonlySet<string>) {
+    const tx = this.db.transaction('sync', 'readwrite')
+    const keys = (await tx.store.getAllKeys()) as string[]
+    for (const key of keys)
+      if (typeof key === 'string' && key.startsWith(PART_KEY) && !keep.has(key.slice(PART_KEY.length))) void tx.store.delete(key)
+    await tx.done
+  }
+
   close() {
     this.db.close()
   }
 }
+
+const PART_KEY = 'part:'
 
 async function writeSnapshot(tx: Tx, snapshot: Snapshot): Promise<void> {
   for (const store of ['attempts', 'sessions', 'itemState', 'designs', 'events', 'projects'] as const) {

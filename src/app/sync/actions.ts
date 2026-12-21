@@ -27,7 +27,7 @@ export function listBackups(): Promise<BackupInfo[]> {
 }
 
 export function readBackup(id: string): Promise<recovery.BackupContent> {
-  return recovery.readBackup(remote(), id)
+  return recovery.readBackup(currentAdapter().adapter, remote(), id)
 }
 
 /** Restores a backup as a new cloud revision; this device and then the others follow. */
@@ -74,6 +74,7 @@ export async function deleteCloudData(): Promise<void> {
     conflicts: 0,
     revision: undefined,
     lastSyncAt: undefined,
+    usage: undefined,
     message: undefined,
   })
 }

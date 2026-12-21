@@ -9,6 +9,8 @@ import { STATE_LABEL, useSyncStatus, type SyncStatus } from '@/app/sync/status'
 import { formatDateTime } from '@/ui/labels'
 import { Badge, Button, Callout, Card, CardHeader, Checkbox, Collapsible, Input } from '@/ui/primitives'
 import { SyncPrivacy } from './SyncPrivacy'
+import { CLOUD_HEAD_LIMIT_BYTES, NEAR_LIMIT_SHARE } from '@/domain/sync/size'
+import type { CloudUsage } from '@/domain/sync/state'
 
 const session = () => import('@/app/sync/session')
 const actions = () => import('@/app/sync/actions')
@@ -325,6 +327,65 @@ function DangerZone({ run, busy }: { run: ReturnType<typeof useAction>['run']; b
   )
 }
 
+const mib = (bytes: number) => `${(bytes / 2 ** 20).toFixed(bytes < 2 ** 20 ? 2 : 1)} MiB`
+
+/** What this browser reports it stores for this site (every profile; on a shared origin, other pages too), when it says. */
+function useDeviceStorage(): { usage: number; quota: number; persisted: boolean | undefined } | undefined {
+  const [value, setValue] = useState<{ usage: number; quota: number; persisted: boolean | undefined }>()
+  useEffect(() => {
+    const storage = typeof navigator !== 'undefined' ? navigator.storage : undefined
+    if (!storage?.estimate) return
+    let live = true
+    void Promise.all([storage.estimate(), storage.persisted?.().catch(() => undefined)])
+      .then(([estimate, persisted]) => {
+        if (live && estimate.usage !== undefined && estimate.quota !== undefined)
+          setValue({ usage: estimate.usage, quota: estimate.quota, persisted })
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+  return value
+}
+
+/**
+ * Part 9B.1: where the progress is kept and how close the cloud copy is to its limit. The cloud
+ * limit applies to the part kept in one piece (the head); sealed history parts are not limited by it.
+ */
+export function StorageUsage({ usage }: { usage: CloudUsage | undefined }) {
+  const device = useDeviceStorage()
+  const share = usage ? usage.headBytes / CLOUD_HEAD_LIMIT_BYTES : 0
+  return (
+    <div className="space-y-2" data-testid="storage-usage">
+      <h3 className="font-semibold">Storage</h3>
+      <dl className="grid gap-1 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
+        <dt className="text-muted">This device</dt>
+        <dd>
+          {device
+            ? `${mib(device.usage)} used by this site in this browser, of ${mib(device.quota)} it allows${device.persisted === false ? '. The browser may clear it when space runs low: export a file to keep a copy.' : '.'}`
+            : 'Your complete progress is kept in this browser.'}
+        </dd>
+        <dt className="text-muted">Cloud copy</dt>
+        <dd>
+          {usage
+            ? `${mib(usage.headBytes)} of ${mib(CLOUD_HEAD_LIMIT_BYTES)} in the part kept in one piece (${Math.round(share * 100)}%)${
+                usage.parts ? `; older history in ${usage.parts} sealed ${usage.parts === 1 ? 'part' : 'parts'} (${mib(usage.partBytes)}), which the limit does not apply to` : ''
+              }.`
+            : 'Not synced yet from this device.'}
+        </dd>
+      </dl>
+      {usage && share >= NEAR_LIMIT_SHARE && (
+        <Callout tone="warn" title="The cloud copy is close to its limit">
+          {usage.format >= 2
+            ? 'Most of it is data that is not sealed into parts (study plan, notes, design work, recent answers). Export a file to keep a copy; nothing is removed to make room.'
+            : 'The cloud service of this version keeps the whole history in one piece. Export a file to keep a copy; nothing is removed to make room.'}
+        </Callout>
+      )}
+    </div>
+  )
+}
+
 export function CloudSyncCard() {
   const status = useSyncStatus()
   const [message, setMessage] = useState<Message | null>(null)
@@ -472,6 +533,7 @@ export function CloudSyncCard() {
               </div>
             )}
 
+            {status.enabled && <StorageUsage usage={status.usage} />}
             {status.enabled && <Backups run={run} busy={busy} />}
             <DangerZone run={run} busy={busy} />
 

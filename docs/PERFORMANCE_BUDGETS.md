@@ -87,6 +87,22 @@ On the live site after the release, from a fresh browser over a real connection,
 1.0 to 2.0 s. This regression was not in the report the owner approved. It was found during the pre-merge verification,
 recorded as high-priority follow-up work (`docs/BACKLOG.md`) and reported to the owner; it is not marked accepted.
 
+**Part 9B.1 (2026-12-22, branch `part9b1-concept`).** The concept page loads its own items. Same script with the
+journeys `concepts-desktop`, `concepts-slow-mobile` and `cold-concept`, 3 runs each, three builds measured the same
+day (`docs/PART9B1_REPORT.md`, section 10):
+
+| Then open, after start-up with history | v3.9.0 | v3.10.0 | Part 9B.1 | Budget |
+| --- | ---: | ---: | ---: | --- |
+| A concept page, desktop | 74 ms | 932 ms | 101 ms | under 250 ms (provisional): met |
+| A second concept page, another module, desktop | 23 ms | 28 ms | 76 ms | – |
+| A concept page, slow mobile | 20.0 s | 22.3 s | 1.79 s | – |
+| Cold deep link into a concept page, desktop | 1,169 ms | 1,457 ms | 503 ms | – |
+
+**Part 9B.1 sync (branch `part9b1-storage`).** One sync after one answer, Node, in-memory database model:
+format 2 takes 43 ms at 1,000 mixed answers, 370 ms at 10,000 and 3.7 s at 100,000, and sends a head of 0.3 to
+0.8 MB whatever the history's size; format 1 stopped at about 4,200 answers. No budget is set yet: the cost is
+linear in the local history (PERF-015).
+
 ## Engine, before and after (median and p95, ms)
 
 Each operation was measured 20 times per profile, after warm-up runs, in a child process per profile.

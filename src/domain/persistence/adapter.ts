@@ -3,6 +3,7 @@
  * IndexedDB implementation can be swapped for the in-memory one in tests and
  * when the browser refuses persistent storage (some private-browsing modes).
  */
+import type { PartBody } from '@/domain/sync/history'
 import type { Tombstone } from '@/domain/sync/merge'
 import type { SyncPatch, SyncRecords } from '@/domain/sync/state'
 import type {
@@ -68,10 +69,21 @@ export interface PersistenceAdapter {
    * read. Every learner-data write above increments the generation in the same transaction.
    */
   readForSync(): Promise<{ snapshot: Snapshot; generation: number; sync: SyncRecords }>
+  /** Part 9B.1. The write generation and the sync state, without the learner data (cheap). */
+  readSyncState(): Promise<{ generation: number; sync: SyncRecords }>
   /**
    * Writes sync state and, when `snapshot` is given, replaces the learner data with it, all in one
    * transaction, and only if no learner write happened since `expectedGeneration` was read.
    * Returns false (writing nothing) when one did. Sync writes do not change the generation.
    */
   commitSync(expectedGeneration: number, sync: SyncPatch, snapshot?: Snapshot): Promise<boolean>
+  /**
+   * Part 9B.1. Sealed history parts of the cloud copy (src/domain/sync/history.ts), kept on the device
+   * so that each is downloaded once. Stored in the profile's own sync store, so one account never
+   * sees another's. A part is written only after it was checked against its id, or sealed here.
+   */
+  getParts(ids: readonly string[]): Promise<Map<string, PartBody>>
+  putParts(parts: readonly { id: string; body: PartBody }[]): Promise<void>
+  /** Removes the stored parts not in `keep`. */
+  pruneParts(keep: ReadonlySet<string>): Promise<void>
 }

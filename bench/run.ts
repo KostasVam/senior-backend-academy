@@ -36,6 +36,8 @@ interface SuiteResult {
   validation: { checked: number; failed: number; firstError?: string }
   heapMb: number
   measurements: Measurement[]
+  rows?: { name: string; value: number; unit: string; note?: string }[]
+  counts?: Record<string, number>
 }
 
 /** Heap for the child and the free memory required before starting it, per profile (MB). */
@@ -44,6 +46,8 @@ const NEEDS: Record<string, { heap: number; memory: number; disk: number }> = {
   medium: { heap: 3072, memory: 4096, disk: 512 },
   large: { heap: 6144, memory: 8192, disk: 1024 },
   stress: { heap: 12288, memory: 14336, disk: 2048 },
+  // Part 9B.1: the real curriculum with large synthetic learner snapshots (suite storage).
+  storage: { heap: 6144, memory: 8192, disk: 512 },
 }
 const DISTRIBUTIONS = ['new', 'casual', 'consistent', 'returning-experienced', 'backlog', 'uneven', 'misconceptions', 'retries', 'guided-heavy', 'long-absence']
 
@@ -106,6 +110,7 @@ for (const r of results) {
     '',
     `Curriculum: ${Object.entries(r.curriculum).map(([k, v]) => `${k} ${v}`).join(', ')}. History: ${r.attempts} attempts, ${r.events} events. Heap after: ${r.heapMb} MB. Synthetic items failing the schema: ${r.validation.failed} of ${r.validation.checked}.`,
     '',
+    ...(r.rows ? ['| Quantity | Value | Unit | Note |', '| --- | ---: | --- | --- |', ...r.rows.map((x) => `| ${x.name} | ${x.unit === 'ms' ? fmt(x.value) : x.value} | ${x.unit} | ${x.note ?? ''} |`), '', `Counts: ${Object.entries(r.counts ?? {}).map(([k, v]) => `${k} ${v}`).join(', ')}.`, ''] : []),
     '| Operation | Runs | Median | p95 | Min | Max | Size |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...r.measurements.map((m) => `| ${m.name} | ${m.runs} | ${fmt(m.median)} | ${fmt(m.p95)} | ${fmt(m.min)} | ${fmt(m.max)} | ${m.size ?? ''} |`),

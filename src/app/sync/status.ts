@@ -5,6 +5,7 @@
  * A local save and a cloud sync are different things: the store reports local saves
  * (`saveError`); this reports only whether the cloud has the latest local changes.
  */
+import type { CloudUsage } from '@/domain/sync/state'
 import { create } from 'zustand'
 import type { ProfileAccount } from '../profile'
 
@@ -41,6 +42,8 @@ export interface SyncStatus {
   conflicts: number
   /** A plain-language explanation of the last problem, when there is one. */
   message?: string
+  /** Part 9B.1: what the cloud copy this device last acknowledged occupies. */
+  usage?: CloudUsage
 }
 
 export const useSyncStatus = create<SyncStatus>(() => ({ available: false, state: 'local-only', conflicts: 0 }))

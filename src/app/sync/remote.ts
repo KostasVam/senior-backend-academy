@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { CloudEnvelope } from '@/domain/sync/envelope'
+import type { PartBody } from '@/domain/sync/history'
 
 export interface RemoteSnapshot {
   revision: number
@@ -19,7 +20,7 @@ export interface PushRequest {
   expectedEpoch: number
   opId: string
   envelope: CloudEnvelope
-  backupReason?: 'before-conflict' | undefined
+  backupReason?: 'before-conflict' | 'before-format-change' | undefined
 }
 
 export type RemoteErrorCode =
@@ -27,7 +28,11 @@ export type RemoteErrorCode =
   | 'epoch_mismatch'
   | 'snapshot_too_large'
   | 'data_version_downgrade'
+  | 'sync_format_downgrade'
   | 'invalid_payload'
+  /** Part 9B.1: a head named a history part the cloud does not hold; nothing was written. */
+  | 'missing_part'
+  | 'part_too_large'
   | 'backup_not_found'
   | 'nothing_to_reset'
   | 'auth'
@@ -46,7 +51,27 @@ export class RemoteError extends Error {
 export interface Remote {
   pull(): Promise<RemoteSnapshot | null>
   push(request: PushRequest): Promise<{ revision: number; epoch: number }>
+  /** Part 9B.1: sealed history parts. Absent, or `supported()` false, where the cloud has no part store. */
+  parts?: PartsRemote
 }
+
+/** The cloud's store of sealed history parts (supabase/migrations/20261222000000_history_parts.sql). */
+export interface PartsRemote {
+  /** Whether the database has the part store; false for a database without the Part 9B.1 migration. */
+  supported(): Promise<boolean>
+  /** Stores a part; storing one that is already there changes nothing. */
+  put(id: string, body: PartBody): Promise<void>
+  /** The named parts this account holds; a part it does not hold is simply not returned. */
+  get(ids: readonly string[]): Promise<{ id: string; body: unknown }[]>
+  /** Which of the named parts (at most `PART_IDS_PER_REQUEST`) the cloud already holds. */
+  held(ids: readonly string[]): Promise<Set<string>>
+}
+
+/** Part ids asked about in one `held` request. */
+export const PART_IDS_PER_REQUEST = 1000
+
+/** Parts asked for in one request: at most this many (each is about 1 MiB). */
+export const PARTS_PER_REQUEST = 4
 
 /** One cloud backup, as listed (without its payload). */
 export interface BackupInfo {
@@ -77,7 +102,10 @@ const SERVER_CODES: readonly RemoteErrorCode[] = [
   'epoch_mismatch',
   'snapshot_too_large',
   'data_version_downgrade',
+  'sync_format_downgrade',
   'invalid_payload',
+  'missing_part',
+  'part_too_large',
 ]
 
 /** Maps a PostgREST or network error to what the engine needs to decide. Never includes tokens. */
@@ -172,6 +200,32 @@ export function supabaseRemote(client: SupabaseClient): RecoveryRemote {
     async deleteAccount() {
       await call('delete_my_account')
     },
+    parts: (() => {
+      let known: boolean | undefined
+      return {
+        async supported() {
+          if (known !== undefined) return known
+          const { data, error, status } = await client.rpc('sync_capabilities')
+          if (error) {
+            // PostgREST answers PGRST202 (404) when the function does not exist: an older database.
+            if (error.code === 'PGRST202' || status === 404) return (known = false)
+            throw classify({ ...error, status })
+          }
+          return (known = (data as { parts?: unknown } | null)?.parts === true)
+        },
+        async put(id: string, body: PartBody) {
+          await call('put_history_part', { p_id: id, p_payload: body })
+        },
+        async get(ids: readonly string[]) {
+          const rows = await call<{ id: string; payload: unknown }[] | null>('get_history_parts', { p_ids: ids })
+          return (rows ?? []).map((r) => ({ id: r.id, body: r.payload }))
+        },
+        async held(ids: readonly string[]) {
+          const rows = await call<string[] | null>('held_history_parts', { p_ids: ids })
+          return new Set(rows ?? [])
+        },
+      } satisfies PartsRemote
+    })(),
     async pull() {
       const { data, error, status } = await client.rpc('pull_snapshot')
       if (error) throw classify({ ...error, status })
