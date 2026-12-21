@@ -151,4 +151,25 @@ describe('a failed load after a new version was published (Part 9B.1)', () => {
       script.remove()
     }
   })
+
+  it('compares relative sources as the build writes them, under a path as on GitHub Pages (Part 9B.1 review)', async () => {
+    window.history.replaceState(null, '', '/academy/#/concepts/hash-table')
+    const script = document.createElement('script')
+    script.type = 'module'
+    script.setAttribute('src', './assets/main-old111.js')
+    document.head.append(script)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="./assets/main-old111.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(false)
+      fetchMock.mockResolvedValueOnce(new Response('<script type="module" crossorigin src="./assets/main-new222.js"></script>'))
+      expect(await anotherBuildPublished()).toBe(true)
+      expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/academy\/$/)
+    } finally {
+      vi.unstubAllGlobals()
+      script.remove()
+      window.history.replaceState(null, '', '/')
+    }
+  })
 })
