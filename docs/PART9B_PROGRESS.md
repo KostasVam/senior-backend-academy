@@ -18,6 +18,7 @@ Baseline: `main` at `0f2887f` (v3.9.0, DATA_VERSION 6, coach schema v1, guide v5
 | 8 | 2026-12-20 | Independent AI review, wave 1 (engine, loading, planner, coach v2; four read-only agents): 20 findings, 19 fixed with tests, 1 recorded. | `70fed62`, `be0918b`, `7dcb510` |
 | 9 | 2026-12-20 | Wave 2 (the CI pull request; the wave 1 fixes): 18 findings, 17 fixed with tests, 1 recorded. React's 300 ms reveal delay on item pages found by measurement and removed. | `ff0c640`, `51ec2e9`, `ed7fd2f`, `18277e2` |
 | 10 | 2026-12-20 | Final benchmarks on the stack tip (browser and engine), audit, budgets, report. | this commit and the report on PR C |
+| 11 | 2026-12-21 | Owner approval; pre-merge verification (integration, PERF-014 tests, concept page measurement); production migration and function; merges #7 to #10; release `v3.10.0` (`PART9B_REPORT.md`, section 21). | `3878e94`, `7d144dd`, `f5075fb`, this record |
 
 ## Status by area
 
@@ -31,11 +32,11 @@ Baseline: `main` at `0f2887f` (v3.9.0, DATA_VERSION 6, coach schema v1, guide v5
 | P9B.6 scheduling (AI-033) | done (PR B) |
 | P9B.7 roles (AI-025) | done (PR B) |
 | P9B.8 actions, diagnostics, AI-049 | done (PR B) |
-| P9B.9 coach v2 | done, not deployed (PR C) |
+| P9B.9 coach v2 | done; deployed 2026-12-21 |
 | P9B.10 persistence and sync | done |
 | P9B.11 CI | done (PR D); the `projects.ts` hang's root cause is still open |
 | P9B.12–14 diagnostics and readiness docs | done |
-| P9B.15–18 verification, review, report, PRs | done: two AI review waves; report `PART9B_REPORT.md` (PR C); pull requests open, not merged |
+| P9B.15–18 verification, review, report, PRs | done: two AI review waves; report `PART9B_REPORT.md`; merged 2026-12-21 and released in `v3.10.0` |
 
 ## Notes
 

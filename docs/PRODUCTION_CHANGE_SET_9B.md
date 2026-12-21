@@ -1,7 +1,7 @@
-# Production change set for Part 9B (for the owner's approval)
+# Production change set for Part 9B
 
-Date: 2026-12-20. **Proposed, not applied.** Nothing in this document has been deployed to the production
-Supabase project, and no production data has been changed. Each step needs the owner's separate approval.
+Date: 2026-12-20. **Applied on 2026-12-21 with the owner's approval**, in the order below; the record is at the end
+("Applied"). Written as a proposal; the steps are kept as written, apart from the CLI flags corrected before use.
 
 Part 9B needs a production change only for **coach context schema version 2** (P9B.9). Everything else in Part 9B
 runs in the browser:
@@ -123,3 +123,27 @@ In the reverse order: client first, so that nothing sends version 2 any more.
 The database change is one function body; the key allowlist and the size limit are unchanged. The function change
 widens what it reads to a superset it validates strictly. The client fallback means a partial deployment degrades
 to version 1, except in the one order marked "Avoid" above.
+
+## Applied (2026-12-21)
+
+With the owner's written approval, from a clean checkout of `part9b-coach-v2` at `7d144dd` (the reviewed head of
+pull request #9), before any Part 9B merge:
+
+1. **Migration.** `migration list` showed `20261211000000`, `20261212000000` and `20261213000000` applied and only
+   `20261220000000` pending; the dry run listed only `20261220000000_coach_context_v2.sql`; `db push` applied it.
+   Verified read-only afterwards: the history lists all four; `push_coach_context` refuses unknown versions
+   (`unsupported_schema_version`) and accepts 1 and 2; the one stored context row, version 1, is still there
+   (counted by version; its content was not read).
+2. **Function.** `academy-mcp` deployed with `--use-api --no-verify-jwt`; its deployment version went from 5 to 6;
+   `verify_jwt` unchanged (false; the function checks tokens itself). The bundle differed from the last deploy
+   (`9c2749c`) only in `_shared/catalogue.js`, `academy-mcp/guide.ts` and `academy-mcp/private.ts`. Verified:
+   a `POST` without a token and one with an invalid token are refused with 401 and the OAuth resource metadata;
+   `get_coaching_guide` returns `guideVersion: 6`; `get_learner_context` reads the owner's stored version 1
+   summary with `status: ok` (its content was not recorded).
+3. **Client.** Pull requests #7, #8, #9 and #10 merged in that order; each push to `main` deployed Pages
+   (`docs/PART9B_REPORT.md`, section 21).
+
+The throwaway signing key the CLI needed was created in that checkout and deleted with it. No secret, setting,
+authentication configuration or other migration was changed. No write was made to production data by these
+checks; the version 2 path was verified by CI's pgTAP and cloud tests, not with a production account. The owner's
+summary becomes version 2 at their next sync from `v3.10.0`.
