@@ -225,8 +225,8 @@ This tool takes no input (`{}`, strict). It returns
 `{ guideVersion, format: "markdown", privateLearnerToolsAvailable, text }`. `privateLearnerToolsAvailable` is
 true when the deployment has learner data access configured; whether this learner shares a context is only
 known by calling a private tool. The text is static, about 1,600 words at most (a test counts them). The
-current version is 5 (Part 9A: the evidence semantics of docs/LEARNING_EVIDENCE_MODEL.md), deployed on
-2026-12-19 with the owner's approval. It covers:
+current version is 6 (Part 9B: the version 2 context fields; version 5 added the evidence semantics of
+docs/LEARNING_EVIDENCE_MODEL.md), deployed on 2026-12-21 with the owner's approval. It covers:
 
 - the learning methodology;
 - evidence semantics: demonstrated, missing and weak evidence; independent and assisted answers;
@@ -350,7 +350,7 @@ relevant pages.
 | `get_recent_activity`   | `activity`: recent study days and minutes, labelled as recorded by the Academy                                                                                                                    |
 | `get_project_progress`  | `projects` with stages, `selfReported: true` (project stages are the learner's own ticks), `omitted`                                                                                              |
 
-**Context versions (Part 9B, not deployed).** The tools read stored contexts of schema version 1 and 2, and the
+**Context versions (Part 9B, deployed 2026-12-21).** The tools read stored contexts of schema version 1 and 2, and the
 stored version must equal the payload's. With a version 2 context, `get_concept_evidence` and `get_learner_context`
 also return the v2 concept fields (`coverage`, `automaticCorrect`, `limitations`, `reviewClock`), the concepts of
 `get_priority_gaps` carry `limitations`, and `get_daily_plan` carries `plan.schedule` when reviews were due. With a

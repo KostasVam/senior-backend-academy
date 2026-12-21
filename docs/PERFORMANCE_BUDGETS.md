@@ -73,6 +73,20 @@ The cold start with a history is about 80 ms slower in the median, with overlapp
 showed a fixed ~300 ms more on every item page: React held back the reveal of the route's fallback. The loaded
 items are now shown in a transition, which removed it.
 
+**Measured before the merge (2026-12-21).** The pages that need the whole curriculum (the concept page, search,
+coverage, the roadmap) load it when first opened, since it is no longer loaded in the background. Same script,
+3 runs each, `v3.9.0` against the integrated pull requests:
+
+| Then open, after start-up with history | Before (v3.9.0) | After |
+| --- | ---: | ---: |
+| A concept page, desktop | 72 ms (68–82) | 840 ms (806–948) |
+| Search, after it, desktop | 50 ms (48–52) | 47 ms (45–53) |
+| A concept page, slow mobile | 19.8 s (19.8–19.9) | 22.3 s (22.2–22.3) |
+
+On the live site after the release, from a fresh browser over a real connection, the first concept page took about
+1.0 to 2.0 s. This regression was not in the report the owner approved. It was found during the pre-merge verification,
+recorded as high-priority follow-up work (`docs/BACKLOG.md`) and reported to the owner; it is not marked accepted.
+
 ## Engine, before and after (median and p95, ms)
 
 Each operation was measured 20 times per profile, after warm-up runs, in a child process per profile.

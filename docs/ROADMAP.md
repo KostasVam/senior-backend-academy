@@ -1,13 +1,13 @@
 # Roadmap
 
-Stable baseline: `v3.9.0` (Part 9A, 2026-12-19; release commit `aa7aaa2`; `docs/PART9A_REPORT.md`).
-Earlier baselines: `v3.8.0` (Part 7E), `v3.7.0` (Part 7A), `v3.6.0` (Part 8.3), `v3.5.0` (Part 8.2), `v3.4.0` (Parts 8.0
+Stable baseline: `v3.10.0` (Part 9B, 2026-12-21; release commit `f5075fb`; `docs/PART9B_REPORT.md`).
+Earlier baselines: `v3.9.0` (Part 9A), `v3.8.0` (Part 7E), `v3.7.0` (Part 7A), `v3.6.0` (Part 8.3), `v3.5.0` (Part 8.2), `v3.4.0` (Parts 8.0
 and 8.1), `v3.3.0` (Part 7B), `v3.2.0` (Part 7.0 and Part 7D), `v3.1.0` (Part 6.1), `v3.0.0` (Part 6),
 `v2.0.0` (Part 5.1) and `v1.0.0`.
 
 The phases below began as proposals recorded at the close of Part 6. The parts that have been
 authorised are marked in the table. After the `v3.8.0` release the owner set the direction and
-order of Part 9 ("Owner decision: order after Part 7E" below). **Part 9A is released (`v3.9.0`);
+order of Part 9 ("Owner decision: order after Part 7E" below). **Part 9B is released (`v3.10.0`);
 nothing after it is authorised yet.** Every other part needs its own specification and an explicit decision
 before any work starts. Until then, the constraints of the current release stand:
 
@@ -34,7 +34,8 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 8.2 | Guided Learning Experience                                              | Built 2026-12-13 (P8.2.1–P8.2.7; `docs/PART8_2_REPORT.md`); released in `v3.5.0` (2026-12-13) |
 | Part 8.3 | AI-assisted Study Plans                                                 | Built 2026-12-14 (P8.3.0–P8.3.7; `docs/PART8_3_REPORT.md`); released in `v3.6.0` (2026-12-14) |
 | Part 9A  | Assessment Integrity and Learning Evidence                              | Merged into `main` (2026-12-19, pull request #5, `9c2749c`); released in `v3.9.0` (release commit `aa7aaa2`, CI run 50539996554; `docs/PART9A_REPORT.md`); coaching guide v5 deployed |
-| Part 9B  | Performance, platform reliability, technical debt, per-resource content loading, preparation for private hosting | Built 2026-12-20 (P9B.0–P9B.18; `docs/PART9B_REPORT.md`); four pull requests open, not merged; coach schema v2 not deployed |
+| Part 9B  | Performance, platform reliability, technical debt, per-resource content loading, preparation for private hosting | Built 2026-12-20 (P9B.0–P9B.18; `docs/PART9B_REPORT.md`); merged 2026-12-21 (pull requests #7 to #10); coach schema v2 migration, function and guide 6 deployed with the owner's approval; released in `v3.10.0` (release commit `f5075fb`) |
+| Part 9B.1 | Long-Term Learner Data Storage and Sync | Recorded by the owner 2026-12-21 as the follow-up to PERF-014; needs a specification; not started |
 | Part 9C  | External curriculum benchmarking and comprehensive educational gap analysis | Proposed by the owner; needs a specification; not started |
 | Part 9D  | Teaching quality, worked examples, interactive visual learning, external educational content integration | Proposed by the owner; needs a specification; not started |
 | Part 9E  | Practical Java Engineering Academy: executable exercises, debugging, refactoring, testing, progressive coding labs | Proposed by the owner; needs a specification; not started |
@@ -191,7 +192,9 @@ platform and this order:
 1. **Part 9A**, Assessment Integrity and Learning Evidence: authorised; released in `v3.9.0` (`docs/PART9A_REPORT.md`).
 2. **Part 9B**, performance, platform reliability, technical debt, per-resource content loading and
    preparation for private hosting. It absorbs the content-loading maintenance phase recorded at
-   Part 7E and the open platform items in `docs/BACKLOG.md`.
+   Part 7E and the open platform items in `docs/BACKLOG.md`. Released in `v3.10.0`.
+   - **Part 9B.1**, long-term learner data storage and sync (below): recorded 2026-12-21; not
+     started. Its place in the order is the owner's decision.
 3. **Part 9C**, external curriculum benchmarking and a comprehensive educational gap analysis. It
    starts from `docs/FUTURE_CONTENT_REQUIREMENTS.md` and the open content findings of Part 9A.
 4. **Part 9D**, teaching quality, worked examples, interactive visual learning and external
@@ -210,8 +213,32 @@ real learners (9F) comes after the content it would validate. Nothing earlier is
 unfinished items of earlier parts (manual and cross-device checks of 6.1, 8.1 and 8.3, macOS lab
 verification of 7E, the open BACKLOG items) stay open and are not marked done by this order.
 Each part needs its own specification and approval; none of 9B to 10, nor 7C, is started in 9A.
-Part 9B was specified and authorised by the owner on 2026-12-20 and built the same day
-(`docs/PART9B_REPORT.md`); 9C to 10 and 7C are not started.
+Part 9B was specified and authorised by the owner on 2026-12-20, built the same day and released in
+`v3.10.0` on 2026-12-21 (`docs/PART9B_REPORT.md`); 9B.1, 9C to 10 and 7C are not started.
+
+## Part 9B.1 — Long-Term Learner Data Storage and Sync
+
+**Status.** Recorded by the owner on 2026-12-21; needs a specification and approval; not started.
+
+**Why.** The cloud snapshot is capped at 5 MiB (PERF-014), about 10,000 answers. Past it, sync stops
+with a clear message, the history stays complete on the device and exportable, and the last valid
+cloud copy is kept (tested in Part 9B). The owner's decision: the complete learner history must be
+preserved; nothing may be truncated, discarded or aggregated away to fit a limit. The limit and the
+snapshot format were not changed in `v3.10.0`.
+
+**Future scope:**
+
+- the sizes of actual stored snapshots, measured;
+- lossless compression;
+- incremental synchronization;
+- chunked or partitioned history, where justified;
+- storage limits;
+- export and import compatibility;
+- recovery and backup behaviour;
+- migration safety;
+- cross-device integrity;
+- long-term scalability;
+- operational cost.
 
 ## Part 8.0 and Part 8.1 — Coach Context, Curriculum Discovery and the External AI Coach
 
@@ -402,5 +429,5 @@ Findings and their status: `docs/ASSESSMENT_INTEGRITY_AUDIT.md`; the model:
 **Not done.** No human review. Content gaps found (weak mappings, single-item objectives, one
 essential objective resting on a single draft item) are for Parts 9C to 9E. Coach context schema
 v2 and the AI-033 review/new allocation are owner-approved Part 9B work, built in Part 9B
-(`docs/PART9B_REPORT.md`; schema v2 is not deployed).
+(`docs/PART9B_REPORT.md`; schema v2 deployed and released in `v3.10.0`).
 

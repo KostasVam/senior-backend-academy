@@ -129,15 +129,14 @@ The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/AS
 | No human has reviewed Part 9A: its code, policies, inspection verdicts and documents were reviewed by AI agents only | An independent human check of the evidence model | High | A human reviewer |
 | A Studio re-save that keeps its verdict still keeps its first date while its raw score changes, so mastery reads the new score at the old date | Practice scores dated when the work was done | Low | None |
 
-## Resolved in Part 9B (not merged yet)
+## Resolved in Part 9B (`v3.10.0`)
 
-The record is `docs/PART9B_REPORT.md`. Pull requests A to C are stacked (`part9b`, `part9b-planning`,
-`part9b-coach-v2`); D (`part9b-ci`) is independent.
+The record is `docs/PART9B_REPORT.md`. Merged on 2026-12-21 as pull requests #7 to #10 and released in `v3.10.0`.
 
 - **AI-033**: short days keep time for new material: reviews take about 70% of the time left after repair, with a deficit rule for very short days and modes mixed, reviews only and new material first. Part 8.3 acceptance K is recorded as superseded by K′ (`docs/PART8_3_REPORT.md`).
 - **AI-047**: an objective only a Code Lab exercise assesses has a direct exercise action, on the concept page, in the daily plan and in coach links.
 - **AI-025, in part**: Lead and Staff goals order new material by transparent weights. Still open: leadership content is thin (3 concepts, 1 lesson, 20 questions; nothing on mentoring or influence), for Part 7C or 9C.
-- **Coach context schema v2** (from Part 9A): built, with migration, rollback, pgTAP tests, function, guide 6 and a runbook (`docs/PRODUCTION_CHANGE_SET_9B.md`). **Not deployed**: it needs the owner's approval, and the migration and function go before the merge.
+- **Coach context schema v2** (from Part 9A): built, with migration, rollback, pgTAP tests, function, guide 6 and a runbook (`docs/PRODUCTION_CHANGE_SET_9B.md`). Deployed on 2026-12-21 with the owner's approval: the migration and the function (guide 6) before the merge, then the client (`docs/PRODUCTION_CHANGE_SET_9B.md`, "Applied").
 - **Evidence derivation at large histories** (from Part 9A), in part: every "all concepts" view, the day plan and the coach context reuse one derivation and indexes (LARGE: Concepts page 9.6 s to about 0.1 s, day plan 10.7 s to about 1.4 s). `derive` itself is unchanged (PERF-008, below).
 - **The diagnostic follow-up** (from Part 9A) is an independent check (no hints, feedback at the end), shown next to the diagnostic, which is never changed.
 - **AI-049, transparency only**: the concept page and the coach say when the review clock was kept going only by questions answered before. The rule itself is unchanged.
@@ -150,13 +149,19 @@ The record is `docs/PART9B_REPORT.md`. Pull requests A to C are stacked (`part9b
 | --- | --- | --- | --- |
 | PERF-008: `derive` classifies the history more than once; about 1.2 s at 100,000 attempts, paid after each answer (after the feedback is shown) | Large histories stay responsive after an answer | Medium | Incremental derivation, with a differential test |
 | PERF-013: `learnerFacts` (study plan page) is linear in the history: about 1.2 s at LARGE; 4–15% slower than before in the final back-to-back A/B, not explained | The plan page opens quickly with long histories | Low | None |
-| PERF-014: the cloud snapshot is limited to 5 MiB; 10,000 attempts export to about 4.4 MB | Sync keeps working past about 10,000 attempts | Medium | Owner decision: compress, trim or raise the limit |
+| PERF-014: the cloud snapshot is limited to 5 MiB; 10,000 attempts export to about 4.4 MB. Past the limit, sync stops with a clear message, the history stays complete on the device and exportable, the last valid cloud copy is kept and nothing is pushed again (tested in `v3.10.0`). Owner decision (2026-12-21): the complete history must be preserved, never truncated or aggregated away; the limit and the format stay as they are in `v3.10.0` | Sync keeps working past about 10,000 attempts | High | Part 9B.1 (`docs/ROADMAP.md`) |
+| The first open of a page that needs the whole curriculum (concept page, search, coverage, roadmap) loads it then, since the curriculum is no longer loaded in the background after start-up: concept page on the desktop 72 → 840 ms, about 1 to 2 s on the live site, 19.8 → 22.3 s on the slow-mobile profile. Found by measurement during the pre-merge verification on 2026-12-21, after the owner's approval; reported to the owner, not marked accepted | A concept page that opens at once | High | Item-scoped loading for the concept page (its mapped items), or a background load after start-up on fast connections |
 | Settings are patched by top-level key: two tabs that change different fields of the plan or coach settings at once can still overwrite each other's field, and the sync merge still reads and writes all settings | No lost setting between tabs | Low | Nested patches by field |
 | Stories are written as one list: a tab with an old list can write it back over another tab's story change | No lost story between tabs | Low | Per-story writes |
 | The shared derivation cache recognises a changed history by identity and length only (an in-place edit of the same array would not be seen; the store never does this) | A guard against a future misuse | Low | None |
 | Opening a page after start-up loads its file (a question 89 ms against 70 ms; a project page on the slow mobile profile about 210 ms slower), where before the whole curriculum was loaded in the background | Faster first open of a page | Low | Prefetch of the likely next page |
 | Leadership content for Lead and Staff goals (AI-025) | Role weights have something to bring forward | Medium | Part 7C or 9C |
 | No human has reviewed Part 9B; its reviews were by AI agents only | An independent human check | High | A human reviewer |
+| Local Playwright checks with their own 5-second page helpers (`security.spec.ts` among them) still time out under the full parallel run on a page that loads the whole curriculum; they pass alone. Pull request #10 moved the shared helpers to the readiness check, not these | Local runs that fail only on real faults | Low | Move the remaining helpers to `openRoute` |
+| Lab checks that raced once each and passed on rerun: lab 3's rolling update (a request reached a terminating version 1 Pod after the rollout; run 50677691773) and lab 4's memory diagnosis (`Error` against `OOMKilled` for the same container; run 50875649308) | A red run that says nothing about the change | Medium | Waiting for endpoints after the rollout; reading the reason once |
+| The lab build retry on a registry rate limit (Maven Central `429`) did not run in CI during Part 9B: no rate limit occurred | Evidence that the retry works in CI | Low | A recurrence |
+| Once, right after the `v3.10.0` deploy, a fresh browser's concept page showed "This content could not be loaded"; three runs minutes later passed with no failed request. The cause was not confirmed (request logging was not on for that run); a content deploy propagating through the Pages CDN is suspected, not shown | A deploy that never shows a load error | Low | A recurrence with request logging |
+| Carried open after Part 9B: the owner's manual checks (Part 8.3 X and cross-device; Part 8.1 B, G, 8e and the fresh-browser check; Part 6.1 production acceptance), macOS lab verification, and an owner check that the shared coach context becomes version 2 after their next sync | Acceptance that only the owner can run | High | The owner |
 
 ## Resolved in Part 9A
 

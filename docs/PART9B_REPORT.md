@@ -27,13 +27,15 @@ learner.
   follow-up is an independent check**, and **the review clock says when it rests only on familiar questions**
   (AI-049).
 - **Coach context schema version 2** is built: a migration, a rollback, pgTAP tests, the function, guide 6 and a
-  runbook. It is **not deployed**. The client falls back to version 1 while the cloud does not accept version 2.
+  runbook. It was **deployed on 2026-12-21** with the owner's approval (section 21). The client falls back to
+  version 1 wherever the cloud does not accept version 2.
 - **Persistence:** tabs tell each other about imports, resets and writes. A full storage is named in the
   not-saved message. Settings are written as a patch. New sessions are written at once.
 - **CI:** lab builds retry a registry rate limit, a stuck probe Pod is described before it is deleted, lab 2
   compares sizes within one image store, and Playwright waits for the page it asked for.
 
-Everything is in four pull requests. None is merged, nothing is deployed and nothing in production changed. Two
+**Status (2026-12-21).** The owner approved Part 9B. Pull requests #7 to #10 are merged, the production migration
+and function are deployed, and `v3.10.0` is released (section 21). Two
 waves of independent AI review found 38 issues. All were verified; 36 were fixed with tests and 2 are recorded as limitations. **No
 human has reviewed Part 9B.**
 
@@ -467,7 +469,13 @@ The final local e2e run on pull request C (132 passed, 2 failed) found two more:
 - The simulator models scheduling, not memory.
 - Browser timings were measured only at today's curriculum size and only on one desktop.
 
-## 17. Outstanding owner decisions
+## 17. Owner decisions
+
+Decided by the owner on 2026-12-21 (section 21): coach v2 deployed; 70/30 kept as the default; the complete
+history is preserved, the 5 MiB limit and the snapshot format unchanged in this release, with Part 9B.1 recorded;
+private hosting stays a future requirement, with no paid service approved; release `v3.10.0`. As written before the
+decision:
+
 
 1. **Coach v2 deployment.** Whether and when to apply the migration and deploy the function (before merging).
 2. **The 5 MiB snapshot cap.** Compress, trim, or raise the limit.
@@ -496,7 +504,7 @@ Manual acceptance checks stay open. They are not marked passed by automated test
 
 ## 19. Deployment and rollback runbook
 
-Nothing has been deployed. For coach v2, follow [PRODUCTION_CHANGE_SET_9B.md](PRODUCTION_CHANGE_SET_9B.md):
+Deployed on 2026-12-21 in this order (section 21; the record is in [PRODUCTION_CHANGE_SET_9B.md](PRODUCTION_CHANGE_SET_9B.md), "Applied"):
 
 1. Check that `main` has no database or function commits the branch lacks.
 2. Apply the migration from the branch tip, and verify.
@@ -529,6 +537,107 @@ cd projects/cloud-platform-lab/reference && python -m pytest -q -p no:cacheprovi
 | C, #9 | `part9b-coach-v2` | `part9b-planning` | 50640698275: passed; rerun for this record |
 | D, #10 | `part9b-ci` | `main` | 50640703018: failed as expected (the lab's verification record was stale after the labkit change); the record from that run's `infra-record` artifact was committed (`66518e0`); 50645172105: passed |
 
-None is merged. Every job passed in each run above, `infra` (8 labs), `infra-record`, `cloud`, `projects` and
+Before the merge. Every job passed in each run above, `infra` (8 labs), `infra-record`, `cloud`, `projects` and
 `check` included; `deploy` is skipped on pull requests. No lab build met a registry rate limit in these runs, so the
 new retry was not exercised in CI: its evidence is the earlier failed runs and the safety tests.
+
+## 21. Merge, deployment and release (2026-12-21)
+
+The owner approved the four pull requests, the production migration, the function and guide 6, the 70/30 default
+and release `v3.10.0`, on the conditions in their written approval.
+
+### Pre-merge verification
+
+- **Heads.** The heads were the reviewed commits. Two commits were added before the production steps and CI
+  passed on them:
+  - `3878e94` (A): tests of the 5 MiB behaviour, below;
+  - `7d144dd` (C): the runbook's `db push` needs `--remote` in CLI 3.x, which would otherwise have targeted the
+    local database.
+
+  `main` had not moved since `0f2887f`. No database or function commit was on `main` and missing from the branch.
+- **Integration.** Pull requests A to D, merged locally in a temporary worktree:
+  - `npm run check` passed: 2432 tests, content checks and the build.
+  - Playwright: 133 passed and 1 failed. The failure was `security.spec.ts`, whose own 5-second helper timed out on
+    a concept page still loading the whole curriculum under the full parallel run; it passed 3 times out of 3 alone.
+  - That failure led to a measurement: the first open of a concept page went from 72 to 840 ms on the desktop
+    (`docs/PERFORMANCE_BUDGETS.md`). This regression was not in the approved report. It is recorded as high-priority
+    follow-up work and reported to the owner, not marked accepted.
+- **PERF-014.** The behaviour at the 5 MiB limit was checked and three tests were added
+  (`tests/unit/syncEngine.test.ts`). A device whose synced history grows past the limit, or whose push the database
+  refuses for size:
+  - keeps the last valid cloud copy;
+  - keeps its own history intact and exportable;
+  - leaves nothing pending and pushes nothing again;
+  - reports a failure, never success, with the message "Nothing was cut: it stays on this device, and you can export
+    it from Settings".
+
+  An older cloud copy restored over newer local answers does not remove them. Two of the three tests fail when the
+  size check is removed. No silent loss and no false success were found, so PERF-014 stays open, high priority, as
+  Part 9B.1 (`docs/ROADMAP.md`).
+
+### Production
+
+Done before the client merges, from a clean checkout of `7d144dd`. The record is in `docs/PRODUCTION_CHANGE_SET_9B.md`,
+"Applied".
+
+1. **Migration.**
+   - Only `20261220000000_coach_context_v2.sql` was pending, and it was the only one applied.
+   - `push_coach_context` accepts versions 1 and 2 and refuses others.
+   - The one stored context (version 1) is preserved.
+2. **Function.**
+   - `academy-mcp` went from deployment version 5 to 6.
+   - Without a token, or with an invalid one, a request gets 401.
+   - `get_coaching_guide` returns `guideVersion: 6`.
+   - `get_learner_context` still reads the stored version 1 summary (`status: ok`).
+
+No other production change was made. No learner data was written for these checks. The owner's shared context
+becomes version 2 at their next sync from `v3.10.0`; until then the stored version 1 summary is served. That
+check is the owner's.
+
+### Merges
+
+Each pull request was merged with a merge commit; no squash or rebase was used. Each dependent pull request was
+retargeted to `main` only after its parent was merged; its diff was unchanged, because the `main` tree then equalled
+the parent branch's. Main CI succeeded after every merge, the Pages deploy included.
+
+| Pull request | Merge commit | PR CI (final head) | Main CI after the merge |
+| --- | --- | --- | --- |
+| #7 (A) | `a5c805d` | 50677691773: attempt 1 failed in lab 3, attempt 2 succeeded | 50685388939 |
+| #8 (B) | `5c14787` | 50677692735 | 50859574239 |
+| #9 (C) | `0957656` | 50677692003 (a duplicate run of the same push, 50677692004, was cancelled by the workflow's concurrency rule) | 50861067287 |
+| #10 (D) | `6b18861` | 50861185461, after `main` was merged into the branch (`6832d59`) so that CI ran on the combined state | 50868850385 |
+
+Two lab checks failed once each and passed on rerun, on lab code Part 9B did not change:
+- **#7, lab 3.** A request reached a terminating version 1 Pod after the rollout.
+- **Release commit, lab 4.** Two reads of the same memory-killed container disagreed on its termination reason
+  (`Error` and `OOMKilled`).
+
+Both are in the BACKLOG.
+
+### Release
+
+- **Release commit.** `f5075fb` (`APP_VERSION` and `package.json` 3.10.0; `DATA_VERSION` 6).
+- **CI.** Run 50875649308: attempt 1 failed in lab 4 (above), attempt 2 succeeded, the deploy included.
+- **Tag.** Annotated tag `v3.10.0`; tag run 50890056154 succeeded.
+- **GitHub release.** https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.10.0.
+- **Live site.** `coach/version.json` reports `appVersion` 3.10.0.
+
+### Live verification
+
+Run from a fresh browser with no learner data and no sign-in:
+- a deep link to a question opens it (0.7 to 2.2 s, the first visit included);
+- the dashboard, a concept page (1.0 to 2.0 s the first time), a lesson, Today, the study plan and search work;
+- Today offers the three plan modes, with the 70/30 mix selected;
+- the coach summary is prepared as `sba-coach-context v2` with app 3.10.0;
+- no console error and no failed request.
+
+The first run right after the release deploy showed "This content could not be loaded" on the concept page. Three
+runs minutes later passed. That run did not log requests, so the cause is not confirmed (BACKLOG).
+
+### Not done
+
+- **Manual checks.** The owner's checks (Part 8.3 X and cross-device; Part 8.1 B, G, 8e and the fresh-browser
+  check; Part 6.1 production acceptance), macOS lab verification, and the owner's check that their shared context
+  becomes version 2 stay open.
+- **Human review.** No human has reviewed Part 9B.
+- **Not started.** Part 9B.1, 9C, 9D, 9E and 7C.
