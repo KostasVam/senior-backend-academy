@@ -126,7 +126,7 @@ export function projectMeta(full: LargeContent): ContentMeta {
 }
 
 /** The kinds whose bodies load on demand, file by file (Part 9B, P9B.4). */
-export const BODY_KINDS = ['question', 'design', 'incident', 'exercise', 'lesson', 'project'] as const
+export const BODY_KINDS = ['question', 'design', 'incident', 'exercise', 'lesson', 'project', 'primer'] as const
 export type BodyKind = (typeof BODY_KINDS)[number]
 export interface BodyRef {
   kind: BodyKind
@@ -163,5 +163,7 @@ export function bodyFiles(full: LargeContent & { sources: Record<string, string>
   for (const e of full.exercises) add('exercise', e.id, full.sources[e.id])
   for (const l of full.lessons) add('lesson', l.id, full.sources[`lesson:${l.id}`])
   for (const p of full.projects) add('project', p.id, full.sources[`project:${p.id}`])
+  // Part 9B.1: primers by `module/subtopic`, for the concept page.
+  for (const p of full.primers) add('primer', `${p.module}/${p.subtopic}`, full.sources[`primer:${p.module}/${p.subtopic}`])
   return { files, of }
 }

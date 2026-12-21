@@ -19,7 +19,7 @@ import { createServer as createHttpServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
 import { createGzip } from 'node:zlib'
-import { chromium, type Browser, type BrowserContext } from '@playwright/test'
+import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { createServer as createViteServer } from 'vite'
 
 const args = process.argv.slice(2)
@@ -205,7 +205,7 @@ const COLLECT = `(() => {
   return out;
 })()`
 
-async function measuredLoad(context: BrowserContext, base: string, c: Conditions, hash = '/'): Promise<Sample> {
+async function measuredLoad(context: BrowserContext, base: string, c: Conditions, hash = '/', keepOpen = false): Promise<Sample> {
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)
   await cdp.send('Performance.enable')
@@ -234,17 +234,33 @@ async function measuredLoad(context: BrowserContext, base: string, c: Conditions
   sample.heapMiB = (after.JSHeapUsedSize ?? 0) / 1048576
   // Opening study activities from the dashboard, as a learner would next.
   if (hash !== '/') {
-    await page.close()
+    if (!keepOpen) await page.close()
     return sample
   }
-  // Ready means the new page's heading has replaced the previous one and nothing is still loading.
-  for (const [name, hash] of [
+  await openPages(page, sample, [
     ['openQuestionMs', '/question/kafka-delivery-001'],
     ['openLessonMs', '/lessons/hash-tables-and-hashmap'],
     // Part 6: the project catalogue and a project page.
     ['openProjectsMs', '/projects'],
     ['openProjectMs', '/projects/lru-cache'],
-  ] as const) {
+  ])
+  // Steady state: the full content is in memory now, as it is during normal study.
+  await cdp.send('HeapProfiler.collectGarbage')
+  const study = Object.fromEntries(((await cdp.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] }).metrics.map((m) => [m.name, m.value]))
+  sample.heapStudyMiB = (study.JSHeapUsedSize ?? 0) / 1048576
+  sample.totalJsTransfer = (await page.evaluate(
+    `performance.getEntriesByType('resource').filter((r) => /\\.m?js(\\?|$)/.test(r.name)).reduce((s, r) => s + r.transferSize, 0)`,
+  )) as number
+  await page.close()
+  return sample
+}
+
+/**
+ * Opens pages one after another in the running app, as a learner would, and records how long each
+ * took. Ready means the new page's heading has replaced the previous one and nothing is still loading.
+ */
+async function openPages(page: Page, sample: Sample, steps: readonly (readonly [string, string])[]): Promise<void> {
+  for (const [name, hash] of steps) {
     const previous = (await page.evaluate(`document.querySelector('main h1')?.textContent ?? ''`)) as string
     const t0 = Date.now()
     await page.evaluate(`location.hash = '#${hash}'`)
@@ -255,17 +271,24 @@ async function measuredLoad(context: BrowserContext, base: string, c: Conditions
         return Boolean(h && h.textContent !== before && !doc.querySelector('main [data-loading]') && !/^Loading/.test(doc.querySelector('main')?.textContent ?? ''))
       },
       previous,
-      { timeout: 120_000, polling: 'raf' },
+      { timeout: 180_000, polling: 'raf' },
     )
     sample[name] = Date.now() - t0
   }
-  // Steady state: the full content is in memory now, as it is during normal study.
-  await cdp.send('HeapProfiler.collectGarbage')
-  const study = Object.fromEntries(((await cdp.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] }).metrics.map((m) => [m.name, m.value]))
-  sample.heapStudyMiB = (study.JSHeapUsedSize ?? 0) / 1048576
-  sample.totalJsTransfer = (await page.evaluate(
-    `performance.getEntriesByType('resource').filter((r) => /\\.m?js(\\?|$)/.test(r.name)).reduce((s, r) => s + r.transferSize, 0)`,
-  )) as number
+}
+
+/**
+ * Part 9B.1: after start-up with history, open a concept page, a second one in another module, and
+ * search, as in docs/PERFORMANCE_BUDGETS.md ("Then open, after start-up with history").
+ */
+async function conceptJourney(context: BrowserContext, base: string, c: Conditions): Promise<Sample> {
+  const sample = await measuredLoad(context, base, c, '/dashboard', true)
+  const page = context.pages().at(-1)!
+  await openPages(page, sample, [
+    ['openConceptMs', '/concepts/hash-table'],
+    ['openConcept2Ms', '/concepts/idempotency'],
+    ['openSearchMs', '/search'],
+  ])
   await page.close()
   return sample
 }
@@ -429,6 +452,45 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    id: 'cold-concept',
+    title: 'Part 9B.1: cold load straight into a concept page, empty storage (desktop, unthrottled)',
+    async run(browser, base) {
+      const ctx = await fresh(browser, {})
+      try {
+        return await measuredLoad(ctx, base, {}, '/concepts/hash-table')
+      } finally {
+        await ctx.close()
+      }
+    },
+  },
+  {
+    id: 'concepts-desktop',
+    title: 'Part 9B.1: start-up with history, then two concept pages and search (desktop, unthrottled)',
+    async run(browser, base, history) {
+      const ctx = await fresh(browser, {})
+      try {
+        await seedHistory(ctx, base, history)
+        return await conceptJourney(ctx, base, {})
+      } finally {
+        await ctx.close()
+      }
+    },
+  },
+  {
+    id: 'concepts-slow-mobile',
+    title: 'Part 9B.1: the same on a slow phone (390×844, 4× CPU, 1.6 Mbit/s, 150 ms)',
+    async run(browser, base, history) {
+      const c: Conditions = { viewport: MOBILE, mobile: true, cpu: 4, network: SLOW_4G }
+      const ctx = await fresh(browser, c)
+      try {
+        await seedHistory(ctx, base, history)
+        return await conceptJourney(ctx, base, c)
+      } finally {
+        await ctx.close()
+      }
+    },
+  },
+  {
     id: 'cold-mobile',
     title: 'Cold load, empty storage, mobile viewport (390×844, unthrottled)',
     async run(browser, base) {
@@ -514,6 +576,9 @@ const ROWS: [string, string, (v: number) => string][] = [
   ['openLessonMs', 'Then open a lesson (ms)', (v) => v.toFixed(0)],
   ['openProjectsMs', 'Then open the project catalogue (ms)', (v) => v.toFixed(0)],
   ['openProjectMs', 'Then open a project page (ms)', (v) => v.toFixed(0)],
+  ['openConceptMs', 'Part 9B.1: then open a concept page (ms)', (v) => v.toFixed(0)],
+  ['openConcept2Ms', 'Part 9B.1: then a second concept page, another module (ms)', (v) => v.toFixed(0)],
+  ['openSearchMs', 'Part 9B.1: then search (ms)', (v) => v.toFixed(0)],
   ['heapStudyMiB', 'JS heap after opening them, with all content loaded (MiB)', (v) => v.toFixed(1)],
   ['totalJsTransfer', 'JS transferred in total by then (KiB)', (v) => (v / 1024).toFixed(0)],
   ['continueUsableMs', 'Part 8.2: Home Continue button usable (ms)', (v) => v.toFixed(0)],

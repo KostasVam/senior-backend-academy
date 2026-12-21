@@ -82,4 +82,27 @@ describe('start-up with metadata only', () => {
     for (const r of results) expect(r.ok, r.ok ? '' : r.reason).toBe(true)
     expect(useApp.getState().content).toBeNull()
   })
+  it('opens a concept page with its lessons, primers, projects and tracks, without loading the whole curriculum (Part 9B.1)', async () => {
+    await bootMetaOnly()
+    const meta = useApp.getState().meta!
+    const { loadSpecializations } = await import('@/content/repository')
+    const tracks = await loadSpecializations()
+    const inTrack = (id: string) => tracks.some((t) => [...t.foundations, ...t.stages.flatMap((st) => st.concepts), ...t.advanced].includes(id))
+    const concept = meta.knowledge.find(
+      (c) =>
+        inTrack(c.id) &&
+        c.resources.some((r) => r.kind === 'primer') &&
+        meta.lessons.some((l) => l.objectives.some((o) => o.concept === c.id)) &&
+        c.assessments.filter((a) => a.kind === 'question').length >= 2,
+    )!
+    renderAt(`/concepts/${concept.id}`)
+    expect(await screen.findByRole('heading', { level: 1, name: concept.title }, { timeout: 20_000 })).toBeVisible()
+    const lesson = meta.lessons.find((l) => l.objectives.some((o) => o.concept === concept.id))!
+    expect(screen.getAllByRole('link', { name: lesson.title })[0]).toBeVisible()
+    expect(screen.getAllByRole('button', { name: 'Test out' })[0]).toBeVisible()
+    const track = tracks.find((t) => [...t.foundations, ...t.stages.flatMap((st) => st.concepts), ...t.advanced].includes(concept.id))!
+    expect(await screen.findByRole('link', { name: track.title })).toBeVisible()
+    expect(control.calls).toBe(0)
+    expect(useApp.getState().content).toBeNull()
+  }, 30_000)
 })

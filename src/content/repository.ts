@@ -30,6 +30,7 @@ import type { Project } from '@/domain/content/project'
 import type { Specialization } from '@/domain/content/specialization'
 import { subtopicKey } from './curriculum'
 import { diagnose } from '@/domain/diagnostics'
+import { anotherBuildPublished } from './published'
 import type { BodyFiles, BodyRef, ContentMeta, LargeContent } from './meta'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -147,7 +148,10 @@ async function load(only: string | undefined, smallOnly: boolean): Promise<RawCo
     incidents: flat(i),
     tracks: flat(t),
     exercises: flat(e),
-    primers: p.flatMap(([, list]) => list),
+    primers: p.flatMap(([path, list]) => {
+      for (const x of list) sources[`primer:${subtopicKey(x.module, x.subtopic)}`] ??= path
+      return list
+    }),
     knowledge: k.flatMap(([path, list]) => {
       for (const c of list) sources[`concept:${c.id}`] ??= path
       return list
@@ -280,6 +284,7 @@ const bodyLoaders: Record<string, Loader<unknown>> = {
   ...exerciseFiles,
   ...lessonFiles,
   ...projectFiles,
+  ...primerFiles,
 }
 
 /** The pause before the one retry of a content file that did not load. */
@@ -320,6 +325,20 @@ function loadBodyMap(): Promise<BodyFiles> {
   return bodyMap
 }
 
+/**
+ * A failed load of content files, told apart (Part 9B.1): when the site now serves another build,
+ * the files of this page's build are gone or replaced, and a `ContentVersionError` says so.
+ */
+export async function versionAware<T>(load: Promise<T>, published: () => Promise<boolean> = anotherBuildPublished): Promise<T> {
+  try {
+    return await load
+  } catch (error) {
+    if (!(error instanceof ContentVersionError) && (await published()))
+      throw new ContentVersionError('A new version of the Academy was published while this page was open.')
+    throw error
+  }
+}
+
 /** The files already loaded, by path, for building a partial index. */
 const loadedFiles = new Map<string, unknown>()
 
@@ -334,6 +353,10 @@ const loadedFiles = new Map<string, unknown>()
  * so rather than mixing versions.
  */
 export async function loadItems(refs: readonly BodyRef[], meta: MetaIndex): Promise<ContentIndex> {
+  return versionAware(loadItemsNow(refs, meta))
+}
+
+async function loadItemsNow(refs: readonly BodyRef[], meta: MetaIndex): Promise<ContentIndex> {
   const map = await loadBodyMap()
   const paths = [...new Set(refs.flatMap((r) => (map.of[`${r.kind}:${r.id}`] === undefined ? [] : [map.files[map.of[`${r.kind}:${r.id}`]!]!])))]
   diagnose('content-items', { items: refs.length, files: paths.length, cached: paths.filter((p) => loadedFiles.has(p)).length })
@@ -351,8 +374,12 @@ export async function loadItems(refs: readonly BodyRef[], meta: MetaIndex): Prom
     projects: listOf(pick(projectFiles)),
   }
   checkRevisions(large, meta)
+  // Primer bodies loaded so far replace their metadata (Part 9B.1: a concept page shows its primers' key points).
+  const loadedPrimers = listOf(pick(primerFiles))
+  const loadedKeys = new Set(loadedPrimers.map((p) => subtopicKey(p.module, p.subtopic)))
   const { questions: _q, designs: _d, incidents: _i, exercises: _e, primers, lessons: _l, projects: _p, questionById: _a, designById: _b, incidentById: _c, conceptById: _cc, exerciseById: _ee, primerBySubtopic: _pp, knowledgeById: _k, lessonById: _ll, projectById: _pj, questionsByModule: _m, questionsBySubtopic: _s, ...small } = meta
-  return buildIndex({ ...small, ...large, primers: primers as RawContent['primers'], specializations: [], sources: {} })
+  const allPrimers = [...loadedPrimers, ...(primers as RawContent['primers']).filter((p) => !loadedKeys.has(subtopicKey(p.module, p.subtopic)))]
+  return buildIndex({ ...small, ...large, primers: allPrimers, specializations: [], sources: {} })
 }
 
 function checkRevisions(large: Pick<LargeContent, 'questions' | 'designs' | 'incidents' | 'exercises' | 'projects'>, meta: MetaIndex): void {

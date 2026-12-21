@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useContent, useContentIfLoaded, useDerived, useMeta } from '@/app/store'
+import { loadSpecializations } from '@/content/repository'
+import type { Specialization } from '@/domain/content/specialization'
 import {
   DIMENSION_LABEL,
   FOUNDATION_DOMAINS,
@@ -132,7 +134,10 @@ function NextAction({ concept, action, primary }: { concept: Concept; action: Co
 
 export function ConceptPage() {
   const { id = '' } = useParams()
+  // Part 9B.1: the page loads only its own items (router: `conceptItems`). Lookups by id come from that
+  // partial index; lists that must be complete (lessons, projects) come from the start-up metadata.
   const content = useContent()
+  const meta = useMeta()
   const derived = useDerived()
   const shownOf = useShownStatus()
   const concept = content.knowledgeById.get(id)
@@ -154,7 +159,7 @@ export function ConceptPage() {
   const e = derived.conceptEvidence.get(concept.id)
   const { shown, assessable } = evidenceSummary(concept, e)
   const domain = FOUNDATION_DOMAINS.find((d) => d.id === concept.domain)?.title ?? concept.domain
-  const lessons = lessonsTeaching(concept.id, content.lessons)
+  const lessons = lessonsTeaching(concept.id, meta.lessons)
   const questionCount = concept.assessments.filter(
     (m) => m.kind === 'question' && content.questionById.has(m.id),
   ).length
@@ -515,9 +520,9 @@ function ConceptVisualizers({ conceptId }: { conceptId: string }) {
 
 /** Comparison pages and knowledge paths that involve this concept. */
 function ComparedAndPaths({ conceptId }: { conceptId: string }) {
-  const content = useContent()
-  const compared = comparisonsOf(conceptId, content.comparisons)
-  const paths = pathsThrough(conceptId, content.paths, content.lessons)
+  const meta = useMeta()
+  const compared = comparisonsOf(conceptId, meta.comparisons)
+  const paths = pathsThrough(conceptId, meta.paths, meta.lessons)
   if (!compared.length && !paths.length) return null
   return (
     <div className="space-y-1 text-sm">
@@ -551,11 +556,33 @@ function ComparedAndPaths({ conceptId }: { conceptId: string }) {
   )
 }
 
+/**
+ * The specialization tracks: from the full content when it is loaded, otherwise their own small files
+ * (Part 9B.1). Until they arrive, or if they cannot be loaded, the page shows no tracks and works on.
+ */
+function useSpecializationList(): readonly Specialization[] {
+  const full = useContentIfLoaded()
+  const [loaded, setLoaded] = useState<Specialization[]>()
+  useEffect(() => {
+    if (full) return
+    let live = true
+    loadSpecializations().then(
+      (list) => live && setLoaded(list),
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [full])
+  return full?.specializations ?? loaded ?? []
+}
+
 /** Part 6: the projects that practise a concept and the specializations that include it. Study, not evidence. */
 function ConceptProjects({ conceptId }: { conceptId: string }) {
-  const content = useContent()
-  const projects = content.projects.filter((p) => p.objectives.some((o) => o.concept === conceptId))
-  const tracks = content.specializations.filter((s) => [...s.foundations, ...s.stages.flatMap((st) => st.concepts), ...s.advanced].includes(conceptId))
+  const meta = useMeta()
+  const specializations = useSpecializationList()
+  const projects = meta.projects.filter((p) => p.objectives.some((o) => o.concept === conceptId))
+  const tracks = specializations.filter((s) => [...s.foundations, ...s.stages.flatMap((st) => st.concepts), ...s.advanced].includes(conceptId))
   if (!projects.length && !tracks.length) return null
   return (
     <div className="space-y-2">
