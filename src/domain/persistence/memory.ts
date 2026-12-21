@@ -12,6 +12,7 @@ import {
 import { mergeTombstones, type Tombstone } from '@/domain/sync/merge'
 import { EMPTY_SYNC, type SyncPatch, type SyncRecords } from '@/domain/sync/state'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
+import type { PartBody } from '@/domain/sync/history'
 
 /** Keeps everything in memory. Used in tests and as a fallback when IndexedDB is unavailable. */
 export class MemoryAdapter implements PersistenceAdapter {
@@ -145,5 +146,21 @@ export class MemoryAdapter implements PersistenceAdapter {
   }
   async backup(raw: unknown) {
     this.backups = [...this.backups, structuredClone(raw)].slice(-2)
+  }
+  /** Part 9B.1: sealed history parts kept on the device. */
+  parts = new Map<string, PartBody>()
+  async getParts(ids: readonly string[]) {
+    const out = new Map<string, PartBody>()
+    for (const id of ids) {
+      const body = this.parts.get(id)
+      if (body) out.set(id, structuredClone(body))
+    }
+    return out
+  }
+  async putParts(parts: readonly { id: string; body: PartBody }[]) {
+    for (const p of parts) this.parts.set(p.id, structuredClone(p.body))
+  }
+  async pruneParts(keep: ReadonlySet<string>) {
+    for (const id of [...this.parts.keys()]) if (!keep.has(id)) this.parts.delete(id)
   }
 }

@@ -387,10 +387,12 @@ describe('cloud envelope', () => {
       ok: false,
       reason: 'newer-data',
     })
-    expect(readEnvelope({ ...buildEnvelope(golden(), []), syncFormat: 2 })).toMatchObject({
+    // Part 9B.1: format 2 (history parts) is read; a format after it is not.
+    expect(readEnvelope({ ...buildEnvelope(golden(), []), syncFormat: 3 })).toMatchObject({
       ok: false,
       reason: 'newer-format',
     })
+    expect(readEnvelope({ ...buildEnvelope(golden(), []), syncFormat: 2 })).toMatchObject({ ok: false, reason: 'invalid' })
     expect(readEnvelope({ nope: true })).toMatchObject({ ok: false, reason: 'invalid' })
   })
 })

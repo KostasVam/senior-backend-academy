@@ -28,7 +28,7 @@ export interface PendingPush {
   /** The local generation the envelope reflects. */
   generation: number
   envelope: CloudEnvelope
-  backupReason?: 'before-conflict'
+  backupReason?: 'before-conflict' | 'before-format-change'
 }
 
 export interface SyncRecords {
