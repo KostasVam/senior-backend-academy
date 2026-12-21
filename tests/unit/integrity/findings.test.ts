@@ -354,25 +354,40 @@ describe('H (AI-021 to AI-024): study plans and goals', () => {
     expect(day.open.map((a) => a.id)).not.toContain(optional.id)
   })
 
-  it('AI-033, kept by decision: while 30 or more reviews are due, days of up to 45 minutes hold reviews only', () => {
-    // Part 8.3 acceptance K: due reviews and repair keep their priority. A reserve for new material
-    // was tried in P9A.10 and reverted, because it overrides that decision; it is an owner decision.
+  it('AI-033, resolved in Part 9B: with 30 or more reviews due, short days keep time for new material (acceptance K\u2032)', () => {
+    // Part 8.3 acceptance K ("due reviews and repair keep their priority") held reviews only on
+    // every day of up to 45 minutes while a backlog lasted. Part 9B keeps reviews first but caps
+    // them at about 70% of the time (docs/PART8_3_REPORT.md records the original K and why it
+    // changed). "Reviews only" keeps the old behaviour exactly.
     const items = content.questions.filter((q) => q.interaction !== 'open').slice(0, 120)
     const old = items.map((q, i) => makeAttempt({ id: `r${i}`, itemId: q.id, answeredAt: new Date(2026, 10, 1, 10).getTime() + i * 60_000 }))
     const dayStart = studyDayStart(new Date(2026, 11, 14, 10).getTime())
-    const kinds = (minutes: number) =>
+    const day = (minutes: number, mode?: 'review-only' | 'new-focus') =>
       planForDay({
         content,
         attempts: old,
         events: [],
-        settings: { ...DEFAULT_PLAN_SETTINGS, minutes, goalId: 'java-backend' },
+        settings: { ...DEFAULT_PLAN_SETTINGS, minutes, goalId: 'java-backend', ...(mode ? { mode } : {}) },
         goal: GOAL_BY_ID.get('java-backend'),
         interviewDate: undefined,
         dailyReviewCap: 30,
         dayStart,
-      }).activities.map((a) => a.kind)
-    for (const minutes of [15, 30, 45]) expect(kinds(minutes)).toEqual(['reviews'])
-    expect(kinds(60).length).toBeGreaterThan(1)
+      })
+    const kinds = (minutes: number, mode?: 'review-only' | 'new-focus') => day(minutes, mode).activities.map((a) => a.kind)
+    // Reviews only: the Part 9A behaviour.
+    for (const minutes of [15, 30, 45]) expect(kinds(minutes, 'review-only')).toEqual(['reviews'])
+    expect(kinds(60, 'review-only').length).toBeGreaterThan(1)
+    // Mixed (the default): reviews first, with about 70% of the time, then new material.
+    for (const minutes of [30, 45]) {
+      const p = day(minutes)
+      expect(p.activities.map((a) => a.kind)).toEqual(['reviews', 'new-concept'])
+      const reviews = p.activities[0]!.minutes
+      expect(reviews).toBeGreaterThanOrEqual(Math.floor(0.6 * minutes))
+      expect(reviews).toBeLessThanOrEqual(Math.ceil(0.7 * minutes))
+      expect(p.notes.some((n) => /go to reviews \(about 70%/.test(n))).toBe(true)
+    }
+    // A 15-minute day cannot hold both: new material comes every few days (never studied: today).
+    expect(kinds(15)).toEqual(['new-concept'])
   })
 
   it('Cloud and Platform Engineering can be chosen as a learning goal (AI-024)', () => {

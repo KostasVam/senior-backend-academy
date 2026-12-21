@@ -157,14 +157,36 @@ function learningSequence(items: ReadonlyMap<string, FoundationConcept>): Sequen
     const kb = key(b)
     return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2] || a.concept.title.localeCompare(b.concept.title)
   }
+  // Kahn's algorithm with a heap (P9B.5): the same order as picking, at every step, the first of
+  // the ready concepts sorted by `compare` (a stable sort, so ties go to the earlier in `open`),
+  // without re-sorting all of them at every step.
+  const position = new Map(open.map((i, k) => [i.concept.id, k]))
+  const before = (a: FoundationConcept, b: FoundationConcept) => compare(a, b) || position.get(a.concept.id)! - position.get(b.concept.id)!
+  const waiting = new Map<string, number>()
+  const dependents = new Map<string, FoundationConcept[]>()
+  for (const i of open) {
+    const blocking = new Set(i.concept.prerequisites.filter((p) => openIds.has(p)))
+    waiting.set(i.concept.id, blocking.size)
+    for (const p of blocking) {
+      const list = dependents.get(p)
+      if (list) list.push(i)
+      else dependents.set(p, [i])
+    }
+  }
+  const ready = new Heap(before)
+  for (const i of open) if (waiting.get(i.concept.id) === 0) ready.push(i)
   while (order.length < open.length) {
-    const ready = open.filter(
-      (i) => !placed.has(i.concept.id) && i.concept.prerequisites.every((p) => !openIds.has(p) || placed.has(p)),
-    )
+    let next = ready.pop()
+    while (next && placed.has(next.concept.id)) next = ready.pop()
     // The registry's prerequisites are acyclic (validated); the fallback only guards the loop.
-    const next = (ready.length ? ready : open.filter((i) => !placed.has(i.concept.id))).sort(compare)[0]!
+    next ??= open.filter((i) => !placed.has(i.concept.id)).sort(before)[0]!
     placed.add(next.concept.id)
     order.push(next)
+    for (const d of dependents.get(next.concept.id) ?? []) {
+      const left = waiting.get(d.concept.id)! - 1
+      waiting.set(d.concept.id, left)
+      if (left === 0 && !placed.has(d.concept.id)) ready.push(d)
+    }
   }
   return order.map((item) => ({
     item,
@@ -173,4 +195,44 @@ function learningSequence(items: ReadonlyMap<string, FoundationConcept>): Sequen
       .filter((p): p is FoundationConcept => p !== undefined && !SHOWN.has(p.state.state))
       .map((p) => p.concept),
   }))
+}
+
+/** A binary min-heap under `less` (negative: a first). */
+class Heap<T> {
+  private readonly items: T[] = []
+  private readonly less: (a: T, b: T) => number
+  constructor(less: (a: T, b: T) => number) {
+    this.less = less
+  }
+  push(x: T): void {
+    const a = this.items
+    a.push(x)
+    let i = a.length - 1
+    while (i > 0) {
+      const parent = (i - 1) >> 1
+      if (this.less(a[i]!, a[parent]!) >= 0) break
+      ;[a[i], a[parent]] = [a[parent]!, a[i]!]
+      i = parent
+    }
+  }
+  pop(): T | undefined {
+    const a = this.items
+    const top = a[0]
+    const last = a.pop()
+    if (a.length && last !== undefined) {
+      a[0] = last
+      let i = 0
+      for (;;) {
+        const l = 2 * i + 1
+        const r = l + 1
+        let m = i
+        if (l < a.length && this.less(a[l]!, a[m]!) < 0) m = l
+        if (r < a.length && this.less(a[r]!, a[m]!) < 0) m = r
+        if (m === i) break
+        ;[a[i], a[m]] = [a[m]!, a[i]!]
+        i = m
+      }
+    }
+    return top
+  }
 }

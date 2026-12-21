@@ -188,6 +188,15 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       tombstones.length > 0,
     )
   }
+  async patchSettings(patch: Readonly<Record<string, unknown>>) {
+    await this.write([], async (tx) => {
+      const store = tx.objectStore('kv')
+      const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS, ...((await store.get('settings')) as Settings | undefined), ...patch }
+      for (const key of Object.keys(merged)) if (merged[key] === undefined) delete merged[key]
+      await store.put(merged, 'settings')
+    })
+  }
+
   async putSettings(settings: Settings) {
     await this.write([], (tx) =>
       tx

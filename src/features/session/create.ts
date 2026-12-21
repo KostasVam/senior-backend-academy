@@ -10,6 +10,7 @@ import {
   type DiagnosticGroupResult,
   type DiagnosticReport,
   type DiagnosticSize,
+  type FollowUpParams,
 } from '@/domain/sessions/diagnostic'
 import { buildExam, type ExamOptions } from '@/domain/sessions/exam'
 import { buildPractice, type PracticeOptions } from '@/domain/sessions/practice'
@@ -72,23 +73,43 @@ export function startCustomPractice(title: string, itemIds: string[]): StartResu
   }
 }
 
-/** Part 9A (P9A.8): an optional focused check on one group of a diagnostic report. */
+/**
+ * Part 9A (P9A.8): an optional focused check on one group of a diagnostic report. Part 9B
+ * (P9B.8): an independent check, like the diagnostic (no hints, feedback at the end), linked to
+ * its diagnostic through the session params, so that the report shows its result separately.
+ */
 export function startDiagnosticFollowUp(
   title: string,
   group: Pick<DiagnosticGroupResult, 'key' | 'gaps'>,
   level: DiagnosticReport['level'],
-  diagnosticItems: readonly string[],
+  diagnostic: { id: string; itemIds: readonly string[] },
 ): StartResult {
   const itemIds = diagnosticFollowUp(
     group,
     level,
     content().questions,
     getDerived().history,
-    new Set(diagnosticItems),
+    new Set(diagnostic.itemIds),
     createRng(newSeed()),
     now(),
-  )
-  return startCustomPractice(`Focused check · ${title}`, itemIds)
+  ).filter((id) => content().questionById.has(id))
+  if (!itemIds.length) return { ok: false, reason: 'There are no more automatically graded questions for this group.' }
+  const params: FollowUpParams = { followUpOf: diagnostic.id, group: group.key }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'practice',
+      title: `Follow-up check · ${title}`,
+      itemIds,
+      config: {
+        feedback: 'delayed',
+        shuffleOptions: true,
+        hintsAllowed: false,
+        summary: `${itemIds.length} questions on ${title}, after a diagnostic: feedback at the end, no hints`,
+        params: { ...params },
+      },
+    }),
+  }
 }
 
 export function startDiagnostic(size: DiagnosticSize): StartResult {

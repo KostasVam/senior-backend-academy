@@ -40,6 +40,8 @@ class FakeCloud {
   /** Commit the next push, then fail as if its response were lost. */
   loseNextResponse = false
   beforePull: (() => Promise<void>) | undefined
+  /** The database's own size check, when set lower than the client's (its bytes are counted its own way). */
+  maxBytes: number | undefined
 
   remote(): Remote {
     return {
@@ -52,6 +54,7 @@ class FakeCloud {
         if (this.offline) throw new RemoteError('network')
         const done = this.ops.get(r.opId)
         if (done) return done
+        if (this.maxBytes !== undefined && JSON.stringify(r.envelope).length > this.maxBytes) throw new RemoteError('snapshot_too_large')
         if (!this.row) {
           if (r.expectedRevision !== 0) throw new RemoteError('stale_revision')
         } else {
@@ -336,6 +339,59 @@ describe('sync engine', () => {
     expect(await sync(a, cloud, { consent: true })).toMatchObject({ kind: 'too-large' })
     expect(cloud.row).toBeNull()
     expect((await a.load()).itemState[0]!.note!.length).toBe(5_300_000)
+  })
+
+  it('a synced history that grows past the limit keeps the last cloud copy and the device history, and does not push again', async () => {
+    const cloud = new FakeCloud()
+    const a = new MemoryAdapter(golden())
+    expect(await sync(a, cloud, { consent: true })).toMatchObject({ kind: 'up-to-date', revision: 1 })
+    const before = structuredClone(cloud.row)
+    await a.putAttempts([attempt('newest')])
+    await a.putItemState({ itemId: 'big', bookmarked: false, note: 'x'.repeat(5_300_000), updatedAt: 2 })
+    for (let round = 0; round < 3; round++) {
+      // Reported as a failure every time, never as synced; nothing is sent, so nothing is retried in a loop.
+      expect(await sync(a, cloud)).toMatchObject({ kind: 'too-large' })
+      expect(cloud.row).toEqual(before)
+      expect(cloud.pushes).toBe(1)
+      expect((await a.readForSync()).sync.pending).toBeUndefined()
+    }
+    const local = await a.load()
+    expect(local.attempts.map((x) => x.id)).toContain('newest')
+    expect(local.attempts).toHaveLength(golden().attempts.length + 1)
+    expect(local.itemState.find((x) => x.itemId === 'big')!.note!.length).toBe(5_300_000)
+    // Another device still reads the last valid copy.
+    const b = new MemoryAdapter(empty())
+    expect(await sync(b, cloud, { consent: true })).toMatchObject({ kind: 'up-to-date' })
+    expect((await b.load()).attempts).toHaveLength(golden().attempts.length)
+  })
+
+  it('a refusal by the database for size is reported as too large and leaves nothing pending', async () => {
+    const cloud = new FakeCloud()
+    const a = new MemoryAdapter(golden())
+    await sync(a, cloud, { consent: true })
+    const before = structuredClone(cloud.row)
+    cloud.maxBytes = 1
+    await a.putAttempts([attempt('newest')])
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'too-large' })
+    expect(cloud.row).toEqual(before)
+    expect((await a.readForSync()).sync.pending).toBeUndefined()
+    expect((await a.load()).attempts.map((x) => x.id)).toContain('newest')
+  })
+
+  it('restoring an older cloud copy does not remove newer answers on a device', async () => {
+    const cloud = new FakeCloud()
+    const a = new MemoryAdapter(golden())
+    await sync(a, cloud, { consent: true })
+    const older = structuredClone(cloud.row!.payload)
+    await a.putAttempts([attempt('after-the-backup')])
+    await sync(a, cloud)
+    cloud.restore(older)
+    await sync(a, cloud)
+    expect((await a.load()).attempts.map((x) => x.id)).toContain('after-the-backup')
+    // And the merged history goes back to the cloud.
+    const fresh = new MemoryAdapter(empty())
+    await sync(fresh, cloud, { consent: true })
+    expect((await fresh.load()).attempts.map((x) => x.id)).toContain('after-the-backup')
   })
 
   it('after the cloud copy is deleted, a synced device keeps its notes and asks first', async () => {

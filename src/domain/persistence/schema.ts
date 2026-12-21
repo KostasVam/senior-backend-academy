@@ -457,6 +457,8 @@ export const SettingsSchema = z.object({
       balance: z.enum(['theory', 'balanced', 'practice']),
       paused: z.boolean().optional(),
       project: z.object({ projectId: z.string().min(1).max(80), minutes: z.number().int().min(5).max(480) }).optional(),
+      /** Part 9B (AI-033). Optional and additive: DATA_VERSION stays 6. */
+      mode: z.enum(['mixed', 'review-only', 'new-focus']).optional(),
     })
     .optional(),
   /** The external AI coach (Part 8.0). Optional, so data version 5 files without it stay valid. */

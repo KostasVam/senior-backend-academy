@@ -3,7 +3,7 @@ import { useApp, useContent } from '@/app/store'
 import { CURRICULUM, moduleDef, subtopicDef } from '@/content/curriculum'
 import type { Question } from '@/domain/content/schema'
 import { DIAGNOSTIC } from '@/domain/constants'
-import { diagnosticReport, type DiagnosticSize } from '@/domain/sessions/diagnostic'
+import { diagnosticReport, followUpResults, type DiagnosticSize, type FollowUpResult } from '@/domain/sessions/diagnostic'
 import { attemptScore, isCorrect } from '@/domain/scoring'
 import type { ModuleId } from '@/domain/content/schema'
 import { BarList } from '@/ui/charts/BarList'
@@ -27,6 +27,7 @@ export function ReportPage() {
   const navigate = useNavigate()
   const session = useApp((s) => s.sessions[id])
   const allAttempts = useApp((s) => s.attempts)
+  const sessions = useApp((s) => s.sessions)
   if (!session) return <EmptyState title="This session does not exist" action={<ButtonLink to="/">Dashboard</ButtonLink>} />
   if (session.status === 'active') {
     return (
@@ -76,6 +77,10 @@ export function ReportPage() {
           attempts,
         )
       : null
+  // Part 9B (P9B.8): follow-up checks of this diagnostic, shown next to it, never merged into it.
+  const followUps = diagnostic ? followUpResults(session.id, Object.values(sessions), allAttempts) : new Map<string, FollowUpResult[]>()
+  // Only follow-ups of groups this report shows (a group can vanish when the content changes).
+  const followUpRows = diagnostic ? diagnostic.groups.flatMap((g) => (followUps.get(g.key) ?? []).map((f) => ({ g, f }))) : []
 
   const practiseMissed = () => {
     const result = startCustomPractice(`Review · ${session.title}`, missed.map((q) => q.id))
@@ -171,7 +176,7 @@ export function ReportPage() {
                         key={g.key}
                         size="sm"
                         onClick={() => {
-                          const r = startDiagnosticFollowUp(g.title, g, diagnostic.level, session.itemIds)
+                          const r = startDiagnosticFollowUp(g.title, g, diagnostic.level, session)
                           if (r.ok) navigate(`/session/${r.session.id}`)
                         }}
                       >
@@ -179,6 +184,27 @@ export function ReportPage() {
                       </Button>
                     ))}
                 </div>
+              </div>
+            )}
+            {followUpRows.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold">Follow-up checks</h3>
+                <p className="text-[13px] text-muted">
+                  Checked after this diagnostic, with no hints and feedback at the end. The diagnostic's own result above is unchanged.
+                </p>
+                <ul className="mt-1 space-y-1 text-[13px]">
+                  {followUpRows.map(({ g, f }) => (
+                    <li key={f.sessionId}>
+                      <Link to={`/session/${f.sessionId}${f.status === 'active' ? '' : '/report'}`} className="underline underline-offset-2">
+                        {g.title}
+                      </Link>
+                      {': '}
+                      {f.status === 'active'
+                        ? 'in progress'
+                        : `${f.correct} of ${f.answered} correct${f.answered < f.asked ? `, ${f.asked - f.answered} not answered` : ''}`}
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             {diagnostic.notAssessed.length > 0 && (

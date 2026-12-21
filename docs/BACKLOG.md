@@ -117,20 +117,46 @@ The record is `docs/PART9A_REPORT.md`; findings and their status are in `docs/AS
 
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
-| AI-033, owner decision of 2026-12-19, for Part 9B: prevent indefinite starvation of new material when the review backlog grows. A provisional 70% review / 30% new-material allocation once the backlog is large enough, with priority for serious misconceptions, sensible behaviour for very short sessions, explicit review-only sessions, no artificial filler, and a stated reason for each scheduling choice. The ratio is a configurable product heuristic, to be evaluated against alternative policies with synthetic learners before it is final. Part 8.3 acceptance K (due reviews fill a short day) must be updated explicitly when this lands, not weakened silently | New material is not displaced for weeks by a review backlog | High | Part 9B |
 | Coach context schema v2, approved by the owner on 2026-12-19 as a Part 9B deliverable: structured educational evidence, objective coverage, confidence limitations and learning-state explanations, with explicit backward compatibility and a deployment plan. Part 9A keeps schema v1 (they travel in the 600-character `reason`) | A coach can read coverage without parsing text | High | Part 9B; a coordinated function redeploy |
 | Learning outcomes are not independently measured: the states are formative signals, not validated measures of competence | Evidence that the rules predict what learners can do | High | Part 9F |
 | Evidence derivation at large histories: `derive` takes 535 to 638 ms at 100,000 attempts (15 to 35% over `v3.8.0`); memoise per history version or derive incrementally | Large histories stay responsive | Medium | Part 9B |
 | 15 weak mappings on essential objectives (AI-035), and `dbr-kinds` (`database-backup-recovery`), whose only item is the Part 9A draft `databases-ops-016`: write and review items that test the objectives | Conclusions rest on items that test what they claim | High | Part 9C to 9E |
 | 154 essential objectives with a single item; 15 true/false and 22 matching items are the only item on an essential objective | A delayed check on a new item becomes possible; format is no longer the only evidence | High | Part 9C to 9E (assessment families, `docs/FUTURE_CONTENT_REQUIREMENTS.md`) |
 | Further weak mappings found in the P9A.13 review: `ts-recognise`, `queue-model` (`rabbitmq-models-004`), `isolation-anomalies` (`databases-tx-004`) | As above | Medium | Part 9C to 9E |
-| An essential objective that only a Code Lab exercise assesses has no direct next action to open the exercise, and Test Out cannot cover it (AI-047) | The rule points to the work that would satisfy it | Medium | A concept action target for exercises |
 | The diagnostic follow-up runs as practice with hints and does not update the diagnostic's conclusion | A follow-up that settles "too few to tell" | Low | None |
-| Senior, Lead and Staff goals produce identical plans (AI-025) | Plans that differ by role | Medium | A planner redesign |
 | Recorded limitations of the evidence rules (AI-049): Retained rests on one delayed answer of any kind; a familiar item resets the review clock; "beyond recognition" is a content tag; a same-item retry resolves a confident mistake; the study window sees lesson events only | Stricter evidence where it matters | Medium | Part 9F evaluation data, or an owner decision |
 | Carried open, not done by Part 9A: the owner's manual and cross-device checks (Part 8.3 check X and the cross-device check; Part 8.1 checks B, G, 8e and the fresh-browser check; Part 6.1 production acceptance) | Acceptance that only the owner can run | High | The owner |
 | No human has reviewed Part 9A: its code, policies, inspection verdicts and documents were reviewed by AI agents only | An independent human check of the evidence model | High | A human reviewer |
 | A Studio re-save that keeps its verdict still keeps its first date while its raw score changes, so mastery reads the new score at the old date | Practice scores dated when the work was done | Low | None |
+
+## Resolved in Part 9B (not merged yet)
+
+The record is `docs/PART9B_REPORT.md`. Pull requests A to C are stacked (`part9b`, `part9b-planning`,
+`part9b-coach-v2`); D (`part9b-ci`) is independent.
+
+- **AI-033**: short days keep time for new material: reviews take about 70% of the time left after repair, with a deficit rule for very short days and modes mixed, reviews only and new material first. Part 8.3 acceptance K is recorded as superseded by K′ (`docs/PART8_3_REPORT.md`).
+- **AI-047**: an objective only a Code Lab exercise assesses has a direct exercise action, on the concept page, in the daily plan and in coach links.
+- **AI-025, in part**: Lead and Staff goals order new material by transparent weights. Still open: leadership content is thin (3 concepts, 1 lesson, 20 questions; nothing on mentoring or influence), for Part 7C or 9C.
+- **Coach context schema v2** (from Part 9A): built, with migration, rollback, pgTAP tests, function, guide 6 and a runbook (`docs/PRODUCTION_CHANGE_SET_9B.md`). **Not deployed**: it needs the owner's approval, and the migration and function go before the merge.
+- **Evidence derivation at large histories** (from Part 9A), in part: every "all concepts" view, the day plan and the coach context reuse one derivation and indexes (LARGE: Concepts page 9.6 s to about 0.1 s, day plan 10.7 s to about 1.4 s). `derive` itself is unchanged (PERF-008, below).
+- **The diagnostic follow-up** (from Part 9A) is an independent check (no hints, feedback at the end), shown next to the diagnostic, which is never changed.
+- **AI-049, transparency only**: the concept page and the coach say when the review clock was kept going only by questions answered before. The rule itself is unchanged.
+- **Per-resource content loading** (the maintenance phase recorded at Part 7E): pages load only the files of the items they show, with a version check.
+- **Part 7E items, in pull request D**: `probe_pod` reports the Pod's state, events and log before deleting it; lab builds retry a registry rate limit (Maven Central `429`) twice; lab 2 compares sizes only within one image store; `scripts/projects.ts` names what keeps it running and exits on a watchdog. The root cause of the rare hang is still unknown.
+
+## Open after Part 9B
+
+| Item | Value | Priority | Depends on |
+| --- | --- | --- | --- |
+| PERF-008: `derive` classifies the history more than once; about 1.2 s at 100,000 attempts, paid after each answer (after the feedback is shown) | Large histories stay responsive after an answer | Medium | Incremental derivation, with a differential test |
+| PERF-013: `learnerFacts` (study plan page) is linear in the history: about 1.2 s at LARGE; 4–15% slower than before in the final back-to-back A/B, not explained | The plan page opens quickly with long histories | Low | None |
+| PERF-014: the cloud snapshot is limited to 5 MiB; 10,000 attempts export to about 4.4 MB | Sync keeps working past about 10,000 attempts | Medium | Owner decision: compress, trim or raise the limit |
+| Settings are patched by top-level key: two tabs that change different fields of the plan or coach settings at once can still overwrite each other's field, and the sync merge still reads and writes all settings | No lost setting between tabs | Low | Nested patches by field |
+| Stories are written as one list: a tab with an old list can write it back over another tab's story change | No lost story between tabs | Low | Per-story writes |
+| The shared derivation cache recognises a changed history by identity and length only (an in-place edit of the same array would not be seen; the store never does this) | A guard against a future misuse | Low | None |
+| Opening a page after start-up loads its file (a question 89 ms against 70 ms; a project page on the slow mobile profile about 210 ms slower), where before the whole curriculum was loaded in the background | Faster first open of a page | Low | Prefetch of the likely next page |
+| Leadership content for Lead and Staff goals (AI-025) | Role weights have something to bring forward | Medium | Part 7C or 9C |
+| No human has reviewed Part 9B; its reviews were by AI agents only | An independent human check | High | A human reviewer |
 
 ## Resolved in Part 9A
 

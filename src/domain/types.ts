@@ -561,6 +561,11 @@ export interface PlanSettings {
   paused?: boolean
   /** An optional block of project work within the daily minutes (Part 6, P6.12). */
   project?: { projectId: string; minutes: number }
+  /**
+   * How due reviews and new material share the time (Part 9B, AI-033). Absent means mixed. A
+   * 3.9.0 client ignores it (it plans reviews first) and may drop it when it rewrites the settings.
+   */
+  mode?: 'mixed' | 'review-only' | 'new-focus'
 }
 
 export const DEFAULT_PLAN_SETTINGS: PlanSettings = {

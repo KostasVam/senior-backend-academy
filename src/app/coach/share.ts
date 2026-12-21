@@ -29,12 +29,13 @@
  *   the revision moved, nothing is pushed (the next sync shares), so unsynced changes are never
  *   labelled with an older revision.
  */
-import { currentAdapter, currentSnapshot, updateSettings, useApp } from '@/app/store'
+import { diagnose } from '@/domain/diagnostics'
+import { currentAdapter, currentSnapshot, ensureSpecializations, updateSettings, useApp } from '@/app/store'
 import { authClient, storedSession } from '@/app/sync/auth'
 import { APP_VERSION } from '@/app/version'
 import { now as clockNow } from '@/domain/clock'
 import { buildCoachContext } from '@/domain/coach/context'
-import type { CoachPreset, CoachContext } from '@/domain/coach/schema'
+import { toVersion1, type CoachContext, type CoachPreset } from '@/domain/coach/schema'
 import { readShareRecord, setCoachShare, sharingActive, useCoachShare, writeShareRecord } from './shareStatus'
 
 /** The database refuses a projection over 256 KiB (octet_length of the jsonb text). */
@@ -71,6 +72,8 @@ export interface SharerDeps {
   sharingOn: () => boolean
   includeBackground: () => boolean
   build: (request: BuildRequest) => CoachContext
+  /** Loads what `build` reads beyond the start-up content (the specialization tracks). */
+  prepare?: () => Promise<unknown>
   curriculumVersion: () => Promise<string>
   now: () => number
   /** Asks for a sync now (turning sharing on); the share follows the sync. */
@@ -98,6 +101,9 @@ export interface SyncInfo {
 
 const utf8 = (text: string) => new TextEncoder().encode(text).length
 
+/** Refusals of a version 1 summary that show the cloud read it: about the data, not the version. */
+const VERSION_NEUTRAL_REFUSALS = new Set(['stale_context_revision', 'sharing_off', 'context_too_large'])
+
 /**
  * The size of `value` as PostgreSQL's jsonb text, which the database's limit measures: JSON with a
  * space after every `:` and `,`. An upper bound for keys in any order.
@@ -117,6 +123,7 @@ export function jsonbTextBytes(value: unknown): number {
 const FIXED_ERRORS: Record<string, string> = {
   context_too_large: 'The summary is larger than the cloud accepts; nothing was shared.',
   invalid_payload: 'The cloud refused the summary as malformed; nothing was shared.',
+  unsupported_schema_version: 'The cloud does not accept this version of the summary; nothing was shared.',
   not_authenticated: 'Sign in again to share the summary.',
   first_party_only: 'The cloud refused the request.',
   sharing_off: SHARING_OFF_ELSEWHERE,
@@ -151,6 +158,11 @@ export function createCoachSharer(deps: SharerDeps) {
   let inflight: Promise<void> | undefined
   let enabling: Promise<boolean> | undefined
   let removing: Promise<boolean> | undefined
+  /**
+   * Part 9B: the cloud refused a version 2 summary (a server not yet updated, during a partial
+   * deployment), so this page shares version 1 until it is reloaded.
+   */
+  let version1Only = false
 
   function cancel() {
     if (timer !== undefined) clearTimer(timer)
@@ -233,6 +245,7 @@ export function createCoachSharer(deps: SharerDeps) {
     let context: CoachContext
     try {
       const curriculumVersion = await deps.curriculumVersion()
+      await deps.prepare?.()
       // Changes made since the sync would be labelled with its revision: then the next sync shares.
       if (deps.currentSync) {
         const now = await deps.currentSync()
@@ -253,7 +266,9 @@ export function createCoachSharer(deps: SharerDeps) {
       fail('The summary could not be prepared.', false)
       return
     }
-    const bytes = jsonbTextBytes(context)
+    if (version1Only && context.schemaVersion !== 1) context = toVersion1(context)
+    let bytes = jsonbTextBytes(context)
+    diagnose('coach-share', { bytes, limit: MAX_CONTEXT_BYTES })
     if (bytes > MAX_CONTEXT_BYTES) {
       target = undefined
       setCoachShare({
@@ -269,13 +284,30 @@ export function createCoachSharer(deps: SharerDeps) {
       setCoachShare({ state: 'failed', message: 'The signed-in account changed; nothing was shared.' })
       return
     }
-    const result = await call('push_coach_context', {
-      p_payload: context,
-      p_snapshot_revision: sync.revision,
-      p_curriculum_version: context.metadata.curriculumVersion ?? 'unknown',
-      p_schema_version: context.schemaVersion,
-      p_generated_at: context.metadata.generatedAt,
-    })
+    const push = (payload: CoachContext) =>
+      call('push_coach_context', {
+        p_payload: payload,
+        p_snapshot_revision: sync.revision,
+        p_curriculum_version: payload.metadata.curriculumVersion ?? 'unknown',
+        p_schema_version: payload.schemaVersion,
+        p_generated_at: payload.metadata.generatedAt,
+      })
+    let result = await push(context)
+    // A server that knows only version 1 answers invalid_payload (before Part 9B) or
+    // unsupported_schema_version (after): share version 1 instead. This page keeps to version 1
+    // only once the cloud has taken it, or refused it for a reason about the data rather than the
+    // form (a newer revision is stored, or sharing is off). A network or server failure, or a
+    // version 1 refused as malformed too, proves nothing about the version: the next push tries
+    // version 2 again (Part 9B review).
+    const refusedForm = (message: string | undefined) => message === 'invalid_payload' || message === 'unsupported_schema_version'
+    if (gen === generation && context.schemaVersion !== 1 && refusedForm(result.error?.message)) {
+      const refused = { refused: context.schemaVersion, error: result.error!.message }
+      context = toVersion1(context)
+      bytes = jsonbTextBytes(context)
+      result = await push(context)
+      if (gen === generation && (!result.error || VERSION_NEUTRAL_REFUSALS.has(result.error.message ?? ''))) version1Only = true
+      diagnose('coach-share-version-1', { ...refused, bytes, kept: version1Only })
+    }
     if (gen !== generation) return
     if (result.error?.message === 'sharing_off') {
       stoppedElsewhere(profile)
@@ -445,7 +477,8 @@ export async function siteCurriculumVersion(): Promise<string> {
 export function buildSharedContext(request: BuildRequest): CoachContext {
   const s = useApp.getState()
   if (!s.meta) throw new Error('Content is not loaded yet')
-  const content = s.content ? { ...s.meta, specializations: s.content.specializations } : s.meta
+  const specializations = s.content?.specializations ?? s.specializations
+  const content = specializations ? { ...s.meta, specializations } : s.meta
   return buildCoachContext({
     snapshot: currentSnapshot(),
     content,
@@ -472,6 +505,7 @@ export function coachSharer(): CoachSharer {
     sharingOn: sharingActive,
     includeBackground: () => useApp.getState().settings.coach?.shareBackground === true,
     build: buildSharedContext,
+    prepare: ensureSpecializations,
     curriculumVersion: siteCurriculumVersion,
     now: clockNow,
     requestSync: () => {

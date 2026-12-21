@@ -37,7 +37,7 @@ describe('AI Coach page', () => {
     expect(screen.getByText(/never sends anything to an AI service by itself/)).toBeInTheDocument()
     expect(screen.getByText(/No connector endpoint is configured for this site/)).toBeInTheDocument()
     expect(screen.getByText(/Incident leadership drafts and postmortems/)).toBeInTheDocument()
-    expect(await rawText()).toContain('# Coach context (sba-coach-context v1, daily, compact)')
+    expect(await rawText()).toContain('# Coach context (sba-coach-context v2, daily, compact)')
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 

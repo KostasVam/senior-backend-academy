@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import { Link } from 'react-router'
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import type { AssessmentKind, Project } from '@/domain/content/project'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import { CALCULATORS, CALCULATOR_BY_ID, defaultInputs, formatQuantity, runCalculator, UNITS, type InputValues } from '@/domain/studio/capacity'
@@ -518,7 +518,7 @@ const ASSESSMENT_LABEL: Record<AssessmentKind, string> = {
   transfer: 'Transfer to a different scenario',
 }
 
-export function AssessmentView({ project, content, answered }: { project: Project; content: ContentIndex; answered: ReadonlySet<string> }) {
+export function AssessmentView({ project, content, answered }: { project: Project; content: MetaIndex; answered: ReadonlySet<string> }) {
   return (
     <Card>
       <CardHeader

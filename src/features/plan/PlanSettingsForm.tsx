@@ -4,6 +4,7 @@ import { updateSettings, useApp, useMeta } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
 import { GOAL_BY_ID, GOALS } from '@/content/goals'
 import { TARGET_ROLE_LABEL, TARGET_ROLES } from '@/domain/content/goal'
+import { PLAN_MODE_LABEL, PLAN_MODES } from '@/domain/plan/allocation'
 import { PLAN_KIND_LABEL } from '@/domain/plan/daily'
 import { PROJECT_BLOCK_MINUTES } from '@/domain/projects/plan'
 import type { PlanActivityKind, PlanSettings } from '@/domain/types'
@@ -181,6 +182,22 @@ export function PlanSettingsForm({
           ))}
         </Select>
       </Field>
+      <div>
+        <p className="mb-1 text-[13px] font-medium">Due reviews and new material</p>
+        <Segmented
+          label="Due reviews and new material"
+          value={settings.mode ?? 'mixed'}
+          options={PLAN_MODES.map((value) => ({ value, label: PLAN_MODE_LABEL[value] }))}
+          onChange={(mode) => set({ mode })}
+        />
+        <p className="mt-1 text-[12px] text-muted">
+          {(settings.mode ?? 'mixed') === 'mixed'
+            ? 'When many reviews are due, about 70% of the time goes to them and the rest to new material.'
+            : settings.mode === 'review-only'
+              ? 'Due reviews take all the time they need; new material waits until they are done.'
+              : 'About 30% of the time goes to due reviews and the rest to new material.'}
+        </p>
+      </div>
       <div>
         <p className="mb-1 text-[13px] font-medium">Theory and practice</p>
         <Segmented

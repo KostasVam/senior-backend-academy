@@ -43,6 +43,7 @@ import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
 import { objectivesLatestCorrect, type ConceptEvidence, type DimensionEvidence, type TimelineEntry } from './evidence'
+import { eventsByLesson, lessonsByConcept } from './indexes'
 
 export type ConceptState = 'not-assessed' | 'learning' | 'needs-practice' | 'demonstrated' | 'needs-review' | 'retained'
 
@@ -364,15 +365,14 @@ function delayedEvidence(
   ctx: StateContext,
   demonstratedAt: number | undefined,
 ): { retention: RetentionEvidence[]; afterStudy: number } {
-  const lessonIds = new Set(
-    ctx.lessons.filter((l) => l.objectives.some((o) => o.concept === concept.id)).map((l) => l.id),
-  )
-  const studied = ctx.events
-    .filter((ev) => STUDY_EVENTS.has(ev.type) && ev.lessonId !== undefined && lessonIds.has(ev.lessonId))
-    .map((ev) => ev.at)
   const retention: RetentionEvidence[] = []
   let afterStudy = 0
   if (demonstratedAt === undefined) return { retention, afterStudy }
+  // When lessons on the concept were studied (P9B.5: from per-input indexes, not a scan per concept).
+  const lessonIds = new Set((lessonsByConcept(ctx.lessons).get(concept.id) ?? []).map((l) => l.id))
+  const byLesson = eventsByLesson(ctx.events)
+  const studied: number[] = []
+  for (const id of lessonIds) for (const ev of byLesson.get(id) ?? []) if (STUDY_EVENTS.has(ev.type)) studied.push(ev.at)
   for (const t of timeline) {
     if (!t.correct || t.at < demonstratedAt) continue
     if (t.at - demonstratedAt < RETENTION_GAP_MS) continue
@@ -414,4 +414,37 @@ export function dimensionState(x: DimensionEvidence | undefined, now: number): D
   if (x.lastCorrectAt !== undefined && now - x.lastCorrectAt >= REVIEW_AFTER_MS)
     return { state: 'needs-review', reason: 'The last correct answer is three weeks old or more.' }
   return { state: 'demonstrated', reason: `Correct on ${x.distinctItemsCorrect} different questions.` }
+}
+
+/**
+ * Part 9B (AI-049): what keeps the review clock of a concept going. The clock ("needs review"
+ * after three or eight weeks) runs from the latest correct answer, whatever the question; a
+ * question answered before can be remembered as an answer rather than understood again. This
+ * says when that is all there is. It is transparency only: no state, evidence or schedule
+ * changes because of it.
+ */
+export interface ReviewClock {
+  /** The latest correct answer, which the review clock runs from. */
+  lastCorrectAt?: number
+  /** That answer was on a question the learner had answered before. */
+  lastCorrectFamiliar: boolean
+  /** Correct answers since the concept was demonstrated. */
+  correctSince: number
+  /** Every one of them was on a question answered before: the concept is kept fresh only by familiar questions. */
+  familiarOnly: boolean
+}
+
+export function reviewClock(concept: Concept, e: ConceptEvidence | undefined, now: number): ReviewClock {
+  const timeline = (e?.timeline ?? []).filter((t) => t.at <= now)
+  const correct = timeline.filter((t) => t.correct)
+  const last = correct.at(-1)
+  const familiar = (t: TimelineEntry) => (e?.firstSeen[t.itemId] ?? t.at) < t.at
+  const since = demonstratedSince(concept, timeline, objectiveCoverage(concept, e, now).automaticAvailable)
+  const after = since === undefined ? [] : correct.filter((t) => t.at > since)
+  return {
+    ...(last ? { lastCorrectAt: last.at } : {}),
+    lastCorrectFamiliar: last ? familiar(last) : false,
+    correctSince: after.length,
+    familiarOnly: after.length > 0 && after.every(familiar),
+  }
 }

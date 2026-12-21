@@ -26,9 +26,12 @@
     "content:projects": "node scripts/projects.ts",
     "perf:startup": "node scripts/measure-startup.ts",
     "check:secrets": "node scripts/check-dist-secrets.ts",
+    "check:synthetic": "node scripts/check-dist-synthetic.ts",
+    "bench": "node bench/run.ts",
+    "preflight": "node scripts/preflight.ts",
     "mcp:shared": "node scripts/build-mcp-shared.ts",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run audit:competencies -- --check && npm run audit:assessment -- --check && npm run mcp:shared -- --check && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run audit:competencies -- --check && npm run audit:assessment -- --check && npm run mcp:shared -- --check && npm run build && npm run check:synthetic"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

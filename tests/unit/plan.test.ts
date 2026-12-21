@@ -76,7 +76,8 @@ describe('daily plan time budgets', () => {
       .slice(0, 20)
       .map((q) => q.id)
     const attempts = ids.map((id, i) => makeAttempt({ itemId: id, answeredAt: DAY_START - 25 * DAY + i * 60_000 }))
-    const p = plan({ settings: { minutes: 15 }, attempts })
+    // Reviews only: in the default mode a 15-minute day may go to new material (Part 9B, AI-033).
+    const p = plan({ settings: { minutes: 15, mode: 'review-only' }, attempts })
     const reviews = p.activities.find((a) => a.kind === 'reviews')
     expect(reviews).toBeDefined()
     expect(reviews!.minutes).toBe(15)

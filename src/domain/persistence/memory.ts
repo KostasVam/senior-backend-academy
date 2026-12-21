@@ -115,6 +115,12 @@ export class MemoryAdapter implements PersistenceAdapter {
     if (tombstones.length) this.sync.tombstones = mergeTombstones(this.sync.tombstones, tombstones)
     this.generation++
   }
+  async patchSettings(patch: Readonly<Record<string, unknown>>) {
+    const merged: Record<string, unknown> = { ...this.settings, ...structuredClone(patch) }
+    for (const key of Object.keys(merged)) if (merged[key] === undefined) delete merged[key]
+    this.settings = merged as unknown as Settings
+    this.generation++
+  }
   async putSettings(settings: Settings) {
     this.settings = structuredClone(settings)
     this.generation++

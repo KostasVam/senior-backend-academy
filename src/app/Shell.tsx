@@ -12,7 +12,7 @@ import { isFocusPage, setFocusLayout, useFocusLayout } from './focusLayout'
 import { GUIDED_NAV, NAV, NAV_GROUPS, SECONDARY_NAV, type GuidedEntry, type NavEntry } from './nav'
 import { closeGuidedOffer, setNavMode, useGuidedOfferClosed, useNavMode } from './navMode'
 import { syncTitleWithHeading } from './pageTitle'
-import { updateSettings, useApp } from './store'
+import { startCrossTab, updateSettings, useApp } from './store'
 
 function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => void }) {
   return (
@@ -294,6 +294,9 @@ export function Shell() {
 
 /** Rendered with the page inside the same Suspense boundary, so its effect runs once the first page is shown. */
 function AfterFirstPage() {
-  useEffect(() => startBackgroundWork(), [])
+  useEffect(() => {
+    startBackgroundWork()
+    startCrossTab()
+  }, [])
   return null
 }

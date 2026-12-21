@@ -8,9 +8,12 @@
  * derived from it, never from a partly loaded state. `content` adds the item bodies; it is
  * loaded when a page needs it (`<WithContent>`) or in the background after start-up.
  */
-import { useMemo } from 'react'
+import { createContext, useContext, useDeferredValue, useMemo } from 'react'
 import { create } from 'zustand'
-import { loadContent, loadMeta, buildIndex, type ContentIndex, type MetaIndex } from '@/content/repository'
+import { loadContent, loadMeta, loadSpecializations, buildIndex, type ContentIndex, type MetaIndex } from '@/content/repository'
+import type { Specialization } from '@/domain/content/specialization'
+import { diagnose } from '@/domain/diagnostics'
+import { announceChange, listenForChanges } from './crossTab'
 import { projectMeta } from '@/content/meta'
 import { now } from '@/domain/clock'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
@@ -19,7 +22,7 @@ import { tombstoneFor } from '@/domain/sync/merge'
 import { activeProfile } from './profile'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
-import { derive, type Derived } from '@/domain/replay'
+import { clearDerivedCache, derive, type Derived } from '@/domain/replay'
 import { timedAsync } from '@/domain/perf'
 import {
   DEFAULT_SETTINGS,
@@ -47,6 +50,11 @@ export interface AppState {
   content: ContentIndex | null
   /** Set when loading the full content failed; cleared by a retry. */
   contentError: string | null
+  /**
+   * The specialization tracks, loaded on their own for the coach summary (Part 9B): the summary
+   * must not depend on whether a page happened to load the full content first.
+   */
+  specializations: Specialization[] | null
   attempts: Attempt[]
   sessions: Record<string, SessionRecord>
   itemState: Record<string, ItemState>
@@ -67,6 +75,7 @@ export const useApp = create<AppState>(() => ({
   meta: null,
   content: null,
   contentError: null,
+  specializations: null,
   attempts: [],
   sessions: {},
   itemState: {},
@@ -88,12 +97,28 @@ export function currentAdapter(): { adapter: PersistenceAdapter; profile: string
 
 const inFlight = new Set<Promise<void>>()
 
+/** What the learner is told when a write fails (Part 9B: a full disk is named as such). */
+export function saveErrorMessage(error: unknown): string {
+  const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : ''
+  if (name === 'QuotaExceededError')
+    return 'The browser’s storage for this site is full, so this change was not saved.'
+  return error instanceof Error && error.message ? error.message : 'The browser refused to save.'
+}
+
+/** Counts this tab's own changes, so a reload from storage can tell that one happened while it read. */
+let localChanges = 0
+
 function persist(write: Promise<void>): void {
+  localChanges++
   const tracked = write.catch((error: unknown) => {
-    useApp.setState({ saveError: error instanceof Error ? error.message : 'The browser refused to save.' })
+    const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : 'unknown'
+    diagnose('save-failed', { error: name })
+    useApp.setState({ saveError: saveErrorMessage(error) })
   })
   inFlight.add(tracked)
   void tracked.finally(() => inFlight.delete(tracked))
+  // Other tabs of this profile read what is stored once the write is done (Part 9B).
+  void write.then(() => announceChange(openProfileId, 'write'), () => undefined)
 }
 
 /** Flushes debounced writes and waits until every write started so far has finished. */
@@ -176,6 +201,16 @@ export function ensureContent(): Promise<ContentIndex | null> {
   return contentLoad
 }
 
+/** The specialization tracks (small), once; the coach summary and the coach page use them. */
+export async function ensureSpecializations(): Promise<Specialization[]> {
+  const s = useApp.getState()
+  if (s.content) return s.content.specializations
+  if (s.specializations) return s.specializations
+  const specializations = await loadSpecializations()
+  useApp.setState({ specializations })
+  return specializations
+}
+
 /** Opens a profile's storage (or the given adapter), upgrading stored data to the current version. */
 async function openStorage(given: PersistenceAdapter | undefined, profile: string | undefined): Promise<Snapshot> {
   openProfileId = profile
@@ -206,6 +241,7 @@ export async function openProfile(profile: string | undefined, given?: Persisten
   deletedStories = []
   if (adapter instanceof IndexedDbAdapter) adapter.close()
   const snapshot = await openStorage(given, profile)
+  forgetDerived()
   applySnapshot(snapshot)
   applyTheme(snapshot.settings.theme)
   useApp.setState({ storage: adapter.kind, saveError: null })
@@ -258,6 +294,7 @@ export function recordEvents(events: readonly LearningEvent[]): void {
 const pendingWrites = new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>()
 
 function schedule(key: string, run: () => void): void {
+  localChanges++
   const existing = pendingWrites.get(key)
   if (existing) clearTimeout(existing.timer)
   const fire = () => {
@@ -283,7 +320,14 @@ if (typeof document !== 'undefined') {
 
 export function saveSession(session: SessionRecord): SessionRecord {
   const next = { ...session, updatedAt: now() }
+  const isNew = !useApp.getState().sessions[next.id]
   useApp.setState((s) => ({ sessions: { ...s.sessions, [next.id]: next } }))
+  // A new session is written at once (Part 9B): a reload within the debounce used to lose it,
+  // because a write started on page hide does not finish before the page is gone.
+  if (isNew) {
+    persist(adapter.putSession(next))
+    return next
+  }
   schedule(`session:${next.id}`, () => {
     const latest = useApp.getState().sessions[next.id]
     if (latest) persist(adapter.putSession(latest))
@@ -420,7 +464,7 @@ export function updateSettings(patch: { [K in keyof Settings]?: Settings[K] | un
   const next = merged as unknown as Settings
   useApp.setState({ settings: next })
   if (patch.theme) applyTheme(patch.theme)
-  persist(adapter.putSettings(next))
+  persist(adapter.patchSettings(patch))
 }
 
 /** Replaces all stored progress (import, or "delete all data"). */
@@ -429,18 +473,71 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
   pendingWrites.clear()
   deletedStories = []
   await adapter.replaceAll(snapshot)
+  forgetDerived()
   applySnapshot(snapshot)
   applyTheme(snapshot.settings.theme)
+  announceChange(openProfileId, 'replace')
 }
 
 /**
  * Shows what is stored now, after a sync applied changes in this tab or another one. Pending
  * debounced writes are flushed first, so they are part of what is stored.
  */
-export async function reloadFromStorage(): Promise<void> {
-  await writesSettled()
-  const { snapshot } = await adapter.readForSync()
-  applySnapshot(snapshot)
+export async function reloadFromStorage(options: { otherTab?: boolean } = {}, round = 0): Promise<void> {
+  // A change made in this tab while the stored data was being read is not in what was read, and
+  // showing the read would put the old record back on screen, from where the next debounced write
+  // would store it (Part 9B review). Read again until no change came in between.
+  const store = adapter
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await writesSettled()
+    const before = localChanges
+    const { snapshot } = await store.readForSync()
+    // The profile was switched (or replaced) while this read ran: what was read is not this tab's
+    // any more, and the newly opened profile was loaded by its own opening (Part 9B review).
+    if (adapter !== store) return
+    if (localChanges === before && pendingWrites.size === 0 && inFlight.size === 0) {
+      // Only the state change itself is marked as not this tab's own: a learner change made while
+      // the read ran is this tab's own, and the sync scheduler must still see it.
+      reloadingForOtherTab = options.otherTab ?? false
+      try {
+        // What another tab or a sync replaced may include deleted data: no derivation of the old
+        // history stays cached.
+        forgetDerived()
+        applySnapshot(snapshot)
+      } finally {
+        reloadingForOtherTab = false
+      }
+      return
+    }
+  }
+  // The learner keeps changing things: try again once they pause, rather than leave another tab's
+  // import or deletion unshown, where a later whole-list write could undo it (Part 9B review).
+  if (round < RELOAD_ROUNDS)
+    setTimeout(() => {
+      if (adapter === store) void reloadFromStorage(options, round + 1)
+    }, RELOAD_RETRY_MS)
+}
+
+/** A reload that kept meeting local changes tries again this much later, this many times. */
+const RELOAD_RETRY_MS = 2_000
+const RELOAD_ROUNDS = 10
+
+let reloadingForOtherTab = false
+/**
+ * True while this tab shows a change that is not its own (another tab's, or one a sync stored),
+ * which the sync scheduler must not push back.
+ */
+export function showingOtherTabChange(): boolean {
+  return reloadingForOtherTab
+}
+
+let stopCrossTab: (() => void) | undefined
+/** Starts listening for other tabs' stored changes to the open profile (once, in the browser). */
+export function startCrossTab(): void {
+  stopCrossTab ??= listenForChanges({
+    profile: () => openProfileId,
+    reload: () => reloadFromStorage({ otherTab: true }),
+  })
 }
 
 export function emptySnapshot(): Snapshot {
@@ -469,43 +566,77 @@ export function useMeta(): MetaIndex {
 /** The full content. Only for pages inside `<WithContent>`, which loads it first. */
 export function useContent(): ContentIndex {
   const content = useApp((s) => s.content)
-  if (!content) throw new Error('The full content is not loaded yet')
-  return content
+  // Inside a page that loads only its own items (Part 9B, P9B.4), their partial index.
+  const scoped = useContext(ScopedContent)
+  const value = content ?? scoped
+  if (!value) throw new Error('The full content is not loaded yet')
+  return value
 }
+
+/**
+ * The partial index of a page that loads only the bodies it shows (`<WithContent items>`).
+ * Lookups by id are complete for those items; lists are not, so pages that list items use the
+ * full content.
+ */
+export const ScopedContent = createContext<ContentIndex | null>(null)
 
 /** The full content when it is loaded, otherwise null: for pages that work without it and add detail with it. */
 export function useContentIfLoaded(): ContentIndex | null {
   return useApp((s) => s.content)
 }
 
-let derivedCache:
-  | { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived }
-  | undefined
+/**
+ * Drops every remembered derivation when the history is replaced or another profile opens, so that
+ * no cache keeps deleted or another profile's data reachable (results were already correct: the
+ * caches compare their inputs; Part 9B review).
+ */
+function forgetDerived(): void {
+  derivedCache = []
+  clearDerivedCache()
+}
+
+/** The last two derivations: the current history, and the one before it while a deferred render catches up. */
+let derivedCache: { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived }[] = []
+
+function derivedFor(content: MetaIndex, attempts: Attempt[], interviewDate: string | undefined): Derived {
+  const t = now()
+  const bucket = Math.floor(t / 600_000)
+  const hit = derivedCache.find((c) => c.content === content && c.attempts === attempts && c.interviewDate === interviewDate && c.bucket === bucket)
+  if (hit) return hit.value
+  const value = derive(content, attempts, interviewDate, t)
+  derivedCache = [{ content, attempts, interviewDate, bucket, value }, ...derivedCache].slice(0, 2)
+  return value
+}
 
 /** Progress derived from the attempt history. Recomputed when attempts change, and every ten minutes. */
 export function getDerived(): Derived {
   const s = useApp.getState()
   if (!s.meta) throw new Error('Content is not loaded yet')
-  const t = now()
-  const bucket = Math.floor(t / 600_000)
-  const c = derivedCache
-  if (
-    c &&
-    c.content === s.meta &&
-    c.attempts === s.attempts &&
-    c.interviewDate === s.settings.interviewDate &&
-    c.bucket === bucket
-  )
-    return c.value
-  const value = derive(s.meta, s.attempts, s.settings.interviewDate, t)
-  derivedCache = { content: s.meta, attempts: s.attempts, interviewDate: s.settings.interviewDate, bucket, value }
-  return value
+  return derivedFor(s.meta, s.attempts, s.settings.interviewDate)
 }
 
+/**
+ * Progress for rendering. The history is a deferred value (Part 9B, P9B.5): after an answer,
+ * React first renders with the progress it already has, so the feedback appears at once, and
+ * then derives the new progress in a following render. Actions that need the current progress
+ * call `getDerived()`, which is never deferred.
+ */
 export function useDerived(): Derived {
+  return useDerivedHistory().derived
+}
+
+/**
+ * The derived progress together with the history it was derived from. Both are the deferred
+ * value, so a view that reads raw attempts next to the evidence (the concept rules' recently
+ * answered items) never sees a new answer with the old evidence (Part 9B review).
+ */
+export function useDerivedHistory(): { derived: Derived; attempts: readonly Attempt[] } {
   const content = useApp((s) => s.meta)
-  const attempts = useApp((s) => s.attempts)
+  const attempts = useDeferredValue(useApp((s) => s.attempts))
   const interviewDate = useApp((s) => s.settings.interviewDate)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the inputs are read from the store inside getDerived
-  return useMemo(() => getDerived(), [content, attempts, interviewDate])
+  const derived = useMemo(() => {
+    if (!content) throw new Error('Content is not loaded yet')
+    return derivedFor(content, attempts, interviewDate)
+  }, [content, attempts, interviewDate])
+  return { derived, attempts }
 }

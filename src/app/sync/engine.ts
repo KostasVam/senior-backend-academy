@@ -16,6 +16,7 @@ import { splitSettings } from '@/domain/sync/settings'
 import { DEFAULT_SETTINGS } from '@/domain/types'
 import type { PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
 import { RemoteError, type Remote, type RemoteSnapshot } from './remote'
+import { diagnose } from '@/domain/diagnostics'
 
 /** The largest envelope the database accepts (supabase/migrations: 5 MiB). */
 export const MAX_SNAPSHOT_BYTES = 5 * 1024 * 1024
@@ -220,7 +221,10 @@ export async function syncOnce(
     const ok = await adapter.commitSync(read.generation, patch, changesLocal ? merged.snapshot : undefined)
     if (!ok) continue
     applied = applied || changesLocal
-    if (bytes > MAX_SNAPSHOT_BYTES) return { kind: 'too-large', bytes }
+    if (bytes > MAX_SNAPSHOT_BYTES) {
+      diagnose('sync-too-large', { bytes, limit: MAX_SNAPSHOT_BYTES })
+      return { kind: 'too-large', bytes }
+    }
 
     // 5. Push with compare-and-swap, unless the cloud already holds exactly this.
     if (cloud && sameValue(envelope, cloud.payload)) {

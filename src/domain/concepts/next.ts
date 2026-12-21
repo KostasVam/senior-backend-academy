@@ -25,12 +25,12 @@
  * A suggestion the learner sets aside is recorded as a learning event, and that rule is not
  * suggested again for the concept for a week. Pure: the same inputs give the same list.
  */
-import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { LessonMeta } from '@/content/meta'
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { hasIndependentEvidence, type ConceptEvidence } from './evidence'
 import { conceptShown, conceptState, shownStatus } from './states'
+import { lessonsByConcept, overridesByConcept, recentlyAnsweredItems } from './indexes'
 
 export type ConceptRule =
   | 'misconception'
@@ -47,6 +47,8 @@ export type ConceptActionTarget =
   | { kind: 'test-out'; conceptIds: string[] }
   | { kind: 'practice'; itemIds: string[] }
   | { kind: 'concept'; conceptId: string }
+  /** A Code Lab exercise (Part 9B, AI-047): for an objective that only an exercise assesses. */
+  | { kind: 'exercise'; id: string }
 
 export interface ConceptAction {
   rule: ConceptRule
@@ -71,13 +73,18 @@ export interface ConceptContext {
   lessons: readonly LessonMeta[]
   /** Question ids that exist, for picking practice and judging whether Test Out can work. */
   questionIds: ReadonlySet<string>
+  /**
+   * Code Lab exercises that exist (Part 9B, AI-047). With it, an objective that only an exercise
+   * assesses points to that exercise; without it, to the explanation, as in Part 9A.
+   */
+  exerciseIds?: ReadonlySet<string>
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
   now: number
 }
 
 export function lessonsTeaching<L extends LessonMeta>(conceptId: string, lessons: readonly L[]): L[] {
-  return lessons.filter((l) => l.objectives.some((o) => o.concept === conceptId))
+  return [...(lessonsByConcept(lessons).get(conceptId) ?? [])]
 }
 
 export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAction[] {
@@ -85,9 +92,7 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
   const lesson = lessonsTeaching(concept.id, ctx.lessons)[0]
   const primer = concept.resources.find((r) => r.kind === 'primer')
   const questions = concept.assessments.filter((m) => m.kind === 'question' && ctx.questionIds.has(m.id))
-  const recent = new Set(
-    ctx.attempts.filter((a) => ctx.now - (a.feedbackAt ?? a.answeredAt) < INDEPENDENCE_WINDOW_MS).map((a) => a.itemId),
-  )
+  const recent = recentlyAnsweredItems(ctx.attempts, ctx.now)
   const out: ConceptAction[] = []
 
   const study = (rule: ConceptRule, reason: string, prefer: 'worked-example' | 'explanation') => {
@@ -182,6 +187,14 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
         target: { kind: 'practice', itemIds: [item.id] },
       })
     } else if (!questions.some((m) => m.objective === objective.id)) {
+      const exercise = ctx.exerciseIds && exercises.find((m) => m.objective === objective.id && ctx.exerciseIds!.has(m.id))
+      if (exercise)
+        out.push({
+          rule: 'objectives-open',
+          title: 'Solve the Code Lab exercise for this objective',
+          reason: `Only a Code Lab exercise assesses this objective: ${objective.text}. Solving it without help shows it; a Test Out cannot.`,
+          target: { kind: 'exercise', id: exercise.id },
+        })
       study(
         'objectives-open',
         `Only a Code Lab exercise assesses this objective: ${objective.text}. Solve it in the Code Lab to show it; a Test Out cannot.`,
@@ -224,7 +237,7 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
 
 function filterOverridden(conceptId: string, actions: ConceptAction[], ctx: ConceptContext): ConceptAction[] {
   const quiet = new Set(
-    ctx.events
+    (overridesByConcept(ctx.events).get(conceptId) ?? [])
       .filter(
         (ev) =>
           ev.type === 'recommendation-overridden' &&

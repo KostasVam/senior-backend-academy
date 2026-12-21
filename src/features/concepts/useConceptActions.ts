@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { recordEvents, useApp, useMeta, useDerived } from '@/app/store'
+import { recordEvents, useApp, useMeta, useDerived, useDerivedHistory } from '@/app/store'
 import { newId, now } from '@/domain/clock'
 import type { Concept } from '@/domain/content/knowledge'
 import { resourceRoute } from '@/domain/content/resources'
@@ -11,7 +11,7 @@ import {
   type ConceptActionTarget,
   type ConceptContext,
 } from '@/domain/concepts/next'
-import { conceptState, shownStatus, type ConceptState, type ConceptStateResult, type DimensionState, type ShownStatus } from '@/domain/concepts/states'
+import { conceptState, reviewClock, shownStatus, type ConceptState, type ConceptStateResult, type DimensionState, type ReviewClock, type ShownStatus } from '@/domain/concepts/states'
 import type { PathEvidence } from '@/domain/concepts/paths'
 import type { Tone } from '@/ui/primitives'
 import { startCustomPractice, startTestOut } from '../session/create'
@@ -39,8 +39,8 @@ export const DIMENSION_STATE_TONE: Record<DimensionState, Tone> = {
 /** The context the concept rules need, from the store. */
 export function useConceptContext(): ConceptContext {
   const content = useMeta()
-  const derived = useDerived()
-  const attempts = useApp((s) => s.attempts)
+  // The history the evidence was derived from, not the store's newest: both are deferred together.
+  const { derived, attempts } = useDerivedHistory()
   const events = useApp((s) => s.events)
   return useMemo(
     () => ({
@@ -48,6 +48,7 @@ export function useConceptContext(): ConceptContext {
       evidence: derived.conceptEvidence,
       lessons: content.lessons,
       questionIds: new Set(content.questionById.keys()),
+      exerciseIds: new Set(content.exerciseById.keys()),
       attempts,
       events,
       now: now(),
@@ -75,6 +76,12 @@ export function useShownStatus(): (conceptId: string) => ShownStatus {
 export function useConceptState(concept: Concept | undefined): ConceptStateResult | undefined {
   const ctx = useConceptContext()
   return useMemo(() => (concept ? conceptState(concept, ctx.evidence.get(concept.id), ctx) : undefined), [concept, ctx])
+}
+
+/** Part 9B (AI-049): what keeps the concept's review clock going, at the same moment as its state. */
+export function useReviewClock(concept: Concept | undefined): ReviewClock | undefined {
+  const ctx = useConceptContext()
+  return useMemo(() => (concept ? reviewClock(concept, ctx.evidence.get(concept.id), ctx.now) : undefined), [concept, ctx])
 }
 
 export function useConceptActions(concept: Concept | undefined): ConceptAction[] {
@@ -107,6 +114,9 @@ export function useRunTarget(from?: 'today'): {
         return
       case 'concept':
         navigate(`/concepts/${target.conceptId}`)
+        return
+      case 'exercise':
+        navigate(resourceRoute({ kind: 'exercise', id: target.id })!)
         return
       case 'test-out': {
         const result = startTestOut(target.conceptIds)
