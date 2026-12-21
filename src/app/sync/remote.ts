@@ -63,7 +63,12 @@ export interface PartsRemote {
   put(id: string, body: PartBody): Promise<void>
   /** The named parts this account holds; a part it does not hold is simply not returned. */
   get(ids: readonly string[]): Promise<{ id: string; body: unknown }[]>
+  /** Which of the named parts (at most `PART_IDS_PER_REQUEST`) the cloud already holds. */
+  held(ids: readonly string[]): Promise<Set<string>>
 }
+
+/** Part ids asked about in one `held` request. */
+export const PART_IDS_PER_REQUEST = 1000
 
 /** Parts asked for in one request: at most this many (each is about 1 MiB). */
 export const PARTS_PER_REQUEST = 4
@@ -214,6 +219,10 @@ export function supabaseRemote(client: SupabaseClient): RecoveryRemote {
         async get(ids: readonly string[]) {
           const rows = await call<{ id: string; payload: unknown }[] | null>('get_history_parts', { p_ids: ids })
           return (rows ?? []).map((r) => ({ id: r.id, body: r.payload }))
+        },
+        async held(ids: readonly string[]) {
+          const rows = await call<string[] | null>('held_history_parts', { p_ids: ids })
+          return new Set(rows ?? [])
         },
       } satisfies PartsRemote
     })(),

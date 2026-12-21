@@ -148,10 +148,18 @@ export interface Partitioned {
 
 /**
  * Splits a complete history into a head and parts. `kept` are the parts the cloud already holds
- * (its manifest), with their bodies: they are always kept, so a head never drops a part another
- * device relies on. Records that are not in a kept part and have settled are sealed into new parts,
- * oldest first, in full parts only; the rest stay in the head. Deterministic: the same history and
- * the same kept parts give the same result on every device.
+ * (its manifest), with their bodies. Records that are not in a kept part and have settled are sealed
+ * into new parts, oldest first, in full parts only; the rest stay in the head. Deterministic: the
+ * same history and the same kept parts give the same result on every device.
+ *
+ * A kept part is kept, so a head never drops a part another device relies on, except when it is
+ * released (Part 9B.1 review):
+ *   - one of its records is no longer in the history (the learner deleted it): its other records are
+ *     sealed again without it, so a deleted record does not stay in the cloud copy (the old part is
+ *     removed by the database once no backup names it, as a format 1 copy ages out);
+ *   - more sealed records were changed since they were sealed than one part holds (compaction, also
+ *     after a data version change): the parts with changes are sealed again, so the head stays small.
+ * Every record is still in the history either way: a released part's records go back to sealing.
  */
 export async function partition(
   data: Data,
@@ -159,31 +167,58 @@ export async function partition(
   bodies: ReadonlyMap<string, PartBody>,
   dataVersion = DATA_VERSION,
 ): Promise<Partitioned> {
-  const sealedCopy = new Map<string, unknown>()
+  const inHistory = new Map<string, unknown>()
+  let newest = -Infinity
+  for (const kind of SEALED_KINDS) {
+    for (const r of data[kind] ?? []) {
+      inHistory.set(`${kind}:${keyOf(r)}`, r)
+      const t = timeOf(kind, r)
+      if (t > newest) newest = t
+    }
+  }
+  // Which kept parts lost a record, and how many of their records changed (first copy wins).
+  const owner = new Map<string, unknown>()
+  const vanished = new Set<string>()
+  const changed = new Map<string, number>()
+  let changedTotal = 0
   for (const ref of kept) {
     const body = bodies.get(ref.id)
     if (!body) throw new Error(`part ${ref.id} is not available on this device`)
     for (const kind of SEALED_KINDS) for (const r of body[kind]) {
       const k = `${kind}:${keyOf(r)}`
+      const now = inHistory.get(k)
+      if (now === undefined) {
+        vanished.add(ref.id)
+        continue
+      }
+      if (owner.has(k)) continue
+      owner.set(k, r)
+      if (now !== r && !sameValue(r, now)) {
+        changed.set(ref.id, (changed.get(ref.id) ?? 0) + 1)
+        changedTotal++
+      }
+    }
+  }
+  const compact = changedTotal > PART_MAX_RECORDS
+  const retained = kept.filter((ref) => !vanished.has(ref.id) && !(compact && changed.has(ref.id)))
+  const sealedCopy = new Map<string, unknown>()
+  for (const ref of retained) {
+    for (const kind of SEALED_KINDS) for (const r of bodies.get(ref.id)![kind]) {
+      const k = `${kind}:${keyOf(r)}`
       if (!sealedCopy.has(k)) sealedCopy.set(k, r)
     }
   }
   const head: Record<SealedKind, unknown[]> = { attempts: [], events: [], sessions: [] }
-  const present = new Set<string>()
   const unsealed: { kind: SealedKind; record: unknown; t: number; key: string }[] = []
-  let newest = -Infinity
   for (const kind of SEALED_KINDS) {
     for (const r of data[kind] ?? []) {
-      const k = `${kind}:${keyOf(r)}`
-      present.add(k)
-      const t = timeOf(kind, r)
-      if (t > newest) newest = t
-      const copy = sealedCopy.get(k)
-      if (copy === undefined) unsealed.push({ kind, record: r, t, key: keyOf(r) })
+      const copy = sealedCopy.get(`${kind}:${keyOf(r)}`)
+      if (copy === undefined) unsealed.push({ kind, record: r, t: timeOf(kind, r), key: keyOf(r) })
       else if (copy !== r && !sameValue(copy, r)) head[kind].push(r)
     }
   }
-  const removed = [...sealedCopy.keys()].filter((k) => !present.has(k)).sort()
+  // Empty by construction (a part that lost a record is released); kept for heads that list removals.
+  const removed = [...sealedCopy.keys()].filter((k) => !inHistory.has(k)).sort()
 
   const before = newest - SETTLE_MS
   const order: Record<SealedKind, number> = { attempts: 0, events: 1, sessions: 2 }
@@ -226,5 +261,5 @@ export async function partition(
   }
   // The last, partial part is not sealed: its records stay in the head until it fills.
   for (const u of unsealed) if (!sealedNow.has(u.record)) head[u.kind].push(u.record)
-  return { head, manifest: { parts: [...kept, ...sealed.map((s) => s.ref)], removed }, sealed }
+  return { head, manifest: { parts: [...retained, ...sealed.map((s) => s.ref)], removed }, sealed }
 }

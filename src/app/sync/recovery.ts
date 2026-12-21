@@ -103,7 +103,16 @@ export async function restoreBackup(
   const backup = await readBackup(adapter, remote, id)
   await adapter.backup(before.snapshot)
   const current = await remote.pull()
-  const committed = await remote.restoreBackup(id, current?.revision ?? 0, opId)
+  const committed = await remote.restoreBackup(id, current?.revision ?? 0, opId).catch((error: unknown) => {
+    // Part 9B.1 review: the database keeps a copy in history parts from going back to one snapshot,
+    // which a v3.10.0 device could then overwrite. Merging that backup into this device still works.
+    if (error instanceof RemoteError && error.code === 'sync_format_downgrade')
+      throw new RemoteError(
+        'sync_format_downgrade',
+        'This backup was made before your history was stored in parts, so it cannot replace the cloud copy. Use “Merge into this device” to bring back anything it holds.',
+      )
+    throw error
+  })
   const restoredCloud = await remote.pull()
   const env = readEnvelope(restoredCloud?.payload, await fetchParts(adapter, remote, partIds(restoredCloud?.payload)))
   await commitLocal(adapter, ({ snapshot, meta: m }) => {

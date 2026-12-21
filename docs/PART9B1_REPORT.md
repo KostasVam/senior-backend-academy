@@ -181,7 +181,34 @@ __CONCEPT_TABLE__
 
 ## 11. Review
 
-__REVIEW__
+Five independent **AI reviews** (Claude agents, each given the code and the requirements, not my
+conclusions; read-only). **No human review was done.** Every finding was checked against the code
+before it was acted on.
+
+| # | Area | Finding | Verdict | Action |
+| --- | --- | --- | --- | --- |
+| 1 | Data preservation | The rollback check runs without a lock: a head committed between the check and `drop table` would lose its parts | Confirmed (race) | `lock table … in exclusive mode` before the check; runbook: close or reload tabs of the new client first |
+| 1 | Data preservation | Manifest entries were not checked by the database; a non-integer count would break every later backup | Confirmed | `private.manifest_valid` in `push_snapshot`; pgTAP |
+| 1 | Data preservation | `restore_backup` could put a format 1 copy over a format 2 copy (also found by review 5) | Confirmed | Refused with `sync_format_downgrade`; clear message in the client; pgTAP |
+| 1 | Data preservation | The owner can delete their own parts directly (table grant) | Confirmed, not changed | Same model as `progress` and `backups` (functions run as the caller under RLS); only the caller's own copy is affected and every part is hash-checked on download, so nothing wrong is accepted |
+| 1 | Data preservation | Test gaps: fresh unnamed parts kept by pruning; pruned part between upload and push | Partly | Fresh part now tested (pgTAP); the second is covered by the protocol (`missing_part` → new round), not separately tested |
+| 2 | Sync | The base's parts were read only from the device cache; if missing, the merge ran without a base | Confirmed | Downloaded like the cloud's parts; only a part the cloud no longer holds leaves the merge without a base; test with a mutation check |
+| 2 | Sync | A reset by another device during part download reported "unreadable cloud copy" | Confirmed | Re-pull; a changed copy is "retry later"; test |
+| 2 | Sync | A capability probe that fails briefly made the client write format 1 over format 2 and show "newer version" (also review 5) | Confirmed | Never format 1 over a format 2 copy: retry later; a pending push refused with `sync_format_downgrade` is dropped; test |
+| 2 | Sync | `restoreBackup` sets the base from a pull made after the restore | Pre-existing (`v3.10.0`), not changed | Recorded in the backlog |
+| 3 | Architecture | **A record the learner deleted stayed in the immutable parts in the cloud** (format 1 dropped it) | Confirmed, important | A part that loses a record is sealed again without it (deterministic); the old part ages out like a format 1 copy; `removed` stays empty; tests at partition and engine level |
+| 3 | Architecture | No compaction: after a data version change that alters sealed records, they would all move into the head and exceed 5 MiB | Confirmed (future risk) | Compaction: once changed sealed records exceed one part, their parts are sealed again; test |
+| 3 | Architecture | An interrupted upload sent every part again | Confirmed | `held_history_parts`; only missing parts are sent; test with a mutation check |
+| 3 | Architecture | The prune query read each payload once per part | Confirmed (cost) | Named ids collected once |
+| 3 | Architecture | Every sync reads all part bodies from the device; a device that cannot store parts downloads them every round | Confirmed, not changed | Recorded as a limitation (section 12); a per-record fingerprint index is the follow-up |
+| 3 | Architecture | The benchmark measures the unchanged-cloud path; a round after another device wrote also rebuilds and merges; byte counts assume ASCII text | Confirmed | Recorded in sections 5 and 12 |
+| 4 | Concept loading | The "another build published" check compared an absolute path with the relative source the build writes: on GitHub Pages (served under a path) every failed load would have said "updated" and hidden Try again | Confirmed, important | Sources resolved against the fetched page; test under a path with relative sources (fails with the old code) |
+| 4 | Concept loading | Specialization tracks silently absent if their file fails to load | Confirmed, accepted | The page stays usable; the tracks are a link list; recorded |
+| 4 | Concept loading | The equivalence test simulates per-item loading; one concept goes through the real loader | Confirmed | Recorded; the reviewer verified the real index is a superset in the same order |
+| 5 | Compatibility | `add constraint` on `backups` scans the table under a lock | Confirmed, accepted | The table is small (at most 7 rows per user) |
+
+Rejected: none of the findings was wrong on the code; four were accepted as recorded trade-offs (above).
+
 
 ## 12. Limitations
 

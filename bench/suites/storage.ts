@@ -56,6 +56,7 @@ class CountingRemote implements Remote {
           this.received += text.length
           return [{ id, body: JSON.parse(text) as unknown }]
         }),
+      held: async (ids: readonly string[]) => new Set(ids.filter((id) => this.store.has(id))),
     }
   }
   async pull() {

@@ -6,7 +6,8 @@
  * Every scenario compares the complete records, record by record, and the derived views (concept
  * evidence, reviews, weaknesses, the day plan and the coach context), never aggregate percentages.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { resetDiagnostics } from '@/domain/diagnostics'
 import { syncOnce, MAX_SNAPSHOT_BYTES, type SyncOutcome } from '@/app/sync/engine'
 import { RemoteError, type PartsRemote, type PushRequest, type Remote, type RemoteSnapshot } from '@/app/sync/remote'
 import type { Snapshot } from '@/domain/persistence/adapter'
@@ -15,6 +16,7 @@ import type { PartBody } from '@/domain/sync/history'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migratePart, partIds, readEnvelope } from '@/domain/sync/envelope'
 import { canonical } from '@/domain/sync/canonical'
+import { tombstoneFor } from '@/domain/sync/merge'
 import { jsonbTextBytes } from '@/domain/sync/size'
 import { derive } from '@/domain/replay'
 import { planForDay } from '@/domain/plan/daily'
@@ -48,6 +50,9 @@ class PartsCloud {
   /** Answer this many more part downloads, then fail as if the network dropped. */
   getsBeforeFailure: number | undefined
   pushes = 0
+  puts = 0
+  /** Answer the next pull with this row instead (another device reset the copy right after). */
+  afterNextPull: (() => void) | undefined
   sentBytes = 0
   receivedBytes = 0
 
@@ -65,6 +70,7 @@ class PartsCloud {
         }
         if (jsonbTextBytes(body) > 4 * 1024 * 1024) throw new RemoteError('part_too_large')
         this.sentBytes += jsonbTextBytes(body)
+        this.puts++
         if (!this.parts.has(id)) this.parts.set(id, structuredClone(body))
       },
       get: async (ids) => {
@@ -77,12 +83,20 @@ class PartsCloud {
         for (const r of rows) this.receivedBytes += jsonbTextBytes(r.body)
         return rows
       },
+      held: async (ids) => {
+        if (this.offline) throw new RemoteError('network')
+        return new Set(ids.filter((id) => this.parts.has(id)))
+      },
     }
     return {
       pull: async () => {
         if (this.offline) throw new RemoteError('network')
         if (this.row?.payload) this.receivedBytes += jsonbTextBytes(this.row.payload)
-        return this.row && structuredClone(this.row)
+        const row = this.row && structuredClone(this.row)
+        const after = this.afterNextPull
+        this.afterNextPull = undefined
+        after?.()
+        return row
       },
       push: async (r: PushRequest) => {
         if (this.offline) throw new RemoteError('network')
@@ -472,5 +486,106 @@ describe('sync with history parts', () => {
     expect(await sync(b, cloud, true)).toEqual({ kind: 'newer-version', version: 7 })
     expect(cloud.receivedBytes).toBe(jsonbTextBytes(cloud.row!.payload))
     expect((await b.load()).attempts).toHaveLength(0)
+  }, 120_000)
+})
+
+describe('Part 9B.1 review fixes', () => {
+  it('a session the learner deletes leaves every part the cloud copy names, and nothing else is lost', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    await sync(a, cloud, true)
+    const named = () => partIds(cloud.row!.payload).map((id) => cloud.parts.get(id) as PartBody)
+    const target = named().flatMap((p) => p.sessions)[0] as { id: string }
+    expect(target).toBeDefined()
+    const record = (await a.load()).sessions.find((x) => x.id === target.id)!
+    await a.deleteSession(target.id, tombstoneFor('session', record, NOW))
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+    expect(named().some((p) => p.sessions.some((x) => (x as { id: string }).id === target.id))).toBe(false)
+    // A second device receives the history without it, and every other record.
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [] })
+    await sync(b, cloud, true)
+    await expectSameRecords(a, b)
+    expect((await b.load()).sessions.some((x) => x.id === target.id)).toBe(false)
+  }, 120_000)
+
+  it('downloads the base parts a device could not keep, so a merge is never made without its base', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    await sync(a, cloud, true)
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [] })
+    await sync(b, cloud, true)
+    // A's cached parts are gone (storage cleared by the browser); B answers; A then syncs a change.
+    await a.pruneParts(new Set())
+    await b.putAttempts([newAttempt(big, 'b-new', NOW - 5_000)])
+    // B deletes a sealed session, so its part is sealed again and the cloud no longer names the part
+    // A's base names; and B edits a record both devices hold: with its base, A sees only B changed it.
+    const sealedSession = partIds(cloud.row!.payload).flatMap((id) => (cloud.parts.get(id) as PartBody).sessions)[0] as { id: string }
+    const gone = (await b.load()).sessions.find((x) => x.id === sealedSession.id)!
+    await b.deleteSession(gone.id, tombstoneFor('session', gone, NOW - 6_000))
+    const design = (await b.load()).designs[0]!
+    expect(design).toBeDefined()
+    await b.putDesign({ ...design, sectionAnswers: { ...design.sectionAnswers, functional: 'edited on B' }, updatedAt: NOW - 5_000 })
+    await sync(b, cloud)
+    await a.putAttempts([newAttempt(big, 'a-new', NOW - 4_000)])
+    localStorage.setItem('sba:diagnostics', '1')
+    resetDiagnostics()
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    try {
+      expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+      // The merge had its base: no part of it was missing.
+      expect(info.mock.calls.map((c) => String(c[0]))).not.toContain('[sba:sync-base-unreadable]')
+    } finally {
+      info.mockRestore()
+      localStorage.removeItem('sba:diagnostics')
+      resetDiagnostics()
+    }
+    expect((await a.load()).attempts.some((x) => x.id === 'b-new')).toBe(true)
+    expect((await a.load()).attempts.some((x) => x.id === 'a-new')).toBe(true)
+    expect((await a.readForSync()).sync.conflicts).toEqual([])
+    expect((await a.load()).sessions.some((x) => x.id === sealedSession.id)).toBe(false)
+    expect((await a.load()).designs.find((d) => d.id === design.id)!.sectionAnswers.functional).toBe('edited on B')
+    await sync(b, cloud)
+    await expectSameRecords(a, b)
+  }, 120_000)
+
+  it('a copy reset by another device while its parts were downloaded waits, instead of reporting it unreadable', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    await sync(a, cloud, true)
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [] })
+    // B has none of the parts; right after its pull, another device resets the copy (parts removed).
+    cloud.afterNextPull = () => {
+      cloud.parts.clear()
+      cloud.row = { ...cloud.row!, epoch: cloud.row!.epoch + 1, revision: 1, payload: null }
+    }
+    expect(await sync(b, cloud, true)).toMatchObject({ kind: 'retry-later' })
+    // Nothing changed on B.
+    expect((await b.load()).attempts).toEqual([])
+  }, 120_000)
+
+  it('never answers a copy in parts with a whole snapshot when the database did not confirm parts', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    await sync(a, cloud, true)
+    await a.putAttempts([newAttempt(big, 'later', NOW - 1_000)])
+    cloud.supported = false
+    const before = structuredClone(cloud.row)
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'retry-later' })
+    expect(cloud.row).toEqual(before)
+    cloud.supported = true
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+  }, 120_000)
+
+  it('an interrupted upload goes on from the missing parts and does not send the stored ones again', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    cloud.putsBeforeFailure = 3
+    expect(await sync(a, cloud, true)).toMatchObject({ kind: 'retry-later' })
+    const stored = cloud.parts.size
+    expect(stored).toBe(3)
+    cloud.putsBeforeFailure = undefined
+    const putsBefore = cloud.puts
+    expect(await sync(a, cloud, true)).toMatchObject({ kind: 'up-to-date' })
+    expect(cloud.puts - putsBefore).toBe(partIds(cloud.row!.payload).length - stored)
   }, 120_000)
 })

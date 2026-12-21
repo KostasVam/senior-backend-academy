@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(52);
 
 insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values
@@ -40,6 +40,7 @@ select ok(not has_table_privilege('authenticated', 'public.history_parts', 'upda
 select ok(not has_function_privilege('anon', 'public.put_history_part(text,jsonb)', 'execute'), 'anon cannot store parts');
 select ok(not has_function_privilege('anon', 'public.get_history_parts(text[])', 'execute'), 'anon cannot read parts through the API');
 select ok(not has_function_privilege('anon', 'public.sync_capabilities()', 'execute'), 'anon cannot ask the capabilities');
+select ok(not has_function_privilege('anon', 'public.held_history_parts(text[])', 'execute'), 'anon cannot ask which parts are stored');
 select ok(not (select prosecdef from pg_proc where oid = 'public.put_history_part(text,jsonb)'::regprocedure), 'put_history_part runs as the caller');
 
 -- User 1 -------------------------------------------------------------------------------------
@@ -70,6 +71,21 @@ select throws_ok(
 select throws_ok(
   $$ select * from public.push_snapshot(1, 1, gen_random_uuid(), 6, pg_temp.v1(2)) $$,
   'P0001', 'sync_format_downgrade', 'a whole-snapshot envelope cannot replace a head');
+-- Part 9B.1 review.
+select is(
+  (select array_agg(h) from public.held_history_parts(array[pg_temp.pid(1), pg_temp.pid(2)]) h),
+  array[pg_temp.pid(1)], 'held_history_parts lists the stored parts among those asked');
+select throws_ok(
+  $$ select * from public.held_history_parts((select array_agg(pg_temp.pid(i)) from generate_series(1, 1001) i)) $$,
+  'P0001', 'invalid_payload', 'at most 1,000 ids a request');
+select throws_ok(
+  $$ select * from public.push_snapshot(1, 1, gen_random_uuid(), 6,
+       jsonb_set(pg_temp.head(5, array[pg_temp.pid(1)]), '{history,parts,0,attempts}', '"x"')) $$,
+  'P0001', 'invalid_payload', 'a manifest entry without whole counts is refused');
+select throws_ok(
+  $$ select * from public.push_snapshot(1, 1, gen_random_uuid(), 6,
+       jsonb_set(pg_temp.head(5, array[pg_temp.pid(1)]), '{history,parts,0,attempts}', '1.5')) $$,
+  'P0001', 'invalid_payload', 'nor a fractional count');
 reset role;
 
 -- User 2 cannot see or use user 1's parts ----------------------------------------------------
@@ -77,6 +93,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c2c2c2c2-0000-4000-8000-000000000002","role":"authenticated"}', true);
 select is((select count(*)::integer from public.history_parts), 0, 'another user sees no part');
 select is((select count(*)::integer from public.get_history_parts(array[pg_temp.pid(1)])), 0, 'nor through the API');
+select is((select count(*)::integer from public.held_history_parts(array[pg_temp.pid(1)])), 0, 'nor learns that it exists');
 select throws_ok(
   $$ select * from public.push_snapshot(0, 0, gen_random_uuid(), 6, pg_temp.head(1, array[pg_temp.pid(1)])) $$,
   'P0001', 'missing_part', 'nor name it in a head');
@@ -117,6 +134,8 @@ reset role;
 -- Age the parts (as the owner of the database), and store one that nothing names.
 insert into public.history_parts (user_id, id, payload, size_bytes) values ('c3c3c3c3-0000-4000-8000-000000000003', pg_temp.pid(39), pg_temp.part(39), 100);
 update public.history_parts set created_at = now() - interval '3 days' where user_id = 'c3c3c3c3-0000-4000-8000-000000000003';
+-- And one that nothing names yet, just uploaded (a device about to push its head).
+insert into public.history_parts (user_id, id, payload, size_bytes) values ('c3c3c3c3-0000-4000-8000-000000000003', pg_temp.pid(38), pg_temp.part(38), 100);
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c3c3c3c3-0000-4000-8000-000000000003","role":"authenticated"}', true);
 select results_eq(
@@ -124,8 +143,8 @@ select results_eq(
   $$ values (4::bigint, 1) $$, 'a head that no longer names part 31');
 select is(
   (select array_agg(id order by id) from public.history_parts),
-  array[pg_temp.pid(31), pg_temp.pid(32)],
-  'an old part nothing names is removed; parts named by the copy or a backup stay');
+  array[pg_temp.pid(31), pg_temp.pid(32), pg_temp.pid(38)],
+  'an old part nothing names is removed; parts named by the copy or a backup stay, and so does a fresh one');
 reset role;
 delete from public.history_parts where id = pg_temp.pid(31) and user_id = 'c3c3c3c3-0000-4000-8000-000000000003';
 set local role authenticated;
@@ -134,6 +153,10 @@ select throws_ok(
   format($$ select * from public.restore_backup(%L, 4, gen_random_uuid()) $$,
     (select id from public.backups b where b.payload -> 'history' -> 'parts' @> jsonb_build_array(jsonb_build_object('id', pg_temp.pid(31))) order by created_at limit 1)),
   'P0001', 'missing_part', 'a backup whose part is gone is not restored');
+select throws_ok(
+  format($$ select * from public.restore_backup(%L, 4, gen_random_uuid()) $$,
+    (select id from public.backups b where b.reason = 'before-format-change')),
+  'P0001', 'sync_format_downgrade', 'nor a whole-snapshot backup over a copy in parts (Part 9B.1 review)');
 select results_eq($$ select * from public.reset_progress(1, false) $$, $$ values (5::bigint, 2) $$, 'reset without a backup');
 select is((select count(*)::integer from public.history_parts), 0, 'removes the parts');
 select lives_ok($$ select public.put_history_part(pg_temp.pid(33), pg_temp.part(33)) $$, 'a part after the reset');

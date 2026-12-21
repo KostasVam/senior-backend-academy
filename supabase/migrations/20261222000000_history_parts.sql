@@ -48,6 +48,20 @@ as $$
   from jsonb_array_elements(case when jsonb_typeof(p -> 'history' -> 'parts') = 'array' then p -> 'history' -> 'parts' else '[]'::jsonb end) e
 $$;
 
+-- Whether every entry of an envelope's manifest is well formed: a part id and whole counts (Part 9B.1
+-- review: the counts are summed for the backup list, so a malformed entry must not get in).
+create function private.manifest_valid(p jsonb) returns boolean
+language sql immutable
+set search_path = ''
+as $$
+  select coalesce(bool_and(
+    jsonb_typeof(e) = 'object' and coalesce(e ->> 'id', '') ~ '^[0-9a-f]{64}$'
+    and jsonb_typeof(e -> 'attempts') = 'number' and (e ->> 'attempts') ~ '^[0-9]{1,9}$'
+    and jsonb_typeof(e -> 'events') = 'number' and (e ->> 'events') ~ '^[0-9]{1,9}$'
+    and jsonb_typeof(e -> 'sessions') = 'number' and (e ->> 'sessions') ~ '^[0-9]{1,9}$'), true)
+  from jsonb_array_elements(case when jsonb_typeof(p -> 'history' -> 'parts') = 'array' then p -> 'history' -> 'parts' else '[]'::jsonb end) e
+$$;
+
 -- Counts for the backup list: the head's own records plus those its parts hold.
 create or replace function private.envelope_counts(p jsonb) returns jsonb
 language sql immutable
@@ -89,11 +103,16 @@ language sql
 security invoker
 set search_path = ''
 as $$
+  -- The named ids are read once (each payload once), not once per part (Part 9B.1 review).
+  with named as (
+    select n.id from public.progress p, unnest(private.envelope_part_ids(p.payload)) as n(id) where p.user_id = p_uid
+    union
+    select n.id from public.backups b, unnest(private.envelope_part_ids(b.payload)) as n(id) where b.user_id = p_uid
+  )
   delete from public.history_parts h
   where h.user_id = p_uid
     and h.created_at < now() - interval '2 days'
-    and not exists (select 1 from public.progress p where p.user_id = p_uid and h.id = any (private.envelope_part_ids(p.payload)))
-    and not exists (select 1 from public.backups b where b.user_id = p_uid and h.id = any (private.envelope_part_ids(b.payload)))
+    and not exists (select 1 from named where named.id = h.id)
 $$;
 
 -- What this database supports, for the client to choose its format.
@@ -153,6 +172,26 @@ begin
 end;
 $$;
 
+-- Which of the given ids the caller holds (at most 1,000 a call): an upload that was interrupted goes
+-- on from the parts that are missing instead of sending every part again.
+create function public.held_history_parts(p_ids text[])
+returns setof text
+language plpgsql stable
+security invoker
+set search_path = ''
+as $$
+begin
+  perform private.require_first_party(); -- P8.1.1
+  if auth.uid() is null then
+    raise exception 'not_authenticated' using errcode = 'P0001';
+  end if;
+  if p_ids is null or cardinality(p_ids) > 1000 then
+    raise exception 'invalid_payload' using errcode = 'P0001';
+  end if;
+  return query select h.id from public.history_parts h where h.user_id = auth.uid() and h.id = any (p_ids);
+end;
+$$;
+
 -- push_snapshot as in 20261212000000_coach_access.sql (with its first-party guard), with the additions marked 9B.1.
 create or replace function public.push_snapshot(
   p_expected_revision bigint,
@@ -189,7 +228,8 @@ begin
      or p_data_version < 1
      or (p_backup_reason is not null and p_backup_reason not in ('before-conflict', 'before-format-change'))
      -- 9B.1: a format 2 head carries its manifest of parts.
-     or ((p_payload ->> 'syncFormat')::integer >= 2 and jsonb_typeof(p_payload -> 'history' -> 'parts') is distinct from 'array') then
+     or ((p_payload ->> 'syncFormat')::integer >= 2 and jsonb_typeof(p_payload -> 'history' -> 'parts') is distinct from 'array')
+     or not private.manifest_valid(p_payload) then
     raise exception 'invalid_payload' using errcode = 'P0001';
   end if;
   v_size := octet_length(p_payload::text);
@@ -284,6 +324,12 @@ begin
   if not private.parts_present(v_uid, v_backup.payload) then
     raise exception 'missing_part' using errcode = 'P0001';
   end if;
+  -- 9B.1 review: as for push_snapshot, a copy in parts is not replaced by a whole-snapshot copy, which a
+  -- v3.10.0 client could then overwrite. Such a backup can still be downloaded and merged into a device.
+  if v_row.payload is not null and coalesce((v_row.payload ->> 'syncFormat')::integer, 1) >= 2
+     and coalesce((v_backup.payload ->> 'syncFormat')::integer, 1) < 2 then
+    raise exception 'sync_format_downgrade' using errcode = 'P0001';
+  end if;
   perform private.take_backup(v_row, 'before-restore');
   update public.progress p
     set revision = v_row.revision + 1, payload = v_backup.payload, size_bytes = v_backup.size_bytes,
@@ -355,14 +401,18 @@ $$;
 
 revoke all on function private.envelope_part_ids(jsonb) from public, anon, authenticated;
 revoke all on function private.parts_present(uuid, jsonb) from public, anon, authenticated;
+revoke all on function private.manifest_valid(jsonb) from public, anon, authenticated;
 revoke all on function private.prune_history_parts(uuid) from public, anon, authenticated;
 revoke all on function public.sync_capabilities() from public, anon;
 revoke all on function public.put_history_part(text, jsonb) from public, anon;
 revoke all on function public.get_history_parts(text[]) from public, anon;
+revoke all on function public.held_history_parts(text[]) from public, anon;
 -- The invoker functions call these helpers as the caller, under RLS, as in 20261211000000.
 grant execute on function private.envelope_part_ids(jsonb) to authenticated;
 grant execute on function private.parts_present(uuid, jsonb) to authenticated;
+grant execute on function private.manifest_valid(jsonb) to authenticated;
 grant execute on function private.prune_history_parts(uuid) to authenticated;
 grant execute on function public.sync_capabilities() to authenticated;
 grant execute on function public.put_history_part(text, jsonb) to authenticated;
 grant execute on function public.get_history_parts(text[]) to authenticated;
+grant execute on function public.held_history_parts(text[]) to authenticated;

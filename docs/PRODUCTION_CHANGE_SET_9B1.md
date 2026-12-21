@@ -17,7 +17,7 @@ Part 9B.1 has two pull requests:
 
 | Layer | Change | File |
 | --- | --- | --- |
-| Database | New table `history_parts` (owner-only RLS, the restrictive first-party policy of Part 8.1, no update grant, 4 MiB per part). New functions `sync_capabilities`, `put_history_part`, `get_history_parts` (at most 16 a call). `push_snapshot` refuses a head naming a part the account does not hold (`missing_part`) and a format 1 envelope over a format 2 copy (`sync_format_downgrade`), accepts the backup reason `before-format-change`, and removes unnamed parts older than two days when it takes a backup. `restore_backup` refuses a backup whose parts are gone; `reset_progress` without a kept backup and `delete_cloud_data` remove the parts. Backup counts include the parts' records. | `supabase/migrations/20261222000000_history_parts.sql` |
+| Database | New table `history_parts` (owner-only RLS, the restrictive first-party policy of Part 8.1, no update grant, 4 MiB per part). New functions `sync_capabilities`, `put_history_part`, `get_history_parts` (at most 16 a call), `held_history_parts` (which of up to 1,000 ids are stored). `push_snapshot` refuses a head naming a part the account does not hold (`missing_part`), a malformed manifest entry (`invalid_payload`) and a format 1 envelope over a format 2 copy (`sync_format_downgrade`), accepts the backup reason `before-format-change`, and removes unnamed parts older than two days when it takes a backup. `restore_backup` refuses a backup whose parts are gone and a format 1 backup over a format 2 copy; `reset_progress` without a kept backup and `delete_cloud_data` remove the parts. Backup counts include the parts' records. | `supabase/migrations/20261222000000_history_parts.sql` |
 | Function | None. `academy-mcp` reads only the coach projection, never the progress payload or the parts. | – |
 | Client | Writes format 2 when the database offers parts and at least one part exists (or the copy is already format 2); otherwise format 1, as `v3.10.0`. Reads formats 1 and 2. Storage status in Settings. | `src/domain/sync/*`, `src/app/sync/*`, `src/domain/persistence/*`, `src/features/sync/CloudSyncCard.tsx` |
 
@@ -52,6 +52,7 @@ first**, then the merge, so that the new client uses parts from its first sync.
 | new | `v3.10.0` only | Format 1 as today; the new functions are unused. |
 | new | new | The first sync of a history large enough for one part writes a head; the database keeps the format 1 copy as a `before-format-change` backup. Smaller histories stay in format 1. |
 | new | new and `v3.10.0` (another device, or an old open tab) | Once the copy is in format 2, a `v3.10.0` client reads `syncFormat: 2`, says "written by a newer version of the Academy: reload", and **never writes**. If it tried, the database refuses (`sync_format_downgrade`). Its own data stays on its device; after a reload it syncs with the new client. |
+| new | `v3.10.0` restoring a backup | A format 1 backup over a format 2 copy is refused (`sync_format_downgrade`); `v3.10.0` reports the restore as failed and nothing changes. |
 | new, then rolled back | – | Refused by the rollback script while any format 2 data exists (below). |
 
 An older client never overwrites history it cannot read: `v3.10.0` refuses any format above 1 (tested with a frozen
@@ -92,8 +93,9 @@ data; their history in the cloud stays complete. So, once any copy is in format 
 for that learner until the client is restored: **it is a forward-only change for them.** No data is lost either
 way.
 
-**Database.** `supabase/rollback/part9b1_history_parts_down.sql`, as `postgres`, in one transaction. It
-**refuses to run** while any progress row or backup is in format 2, or any `before-format-change` backup exists,
+**Database.** First close or reload every open tab of the new client (after the client rollback), so
+that none commits a head in the meantime. Then `supabase/rollback/part9b1_history_parts_down.sql`, as
+`postgres`, in one transaction. It locks `progress`, `backups` and `history_parts`, and **refuses to run** while any progress row or backup is in format 2, or any `before-format-change` backup exists,
 because dropping `history_parts` would delete learner history. With no such data it restores the five functions
 to their previous bodies (copied verbatim by a script), drops the new functions and the table, restores the backup
 reasons and removes the migration from the history.
@@ -109,6 +111,8 @@ again (below 5 MiB); there is no tool for that, and none is proposed: it could o
   if it names a part the account does not hold, so an incomplete history is never published.
 - Parts named by the copy or by any backup are kept; unnamed parts are removed only after two days, so a part
   uploaded by a device that has not pushed its head yet is not removed under it.
+- A record the learner deletes leaves the cloud copy: its part is sealed again without it, and the old part
+  is removed once no backup names it (as a format 1 copy ages out).
 - The first head over a format 1 copy keeps that copy as a backup.
 - On the device, the part cache is a cache: missing parts are downloaded again; a device that cannot store them
   (storage full) syncs from memory.
@@ -129,8 +133,9 @@ again (below 5 MiB); there is no tool for that, and none is proposed: it could o
 - Unit (local and CI): `tests/unit/syncHistoryParts.test.ts`, `tests/unit/syncEngineParts.test.ts` (21 scenarios,
   each comparing every record and the derived views), `tests/unit/syncPartsStore.test.ts`,
   `tests/unit/syncCanonical.test.ts`, the existing sync suites (including the Part 9B PERF-014 tests).
-- Database (CI only): `supabase/tests/database/history_parts.test.sql` (45 pgTAP tests: privileges, RLS between
-  users, OAuth tokens refused, missing parts, downgrade, backups, pruning, restore, reset, deletion), with the
+- Database (CI only): `supabase/tests/database/history_parts.test.sql` (52 pgTAP tests: privileges, RLS between
+  users, OAuth tokens refused, missing parts, malformed manifests, downgrade by push and by restore, which
+  parts are held, backups, pruning (a fresh unnamed part is kept), restore, reset, deletion), with the
   existing suites, which now run against the replaced functions.
 - Local stack (CI only): `tests/cloud/parts.test.ts` (a history past 5 MiB through the real database; one answer
   sends only the head; the database's size equals the client's measure; another account cannot read a part).

@@ -14,6 +14,17 @@
 
 begin;
 
+-- No learner's copy may change between the check below and dropping the table (Part 9B.1 review): a
+-- tab still running the new client could otherwise commit a head whose parts are then dropped. Close
+-- or reload every tab of the new client first (docs/PRODUCTION_CHANGE_SET_9B1.md).
+lock table public.progress, public.backups in exclusive mode;
+do $$
+begin
+  if to_regclass('public.history_parts') is not null then
+    execute 'lock table public.history_parts in exclusive mode';
+  end if;
+end $$;
+
 do $$
 begin
   if to_regclass('public.history_parts') is not null and (
@@ -219,8 +230,10 @@ $$;
 drop function if exists public.sync_capabilities();
 drop function if exists public.put_history_part(text, jsonb);
 drop function if exists public.get_history_parts(text[]);
+drop function if exists public.held_history_parts(text[]);
 drop function if exists private.prune_history_parts(uuid);
 drop function if exists private.parts_present(uuid, jsonb);
+drop function if exists private.manifest_valid(jsonb);
 drop function if exists private.envelope_part_ids(jsonb);
 drop table if exists public.history_parts;
 

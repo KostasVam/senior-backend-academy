@@ -200,17 +200,28 @@ it (`octet_length(payload::text)` of jsonb, about 6% more than `JSON.stringify`;
   every download. Records are sealed once settled: older by a day than the newest record of the
   history (never the device clock). Only full parts are sealed; the rest stays in the head.
 - **Head.** Everything else, plus any sealed record changed later (for example a recall
-  self-rating added to an attempt) and the ids of sealed records deleted since (`removed`).
-  The whole history is the parts in order, then the head's records by id, minus `removed`.
+  self-rating added to an attempt). The whole history is the parts in order, then the head's
+  records by id (minus `removed`, which current clients always write empty and still read).
+- **Deletion and compaction.** A part one of whose records the learner deleted is released: its
+  other records are sealed again, so a deleted record leaves the cloud copy (the old part is removed
+  by the database once no backup names it, as a format 1 copy ages out). When more sealed records
+  were changed than one part holds (for example after a data version change), the parts with
+  changes are sealed again, so the head stays small.
 - **Determinism.** The same history and the same kept parts give the same parts on every device.
-  Parts the cloud holds are always kept by the next head.
-- **Writing.** New parts are stored on the device, uploaded (`put_history_part`, idempotent), then
+  Parts the cloud holds are kept by the next head unless released as above.
+- **Writing.** New parts are stored on the device, uploaded (`put_history_part`, idempotent; parts
+  the cloud already holds, from an interrupted upload, are skipped after `held_history_parts`), then
   the head is pushed with the usual compare-and-swap. The database refuses a head that names a
   part it does not hold (`missing_part`), so an incomplete history is never published.
 - **When.** A client writes format 2 only when the database supports it (`sync_capabilities`) and
   at least one part exists, or the cloud is already in format 2; the database refuses going back
   (`sync_format_downgrade`). The first head over a format 1 copy keeps that copy as a backup
   (`before-format-change`). A client of `v3.10.0` reading a head stops writing (newer format).
+  `restore_backup` also refuses a format 1 backup over a format 2 copy; such a backup can still be
+  merged into a device. A client that cannot confirm the part store while the copy is in format 2
+  waits (retry later) instead of writing format 1.
+- **Base.** Base parts a device could not keep are downloaded again; only a part the cloud no longer
+  holds at all makes a merge run without its base.
 - **Data versions.** A part keeps the data version it was sealed at; a head of a later version
   migrates its parts with the snapshot migration steps before combining them.
 - **Cleanup.** Parts that neither the copy nor any backup names are removed by the database after
@@ -350,7 +361,7 @@ backups too.
 | Operation | Effect |
 | --- | --- |
 | Remove from this device | Deletes the account's local database only |
-| Delete selected records | Ordinary tombstones |
+| Delete selected records | Ordinary tombstones; in format 2 the part holding a deleted record is sealed again without it (section 6a) |
 | Reset cloud learning progress | Epoch advance, with a backup |
 | Delete cloud progress and backups | Deletes the user's rows |
 | Delete account | Deletes the auth user; cascades remove all rows (§11 of the threat model) |

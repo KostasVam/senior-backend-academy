@@ -126,18 +126,61 @@ describe('history parts', () => {
     expectSameRecords(changed, whole.data as Record<string, unknown[]>)
   })
 
-  it('lists a sealed record that was deleted afterwards as removed, so it does not come back', async () => {
+  it('seals a part again without a record the learner deleted, so the deleted record leaves the cloud copy (Part 9B.1 review)', async () => {
     const data = history(4000)
     const first = await seal(data)
     const sealedSession = first.sealed.flatMap((p) => p.body.sessions)[0] as Rec
     expect(sealedSession).toBeDefined()
+    const holder = first.sealed.find((p) => p.body.sessions.some((r) => (r as Rec).id === sealedSession.id))!
     const deleted = { ...data, sessions: data.sessions.filter((s) => s.id !== sealedSession.id) }
     const second = await seal(deleted, first.manifest.parts, first.all)
-    expect(second.manifest.removed).toContain(`sessions:${sealedSession.id}`)
+    // The part that held it is no longer named; the other parts are kept as they were.
+    expect(second.manifest.parts.map((p) => p.id)).not.toContain(holder.ref.id)
+    for (const p of first.manifest.parts) if (p.id !== holder.ref.id) expect(second.manifest.parts.map((q) => q.id)).toContain(p.id)
+    expect(second.manifest.removed).toEqual([])
+    // No part the new head names holds the deleted record, and every other record is still there.
+    for (const ref of second.manifest.parts)
+      expect(second.all.get(ref.id)!.sessions.some((r) => (r as Rec).id === sealedSession.id)).toBe(false)
     const whole = reconstruct({ ...deleted, ...second.head }, second.manifest, second.all)
+    if (!whole.ok) throw new Error('missing')
+    expectSameRecords(deleted, whole.data as Record<string, unknown[]>)
+    // Deterministic: the same deletion on another device gives the same parts.
+    const again = await seal(deleted, first.manifest.parts, first.all)
+    expect(again.manifest).toEqual(second.manifest)
+  })
+
+  it('still reads a head that lists removed records (written before the review fix)', async () => {
+    const data = history(4000)
+    const first = await seal(data)
+    const sealedSession = first.sealed.flatMap((p) => p.body.sessions)[0] as Rec
+    const deleted = { ...data, sessions: data.sessions.filter((s) => s.id !== sealedSession.id) }
+    const head = { ...deleted, sessions: deleted.sessions.filter((s) => !first.sealed.some((p) => p.body.sessions.some((r) => (r as Rec).id === s.id))) }
+    const whole = reconstruct(
+      { ...deleted, ...first.head, sessions: head.sessions.filter((s) => first.head.sessions.some((h) => (h as Rec).id === s.id)) },
+      { ...first.manifest, removed: [`sessions:${sealedSession.id}`] },
+      first.all,
+    )
     if (!whole.ok) throw new Error('missing')
     expect(whole.data.sessions.some((s) => (s as Rec).id === sealedSession.id)).toBe(false)
     expectSameRecords(deleted, whole.data as Record<string, unknown[]>)
+  })
+
+  it('compacts: once more sealed records changed than a part holds, their parts are sealed again and the head stays small', async () => {
+    const data = history(6000)
+    const first = await seal(data)
+    const sealedIds = new Set(first.sealed.flatMap((p) => p.body.attempts).map((a) => (a as Rec).id))
+    // A few changes stay in the head.
+    const few = { ...data, attempts: data.attempts.map((a, i) => (i < 10 && sealedIds.has(a.id) ? { ...a, selfRating: 'easy' } : a)) }
+    const small = await seal(few, first.manifest.parts, first.all)
+    expect(small.head.attempts.filter((a) => (a as Rec).selfRating).length).toBe(10)
+    expect(small.sealed).toEqual([])
+    // Many changes (as after a data version that rewrites records) are sealed again.
+    const many = { ...data, attempts: data.attempts.map((a) => (sealedIds.has(a.id) ? { ...a, selfRating: 'easy' } : a)) }
+    const compacted = await seal(many, first.manifest.parts, first.all)
+    expect(compacted.head.attempts.filter((a) => (a as Rec).selfRating && sealedIds.has((a as Rec).id)).length).toBeLessThan(1000)
+    const whole = reconstruct({ ...many, ...compacted.head }, compacted.manifest, compacted.all)
+    if (!whole.ok) throw new Error('missing')
+    expectSameRecords(many, whole.data as Record<string, unknown[]>)
   })
 
   it('reports the parts it cannot find instead of reconstructing a partial history', async () => {
