@@ -357,3 +357,134 @@ def test_no_lab_code_uses_broad_cleanup_commands():
         for f in forbidden:
             assert f not in text, f'{path.relative_to(sh.ROOT)} contains {f!r}'
     assert scanned > 20, f'only {scanned} lab files were scanned'
+
+
+# Part 9B (P9B.11 A): image builds retry only a registry rate limit, a bounded number of times.
+
+class Builds:
+    """A fake runner whose ``docker build`` answers the given results in order."""
+
+    def __init__(self, *results: sh.Result):
+        self.results = list(results)
+        self.builds = 0
+
+    def __call__(self, args, stdin, timeout, env):
+        if 'build' in args:
+            self.builds += 1
+            return self.results.pop(0)
+        return sh.Result(0, '', '')
+
+
+MAVEN_429 = ('[ERROR] Failed to read artifact descriptor: The following artifacts could not be resolved: '
+             'org.springframework.boot:spring-boot-starter-parent:pom:3.5.6: Could not transfer artifact from/to '
+             'central: status code: 429, reason phrase: Too Many Requests (429)')
+
+
+def test_a_rate_limited_build_is_retried_and_then_succeeds(lab_state):
+    runner = Builds(sh.Result(1, '', MAVEN_429), sh.Result(0, 'built', ''))
+    sh.set_runner(runner)
+    waits: list[float] = []
+    with pytest.warns(RuntimeWarning, match='rate-limited'):
+        r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
+    assert r.ok and runner.builds == 2 and waits == [60]
+
+
+def test_a_rate_limited_build_gives_up_after_the_last_wait(lab_state):
+    runner = Builds(*(sh.Result(1, '', MAVEN_429) for _ in range(3)))
+    sh.set_runner(runner)
+    waits: list[float] = []
+    with pytest.warns(RuntimeWarning):
+        r = docker.build('-t', 'sba-lab/x:1', '.', waits=(60, 180), sleep=waits.append)
+    assert not r.ok and runner.builds == 3 and waits == [60, 180]
+    assert 'status code: 429' in r.text
+
+
+def test_a_429_that_maven_got_past_does_not_make_a_later_error_a_rate_limit(lab_state):
+    # Maven retried the 429 itself and went on; the build then failed on a compile error at the end.
+    output = '\n'.join([MAVEN_429, *(f'[INFO] Downloaded artifact {i}' for i in range(100)),
+                        '[ERROR] COMPILATION ERROR : Main.java:[3,1] class, interface, enum, or record expected'])
+    runner = Builds(sh.Result(1, '', output))
+    sh.set_runner(runner)
+    waits: list[float] = []
+    r = docker.build('-t', 'sba-lab/x:1', '.', sleep=waits.append)
+    assert not r.ok and runner.builds == 1 and waits == []
+
+
+@pytest.mark.parametrize('output', [
+    '[ERROR] COMPILATION ERROR : Main.java:[3,1] class, interface, enum, or record expected',
+    'ERROR: failed to solve: failed to compute cache key: "/pom.xml" not found',
+    'sha256:4291a9c2 exporting layers',
+])
+def test_any_other_build_failure_is_returned_at_once(lab_state, output):
+    runner = Builds(sh.Result(1, '', output))
+    sh.set_runner(runner)
+    waits: list[float] = []
+    r = docker.build('-t', 'sba-lab/x:1', '.', sleep=waits.append)
+    assert not r.ok and runner.builds == 1 and waits == []
+
+
+# Part 9B (P9B.11 C): a probe Pod that does not finish is described before it is deleted.
+
+def test_a_probe_pod_that_times_out_reports_its_state(lab_state, monkeypatch):
+    pod = {'status': {'phase': 'Pending', 'containerStatuses': [
+        {'name': 'probe', 'state': {'waiting': {'reason': 'ImagePullBackOff', 'message': 'Back-off pulling image'}}}],
+        'conditions': [{'type': 'Ready', 'status': 'False', 'reason': 'ContainersNotReady'}]}}
+    pod['metadata'] = {'name': 'sba-probe', 'uid': 'uid-now'}
+    events = {'items': [
+        {'type': 'Warning', 'reason': 'Failed', 'message': 'Failed to pull image',
+         'involvedObject': {'name': 'sba-probe', 'uid': 'uid-now'}},
+        {'type': 'Normal', 'reason': 'Scheduled', 'message': 'other pod', 'involvedObject': {'name': 'someone-else'}},
+        # An earlier probe Pod of the same name (Part 9B review): its events are not this Pod's.
+        {'type': 'Normal', 'reason': 'Completed', 'message': 'earlier probe', 'involvedObject': {'name': 'sba-probe', 'uid': 'uid-old'}}]}
+
+    def runner(args, stdin, timeout, env):
+        args = list(args)
+        if 'config' in args and 'view' in args:
+            return sh.Result(0, json.dumps(lab_kubeconfig()), '')
+        if 'get' in args and 'namespace' in args:
+            return sh.Result(0, json.dumps({'metadata': {'labels': {'app.kubernetes.io/part-of': 'sba-lab'}}}), '')
+        if 'get' in args and 'pod' in args:
+            return sh.Result(0, json.dumps(pod), '')
+        if 'get' in args and 'events' in args:
+            return sh.Result(0, json.dumps(events), '')
+        if 'logs' in args:
+            return sh.Result(1, '', 'container "probe" is waiting to start')
+        return sh.Result(0, '', '')
+
+    sh.set_runner(runner)
+    monkeypatch.setattr(k8s.time, 'sleep', lambda s: None)
+    with pytest.raises(TimeoutError) as raised:
+        k8s.probe_pod('sba-test', ['true'], image='curl', timeout_s=0)
+    text = str(raised.value)
+    assert 'phase: Pending' in text and 'ImagePullBackOff' in text
+    assert 'event Warning Failed: Failed to pull image' in text and 'other pod' not in text
+    assert 'earlier probe' not in text
+    assert 'ContainersNotReady' in text
+
+
+def test_a_failing_log_read_does_not_replace_the_timeout(lab_state, monkeypatch):
+    def kubectl(*args, **kwargs):
+        if 'logs' in args:
+            raise RuntimeError('cluster guard refused')
+        return sh.Result(0, '{}', '')
+    monkeypatch.setattr(k8s.cluster, 'kubectl', kubectl)
+    monkeypatch.setattr(k8s, 'events', lambda ns: [])
+    text = k8s.probe_diagnostics('sba-test', 'sba-probe')
+    assert 'log unavailable: RuntimeError' in text
+
+
+# Part 9B (P9B.11 D): lab 2 compares sizes only within one image store. The containerd store's marker is the one
+# docs.docker.com/engine/storage/containerd/ shows: `[[driver-type io.containerd.snapshotter.v1]]`.
+
+@pytest.mark.parametrize('status, driver, expected', [
+    ('[["driver-type","io.containerd.snapshotter.v1"]]', 'overlayfs', 'containerd'),
+    ('[["Backing Filesystem","extfs"],["Supports d_type","true"]]', 'overlay2', 'overlay2'),
+])
+def test_the_image_store_is_read_from_docker_info(lab_state, status, driver, expected):
+    def runner(args, stdin, timeout, env):
+        args = list(args)
+        if 'info' in args:
+            return sh.Result(0, status if 'json .DriverStatus' in ' '.join(args) else driver, '')
+        return sh.Result(0, '', '')
+    sh.set_runner(runner)
+    assert docker.image_store() == expected

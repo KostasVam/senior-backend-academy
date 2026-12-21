@@ -280,8 +280,8 @@ export function Shell() {
       <div className="min-w-0">
         <StorageBanner />
         <GuidedOffer />
-        <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
-          <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+        <main id="main" ref={main} tabIndex={-1} data-route={location.pathname} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+          <Suspense fallback={<p className="text-sm text-muted" role="status" data-loading>Loading…</p>}>
             <Outlet />
             <AfterFirstPage />
           </Suspense>

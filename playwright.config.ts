@@ -29,7 +29,8 @@ export default defineConfig({
     { name: 'mobile', testMatch: /mobile\.spec\.ts/, use: { ...devices['Pixel 7'], ...(channel ? { channel } : {}) } },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    // PW_PREBUILT: serve the build an earlier step made (CI's check job builds once, Part 9B) instead of building again.
+    command: `${process.env.PW_PREBUILT ? '' : 'npm run build && '}npx vite preview --host 127.0.0.1 --port 4173 --strictPort`,
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

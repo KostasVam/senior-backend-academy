@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from labkit import cluster, k8s, sh
-from labkit.docker import docker
+from labkit.docker import build
 
 LAB = Path(__file__).resolve().parent
 KUBERNETES_LAB = LAB.parent / '03-kubernetes'
@@ -29,7 +29,7 @@ STATE: dict = {}
 @pytest.fixture(scope='module')
 def ns():
     cluster.up()
-    r = docker('build', '--build-arg', 'APP_VERSION=1', '-t', IMAGE, str(sh.ROOT / 'app'), check=False, timeout=1800)
+    r = build('--build-arg', 'APP_VERSION=1', '-t', IMAGE, str(sh.ROOT / 'app'), timeout=1800)
     assert r.ok, r.text[-3000:]
     cluster.load_image(IMAGE)
     with k8s.namespace('ferry-production') as name:

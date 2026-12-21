@@ -19,6 +19,42 @@ def docker(*args: str, check: bool = True, timeout: float = 600, stdin: str | No
     return sh.run([sh.tool('docker'), *args], check=check, timeout=timeout, stdin=stdin)
 
 
+# Part 9B (P9B.11 A): a registry that rate-limits the download is an environment failure, not a lab result.
+# Maven already retries a 429 itself (three times, five seconds apart, by default); in CI that was not enough
+# for Maven Central's limit, and the lab failed before any check. Only these messages are retried; a failure
+# of the build itself (a compile error, a missing file, a test) is returned at once.
+RATE_LIMITED = re.compile(r'status code: 429|Too Many Requests|toomanyrequests', re.IGNORECASE)
+BUILD_RETRY_WAITS_S = (60, 180)
+# Only the end of the output, where the error that stopped the build is: a 429 that Maven got past earlier
+# in the same build must not make a later compile error look like a rate limit.
+RATE_LIMIT_TAIL_LINES = 60
+
+
+def rate_limited(text: str) -> bool:
+    """True when the error at the end of a failed build's output is a registry rate limit."""
+    return bool(RATE_LIMITED.search('\n'.join(text.splitlines()[-RATE_LIMIT_TAIL_LINES:])))
+
+
+def build(*args: str, timeout: float = 1800, waits: tuple[float, ...] = BUILD_RETRY_WAITS_S,
+          sleep=None) -> sh.Result:
+    """``docker build`` with at most ``len(waits)`` more attempts when, and only when, the end of the output says a
+    registry rate-limited a download. Each retry is also raised as a warning, so pytest's summary (``-ra``) lists
+    it even when the test passes and its output is not shown."""
+    import time
+    import warnings
+    pause = sleep or time.sleep
+    result = docker('build', *args, check=False, timeout=timeout)
+    for wait in waits:
+        if result.ok or not rate_limited(result.text):
+            return result
+        message = f'docker build: a registry rate-limited a download; retrying in {wait:g} s'
+        print(message, flush=True)
+        warnings.warn(message, RuntimeWarning, stacklevel=2)
+        pause(wait)
+        result = docker('build', *args, check=False, timeout=timeout)
+    return result
+
+
 PROJECT_LABEL = 'com.docker.compose.project'
 WORKING_DIR_LABEL = 'com.docker.compose.project.working_dir'
 # Compose commands that only read; every other one first checks that the project is this lab's.
@@ -230,3 +266,14 @@ def remove_container(name: str) -> None:
 
 def image_size(tag: str) -> int:
     return int(docker('image', 'inspect', tag, '--format', '{{.Size}}').out.strip())
+
+
+def image_store() -> str:
+    """The image store this Docker uses: ``containerd`` (the containerd image store) or the classic storage driver's
+    name, such as ``overlay2``. ``docker image inspect``'s
+    ``.Size`` is not comparable between the two: on the runners measured, the containerd store's figure was well
+    under half the overlay2 store's for the same image (docs/INFRASTRUCTURE_LAB_VERIFICATION.md)."""
+    status = docker('info', '--format', '{{json .DriverStatus}}', check=False).out
+    if 'io.containerd.snapshotter' in status:
+        return 'containerd'
+    return docker('info', '--format', '{{.Driver}}', check=False).out.strip() or 'unknown'

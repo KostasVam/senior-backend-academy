@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openRoute } from './ready.ts'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 async function open(page: Page, hash: string) {
-  await page.goto(`./#${hash}`)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await openRoute(page, hash)
 }
 
 test('the dashboard loads with no console errors', async ({ page }) => {

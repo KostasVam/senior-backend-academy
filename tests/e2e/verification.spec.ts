@@ -7,10 +7,10 @@
  * real high-contrast theme; docs/PART5_REPORT.md says what was and was not checked by hand.
  */
 import { expect, test, type Page } from '@playwright/test'
+import { openRoute } from './ready.ts'
 
 async function open(page: Page, hash: string) {
-  await page.goto(`./#${hash}`)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await openRoute(page, hash)
 }
 
 const LAB_PAGES = [

@@ -24,7 +24,7 @@ export function App() {
 
   if (status === 'loading') {
     return (
-      <div className="grid min-h-dvh place-items-center text-sm text-muted" role="status">
+      <div className="grid min-h-dvh place-items-center text-sm text-muted" role="status" data-loading>
         Loading the question bank…
       </div>
     )

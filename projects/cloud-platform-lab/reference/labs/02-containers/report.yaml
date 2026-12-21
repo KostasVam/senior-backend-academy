@@ -7,5 +7,8 @@ image_size_mb: 141.2
 # The same for the build stage alone, to see what the second stage saved:
 #   docker build --target build -t sba-lab/containers-ferry-build:1 app
 build_stage_size_mb: 296.5
+# The image store the sizes come from: containerd if `docker info --format '{{json .DriverStatus}}'` mentions
+# io.containerd.snapshotter, otherwise `docker info --format '{{.Driver}}'` (for example overlay2).
+image_store: "containerd"
 # What a smaller or non-root image does NOT prove. One or two sentences.
 not_proven_by_size_or_user: "A small image and a non-root user do not prove the dependencies are free of known vulnerabilities, that the image was built from the reviewed source, or that the application itself is secure; they only shrink what an attacker finds and can do."

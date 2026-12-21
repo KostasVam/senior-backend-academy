@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { openRoute } from './ready.ts'
 import { fileURLToPath } from 'node:url'
 
 /**
@@ -115,8 +116,7 @@ for (const theme of ['light', 'dark'] as const) {
     await loadFixture(page)
     const found: string[] = []
     for (const route of ROUTES) {
-      await page.goto(`./#${route}`)
-      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      await openRoute(page, route, { anyHeading: true })
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
@@ -150,8 +150,7 @@ for (const theme of ['light', 'dark'] as const) {
     await loadFixture(page)
     const found: string[] = []
     for (const route of GUIDED_ROUTES) {
-      await page.goto(`./#${route}`)
-      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      await openRoute(page, route, { anyHeading: true })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practise' })).toBeVisible()
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

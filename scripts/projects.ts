@@ -514,4 +514,17 @@ console.log(`${specs.length} project(s), ${(total / 1024).toFixed(1)} KiB of arc
 // CI: the exit code is written before exiting. Node has been seen to hang after this point (main thread in a futex
 // wait, no child process left), and the CI step then reads the result from this file; see ci.yml.
 if (process.env.SBA_EXIT_FILE) writeFileSync(process.env.SBA_EXIT_FILE, `${failures ? 1 : 0}\n`)
-process.exit(failures ? 1 : 0)
+// Part 9B (P9B.11 B): Node exits by itself once nothing is left to do, instead of being cut off. What is still
+// open at this point is listed, so a hang names its cause; if the process is still running a while later, the
+// list is printed again and only then is it stopped.
+process.exitCode = failures ? 1 : 0
+const openResources = () => {
+  const counts = new Map<string, number>()
+  for (const kind of process.getActiveResourcesInfo()) counts.set(kind, (counts.get(kind) ?? 0) + 1)
+  return [...counts].map(([kind, n]) => `${kind} ×${n}`).join(', ') || 'none'
+}
+console.log(`Open at the end: ${openResources()}.`)
+setTimeout(() => {
+  console.error(`Still running 60 s after the last line. Open: ${openResources()}. Stopping.`)
+  process.exit()
+}, 60_000).unref()
