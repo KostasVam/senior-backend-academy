@@ -143,12 +143,13 @@ A new `sync` object store in each profile database (structure version 4) holds:
 
 | Key | Content |
 | --- | --- |
-| `meta` | `{userId, enabled, revision, epoch, syncedGeneration, lastSyncAt?, epochMismatch?}` |
+| `meta` | `{userId, enabled, revision, epoch, syncedGeneration, lastSyncAt?, epochMismatch?, cloud?}` (`cloud`, Part 9B.1: the size of the acknowledged copy, for the storage status) |
 | `pending` | A push whose outcome is unknown: `{opId, expectedRevision, expectedEpoch, generation, envelope}` |
 | `base` | the last envelope both sides acknowledged (the common ancestor) |
 | `tombstones` | local deletions not yet known to be in the cloud, plus those received |
 | `conflicts` | open conflicts awaiting review |
 | `generation` | a counter that every learner-data write increments in the same transaction |
+| `part:<id>` | Part 9B.1: a sealed history part of the cloud copy (section 6a), kept so that each is downloaded once. Only parts the acknowledged copy names are kept; a cache, rebuilt from the cloud when missing. |
 
 **The portable snapshot does not change, so the data version stays 5.**
 - Profile ownership, sync metadata and tombstones are device-side sync state, not learner
@@ -181,6 +182,39 @@ A network response is therefore never applied over a newer local edit.
   copy stops writing to it and asks for an update. It never drops fields it does not know and
   never downgrades.
 - An **invalid** payload is refused, with a message.
+
+## 6a. Cloud format 2: head and history parts (Part 9B.1)
+
+Format 1 kept the whole history in one envelope of at most 5 MiB, measured as the database measures
+it (`octet_length(payload::text)` of jsonb, about 6% more than `JSON.stringify`;
+`src/domain/sync/size.ts`). Realistic histories reach it at about 4,200 answers
+(docs/PART9B1_REPORT.md). Format 2 (`src/domain/sync/history.ts`):
+
+```
+{ syncFormat: 2, dataVersion: 6, data: <snapshot, attempts/events/sessions reduced to the head's>,
+  tombstones: [...], history: { parts: [{id, attempts, events, sessions, bytes}], removed: [...] } }
+```
+
+- **Parts.** At most 1,000 records or about 1 MiB of attempts, events and finished sessions, sorted by
+  (time, kind, id). A part is immutable; its id is the SHA-256 of its canonical JSON, checked on
+  every download. Records are sealed once settled: older by a day than the newest record of the
+  history (never the device clock). Only full parts are sealed; the rest stays in the head.
+- **Head.** Everything else, plus any sealed record changed later (for example a recall
+  self-rating added to an attempt) and the ids of sealed records deleted since (`removed`).
+  The whole history is the parts in order, then the head's records by id, minus `removed`.
+- **Determinism.** The same history and the same kept parts give the same parts on every device.
+  Parts the cloud holds are always kept by the next head.
+- **Writing.** New parts are stored on the device, uploaded (`put_history_part`, idempotent), then
+  the head is pushed with the usual compare-and-swap. The database refuses a head that names a
+  part it does not hold (`missing_part`), so an incomplete history is never published.
+- **When.** A client writes format 2 only when the database supports it (`sync_capabilities`) and
+  at least one part exists, or the cloud is already in format 2; the database refuses going back
+  (`sync_format_downgrade`). The first head over a format 1 copy keeps that copy as a backup
+  (`before-format-change`). A client of `v3.10.0` reading a head stops writing (newer format).
+- **Data versions.** A part keeps the data version it was sealed at; a head of a later version
+  migrates its parts with the snapshot migration steps before combining them.
+- **Cleanup.** Parts that neither the copy nor any backup names are removed by the database after
+  two days; on the device, parts the acknowledged head does not name are removed.
 
 ## 7. Three-way merge (P6.1.1, `src/domain/sync/merge.ts`)
 
@@ -351,9 +385,10 @@ Firefox profile); tests: `tests/unit/syncMerge.test.ts` and Scenario A2 in `test
 
 | Limit | Value |
 | --- | --- |
-| Snapshot | 5 MiB, enforced in `push_snapshot` and checked before sending |
+| Snapshot (format 1) or head (format 2) | 5 MiB as the database measures it, enforced in `push_snapshot` and checked before sending |
+| History part (format 2) | 4 MiB, enforced in `put_history_part`; parts are cut at about 1 MiB |
 | Backups | 7 per user, 30 days |
-| Storage per account | at most about 40 MiB (8 × 5 MiB) |
+| Storage per account | format 1: at most about 40 MiB (8 × 5 MiB). Format 2: the history once in parts (about 1.2 KB of database text per realistic answer, docs/PART9B1_REPORT.md), plus 8 heads; parts are shared by the copy and its backups |
 | Debounce | 30 s after the last write |
 | Automatic retries | 5 |
 | Requests in ordinary study | one pull and one push per study burst, plus one each per tab activation |

@@ -1,0 +1,218 @@
+# Part 9B.1 report: long-term learner data storage, synchronization and selective concept loading
+
+Date: 2026-12-22. Baseline: `main` = `05454a8` (`v3.10.0`, data version 6). Plan: `docs/PART9B1_PLAN.md`;
+checkpoints: `docs/PART9B1_PROGRESS.md`; production steps: `docs/PRODUCTION_CHANGE_SET_9B1.md`.
+
+Nothing was merged, deployed, migrated or tagged. Reviews were done by AI agents, not by a human (section 11).
+
+## 1. Pull requests
+
+__PRS__
+
+## 2. CI
+
+__CI__
+
+## 3. PERF-014: the exact cause
+
+**The limit is the application's own**, not the provider's. 5 MiB is enforced three times:
+
+1. the client constant `MAX_SNAPSHOT_BYTES` (`src/app/sync/engine.ts`);
+2. `push_snapshot`: `octet_length(p_payload::text) > 5242880` → `snapshot_too_large`;
+3. a check constraint on `size_bytes` of `progress` and `backups`.
+
+Supabase documents a statement timeout (8 s for `authenticated`), a 500 MB database on the free plan and 8 GB on
+Pro, and PostgreSQL fields up to 1 GB. It does not document a request body limit or response compression for
+PostgREST, so neither was assumed. No provider limit was reached by any measured history.
+
+**What the database measures** is the text form of the stored jsonb, which PostgreSQL writes with a space after
+every `:` and `,`. That is about 6% more than `JSON.stringify`, which the client measured before. A payload the
+client thought fitted could be refused. The client now measures as the database does (`src/domain/sync/size.ts`);
+the local-stack test checks that the two agree byte for byte.
+
+**When realistic histories reach it.** With synthetic learners whose answers carry text, code and sessions (each
+answer is stored twice, as an attempt and in its session), the limit is reached at about **4,200 answers** of the
+mixed profile, not 10,000 as the Part 9B estimate said. That estimate used answers without responses and no
+sessions.
+
+| Size of one history, mixed profile | 1k | 5k | 10k | 25k | 50k | 100k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Export file (indented JSON), MB | 1.6 | 7.5 | 14.8 | 37.1 | 74.2 | 148.1 |
+| Cloud request body (JSON), MB | 1.22 | 5.80 | 11.44 | 28.66 | 57.25 | 114.39 |
+| Database measure (jsonb text), MB | 1.30 | 6.18 | 12.20 | 30.55 | 61.04 | 121.96 |
+| gzip level 6, MB | 0.32 | 1.49 | 2.93 | 7.37 | 14.73 | 29.45 |
+
+The export file is not the cloud size (it is indented), and compression does not change what the database
+measures. At 100k answers, attempts are 68.2 MB and sessions 43.9 MB of JSON; events 2.2 MB; notes and designs are
+small.
+
+At 10,000 answers the other profiles measure, in the database: multiple choice only 9.4 MB, code 11.0, retries 11.8,
+workspace 13.8, incident 15.1, free text 21.0 MB (gzip 1.7 to 6.5 MB).
+
+## 4. Strategy and why
+
+| Option | Result |
+| --- | --- |
+| A. Raise the limit | 120 MB per sync at 100k answers, sent and received on every sync, and 8 full copies kept (7 backups). Statement timeouts and egress make it fail before 100k. Rejected. |
+| B. Compress | 29 MB at 100k, still over any sensible single-request limit, and the whole history is still sent on every sync; gzip of 114 MB takes 3.1 s of CPU. Rejected. |
+| C. Incremental (an event log of changes) | Sends only changes, but needs ordering, compaction and replay rules: a new distributed protocol, which the brief asks to avoid. Rejected. |
+| D. Chunked snapshot | Splits the size but rewrites every chunk on every change unless chunks are stable. |
+| **E. Hybrid: a small mutable head plus immutable, content-addressed history parts** | **Chosen.** |
+
+E is D with stable chunks: settled history is sealed once into parts that never change, and only the head travels
+on each sync. It keeps the existing protocol (pull, three-way merge, compare-and-swap push with operation ids,
+backups) and adds one rule: the database refuses a head that names a part it does not hold.
+
+Design (`docs/SYNC_ARCHITECTURE.md`, section 6a; `src/domain/sync/history.ts`):
+
+- A part holds at most 1,000 attempts, events or finished sessions, about 1 MiB (4 MiB hard limit). Its id is
+  the SHA-256 of its canonical JSON and is checked on every download.
+- A record is sealed once it is settled: older by a day than the newest record of the same history. The device
+  clock is never used. Only full parts are sealed, oldest first, in a fixed order, so every device seals the same
+  history into the same parts (tested by re-importing an export on another device).
+- The head carries everything else, plus any sealed record changed later (a recall self-rating added to an
+  attempt) and the ids of sealed records deleted since. The complete history is the parts, then the head by id,
+  minus the deletions.
+- Parts the cloud holds are always kept by the next head. The database removes parts that neither the copy nor a
+  backup names, after two days.
+
+## 5. Verified capacity
+
+Measured with the real engine, an in-memory adapter and an in-memory database model that counts bytes (Node 24,
+i5-8600K), deterministic synthetic histories (`bench/synthetic/snapshots.ts`), `npm run bench -- --suite storage`.
+
+| Mixed profile | 1k | 4k | 5k | 10k | 25k | 50k | 100k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Format 1: one sync after one answer | 72 ms | 303 ms | refused | refused | refused | refused | refused |
+| Format 1: bytes sent per answer | 1.23 MB | 4.67 MB | – | – | – | – | – |
+| **Format 2: one sync after one answer** | 43 ms | 125 ms | 199 ms | 370 ms | 965 ms | 1.77 s | 3.74 s |
+| Format 2: bytes sent per answer (head) | 0.35 MB | 0.17 MB | 0.41 MB | 0.73 MB | 0.70 MB | 0.33 MB | 0.52 MB |
+| Format 2: head (database measure) | 0.37 MB | – | 0.43 MB | 0.77 MB | 0.74 MB | 0.35 MB | 0.55 MB |
+| Format 2: parts | 1 | – | 6 | 12 | 31 | 63 | 126 |
+| Format 2: first upload of the whole history | 71 ms | 262 ms | 360 ms | 651 ms | 1.8 s | 3.6 s | 7.8 s |
+| Format 2: a new device downloads everything | 85 ms | 302 ms | 450 ms | 0.94 s | 2.1 s | 4.2 s | 8.6 s |
+
+At 10,000 answers of every profile the head stays between 0.42 and 1.35 MB (free text 1.16, workspace 1.35) and one
+answer sends 0.40 to 1.29 MB.
+
+**Verified:** histories up to **100,000 answers** of the mixed profile sync completely, with a head under 0.8 MB, a
+new device receives every record, and one answer sends the head only. **Not verified:** 250,000 and 500,000 answers
+(__LARGE__); a real browser's IndexedDB at these sizes; production Supabase.
+
+**Cost per sync stays linear in the history on the device**, as before: the engine reads the whole local history,
+compares settled records with the parts, and (when another device wrote) merges. It is lower than format 1 at the
+same size (125 against 303 ms at 4,000 answers) and the network and database work no longer grows with the
+history. At 100,000 answers one sync takes about 3.7 s of CPU in Node; a browser is expected to be slower. This is
+a limitation, not a solved problem (section 12).
+
+**Storage and cost.** The database holds the history once in parts (121 MB at 100k answers of the mixed profile,
+about 1.2 KB per answer), plus up to 8 heads. On the free plan (500 MB) that is room for a few such histories; Pro
+includes 8 GB and then $0.125 per GB-month (Supabase pricing, read 2026-12-22). One answer moves about 0.5 MB each
+way; egress for a new device is the whole history once.
+
+## 6. Benchmark tables
+
+Section 3 (sizes before), section 5 (format 1 against format 2). CPU of single operations on a 100k mixed history
+(format 1, before): `JSON.stringify` 552 ms, `JSON.parse` 605 ms, size measure 526 ms, read and validate 1,023 ms,
+structured clone 1,085 ms, gzip 3,137 ms, gunzip 460 ms, three-way merge with no change 2,138 ms.
+
+Profiling a format 2 sync at 50,000 answers found most time in comparing settled records by writing sorted JSON
+and in rebuilding and validating the whole history when the cloud had not changed. Comparing structurally
+(checked against the canonical comparison with property tests, `tests/unit/syncCanonical.test.ts`), skipping the
+rebuild when the cloud still holds this device's last copy, and reading only the sync state where only the write
+generation was needed took one sync from 3.2 to 1.6 s at 50,000 answers.
+
+## 7. Preservation evidence
+
+- **Differential tests** (`tests/unit/syncEngineParts.test.ts`, 21 scenarios). Each compares every record, by
+  kind and id in canonical form, and the views derived from them with a fixed clock: mastery, item history,
+  reviews, weaknesses, concept evidence, the state of every concept, the day plan and the coach context. Scenarios:
+  a history past 5 MiB to a second device; one answer sends the head only; the format 1 to 2 transition with its
+  backup; a `v3.10.0` reader refusing format 2; a database without the migration; an interrupted part upload; a
+  lost response; two devices that both answered offline; a corrupted and a missing part; local part pruning; a
+  reset with consent; an idempotent second sync; a head that cannot fit; a head exactly at the limit and one byte
+  over; device storage full; an interrupted download; two rounds at once on one device; export and re-import of a
+  history received in parts; a part of an earlier data version; a copy of a newer version.
+- A mutation check: dropping one attempt from the reconstruction makes 9 of these tests fail.
+- **Part store** (`tests/unit/syncPartsStore.test.ts`): parts survive a reload, one profile never sees another's,
+  pruning keeps exactly the named parts, the learner data and the write generation are untouched.
+- **Database** (`supabase/tests/database/history_parts.test.sql`, 45 tests, CI): see the change set.
+- The Part 9B PERF-014 tests still pass unchanged (`tests/unit/syncEngine.test.ts`).
+- **No silent loss found.** A head over the limit keeps the last cloud copy and everything on the device, as in
+  `v3.10.0`.
+
+## 8. Compatibility and migration
+
+| Version | Value |
+| --- | --- |
+| Data version (snapshot shape, exports) | 6, unchanged |
+| Cloud sync format | 1, or 2 once a history has one part |
+| History part format | 1 |
+| Coach context schema | 2, unchanged |
+| Application | 3.10.0 → recommended 3.11.0 |
+
+| Database | Client | Result (tested) |
+| --- | --- | --- |
+| old | old (`v3.10.0`) | as today |
+| old | new | format 1 as today (`sync_capabilities` missing) |
+| new | old | format 1 accepted |
+| new | new | format 2 once a part exists; format 1 copy kept as a backup |
+| new | new and old | the old client stops ("newer version") and never writes; the database also refuses the downgrade |
+
+Small histories stay in format 1, so most devices on `v3.10.0` keep syncing until the history grows past one
+part. Backups in format 2 are read and restored with their parts; restoring one whose parts are gone is refused.
+A part of an earlier data version is migrated with the snapshot migration steps (ready for data version 7).
+Migration `20261222000000_history_parts.sql` is in the repository and has not been applied anywhere but CI.
+Rollback: `supabase/rollback/part9b1_history_parts_down.sql`, refused while format 2 data exists.
+
+**Reviewed against Part 8.1.** The first version of the migration replaced four functions with their Part 6.1
+bodies, which would have removed the first-party guard and the deletion of the coach projection and sharing state.
+Found before any commit left the machine, fixed, and covered by explicit tests (an OAuth token gets no part and
+cannot call the new functions; a restrictive `client_id` policy on the new table). The existing coach suites run
+against the replaced functions in CI.
+
+## 9. Concept loading: root cause
+
+__CONCEPT_CAUSE__
+
+## 10. Concept loading: before and after
+
+__CONCEPT_TABLE__
+
+## 11. Review
+
+__REVIEW__
+
+## 12. Limitations
+
+- One sync is linear in the local history (about 3.7 s of CPU at 100,000 answers in Node). Making it proportional
+  to the change needs change tracking in the device store (which records changed since the last sync); proposed as
+  follow-up work, not done.
+- Measured in Node with an in-memory adapter; IndexedDB in a browser at 100,000 answers was not measured.
+- 250,000 and 500,000 answers: __LARGE__.
+- The head is limited to 5 MiB. Data that is never sealed (settings, notes, design workspaces, project workspaces,
+  open sessions) counts against it; no measured history came near (the largest head: 1.35 MB).
+- The rollback script was not run against a real stack.
+- Manual owner checks (Part 8.3 X and cross-device, Part 8.1 B, G, 8e and fresh browser, Part 6.1 production
+  acceptance) remain open; automated tests do not replace them.
+
+## 13. Production changes
+
+`docs/PRODUCTION_CHANGE_SET_9B1.md`: one migration, no function change, the client by merging. None applied.
+
+## 14. Owner decisions
+
+1. Apply migration `20261222000000_history_parts` to production.
+2. Merge the storage pull request, accepting that once a learner's copy is in format 2, `v3.10.0` clients stop
+   syncing for that learner until reloaded, and a client rollback is forward-only for them.
+3. Merge the concept loading pull request.
+4. Release version and tag.
+5. Whether to schedule the follow-up for sync cost proportional to the change (section 12).
+
+## 15. Recommended release
+
+**3.11.0**: a new cloud format and a database migration, backward compatible with `v3.10.0` data and exports.
+
+## 16. Readiness for Part 9C
+
+__READINESS__
