@@ -7,11 +7,20 @@ Nothing was merged, deployed, migrated or tagged. Reviews were done by AI agents
 
 ## 1. Pull requests
 
-__PRS__
+| Pull request | Branch | Content |
+| --- | --- | --- |
+| [#12](https://github.com/KostasVam/senior-backend-academy/pull/12) | `part9b1-concept` | Concept page loading (client only) |
+| #13 (storage; link in the final message) | `part9b1-storage` | Cloud format 2, migration, storage status, this report |
+
+Independent: either can be merged first. Commit ids are in the final message of the session and on the pull
+requests.
 
 ## 2. CI
 
-__CI__
+Local, before pushing: `npm run check` passed on both branches (storage: 150 files, 2,484 tests; concept:
+147 files, 2,444 tests; build and the synthetic-content check included); the loading e2e passed on Chromium.
+pgTAP (`npm run test:db`) and the local-stack tests (`npm run test:cloud`) run only in CI. The CI runs and any
+retries are recorded on the pull requests.
 
 ## 3. PERF-014: the exact cause
 
@@ -97,7 +106,14 @@ answer sends 0.40 to 1.29 MB.
 
 **Verified:** histories up to **100,000 answers** of the mixed profile sync completely, with a head under 0.8 MB, a
 new device receives every record, and one answer sends the head only. **Not verified:** 250,000 and 500,000 answers
-(__LARGE__); a real browser's IndexedDB at these sizes; production Supabase.
+beyond what is said here; a real browser's IndexedDB at these sizes; production Supabase.
+
+**250,000 answers** (one run, same harness, after the review fixes): the history syncs completely: 316 parts,
+305 MB in the database, a head of 0.32 MB, one answer sends 0.31 MB, a new device receives all 250,000 answers.
+But one sync after one answer took **25 s** and the first upload 18.6 s, with 3.8 GB of heap in use: the
+per-round cost grows faster than the history there (memory pressure), so 250,000 answers is **functionally
+complete but not usable on a phone**. **500,000 answers were not run**: the projected heap exceeds the 6 GB the
+storage profile allows on this machine.
 
 **Cost per sync stays linear in the history on the device**, as before: the engine reads the whole local history,
 compares settled records with the parts, and (when another device wrote) merges. It is lower than format 1 at the
@@ -173,11 +189,67 @@ against the replaced functions in CI.
 
 ## 9. Concept loading: root cause
 
-__CONCEPT_CAUSE__
+Branch `part9b1-concept` (independent of the storage branch).
+
+**Cause.** In `v3.10.0` the route `concepts/:id` was wrapped in `full()` (`src/app/router.tsx`), which
+waits for `ensureContent()`: every content body file, the whole curriculum. `v3.9.0` had the same
+route, but it also loaded the whole curriculum in the background after start-up, so on a fast desktop
+the first concept page found it already loaded (74 ms) and on a slow phone it still waited (20 s).
+Part 9B removed the background load, which was right for start-up, and exposed the wait: 932 ms on
+the desktop, 22.3 s on the slow-mobile profile.
+
+**Fix (no eager loading restored, nothing preloaded after start-up).**
+- `src/content/conceptItems.ts`: the bodies a concept page shows: its assessment items, its primers
+  (a new body kind, `primer`, so their key points load per subtopic), the lessons whose objectives
+  include the concept, and the lessons of its handbook entries.
+- The route is scoped like the question and lesson routes (`scoped(conceptScope, …)`).
+- `ConceptPage` reads lists that must be complete (lessons, paths, comparisons, projects) from the
+  start-up metadata, and specialization tracks from their own small files.
+- Nothing else changed: coverage, explanations, prerequisites, evidence, activities, Code Lab links,
+  anti-spoiler sections, Test Out (the session route loads its own items), coach links, deep links and
+  navigation read the same data. A test computes, for **every** concept, the page's content from only
+  its scoped items and from the whole curriculum, and requires them to be equal
+  (`tests/unit/conceptLoading.test.ts`; mutation checks: removing the primer or the lesson references
+  fails it). An integration test opens a concept page with the curriculum never loaded.
+
+**"This content could not be loaded".** Not reproduced. The bounded recovery already in `v3.10.0`
+(one automatic retry, then "Try again" and "Reload the page", no automatic reload, nothing cleared)
+is kept and tested end to end for the concept page (`tests/e2e/loading.spec.ts`: a 404 on a content
+file gives exactly two requests, then waits for the learner). Added: after a failed load, the page
+asks the site once whether it now serves another build, and if so says "The Academy was updated"
+with a reload button; otherwise the generic message with Try again. **The root cause of the live
+occurrence stays unknown**; a deploy propagating through the Pages CDN remains a hypothesis, not
+shown. With the concept page no longer loading 250 files, the window for such a failure is smaller.
 
 ## 10. Concept loading: before and after
 
-__CONCEPT_TABLE__
+Production builds of `v3.9.0`, `v3.10.0` and the branch, measured the same day with the same script
+(`npm run perf:startup -- --only cold-concept,concepts-desktop,concepts-slow-mobile --runs 3`, Edge 159,
+local gzip server; median of 3, range in brackets). Throttled profile: 390×844, 4× CPU, 1.6 Mbit/s,
+150 ms. History: the synthetic 2,400 answers of the start-up measurement.
+
+| Scenario | `v3.9.0` | `v3.10.0` | Part 9B.1 |
+| --- | ---: | ---: | ---: |
+| After start-up, open a concept page (desktop) | 74 ms (73–80) | 932 ms (892–949) | **101 ms (94–118)** |
+| Then a second concept page, another module (desktop) | 23 ms | 28 ms | 76 ms (71–78) |
+| Then search (desktop) | 51 ms | 50 ms | 46 ms |
+| After start-up, open a concept page (slow mobile) | 20.0 s | 22.3 s | **1.79 s (1.70–1.86)** |
+| Then a second concept page (slow mobile) | 107 ms | 141 ms | 2.16 s (2.15–2.38) |
+| Then search (slow mobile) | 501 ms | 560 ms | 479 ms |
+| Cold deep link into a concept page: usable (desktop) | 1,169 ms | 1,457 ms | **503 ms** |
+| Cold deep link: requests / JS transferred | 251 / 3.8 MB | 251 / 3.8 MB | **122 / 0.83 MB** |
+| Start-up with history: dashboard usable (desktop) | 725 ms | 769 ms | 824 ms (773–857) |
+| Start-up with history: dashboard usable (slow mobile) | 7.06 s | 7.10 s | 6.98 s |
+
+- The provisional target, a concept page under 250 ms after start-up on the desktop, is **met**
+  (101 ms). On the slow profile a concept page takes about 1.8 to 2.2 s, because each page now loads
+  its own files over the slow network; in `v3.9.0` and `v3.10.0` the first one took 20 to 22 s and
+  the next ones were instant. Not preloading the curriculum is the brief's constraint, so this is
+  the trade-off, recorded.
+- A second concept page in another module (76 ms) is slower than in `v3.10.0` (28 ms), where the
+  whole curriculum was already loaded by the first.
+- Start-up is unchanged within the noise of three runs (the desktop dashboard ranges overlap only
+  partly: 773–857 against 714–814 ms; the branch does not change the start-up path).
 
 ## 11. Review
 
@@ -212,11 +284,18 @@ Rejected: none of the findings was wrong on the code; four were accepted as reco
 
 ## 12. Limitations
 
-- One sync is linear in the local history (about 3.7 s of CPU at 100,000 answers in Node). Making it proportional
-  to the change needs change tracking in the device store (which records changed since the last sync); proposed as
-  follow-up work, not done.
+- One sync is linear in the local history (about 3.7 s of CPU at 100,000 answers in Node): the whole snapshot and
+  every cached part body are read and compared. A device that cannot store parts (storage full) downloads them
+  every round. Making it proportional to the change needs a per-record fingerprint index and change tracking in
+  the device store; recorded as PERF-015, not done.
+- The per-sync benchmark measures the round where the cloud did not change since this device's last sync. When
+  another device wrote, the round also rebuilds and validates the cloud copy and merges (at 100,000 answers in
+  format 1 terms: about 1 s to validate and 2.1 s to merge).
+- Byte counts use synthetic text in ASCII; text in other scripts takes up to twice the bytes per character.
+- A deleted record now leaves the cloud copy by re-sealing its part (about 1 MiB uploaded per deletion of a
+  sealed record).
 - Measured in Node with an in-memory adapter; IndexedDB in a browser at 100,000 answers was not measured.
-- 250,000 and 500,000 answers: __LARGE__.
+- 250,000 answers: complete but 25 s per sync in Node (section 5); 500,000 not run (memory).
 - The head is limited to 5 MiB. Data that is never sealed (settings, notes, design workspaces, project workspaces,
   open sessions) counts against it; no measured history came near (the largest head: 1.35 MB).
 - The rollback script was not run against a real stack.
@@ -242,4 +321,8 @@ Rejected: none of the findings was wrong on the code; four were accepted as reco
 
 ## 16. Readiness for Part 9C
 
-__READINESS__
+Part 9C (external curriculum benchmarking and gap analysis) works on the curriculum, not on learner data or
+sync, so nothing here blocks it. Before it starts, the owner decides on the items in section 14; the open items
+that stay open either way are PERF-015 (sync cost linear in the history), PERF-008 and PERF-013, and the manual
+acceptance checks listed in section 12. The concept page no longer loads the whole curriculum, which also keeps a
+larger curriculum from 9C to 9E off that page's path; search, coverage and the roadmap still load all of it.
