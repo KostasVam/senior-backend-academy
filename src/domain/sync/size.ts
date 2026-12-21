@@ -13,6 +13,11 @@
  * `0.0000001` by PostgreSQL); the estimate stays within a few bytes per such number.
  */
 
+/** The largest cloud envelope (format 1) or head (format 2) the database accepts: 5 MiB, as measured here. */
+export const CLOUD_HEAD_LIMIT_BYTES = 5 * 1024 * 1024
+/** Above this share of the limit the storage status says the cloud copy is close to it. */
+export const NEAR_LIMIT_SHARE = 0.7
+
 const encoder = new TextEncoder()
 
 /** UTF-8 bytes of a string as a JSON string literal, quotes included. */

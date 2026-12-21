@@ -133,6 +133,9 @@ export class MemoryAdapter implements PersistenceAdapter {
   async readForSync() {
     return { snapshot: await this.load(), generation: this.generation, sync: structuredClone(this.sync) }
   }
+  async readSyncState() {
+    return { generation: this.generation, sync: structuredClone(this.sync) }
+  }
   async commitSync(expectedGeneration: number, sync: SyncPatch, snapshot?: Snapshot) {
     if (this.generation !== expectedGeneration) return false
     if (snapshot) this.assign(structuredClone(snapshot))

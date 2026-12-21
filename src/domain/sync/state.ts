@@ -18,6 +18,17 @@ export interface SyncMeta {
   lastSyncAt?: number
   /** Set when the cloud epoch moved past ours: automatic sync stops until the learner chooses. */
   epochMismatch?: number
+  /** Part 9B.1: the size of the cloud copy this device last acknowledged, for the storage status. */
+  cloud?: CloudUsage
+}
+
+/** What the acknowledged cloud copy occupies: the head (measured as the database does) and its parts. */
+export interface CloudUsage {
+  format: number
+  /** The head (format 2) or the whole snapshot (format 1); limited to MAX_SNAPSHOT_BYTES. */
+  headBytes: number
+  parts: number
+  partBytes: number
 }
 
 /** A push whose outcome is unknown (the response may have been lost): retried with the same id and payload. */

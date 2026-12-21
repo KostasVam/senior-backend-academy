@@ -69,6 +69,8 @@ export interface PersistenceAdapter {
    * read. Every learner-data write above increments the generation in the same transaction.
    */
   readForSync(): Promise<{ snapshot: Snapshot; generation: number; sync: SyncRecords }>
+  /** Part 9B.1. The write generation and the sync state, without the learner data (cheap). */
+  readSyncState(): Promise<{ generation: number; sync: SyncRecords }>
   /**
    * Writes sync state and, when `snapshot` is given, replaces the learner data with it, all in one
    * transaction, and only if no learner write happened since `expectedGeneration` was read.

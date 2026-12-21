@@ -74,6 +74,7 @@ export async function deleteCloudData(): Promise<void> {
     conflicts: 0,
     revision: undefined,
     lastSyncAt: undefined,
+    usage: undefined,
     message: undefined,
   })
 }

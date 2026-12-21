@@ -272,6 +272,28 @@ export class IndexedDbAdapter implements PersistenceAdapter {
     return { snapshot, generation: (generation as number | undefined) ?? 0, sync: records }
   }
 
+  async readSyncState() {
+    const tx = this.db.transaction(['kv', 'sync'], 'readonly')
+    const [generation, meta, base, tombstones, conflicts, pending] = await Promise.all([
+      tx.objectStore('kv').get('generation'),
+      tx.objectStore('sync').get('meta'),
+      tx.objectStore('sync').get('base'),
+      tx.objectStore('sync').get('tombstones'),
+      tx.objectStore('sync').get('conflicts'),
+      tx.objectStore('sync').get('pending'),
+    ])
+    await tx.done
+    const records: SyncRecords = {
+      ...EMPTY_SYNC,
+      tombstones: (tombstones as Tombstone[] | undefined) ?? [],
+      conflicts: (conflicts as SyncRecords['conflicts'] | undefined) ?? [],
+    }
+    if (meta) records.meta = meta as NonNullable<SyncRecords['meta']>
+    if (base) records.base = base as NonNullable<SyncRecords['base']>
+    if (pending) records.pending = pending as NonNullable<SyncRecords['pending']>
+    return { generation: (generation as number | undefined) ?? 0, sync: records }
+  }
+
   async commitSync(expectedGeneration: number, sync: SyncPatch, snapshot?: Snapshot) {
     const tx = this.db.transaction([...DATA_STORES, 'sync'], 'readwrite') as unknown as Tx
     const generation = ((await tx.objectStore('kv').get('generation')) as number | undefined) ?? 0

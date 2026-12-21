@@ -21,8 +21,67 @@ function sortKeys(value: unknown): unknown {
   return value
 }
 
+/**
+ * True when `canonical(a) === canonical(b)`, decided by walking both values instead of writing them
+ * (Part 9B.1: the sync compares every sealed record on each round, and writing sorted JSON for each
+ * was most of its time). Values JSON would write differently than they are (a non-finite number, an
+ * object with `toJSON` or a prototype other than Object's) fall back to comparing the text.
+ */
 export function sameValue(a: unknown, b: unknown): boolean {
-  return canonical(a) === canonical(b)
+  const r = walkEqual(a, b)
+  return r === undefined ? canonical(a) === canonical(b) : r
+}
+
+const plain = (v: object) => {
+  const proto = Object.getPrototypeOf(v) as unknown
+  return (proto === Object.prototype || proto === null) && typeof (v as { toJSON?: unknown }).toJSON !== 'function'
+}
+
+/** Structural equality with canonical()'s rules, or undefined when the text must decide. */
+function walkEqual(a: unknown, b: unknown): boolean | undefined {
+  if (a === b) return typeof a === 'number' && !Number.isFinite(a) ? undefined : true
+  if (typeof a === 'number' && !Number.isFinite(a)) return undefined
+  if (typeof b === 'number' && !Number.isFinite(b)) return undefined
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    if (typeof a === 'object' && a !== null && !Array.isArray(a) && !plain(a)) return undefined
+    if (typeof b === 'object' && b !== null && !Array.isArray(b) && !plain(b)) return undefined
+    if (typeof a === 'function' || typeof b === 'function' || typeof a === 'symbol' || typeof b === 'symbol' || typeof a === 'bigint' || typeof b === 'bigint') return undefined
+    return false
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) return Array.isArray(a) ? (plain(b) ? false : undefined) : plain(a) ? false : undefined
+  if (Array.isArray(a)) {
+    const y = b as unknown[]
+    if (a.length !== y.length) return false
+    for (let i = 0; i < a.length; i++) {
+      const r = walkEqual(a[i] === undefined ? null : a[i], y[i] === undefined ? null : y[i])
+      if (r !== true) return r
+    }
+    return true
+  }
+  if (!plain(a) || !plain(b)) return undefined
+  const x = a as Record<string, unknown>
+  const y = b as Record<string, unknown>
+  let n = 0
+  for (const key in x) {
+    if (!Object.prototype.hasOwnProperty.call(x, key)) continue
+    const v = x[key]
+    if (v === undefined || typeof v === 'function' || typeof v === 'symbol') {
+      if (typeof v !== 'undefined') return undefined
+      continue
+    }
+    n++
+    if (!Object.prototype.hasOwnProperty.call(y, key)) return false
+    const r = walkEqual(v, y[key])
+    if (r !== true) return r
+  }
+  let m = 0
+  for (const key in y) {
+    if (!Object.prototype.hasOwnProperty.call(y, key)) continue
+    const v = y[key]
+    if (typeof v === 'function' || typeof v === 'symbol') return undefined
+    if (v !== undefined) m++
+  }
+  return n === m
 }
 
 /**

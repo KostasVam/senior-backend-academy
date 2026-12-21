@@ -20,7 +20,7 @@
  */
 import { z } from 'zod'
 import { DATA_VERSION } from '@/domain/persistence/adapter'
-import { canonical } from './canonical'
+import { canonical, sameValue } from './canonical'
 import { jsonbTextBytes } from './size'
 
 /** Kinds of records that are sealed into parts. Everything else stays in the head. */
@@ -180,7 +180,7 @@ export async function partition(
       if (t > newest) newest = t
       const copy = sealedCopy.get(k)
       if (copy === undefined) unsealed.push({ kind, record: r, t, key: keyOf(r) })
-      else if (copy !== r && canonical(copy) !== canonical(r)) head[kind].push(r)
+      else if (copy !== r && !sameValue(copy, r)) head[kind].push(r)
     }
   }
   const removed = [...sealedCopy.keys()].filter((k) => !present.has(k)).sort()

@@ -78,6 +78,28 @@ describe('cloud sync in Settings', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Sign in again')
   })
 
+  it('shows the cloud copy against its limit, and the sealed parts apart from it (Part 9B.1)', () => {
+    withStatus({
+      available: true,
+      account,
+      state: 'up-to-date',
+      enabled: true,
+      usage: { format: 2, headBytes: 1.5 * 2 ** 20, parts: 12, partBytes: 11 * 2 ** 20 },
+    })
+    card()
+    const storage = screen.getByTestId('storage-usage')
+    expect(storage).toHaveTextContent('1.5 MiB of 5.0 MiB in the part kept in one piece (30%)')
+    expect(storage).toHaveTextContent('older history in 12 sealed parts (11.0 MiB), which the limit does not apply to')
+    expect(screen.queryByText(/close to its limit/)).not.toBeInTheDocument()
+  })
+
+  it('warns before the cloud copy reaches its limit, and says nothing is removed', () => {
+    withStatus({ available: true, account, state: 'up-to-date', enabled: true, usage: { format: 1, headBytes: 4 * 2 ** 20, parts: 0, partBytes: 0 } })
+    card()
+    expect(screen.getByText('The cloud copy is close to its limit')).toBeInTheDocument()
+    expect(screen.getByText(/nothing is removed to make room/)).toBeInTheDocument()
+  })
+
   it('asks for the profile choice on a first sign-in', () => {
     withStatus({ available: true, state: 'reconcile-required', firstSignIn: account })
     card()

@@ -75,6 +75,18 @@ export function partIds(raw: unknown): string[] {
   return Array.isArray(parts) ? parts.map((p) => String(p?.id ?? '')) : []
 }
 
+/**
+ * The list of parts of an envelope this device already read and acknowledged (format 1: none).
+ * Checks the list's shape only; the records were checked when the envelope was first read.
+ */
+export function readManifest(raw: unknown): { ok: true; parts: Manifest['parts'] } | { ok: false; message: string } {
+  const format = (raw as { syncFormat?: unknown } | null)?.syncFormat
+  if (format === SYNC_FORMAT) return { ok: true, parts: [] }
+  if (format !== SYNC_FORMAT_PARTS) return { ok: false, message: `unexpected sync format ${String(format)}` }
+  const m = ManifestSchema.safeParse((raw as { history?: unknown }).history)
+  return m.success ? { ok: true, parts: m.data.parts } : { ok: false, message: 'the list of history parts is malformed' }
+}
+
 export type EnvelopeRead =
   | { ok: true; snapshot: Snapshot; tombstones: Tombstone[]; migratedFrom?: number; manifest?: Manifest }
   /** Written by a newer application: this one must not write over it. */

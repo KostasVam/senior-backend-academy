@@ -17,7 +17,9 @@ import { buildEnvelope, readEnvelope } from '@/domain/sync/envelope'
 import { mergeSnapshots3 } from '@/domain/sync/merge'
 import { jsonBytes, jsonbTextBytes } from '@/domain/sync/size'
 import { syncOnce } from '@/app/sync/engine'
-import type { Remote, PushRequest } from '@/app/sync/remote'
+import type { Remote, PushRequest, PartsRemote } from '@/app/sync/remote'
+import { partIds } from '@/domain/sync/envelope'
+import type { PartBody } from '@/domain/sync/history'
 import { STORAGE_MIXES, syntheticSnapshot, type StorageMix } from '../synthetic/snapshots'
 import { measure, type Measurement } from '../measure'
 
@@ -30,12 +32,32 @@ interface Row {
   note?: string
 }
 
-/** A remote that keeps one row in memory and counts what crosses the wire. */
+/** A remote that keeps one row (and, with `withParts`, a part store) in memory and counts what crosses the wire. */
 class CountingRemote implements Remote {
   row: { revision: number; epoch: number; payload: unknown; text: string } | null = null
   sent = 0
   received = 0
   pushes = 0
+  store = new Map<string, string>()
+  parts?: PartsRemote
+  constructor(withParts = false) {
+    if (!withParts) return
+    this.parts = {
+      supported: async () => true,
+      put: async (id: string, body: PartBody) => {
+        const text = JSON.stringify(body)
+        this.sent += text.length
+        this.store.set(id, text)
+      },
+      get: async (ids: readonly string[]) =>
+        ids.flatMap((id) => {
+          const text = this.store.get(id)
+          if (text === undefined) return []
+          this.received += text.length
+          return [{ id, body: JSON.parse(text) as unknown }]
+        }),
+    }
+  }
   async pull() {
     if (!this.row) return null
     this.received += this.row.text.length
@@ -87,23 +109,47 @@ export async function run(args: { profile: string; distribution: string; attempt
     measure('mergeSnapshots3 (no change on either side)', () => mergeSnapshots3({ base: snapshot, local: snapshot, remote: snapshot, localTombstones: [], remoteTombstones: [] }).snapshot.attempts.length, { ...heavy, runs: 3 }),
   )
 
-  // One sync round in the current format, as the scheduler runs it after an answer.
-  const adapter = new MemoryAdapter()
-  await adapter.replaceAll(snapshot)
-  const remote = new CountingRemote()
-  const first = performance.now()
-  const outcome1 = await syncOnce(adapter, remote, { userId: 'u', consent: true, now: () => NOW })
-  rows.push({ name: 'first sync (upload of the whole history)', value: performance.now() - first, unit: 'ms', note: outcome1.kind })
-  rows.push({ name: 'first sync: bytes sent', value: remote.sent, unit: 'bytes' })
-  const one = { ...snapshot.attempts.at(-1)!, id: 'bench-new-attempt', answeredAt: NOW }
-  await adapter.putAttempts([one])
-  remote.sent = 0
-  remote.received = 0
-  const second = performance.now()
-  const outcome2 = await syncOnce(adapter, remote, { userId: 'u', now: () => NOW })
-  rows.push({ name: 'sync after one new answer', value: performance.now() - second, unit: 'ms', note: outcome2.kind === 'invalid-remote' ? outcome2.message : outcome2.kind })
-  rows.push({ name: 'sync after one new answer: bytes sent', value: remote.sent, unit: 'bytes' })
-  rows.push({ name: 'sync after one new answer: bytes received', value: remote.received, unit: 'bytes' })
+  // One sync round in each cloud format, as the scheduler runs it after an answer.
+  for (const format of [1, 2] as const) {
+    const label = format === 1 ? 'format 1 (whole snapshot)' : 'format 2 (head + parts)'
+    const adapter = new MemoryAdapter()
+    await adapter.replaceAll(snapshot)
+    const remote = new CountingRemote(format === 2)
+    const first = performance.now()
+    const outcome1 = await syncOnce(adapter, remote, { userId: 'u', consent: true, now: () => NOW })
+    rows.push({ name: `${label}: first sync (upload of the whole history)`, value: performance.now() - first, unit: 'ms', note: outcome1.kind })
+    rows.push({ name: `${label}: first sync, bytes sent`, value: remote.sent, unit: 'bytes' })
+    if (remote.row) {
+      rows.push({ name: `${label}: cloud head, database check (jsonb text)`, value: jsonbTextBytes(remote.row.payload), unit: 'bytes' })
+      rows.push({ name: `${label}: parts`, value: partIds(remote.row.payload).length, unit: 'count' })
+      let partBytes = 0
+      for (const text of remote.store.values()) partBytes += jsonbTextBytes(JSON.parse(text))
+      rows.push({ name: `${label}: parts, database bytes (jsonb text)`, value: partBytes, unit: 'bytes' })
+    }
+    const one = { ...snapshot.attempts.at(-1)!, id: 'bench-new-attempt', answeredAt: NOW }
+    await adapter.putAttempts([one])
+    remote.sent = 0
+    remote.received = 0
+    const second = performance.now()
+    const outcome2 = await syncOnce(adapter, remote, { userId: 'u', now: () => NOW })
+    rows.push({ name: `${label}: sync after one new answer`, value: performance.now() - second, unit: 'ms', note: outcome2.kind === 'invalid-remote' ? outcome2.message : outcome2.kind })
+    rows.push({ name: `${label}: sync after one new answer, bytes sent`, value: remote.sent, unit: 'bytes' })
+    rows.push({ name: `${label}: sync after one new answer, bytes received`, value: remote.received, unit: 'bytes' })
+    if (remote.row) {
+      // A second device with nothing: downloads the head and every part, checks each, merges.
+      const device = new MemoryAdapter()
+      await device.replaceAll({ ...snapshot, attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] })
+      remote.sent = 0
+      remote.received = 0
+      const third = performance.now()
+      const outcome3 = await syncOnce(device, remote, { userId: 'u', consent: true, now: () => NOW })
+      const got = (await device.load()).attempts.length
+      rows.push({ name: `${label}: new device, first sync (download of the whole history)`, value: performance.now() - third, unit: 'ms', note: `${outcome3.kind}; ${got} attempts` })
+      rows.push({ name: `${label}: new device, bytes received`, value: remote.received, unit: 'bytes' })
+      const want = (counts.attempts ?? 0) + 1
+      if (got !== want) throw new Error(`format ${format}: the new device has ${got} attempts, expected ${want}`)
+    }
+  }
 
   const heapMb = Math.round(process.memoryUsage().heapUsed / 2 ** 20)
   rows.push({ name: 'heap used at the end', value: heapMb, unit: 'MB' })

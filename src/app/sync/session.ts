@@ -90,6 +90,7 @@ async function restore(): Promise<void> {
     state: valid === 'offline' ? 'offline' : 'pending',
     lastSyncAt: sync.meta.lastSyncAt,
     revision: sync.meta.revision,
+    usage: sync.meta.cloud,
     conflicts: sync.conflicts.length,
   })
   startScheduler()
@@ -152,6 +153,7 @@ export async function signOut(removeLocalCopy: boolean): Promise<void> {
     conflicts: 0,
     lastSyncAt: undefined,
     revision: undefined,
+    usage: undefined,
   })
 }
 

@@ -15,6 +15,7 @@ import {
   envelopeBytes,
   partIds,
   readEnvelope,
+  readManifest,
   SYNC_FORMAT_PARTS,
   type CloudEnvelope,
 } from '@/domain/sync/envelope'
@@ -23,18 +24,17 @@ import { sameValue } from '@/domain/sync/canonical'
 import { mergeSnapshots3, tombstonesStillApplying, type Conflict, type Tombstone } from '@/domain/sync/merge'
 import { splitSettings } from '@/domain/sync/settings'
 import { DEFAULT_SETTINGS } from '@/domain/types'
-import type { PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
+import type { CloudUsage, PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
 import { RemoteError, type Remote, type RemoteSnapshot } from './remote'
 import { fetchParts } from './parts'
 import { diagnose } from '@/domain/diagnostics'
+import { CLOUD_HEAD_LIMIT_BYTES } from '@/domain/sync/size'
 
 /**
  * The largest envelope the database accepts (supabase/migrations: 5 MiB), measured as the database
  * measures it (src/domain/sync/size.ts). With history parts (Part 9B.1) it applies to the head only.
  */
-export const MAX_SNAPSHOT_BYTES = 5 * 1024 * 1024
-/** Above this share of the limit the head is reported as close to it (Settings, storage status). */
-export const NEAR_LIMIT_SHARE = 0.7
+export const MAX_SNAPSHOT_BYTES = CLOUD_HEAD_LIMIT_BYTES
 
 export type SyncOutcome =
   | { kind: 'up-to-date'; revision: number; epoch: number; applied: boolean }
@@ -73,15 +73,6 @@ const EMPTY: Omit<Snapshot, 'settings'> = {
   projects: [],
 }
 
-/** What the last successful push wrote: shown as the storage status (Settings). */
-export interface SyncStorage {
-  format: number
-  /** The head (format 2) or the whole envelope (format 1), as the database measures it. */
-  headBytes: number
-  parts: number
-  partBytes: number
-}
-
 function failure(error: unknown): SyncOutcome {
   if (error instanceof RemoteError) {
     if (error.code === 'auth') return { kind: 'auth-required' }
@@ -110,14 +101,22 @@ async function acknowledge(
 ): Promise<void> {
   // Parts the acknowledged head no longer names (or a format 1 head names none) leave the device.
   await adapter.pruneParts(new Set(partIds(envelope)))
+  const refs = envelope.history?.parts ?? []
+  const usage: CloudUsage = {
+    format: envelope.syncFormat,
+    headBytes: envelopeBytes(envelope),
+    parts: refs.length,
+    partBytes: refs.reduce((sum, r) => sum + r.bytes, 0),
+  }
   for (;;) {
-    const { generation: current } = await adapter.readForSync()
+    const { generation: current } = await adapter.readSyncState()
     const next: SyncMeta = {
       ...meta,
       revision: committed.revision,
       epoch: committed.epoch,
       syncedGeneration: generation,
       lastSyncAt: at,
+      cloud: usage,
     }
     delete next.epochMismatch
     if (await adapter.commitSync(current, { meta: next, base: envelope, pending: undefined })) return
@@ -161,7 +160,9 @@ export async function syncOnce(
       } catch (error) {
         if (
           !(error instanceof RemoteError) ||
-          !['stale_revision', 'epoch_mismatch', 'invalid_payload', 'snapshot_too_large', 'missing_part'].includes(error.code)
+          !['stale_revision', 'epoch_mismatch', 'invalid_payload', 'snapshot_too_large', 'missing_part'].includes(
+            error.code,
+          )
         )
           return failure(error)
         // Not committed: drop it; this round merges and pushes afresh.
@@ -196,46 +197,10 @@ export async function syncOnce(
         return failure(error)
       }
     }
-    const cloudParts = cloud && cloud.payload !== null ? partIds(cloud.payload) : []
-    const baseParts = read.sync.base ? partIds(read.sync.base) : []
-    let parts: Map<string, PartBody>
-    try {
-      parts = await fetchParts(adapter, remote, cloudParts)
-    } catch (error) {
-      if (error instanceof RemoteError && error.code === 'invalid_payload') return { kind: 'invalid-remote', message: error.message }
-      return failure(error)
-    }
-    // The base's own parts are normally on the device; one that is not makes the merge run without a base.
-    for (const [id, body] of await adapter.getParts(baseParts.filter((id) => !parts.has(id)))) parts.set(id, body)
-
-    let remoteSnapshot: Snapshot
-    let remoteTombstones: Tombstone[] = []
-    let keptParts: PartRef[] = []
-    if (!cloud || cloud.payload === null) {
-      remoteSnapshot = { ...EMPTY, settings: read.snapshot.settings }
-    } else {
-      const env = readEnvelope(cloud.payload, parts)
-      if (!env.ok) {
-        if (env.reason === 'invalid') return { kind: 'invalid-remote', message: env.message }
-        if (env.reason === 'missing-parts') return { kind: 'invalid-remote', message: `history parts are missing (${env.ids.length})` }
-        return { kind: 'newer-version', version: env.version }
-      }
-      remoteSnapshot = env.snapshot
-      remoteTombstones = env.tombstones
-      keptParts = env.manifest?.parts ?? []
-    }
     const epochChangedWithConsent = cloudReplaced
     // A reset cleared the cloud's tombstones; this device's old ones and its base no longer apply.
     const localTombstones = epochChangedWithConsent ? [] : read.sync.tombstones
-
-    // 3. Merge. The base is the last acknowledged envelope, only if the cloud is still on its epoch.
-    let base: Snapshot | undefined
-    if (!firstSync && !epochChangedWithConsent && read.sync.base) {
-      const b = readEnvelope(read.sync.base, parts)
-      if (b.ok) base = b.snapshot
-      else diagnose('sync-base-unreadable', { reason: b.reason })
-    }
-    const applying = base ? tombstonesStillApplying(localTombstones, remoteTombstones, base) : localTombstones
+    // The cloud still holds what this device last acknowledged (its base): nothing to merge.
     const unchangedCloud = !!cloud && !firstSync && cloud.revision === meta.revision && cloud.epoch === meta.epoch
     const localChanged = read.generation !== meta.syncedGeneration
     if (unchangedCloud && !localChanged) {
@@ -244,15 +209,62 @@ export async function syncOnce(
         ? { kind: 'conflicts', count: open, revision: meta.revision, applied }
         : { kind: 'up-to-date', revision: meta.revision, epoch: meta.epoch, applied }
     }
-    const merged = unchangedCloud
-      ? { snapshot: read.snapshot, tombstones: read.sync.tombstones, conflicts: [] as Conflict[] }
-      : mergeSnapshots3({
-          base,
-          local: read.snapshot,
-          remote: remoteSnapshot,
-          localTombstones: applying,
-          remoteTombstones,
-        })
+
+    const cloudParts = cloud && cloud.payload !== null ? partIds(cloud.payload) : []
+    let parts: Map<string, PartBody>
+    try {
+      parts = await fetchParts(adapter, remote, cloudParts)
+    } catch (error) {
+      if (error instanceof RemoteError && error.code === 'invalid_payload')
+        return { kind: 'invalid-remote', message: error.message }
+      return failure(error)
+    }
+
+    let remoteSnapshot: Snapshot | undefined
+    let remoteTombstones: Tombstone[] = []
+    let keptParts: PartRef[] = []
+    if (!cloud || cloud.payload === null) {
+      remoteSnapshot = { ...EMPTY, settings: read.snapshot.settings }
+    } else if (unchangedCloud) {
+      // Part 9B.1: the cloud copy was read and checked when it was acknowledged; only its list of
+      // parts is needed now, not the whole history rebuilt and validated again.
+      const manifest = readManifest(cloud.payload)
+      if (!manifest.ok) return { kind: 'invalid-remote', message: manifest.message }
+      keptParts = manifest.parts
+    } else {
+      const env = readEnvelope(cloud.payload, parts)
+      if (!env.ok) {
+        if (env.reason === 'invalid') return { kind: 'invalid-remote', message: env.message }
+        if (env.reason === 'missing-parts')
+          return { kind: 'invalid-remote', message: `history parts are missing (${env.ids.length})` }
+        return { kind: 'newer-version', version: env.version }
+      }
+      remoteSnapshot = env.snapshot
+      remoteTombstones = env.tombstones
+      keptParts = env.manifest?.parts ?? []
+    }
+
+    // 3. Merge. The base is the last acknowledged envelope, only if the cloud is still on its epoch.
+    let base: Snapshot | undefined
+    if (!unchangedCloud && !firstSync && !epochChangedWithConsent && read.sync.base) {
+      // The base's own parts are normally on the device; one that is not makes the merge run without a base.
+      const baseParts = partIds(read.sync.base).filter((id) => !parts.has(id))
+      for (const [id, body] of await adapter.getParts(baseParts)) parts.set(id, body)
+      const b = readEnvelope(read.sync.base, parts)
+      if (b.ok) base = b.snapshot
+      else diagnose('sync-base-unreadable', { reason: b.reason })
+    }
+    const applying = base ? tombstonesStillApplying(localTombstones, remoteTombstones, base) : localTombstones
+    const merged =
+      unchangedCloud || !remoteSnapshot
+        ? { snapshot: read.snapshot, tombstones: read.sync.tombstones, conflicts: [] as Conflict[] }
+        : mergeSnapshots3({
+            base,
+            local: read.snapshot,
+            remote: remoteSnapshot,
+            localTombstones: applying,
+            remoteTombstones,
+          })
     const conflicts = combineConflicts(read.sync.conflicts, merged.conflicts)
     // Device settings (theme, last export) stay on the device: the cloud copy carries shared ones only.
     const shared = { ...DEFAULT_SETTINGS, ...splitSettings(merged.snapshot.settings).shared }
@@ -267,7 +279,12 @@ export async function syncOnce(
       const split = await partition(full as unknown as Parameters<typeof partition>[0], keptParts, parts)
       if (split.manifest.parts.length || (cloudFormat ?? 1) >= SYNC_FORMAT_PARTS) {
         sealed = split.sealed.map((p) => ({ id: p.ref.id, body: p.body }))
-        envelope = buildHeadEnvelope(full, merged.tombstones, split.head as Pick<Snapshot, 'attempts' | 'events' | 'sessions'>, split.manifest)
+        envelope = buildHeadEnvelope(
+          full,
+          merged.tombstones,
+          split.head as Pick<Snapshot, 'attempts' | 'events' | 'sessions'>,
+          split.manifest,
+        )
       }
     }
     const bytes = envelopeBytes(envelope)
@@ -296,7 +313,7 @@ export async function syncOnce(
 
     // 5. Push with compare-and-swap, unless the cloud already holds exactly this.
     if (cloud && sameValue(envelope, cloud.payload)) {
-      await adapter.commitSync((await adapter.readForSync()).generation, { pending: undefined })
+      await adapter.commitSync((await adapter.readSyncState()).generation, { pending: undefined })
       await acknowledge(
         adapter,
         meta,
@@ -326,12 +343,12 @@ export async function syncOnce(
     } catch (error) {
       if (error instanceof RemoteError && (error.code === 'stale_revision' || error.code === 'missing_part')) {
         // Another device wrote first: not committed, so drop the pending push and merge again.
-        const again = await adapter.readForSync()
+        const again = await adapter.readSyncState()
         await adapter.commitSync(again.generation, { pending: undefined })
         continue
       }
       if (error instanceof RemoteError && error.code === 'epoch_mismatch') {
-        const again = await adapter.readForSync()
+        const again = await adapter.readSyncState()
         await adapter.commitSync(again.generation, {
           pending: undefined,
           meta: { ...meta, epochMismatch: expectedEpoch + 1 },
@@ -339,7 +356,7 @@ export async function syncOnce(
         return { kind: 'epoch-changed', remoteEpoch: expectedEpoch + 1 }
       }
       if (error instanceof RemoteError && error.code === 'snapshot_too_large') {
-        const again = await adapter.readForSync()
+        const again = await adapter.readSyncState()
         await adapter.commitSync(again.generation, { pending: undefined })
         return { kind: 'too-large', bytes }
       }

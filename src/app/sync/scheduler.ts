@@ -173,6 +173,7 @@ async function report(outcome: SyncOutcome): Promise<void> {
         state: pending ? 'pending' : 'up-to-date',
         revision: outcome.revision,
         lastSyncAt: sync.meta?.lastSyncAt,
+        usage: sync.meta?.cloud,
         conflicts: 0,
         message: undefined,
       })
@@ -217,7 +218,7 @@ async function report(outcome: SyncOutcome): Promise<void> {
     case 'too-large':
       setSyncStatus({
         state: 'failed',
-        message: `Your progress (${Math.round(outcome.bytes / 1024)} KiB) is larger than the cloud limit of 5 MiB. Nothing was cut: it stays on this device, and you can export it from Settings.`,
+        message: `The part of your progress the cloud copy keeps in one piece (${Math.round(outcome.bytes / 1024)} KiB) is larger than its limit of 5 MiB, so this device stopped uploading. Nothing was cut: everything stays on this device, and you can export it from Settings.`,
       })
       return
     case 'auth-required':
