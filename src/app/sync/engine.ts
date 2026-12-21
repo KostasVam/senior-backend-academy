@@ -13,9 +13,11 @@ import {
   buildEnvelope,
   buildHeadEnvelope,
   envelopeBytes,
+  newerVersion,
   partIds,
   readEnvelope,
   readManifest,
+  migratePart,
   SYNC_FORMAT_PARTS,
   type CloudEnvelope,
 } from '@/domain/sync/envelope'
@@ -26,7 +28,7 @@ import { splitSettings } from '@/domain/sync/settings'
 import { DEFAULT_SETTINGS } from '@/domain/types'
 import type { CloudUsage, PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
 import { RemoteError, type Remote, type RemoteSnapshot } from './remote'
-import { fetchParts } from './parts'
+import { cacheParts, fetchParts } from './parts'
 import { diagnose } from '@/domain/diagnostics'
 import { CLOUD_HEAD_LIMIT_BYTES } from '@/domain/sync/size'
 
@@ -210,6 +212,9 @@ export async function syncOnce(
         : { kind: 'up-to-date', revision: meta.revision, epoch: meta.epoch, applied }
     }
 
+    // A copy from a newer version is refused before any of its parts is fetched or checked.
+    const newer = cloud && cloud.payload !== null ? newerVersion(cloud.payload) : undefined
+    if (newer !== undefined) return { kind: 'newer-version', version: newer }
     const cloudParts = cloud && cloud.payload !== null ? partIds(cloud.payload) : []
     let parts: Map<string, PartBody>
     try {
@@ -276,7 +281,13 @@ export async function syncOnce(
       // Part 9B.1: the parts the cloud holds are kept; settled records not in them are sealed. A history
       // too small for a single part stays in format 1, which v3.10.0 clients still read and write; once
       // the cloud holds a head it stays in format 2 (the database refuses going back).
-      const split = await partition(full as unknown as Parameters<typeof partition>[0], keptParts, parts)
+      // Kept parts sealed at an earlier data version are compared as this version reads them.
+      const keptBodies = new Map(parts)
+      for (const r of keptParts) {
+        const b = parts.get(r.id)
+        if (b && b.dataVersion < DATA_VERSION) keptBodies.set(r.id, migratePart(b, DATA_VERSION))
+      }
+      const split = await partition(full as unknown as Parameters<typeof partition>[0], keptParts, keptBodies)
       if (split.manifest.parts.length || (cloudFormat ?? 1) >= SYNC_FORMAT_PARTS) {
         sealed = split.sealed.map((p) => ({ id: p.ref.id, body: p.body }))
         envelope = buildHeadEnvelope(
@@ -302,7 +313,7 @@ export async function syncOnce(
     const patch: Partial<SyncRecords> = { tombstones: merged.tombstones, conflicts, meta }
     if (bytes <= MAX_SNAPSHOT_BYTES) patch.pending = pending
     // New parts are stored on the device before anything names them.
-    if (sealed.length && bytes <= MAX_SNAPSHOT_BYTES) await adapter.putParts(sealed)
+    if (sealed.length && bytes <= MAX_SNAPSHOT_BYTES) await cacheParts(adapter, sealed)
     const ok = await adapter.commitSync(read.generation, patch, changesLocal ? merged.snapshot : undefined)
     if (!ok) continue
     applied = applied || changesLocal

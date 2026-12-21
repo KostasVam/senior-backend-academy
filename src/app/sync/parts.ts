@@ -34,7 +34,21 @@ export async function fetchParts(adapter: PersistenceAdapter, remote: Remote, id
       verified.push({ id, body: check.body })
       parts.set(id, check.body)
     }
-    await adapter.putParts(verified)
+    await cacheParts(adapter, verified)
   }
   return parts
+}
+
+/**
+ * Keeps parts on the device so that each is downloaded once. Best effort: when the device cannot
+ * store them (its storage is full), sync goes on with the parts in memory and downloads them again
+ * next time; the learner's own data is not affected.
+ */
+export async function cacheParts(adapter: PersistenceAdapter, parts: readonly { id: string; body: PartBody }[]): Promise<void> {
+  if (!parts.length) return
+  try {
+    await adapter.putParts(parts)
+  } catch (error) {
+    diagnose('sync-part-cache-failed', { error: error instanceof Error ? error.name : 'unknown', parts: parts.length })
+  }
 }

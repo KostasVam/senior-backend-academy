@@ -10,8 +10,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { syncOnce, MAX_SNAPSHOT_BYTES, type SyncOutcome } from '@/app/sync/engine'
 import { RemoteError, type PartsRemote, type PushRequest, type Remote, type RemoteSnapshot } from '@/app/sync/remote'
 import type { Snapshot } from '@/domain/persistence/adapter'
+import { buildExport, parseImport } from '@/domain/persistence/exportImport'
+import type { PartBody } from '@/domain/sync/history'
 import { MemoryAdapter } from '@/domain/persistence/memory'
-import { partIds } from '@/domain/sync/envelope'
+import { migratePart, partIds, readEnvelope } from '@/domain/sync/envelope'
 import { canonical } from '@/domain/sync/canonical'
 import { jsonbTextBytes } from '@/domain/sync/size'
 import { derive } from '@/domain/replay'
@@ -43,6 +45,8 @@ class PartsCloud {
   /** Store this many more parts, then fail as if the network dropped. */
   putsBeforeFailure: number | undefined
   loseNextResponse = false
+  /** Answer this many more part downloads, then fail as if the network dropped. */
+  getsBeforeFailure: number | undefined
   pushes = 0
   sentBytes = 0
   receivedBytes = 0
@@ -65,6 +69,10 @@ class PartsCloud {
       },
       get: async (ids) => {
         if (this.offline) throw new RemoteError('network')
+        if (this.getsBeforeFailure !== undefined) {
+          if (this.getsBeforeFailure === 0) throw new RemoteError('network')
+          this.getsBeforeFailure--
+        }
         const rows = ids.filter((id) => this.parts.has(id)).map((id) => ({ id, body: structuredClone(this.parts.get(id)) }))
         for (const r of rows) this.receivedBytes += jsonbTextBytes(r.body)
         return rows
@@ -89,7 +97,7 @@ class PartsCloud {
           if (this.row.epoch !== r.expectedEpoch) throw new RemoteError('epoch_mismatch')
           if (this.row.revision !== r.expectedRevision) throw new RemoteError('stale_revision')
           const stored = (this.row.payload as { syncFormat?: number } | null)?.syncFormat ?? 1
-          if (this.row.payload && stored >= 2 && r.envelope.syncFormat < 2) throw new RemoteError('unknown', 'sync_format_downgrade')
+          if (this.row.payload && stored >= 2 && r.envelope.syncFormat < 2) throw new RemoteError('sync_format_downgrade')
           if (this.row.payload && r.backupReason) this.backups.push({ reason: r.backupReason, payload: structuredClone(this.row.payload) })
         }
         this.sentBytes += jsonbTextBytes(r.envelope)
@@ -369,5 +377,100 @@ describe('sync with history parts', () => {
     expect(jsonbTextBytes(cloud.row!.payload)).toBe(MAX_SNAPSHOT_BYTES)
     await a.putItemState(filler(room + 1))
     expect(await sync(a, cloud)).toMatchObject({ kind: 'too-large', bytes: MAX_SNAPSHOT_BYTES + 1 })
+  }, 120_000)
+  it('goes on when the device cannot store parts (storage full): the cloud is complete, and nothing local changes', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    a.putParts = async () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    }
+    expect(await sync(a, cloud, true)).toMatchObject({ kind: 'up-to-date' })
+    expect((await a.load()).attempts).toHaveLength(big.attempts.length)
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] })
+    b.putParts = a.putParts
+    expect(await sync(b, cloud, true)).toMatchObject({ kind: 'up-to-date' })
+    await expectSameRecords(a, b)
+    // The next round downloads the parts again, since none could be kept.
+    await a.putAttempts([newAttempt(big, 'after-full', NOW - 100)])
+    cloud.receivedBytes = 0
+    expect(await sync(a, cloud)).toMatchObject({ kind: 'up-to-date' })
+  }, 120_000)
+
+  it('stops a download interrupted between parts without changing the device, and completes it next time', async () => {
+    const cloud = new PartsCloud()
+    await sync(new MemoryAdapter(structuredClone(big)), cloud, true)
+    const empty = { ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] }
+    const b = new MemoryAdapter(structuredClone(empty))
+    cloud.getsBeforeFailure = 1
+    expect(await sync(b, cloud, true)).toMatchObject({ kind: 'retry-later' })
+    expect((await b.load()).attempts).toHaveLength(0)
+    cloud.getsBeforeFailure = undefined
+    cloud.receivedBytes = 0
+    expect(await sync(b, cloud, true)).toMatchObject({ kind: 'up-to-date' })
+    expect((await b.load()).attempts).toHaveLength(big.attempts.length)
+    // The parts of the first, completed request were kept and not downloaded again.
+    const all = [...cloud.parts.values()].reduce<number>((n, p) => n + jsonbTextBytes(p), 0)
+    expect(cloud.receivedBytes).toBeLessThan(all)
+  }, 120_000)
+
+  it('two rounds at once on one device (two tabs without the lock) lose nothing and duplicate nothing', async () => {
+    const cloud = new PartsCloud()
+    const a = new MemoryAdapter(structuredClone(big))
+    await sync(a, cloud, true)
+    await a.putAttempts([newAttempt(big, 'tab-1', NOW - 300)])
+    const [x, y] = await Promise.all([sync(a, cloud), sync(a, cloud)])
+    expect([x.kind, y.kind].every((k) => k === 'up-to-date')).toBe(true)
+    await a.putAttempts([newAttempt(big, 'tab-2', NOW - 200)])
+    await sync(a, cloud)
+    const reader = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] })
+    await sync(reader, cloud, true)
+    await expectSameRecords(a, reader)
+    const ids = (await reader.load()).attempts.map((t) => t.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toEqual(expect.arrayContaining(['tab-1', 'tab-2']))
+  }, 120_000)
+
+  it('a device that received its history in parts exports every record, and that export imports and syncs again unchanged', async () => {
+    const cloud = new PartsCloud()
+    await sync(new MemoryAdapter(structuredClone(big)), cloud, true)
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] })
+    await sync(b, cloud, true)
+    const file = JSON.stringify(buildExport(await b.load(), 'test', new Date(NOW)))
+    const imported = parseImport(file).snapshot
+    expect(imported.attempts).toHaveLength(big.attempts.length)
+    const c = new MemoryAdapter(imported)
+    const fresh = new PartsCloud()
+    expect(await sync(c, fresh, true)).toMatchObject({ kind: 'up-to-date' })
+    // The same history seals into the same parts on any device.
+    expect([...fresh.parts.keys()].sort()).toEqual([...cloud.parts.keys()].sort())
+    await expectSameRecords(b, c)
+  }, 120_000)
+
+  it('reads a part sealed at an earlier data version through the same migration steps as a snapshot', async () => {
+    const body: PartBody = { partFormat: 1, dataVersion: 4, attempts: [{ id: 'a' }], events: [], sessions: [] }
+    const steps = { 4: (s: Record<string, unknown>) => ({ ...s, attempts: (s.attempts as { id: string }[]).map((a) => ({ ...a, migrated: true })) }), 5: (s: Record<string, unknown>) => s }
+    expect(migratePart(body, 6, steps)).toEqual({ ...body, dataVersion: 6, attempts: [{ id: 'a', migrated: true }] })
+    expect(() => migratePart(body, 6, {})).toThrow(/No migration/)
+    // With the real steps (4 to 6 change no record), a head of version 6 reads a version 5 part.
+    const cloud = new PartsCloud()
+    await sync(new MemoryAdapter(structuredClone(big)), cloud, true)
+    const head = structuredClone(cloud.row!.payload) as { history: { parts: { id: string }[] } }
+    const first = head.history.parts[0]!.id
+    const parts = new Map<string, PartBody>([...cloud.parts].map(([id, b]) => [id, structuredClone(b) as PartBody]))
+    parts.set(first, { ...parts.get(first)!, dataVersion: 5 })
+    const read = readEnvelope(head, parts)
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(read.snapshot.attempts).toHaveLength(big.attempts.length)
+  }, 120_000)
+
+  it('stops with "newer version" before fetching any part of a copy written by a later version', async () => {
+    const cloud = new PartsCloud()
+    await sync(new MemoryAdapter(structuredClone(big)), cloud, true)
+    ;(cloud.row!.payload as { dataVersion: number }).dataVersion = 7
+    const b = new MemoryAdapter({ ...structuredClone(big), attempts: [], events: [], sessions: [], itemState: [], designs: [], projects: [], stories: [] })
+    cloud.receivedBytes = 0
+    expect(await sync(b, cloud, true)).toEqual({ kind: 'newer-version', version: 7 })
+    expect(cloud.receivedBytes).toBe(jsonbTextBytes(cloud.row!.payload))
+    expect((await b.load()).attempts).toHaveLength(0)
   }, 120_000)
 })

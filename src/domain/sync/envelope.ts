@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { DATA_VERSION, type Snapshot } from '@/domain/persistence/adapter'
-import { migrateSnapshot, MigrationError } from '@/domain/persistence/migrations'
+import { MIGRATIONS, migrateSnapshot, MigrationError, type Migration } from '@/domain/persistence/migrations'
 import type { Tombstone } from './merge'
 import { ManifestSchema, reconstruct, type Manifest, type PartBody } from './history'
 import { jsonbTextBytes } from './size'
@@ -87,6 +87,14 @@ export function readManifest(raw: unknown): { ok: true; parts: Manifest['parts']
   return m.success ? { ok: true, parts: m.data.parts } : { ok: false, message: 'the list of history parts is malformed' }
 }
 
+/** The format or data version of a payload when it is newer than this application reads, else undefined. */
+export function newerVersion(raw: unknown): number | undefined {
+  const r = raw as { syncFormat?: unknown; dataVersion?: unknown } | null
+  if (typeof r?.syncFormat === 'number' && r.syncFormat > SYNC_FORMAT_READ) return r.syncFormat
+  if (typeof r?.dataVersion === 'number' && r.dataVersion > DATA_VERSION) return r.dataVersion
+  return undefined
+}
+
 export type EnvelopeRead =
   | { ok: true; snapshot: Snapshot; tombstones: Tombstone[]; migratedFrom?: number; manifest?: Manifest }
   /** Written by a newer application: this one must not write over it. */
@@ -94,6 +102,27 @@ export type EnvelopeRead =
   | { ok: false; reason: 'invalid'; message: string }
   /** A format 2 head whose parts are not all available here. */
   | { ok: false; reason: 'missing-parts'; ids: string[] }
+
+/**
+ * A sealed part's records brought from the data version they were sealed at up to `to`, with the
+ * same steps as a whole snapshot (src/domain/persistence/migrations.ts). Parts never change once
+ * sealed, so a head of a later data version can name parts of an earlier one.
+ */
+export function migratePart(body: PartBody, to: number, migrations: Record<number, Migration> = MIGRATIONS): PartBody {
+  let current: Record<string, unknown> = { attempts: body.attempts, events: body.events, sessions: body.sessions }
+  for (let v = body.dataVersion; v < to; v++) {
+    const step = migrations[v]
+    if (!step) throw new MigrationError(`No migration is defined from data version ${v}.`)
+    current = step(current)
+  }
+  return {
+    ...body,
+    dataVersion: Math.max(body.dataVersion, to),
+    attempts: (current.attempts as unknown[]) ?? [],
+    events: (current.events as unknown[]) ?? [],
+    sessions: (current.sessions as unknown[]) ?? [],
+  }
+}
 
 /**
  * Reads a cloud payload. An older data version is migrated in memory (the cloud copy is never
@@ -113,10 +142,24 @@ export function readEnvelope(raw: unknown, parts: ReadonlyMap<string, PartBody> 
     for (const kind of ['attempts', 'events', 'sessions'])
       if (data[kind] !== undefined && !Array.isArray(data[kind]))
         return { ok: false, reason: 'invalid', message: `The cloud copy's ${kind} are not a list.` }
+    // A part sealed at an earlier data version is migrated to the head's before the records are combined.
+    let current: ReadonlyMap<string, PartBody> = parts
+    if (env.history.parts.some((r) => (parts.get(r.id)?.dataVersion ?? env.dataVersion) < env.dataVersion)) {
+      const upgraded = new Map(parts)
+      try {
+        for (const r of env.history.parts) {
+          const b = parts.get(r.id)
+          if (b && b.dataVersion < env.dataVersion) upgraded.set(r.id, migratePart(b, env.dataVersion))
+        }
+      } catch (error) {
+        return { ok: false, reason: 'invalid', message: error instanceof Error ? error.message : String(error) }
+      }
+      current = upgraded
+    }
     const whole = reconstruct(
       { ...data, attempts: (data.attempts as unknown[]) ?? [], events: (data.events as unknown[]) ?? [], sessions: (data.sessions as unknown[]) ?? [] },
       env.history,
-      parts,
+      current,
     )
     if (!whole.ok) return { ok: false, reason: 'missing-parts', ids: whole.missing }
     data = whole.data

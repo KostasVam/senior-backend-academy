@@ -47,7 +47,7 @@ const NEEDS: Record<string, { heap: number; memory: number; disk: number }> = {
   large: { heap: 6144, memory: 8192, disk: 1024 },
   stress: { heap: 12288, memory: 14336, disk: 2048 },
   // Part 9B.1: the real curriculum with large synthetic learner snapshots (suite storage).
-  storage: { heap: 8192, memory: 10240, disk: 512 },
+  storage: { heap: 6144, memory: 8192, disk: 512 },
 }
 const DISTRIBUTIONS = ['new', 'casual', 'consistent', 'returning-experienced', 'backlog', 'uneven', 'misconceptions', 'retries', 'guided-heavy', 'long-absence']
 
